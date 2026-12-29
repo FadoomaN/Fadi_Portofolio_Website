@@ -12,7 +12,7 @@ alter table public.threads
 create table public.project_blocks (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.threads(id) on delete cascade,
-  type text not null check (type in ('title','text','code','image','milestone','divider','github_code','github_activity')),
+  type text not null check (type in ('title','text','code','image','dev_log','milestone','divider','github_code','github_activity')),
   sort_order integer not null default 0,
   data jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),

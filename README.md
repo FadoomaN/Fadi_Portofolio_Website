@@ -81,9 +81,15 @@ npm run dev
 ```
 
 ```sh
-npm run build
+npm run typecheck
 npm run lint
+npm test          # unit tests
+npm run check     # behavior checks with a mocked Supabase
+npm run test:db   # database tests, see docs/database.md
+npm run build
 ```
+
+Every pull request runs all of these.
 
 ## Structure
 
@@ -93,7 +99,8 @@ npm run lint
 - `app/projects/` — public project, block, code, and Dev Log rendering
 - `lib/` — shared content, auth, project, Prism, HTTP, and Supabase utilities
 - `supabase/migrations/` — reproducible database changes
-- `scripts/` — focused policy and behavior checks
+- `scripts/` — focused behavior checks and the test database builder
+- `tests/` — unit and database tests
 
 Route-specific components stay beside their routes. Shared project data definitions and validation live in `lib/projects.ts`; editor and public renderer code remain separate.
 

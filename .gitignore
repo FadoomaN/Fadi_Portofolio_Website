@@ -38,3 +38,11 @@ next-env.d.ts
 /outputs/
 /work/
 *.tsbuildinfo
+
+# supabase cli state
+/supabase/.temp/
+/supabase/.branches/
+
+# test output
+/test-results/
+/playwright-report/

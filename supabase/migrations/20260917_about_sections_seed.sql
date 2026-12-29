@@ -1,3 +1,6 @@
+-- The sections reference this row, so it must exist on a new database.
+insert into public.about_content (id) values (1) on conflict (id) do nothing;
+
 -- Seed the three existing public About examples into the normalized section table once.
 do $$
 declare
