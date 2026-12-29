@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { EXPORTED, NOT_EXPORTED } from '@/lib/server/export';
 import {
   ADMIN, ADMIN_WITHOUT_MFA, OTHER_USER, VISITOR, actingAs, affected, connect, createAdmin,
 } from './support';
@@ -26,6 +27,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   content_items: 'ownerOnly',
   content_redirects: { published: "slug = 'old-project'" },
   content_revisions: 'ownerOnly',
+  content_schedule: 'ownerOnly',
   entry_comments: { published: "status = 'published'" },
   entry_reactions: 'ownerOnly',
   experiences: { published: "status = 'published'" },
@@ -103,6 +105,10 @@ describe('coverage', () => {
     );
     const found = rows.map((row) => row.tablename);
     expect(found).toEqual([...names].sort());
+  });
+
+  it('exports every table, or leaves it out on purpose', () => {
+    expect([...Object.keys(EXPORTED), ...NOT_EXPORTED].sort()).toEqual([...names].sort());
   });
 
   it('has row-level security on every public table', async () => {

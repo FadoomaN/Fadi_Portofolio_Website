@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import type { ProjectBlock } from '@/lib/projects';
+import { InputError } from '@/lib/input-error';
 import { paragraphs } from '@/lib/content-document';
 import { RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, fromLiveRow, toLiveFields, type ContentKind, type Snapshot } from './content-snapshot';
@@ -55,12 +56,28 @@ function stateOf(item: Pick<ContentItem, 'trashed_at'> & { draft: unknown } | nu
   return status === 'archived' ? 'archived' : 'draft';
 }
 
+type Schedule = { publish_at: string; is_update: boolean; failure: string | null };
+const SCHEDULE_FAILURES: Record<string, string> = {
+  23505: 'It was not published, because its address is in use by something else.',
+  23503: 'It was not published, because its thread or project no longer exists.',
+};
+
+/** When an item will be published, or why that failed. */
+function presentSchedule(schedule: Schedule | null | undefined) {
+  if (!schedule) return null;
+  const { publish_at, is_update, failure } = schedule;
+  return {
+    publishAt: publish_at, announce: is_update,
+    error: failure && (SCHEDULE_FAILURES[failure] ?? 'It was not published. Open it and publish it by hand.'),
+  };
+}
+
 async function readItem(db: AdminDatabase, kind: ContentKind, id: string) {
   const blocks = BLOCKS[kind];
   const table = db.from(TABLES[kind]);
   const live = (kind === 'journey' ? table.select('*,thread_entries(*,thread_media(*))') : table.select('*')).eq('id', id);
   const [item, row, blockRows] = await Promise.all([
-    db.from('content_items').select('*').eq('id', id).eq('kind', kind).maybeSingle().then(result),
+    db.from('content_items').select('*,content_schedule(publish_at,is_update,failure)').eq('id', id).eq('kind', kind).maybeSingle().then(result),
     (kind === 'project' ? live.eq('destination', 'projects') : live).maybeSingle().then(result),
     blocks ? db.from(blocks.table).select('type,data').eq(blocks.key, id).order('sort_order').then(result) : [],
   ]);
@@ -71,13 +88,14 @@ async function readItem(db: AdminDatabase, kind: ContentKind, id: string) {
     live: row ? fromLiveRow(kind, row, (blockRows ?? []) as ProjectBlock[]) : null,
     state: stateOf(item, row?.status),
     trashedAt: (item as ContentItem | null)?.trashed_at ?? null,
+    schedule: presentSchedule(item?.content_schedule),
     isFromEarlierEditor: Boolean(row) && !(kind === 'journey' ? row.thread_entries?.[0] : row)?.document,
   };
 }
 
 export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string) {
-  const { draft, live, version, state, trashedAt } = await readItem(db, kind, id);
-  return { draft, live, version, state, trashedAt };
+  const { draft, live, version, state, trashedAt, schedule } = await readItem(db, kind, id);
+  return { draft, live, version, state, trashedAt, schedule };
 }
 
 export async function loadRevision(db: AdminDatabase, itemId: string, revisionId: string) {
@@ -120,6 +138,8 @@ export async function callForItem<T>(
       });
     case 'CV424':
       throw new RouteError(400, { error: 'Move the item to the trash before deleting it.', code: 'invalid' });
+    case 'CV425':
+      throw new RouteError(409, { error: 'This item is scheduled. Cancel that before changing it.', code: 'scheduled' });
     case 'P0002':
       throw notFound();
     default:
@@ -127,21 +147,39 @@ export async function callForItem<T>(
   }
 }
 
-/** An update is shared in the public list of what is new. Other edits leave that list alone. */
-export async function publishItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number, isUpdate = false) {
+/** What the database needs to publish the latest text of an item. Fails when something is missing. */
+async function preparePublication(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number) {
   const { version, draft, live, isFromEarlierEditor } = await readItem(db, kind, id);
   const snapshot = draft ?? live;
   if (!snapshot) throw notFound();
   // An outdated writer gets the conflict, not a complaint about a text it has not seen.
   const fields = version === baseVersion ? toLiveFields(kind, id, snapshot) : {};
+  return {
+    p_base_version: baseVersion, p_snapshot: snapshot, p_document: snapshot.body,
+    p_fields: { ...fields, plain_text: paragraphs(snapshot.body) },
+    p_replaced: isFromEarlierEditor ? live : null,
+  };
+}
+
+/** An update is shared in the public list of what is new. Other edits leave that list alone. */
+export async function publishItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number, isUpdate = false) {
   return callForItem<{ version: number; liveAt: string; slug: string; redirectedFrom: string | null }>(
-    db, kind, id, isUpdate ? 'publish_content_update' : 'publish_content',
-    {
-      p_base_version: baseVersion, p_snapshot: snapshot, p_document: snapshot.body,
-      p_fields: { ...fields, plain_text: paragraphs(snapshot.body) },
-      p_replaced: isFromEarlierEditor ? live : null,
-    },
+    db, kind, id, isUpdate ? 'publish_content_update' : 'publish_content', await preparePublication(db, kind, id, baseVersion),
   );
+}
+
+/** Publishes later. The database does it, within a minute of the time. */
+export async function scheduleItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number, publishAt: unknown, isUpdate = false) {
+  const time = typeof publishAt === 'string' ? Date.parse(publishAt) : NaN;
+  if (Number.isNaN(time) || time <= Date.now()) throw new InputError('Choose a time in the future.', 'publishAt');
+  await callForItem(db, kind, id, 'schedule_content', {
+    ...await preparePublication(db, kind, id, baseVersion), p_publish_at: new Date(time).toISOString(), p_is_update: isUpdate,
+  });
+  return (await loadItem(db, kind, id)).schedule;
+}
+
+export async function cancelSchedule(db: AdminDatabase, id: string) {
+  result(await db.from('content_schedule').delete().eq('item_id', id));
 }
 
 export function refreshPublicPages(kind: ContentKind) {
@@ -153,6 +191,7 @@ type ListedItem = {
   id: string; kind: ContentKind; state: ContentState; title: string; slug: string;
   threadId?: string | null; projectId?: string | null;
   liveAt: string | null; editedAt: string; trashedAt: string | null;
+  schedule: ReturnType<typeof presentSchedule>;
 };
 type ListFilter = { kind: string | null; state: string | null; query: string };
 
@@ -170,7 +209,7 @@ async function listKind(db: AdminDatabase, kind: ContentKind) {
   const parent = PARENTS[kind];
   const live = db.from(TABLES[kind]).select<string, LiveRow>(['id,title,slug,status,updated_at', parent?.column].filter(Boolean).join());
   const [items, rows] = await Promise.all([
-    db.from('content_items').select('id,published_at,trashed_at,updated_at,draft->title,draft->slug,draft->fields,has_draft:draft->body->type')
+    db.from('content_items').select('id,published_at,trashed_at,updated_at,draft->title,draft->slug,draft->fields,has_draft:draft->body->type,content_schedule(publish_at,is_update,failure)')
       .eq('kind', kind).then(result),
     (kind === 'project' ? live.eq('destination', 'projects') : live).then(result),
   ]);
@@ -190,6 +229,7 @@ async function listKind(db: AdminDatabase, kind: ContentKind) {
       liveAt: row?.status === 'published' ? item?.published_at ?? row.updated_at : null,
       editedAt: [item?.updated_at, row?.updated_at].filter(Boolean).sort().at(-1) as string,
       trashedAt: item?.trashed_at ?? null,
+      schedule: presentSchedule(item?.content_schedule as unknown as Schedule | null),
     };
   });
 }

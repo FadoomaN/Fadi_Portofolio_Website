@@ -7,7 +7,7 @@ export type AdminDatabase = Admin['supabase'];
 type Failure = {
   error: string;
   field?: string;
-  code?: 'conflict' | 'in_history' | 'in_use' | 'invalid' | 'not_found' | 'session';
+  code?: 'conflict' | 'in_history' | 'in_use' | 'invalid' | 'not_found' | 'scheduled' | 'session';
   current?: unknown;
 };
 type Context<Params> = {
@@ -42,7 +42,8 @@ export function adminRoute<Params = Record<string, never>>(handle: (context: Con
       const auth = await authorizeAdmin();
       if ('error' in auth) return json({ error: auth.error, code: 'session' }, auth.status);
       const context = { request, db: auth.supabase, userId: auth.user.id, params: await params, readBody: () => readBody(request) };
-      return json(await handle(context));
+      const answer = await handle(context);
+      return answer instanceof Response ? answer : json(answer);
     } catch (reason) {
       if (reason instanceof RouteError) return json(reason.failure, reason.status);
       if (reason instanceof InputError) return json({ error: reason.message, field: reason.field, code: 'invalid' }, 400);
