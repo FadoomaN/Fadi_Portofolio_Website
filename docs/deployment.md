@@ -23,34 +23,53 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 
 ## Release
 
+Each release is built in its own folder next to the running one. The live site keeps running until the switch in step 6, and the previous folder stays ready for rollback.
+
+The database commands run on any computer with this repository, Docker, and `npm ci` done. Link it once with `npx supabase link --project-ref <ref>`. **Keep `--remote` on every command.** Without it, this version of the Supabase CLI works on a local test database instead of production.
+
 1. **Check.** The commit is on `develop` and its checks passed. Merge `develop` into `master`.
-2. **Back up the database.** From a computer linked to the project with `supabase link`:
+2. **Back up the database.**
 
    ```sh
-   supabase db dump --linked -f backup-schema.sql
-   supabase db dump --linked --data-only --use-copy -f backup-data.sql
+   npx supabase db dump --remote -f ../backup-schema.sql
+   npx supabase db dump --remote --data-only --use-copy -f ../backup-data.sql
    ```
 
-   Keep both files outside the repository. They contain private messages. Uploaded media is not included.
-3. **Note the running version** on the server with `git rev-parse HEAD`, for rollback.
-4. **Build on the server** (assumed: a Git checkout of this repository, Node 22.13 or newer):
+   The data file includes private messages and the sign-in accounts with their password hashes and authenticator secrets, so store it encrypted and never in the repository. The schema file covers `public` only. Uploaded media files are in neither.
+3. **Note how the site runs now** (assumed: PM2). `pm2 list`, then `pm2 describe <name>`. Write down the folder (`exec cwd`), script, arguments and port.
+4. **Build in a new folder** on the server (assumed: the running folder is a Git checkout, with Node 22.13 or newer). From the running folder:
 
    ```sh
-   git fetch origin && git checkout master && git pull --ff-only
+   git fetch origin
+   release=../site-$(git rev-parse --short origin/master)
+   git worktree add --detach "$release" origin/master
+   cp -p .env.local "$release/"   # assumed: values are in .env.local
+   cd "$release"
    npm ci
    npm run build
    ```
 
-   Stop here if the build fails.
+   If anything fails here, stop. The live site has not changed. Each folder needs about 1 GB.
 5. **Apply migrations.** Read the list first; it must match the table below.
 
    ```sh
-   supabase db push --dry-run
-   supabase db push
+   npx supabase db push --remote --dry-run
+   npx supabase db push --remote
    ```
-6. **Restart** straight after the migrations (assumed: PM2): `pm2 list`, then `pm2 restart <name>`. Run a single process, because each one keeps its own page cache.
+6. **Switch** straight after the migrations. A plain `pm2 restart` keeps using the old folder, so start the process again from the new one, with the script, arguments and port from step 3:
+
+   ```sh
+   pm2 delete <name>
+   pm2 start npm --name <name> --cwd "$PWD" -- run start -- -p <port>   # assumed: started through npm
+   pm2 save
+   ```
+
+   Run a single process, because each one keeps its own page cache. The site is down for the few seconds between the two commands.
 7. **Verify.** Open the public pages, sign in to the admin panel, save a project without changing it, open the contact page, and check `pm2 logs <name>` for errors.
-8. **Record.** Run `scripts/db/schema-fingerprint.sql` in the Supabase SQL editor and update `supabase/production-schema.json`.
+8. **Move the keep-alive job** to the new folder by running the cron command in [supabase-keepalive.md](supabase-keepalive.md#cron) there.
+9. **Record.** Run `scripts/db/schema-fingerprint.sql` in the Supabase SQL editor and update `supabase/production-schema.json`.
+
+Keep the previous folder until the next release. Remove older ones with `git worktree remove <folder>`, but never the original checkout, which holds the Git data.
 
 ## Pending migrations
 
@@ -67,8 +86,8 @@ The new application version needs all of them.
 
 ## Rollback
 
-**Application:** check out the version noted in step 3, run `npm ci` and `npm run build`, and restart.
+**Application:** repeat step 6 from the previous folder, with the values noted in step 3. Nothing needs to be rebuilt. Then move the keep-alive job back.
 
 **Database:** leave the migrations in place. They only add to what the previous version uses, apart from the contact links noted above. The two save functions can be removed once the previous version runs again, but keeping them is harmless. If a migration itself fails, it is not applied; fix it in the repository instead of editing the database by hand.
 
-**Data:** restore from the backup only when content was lost, and restore single rows rather than the whole file.
+**Data:** restore from the backup only when content was lost, and restore single rows rather than the whole file. The data file also holds old sessions and sign-in data.
