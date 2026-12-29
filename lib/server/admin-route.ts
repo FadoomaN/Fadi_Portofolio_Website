@@ -7,7 +7,7 @@ export type AdminDatabase = Admin['supabase'];
 type Failure = {
   error: string;
   field?: string;
-  code?: 'conflict' | 'invalid' | 'not_found' | 'session';
+  code?: 'conflict' | 'in_history' | 'in_use' | 'invalid' | 'not_found' | 'session';
   current?: unknown;
 };
 type Context<Params> = {

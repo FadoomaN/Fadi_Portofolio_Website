@@ -41,6 +41,12 @@ All writes go through the functions in `20261229150000_content_items.sql` and `2
 
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
 
+## Media library
+
+`media_assets` has one row per file in the `media` bucket. Content names an image by its address, so nothing breaks for an image without a row, such as one on another site. `media_usage()` searches whole rows of every table that can name a file and says whether it is live, in a draft or only in the history. A file that is live or in a draft cannot be deleted through `app/api/admin/media/[id]`.
+
+`lib/server/image-file.ts` checks an upload by its content, removes hidden photo details such as the location, and reduces images above 3,840 pixels.
+
 ## Repair of December 2026
 
 The migrations could not build a database from empty: `experiences` was created by a file outside the migrations folder, and one migration expected a row that only existed in production. Three files were corrected so that they describe what production already has. Their version numbers are unchanged, so production's migration history still matches and nothing needs to be re-run there:
