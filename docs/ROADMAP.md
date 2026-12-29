@@ -8,11 +8,11 @@ The owner deploys once, when the whole project is finished, reviewed and tested.
 
 Editors keep unsaved text, a save succeeds or fails as a whole, and every pull request is checked automatically.
 
-## 2. Foundation: nearly done
+## 2. Foundation: built
 
-Done: Next.js, separate public and admin hosts, migrations that build the database from empty, security headers, and a deployment guide.
+Done: Next.js, separate public and admin hosts, migrations that build the database from empty, security headers, sign-in and password recovery, and a deployment guide.
 
-Open: sign-in and password recovery.
+Open: a full test on a separate environment before the owner deploys.
 
 *Done when* sign-in, authenticator and recovery work with a test account on a separate environment.
 
