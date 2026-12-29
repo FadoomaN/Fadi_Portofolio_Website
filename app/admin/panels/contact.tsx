@@ -64,7 +64,7 @@ function ContactEditor({ contact }: { contact: PublicContactRecord | null }) {
   const save = (event: FormEvent) => {
     event.preventDefault();
     void action.run(async () => {
-      await adminRequest('/api/admin/content', 'Your changes were not saved.', { body: { kind: 'contact', ...form } });
+      await adminRequest('/api/admin/contact-details', 'Your changes were not saved.', { method: 'PUT', body: form });
       setSaved(form);
       router.refresh();
       return 'Contact details saved.';

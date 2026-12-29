@@ -36,7 +36,6 @@ Protect existing content, data, access controls, and the work of all collaborati
 - `npm run lint`
 - `npm run format`, which lays out the code (CI runs `format:check`)
 - `npm test`
-- `npm run check`
 - `npm run test:db` when migrations or database behavior change
 - `npm run test:e2e` when routes or user workflows change
 - `npm run build`

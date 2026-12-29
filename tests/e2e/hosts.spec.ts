@@ -68,7 +68,7 @@ test('X-Forwarded-Host is ignored', async () => {
   expect((await throughNginx('/profile', { host: PUBLIC, headers: forged })).status).toBe(404);
   const write = await throughNginx('/api/admin/profile', {
     host: PUBLIC,
-    method: 'POST',
+    method: 'PUT',
     headers: { Origin: 'https://other.test', 'X-Forwarded-Host': 'other.test' },
   });
   expect(write.status).toBe(403);

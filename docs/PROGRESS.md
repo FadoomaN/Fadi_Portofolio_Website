@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Public forms and shared readers, one purpose per file | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
+| Public forms and shared readers divided by purpose, earlier admin routes removed | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
