@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { sameOrigin } from '@/lib/admin-auth';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 type ExperienceInput = {
@@ -58,6 +59,10 @@ async function getAuthorizedAdmin() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!sameOrigin(request)) {
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  }
+
   const authorization = await getAuthorizedAdmin();
   if ('error' in authorization) {
     return NextResponse.json({ error: authorization.error }, { status: authorization.status });
@@ -137,6 +142,10 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!sameOrigin(request)) {
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  }
+
   const authorization = await getAuthorizedAdmin();
   if ('error' in authorization) {
     return NextResponse.json({ error: authorization.error }, { status: authorization.status });
