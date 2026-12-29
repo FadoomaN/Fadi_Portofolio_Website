@@ -19,13 +19,14 @@ test('About keeps text typed mid-sentence and a code block, in the editor and in
   await page.goto('/about');
   const editor = page.locator('.about-settings-field .tiptap');
   await editor.click();
-  await page.keyboard.press('Home');
-  for (let step = 0; step < 5; step += 1) await page.keyboard.press('ArrowRight');
+  // The editor learns about a moved cursor from an event that follows the key press, so press at the
+  // speed of a held key. Faster presses overtake that event and the cursor falls back.
+  const move = async (key: string) => { await page.keyboard.press(key); await page.waitForTimeout(30); };
+  await move('Home');
+  for (let step = 0; step < 5; step += 1) await move('ArrowRight');
   await page.keyboard.type(', brave new', { delay: 20 });
   await expect(editor).toHaveText('Hello, brave new world');
-  await page.keyboard.press('End');
-  // The editor learns about a moved cursor from an event that follows the key press.
-  await page.waitForTimeout(100);
+  await move('End');
   await page.keyboard.press('Enter');
   await page.keyboard.type('``` ');
   await page.keyboard.type('int main() {}');
