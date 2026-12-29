@@ -3,8 +3,11 @@ import { requestHostname } from '@/lib/hosts';
 import { sameOrigin } from "@/lib/admin-auth";
 import { CommentCheckError,looksLikeSpam,verifyHuman } from "@/lib/comment-moderation";
 import { readJsonObject } from "@/lib/http";
+import { withinLimit } from "@/lib/server/request-limit";
 import { createServiceSupabaseClient } from "@/lib/supabase/service";
 
+// Several visitors can share one address, so this allows more than one browser may send.
+const ADDRESS_LIMIT={action:"contact",limit:10,seconds:60*60};
 const COOKIE="portfolio-contact-visitor";
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,6 +32,7 @@ export async function POST(request:NextRequest){
     return response;
   };
   try{
+    if(!await withinLimit(request,ADDRESS_LIMIT))return json({error:"Too many messages. Please try again later."},429);
     await verifyHuman(body.turnstileToken,requestHostname(request),"contact");
     const db=createServiceSupabaseClient();
     const {error:limitError}=await db.rpc("reserve_contact_submission",{p_visitor:visitor});

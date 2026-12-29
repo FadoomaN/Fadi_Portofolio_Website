@@ -2,6 +2,8 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const database = vi.hoisted(() => ({ rpc: vi.fn(), insert: vi.fn() }));
+const withinLimit = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/server/request-limit', () => ({ withinLimit }));
 vi.mock('@/lib/supabase/service', () => ({
   createServiceSupabaseClient: () => ({
     rpc: database.rpc,
@@ -26,6 +28,7 @@ beforeEach(() => {
   }
   vi.stubEnv('CONTACT_RECIPIENT_EMAIL', 'owner@example.test');
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })));
+  withinLimit.mockResolvedValue(true);
   database.rpc.mockResolvedValue({ error: null });
   database.insert.mockResolvedValue({ data: { id: 'message' }, error: null });
 });
@@ -47,4 +50,13 @@ test('an attempt that was not counted sets no cookie', async () => {
   database.rpc.mockResolvedValue({ error: { code: 'P0001' } });
   const response = await send();
   expect([response.status, response.cookies.get(COOKIE)]).toEqual([429, undefined]);
+});
+
+test('an address over its limit is refused before anything is stored', async () => {
+  withinLimit.mockResolvedValue(false);
+  expect((await send()).status).toBe(429);
+  withinLimit.mockRejectedValue(new Error('down'));
+  expect((await send()).status).toBe(503);
+  expect(database.rpc).not.toHaveBeenCalled();
+  expect(database.insert).not.toHaveBeenCalled();
 });
