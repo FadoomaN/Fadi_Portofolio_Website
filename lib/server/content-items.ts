@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import type { ProjectBlock } from '@/lib/projects';
+import { paragraphs } from '@/lib/content-document';
 import { RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, fromLiveRow, toLiveFields, type ContentKind, type Snapshot } from './content-snapshot';
 import { isUuid } from './project-input';
@@ -11,12 +12,20 @@ type ContentItem = {
 type LiveStatus = 'draft' | 'published' | 'archived';
 export type ContentState = 'draft' | 'live' | 'changed' | 'archived' | 'trashed';
 
-const TABLES = { project: 'threads', devlog: 'project_dev_logs', news: 'manual_news' } as const;
+const TABLES = { journey: 'thread_subthreads', project: 'threads', devlog: 'project_dev_logs', news: 'manual_news' } as const;
 const BLOCKS = {
+  journey: null,
   project: { table: 'project_blocks', key: 'project_id' },
   devlog: { table: 'project_devlog_blocks', key: 'devlog_id' },
   news: null,
 } as const;
+
+/** Stories and dev logs belong to a thread or project. The list names it like the snapshot does. */
+const PARENTS: Partial<Record<ContentKind, { column: string; field: string }>> = {
+  journey: { column: 'thread_id', field: 'threadId' },
+  devlog: { column: 'project_id', field: 'projectId' },
+};
+type LiveRow = { id: string; title: string; slug: string; status: LiveStatus; updated_at: string; [column: string]: unknown };
 
 const notFound = () => new RouteError(404, { error: 'This item no longer exists. Refresh the list.', code: 'not_found' });
 
@@ -51,9 +60,10 @@ function result<T>({ data, error }: { data: T; error: { message: string } | null
   return data;
 }
 
-export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string) {
+async function readItem(db: AdminDatabase, kind: ContentKind, id: string) {
   const blocks = BLOCKS[kind];
-  const live = db.from(TABLES[kind]).select('*').eq('id', id);
+  const table = db.from(TABLES[kind]);
+  const live = (kind === 'journey' ? table.select('*,thread_entries(*,thread_media(*))') : table.select('*')).eq('id', id);
   const [item, row, blockRows] = await Promise.all([
     db.from('content_items').select('*').eq('id', id).eq('kind', kind).maybeSingle().then(result),
     (kind === 'project' ? live.eq('destination', 'projects') : live).maybeSingle().then(result),
@@ -66,7 +76,22 @@ export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string)
     live: row ? fromLiveRow(kind, row, (blockRows ?? []) as ProjectBlock[]) : null,
     state: stateOf(item, row?.status),
     trashedAt: (item as ContentItem | null)?.trashed_at ?? null,
+    isFromEarlierEditor: Boolean(row) && !(kind === 'journey' ? row.thread_entries?.[0] : row)?.document,
   };
+}
+
+export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string) {
+  const { draft, live, version, state, trashedAt } = await readItem(db, kind, id);
+  return { draft, live, version, state, trashedAt };
+}
+
+export async function loadRevision(db: AdminDatabase, itemId: string, revisionId: string) {
+  const missing = new RouteError(404, { error: 'This version is no longer kept.', code: 'not_found' });
+  if (!isUuid(revisionId)) throw missing;
+  const revision = await db.from('content_revisions')
+    .select('id,state,snapshot,createdAt:created_at').eq('item_id', itemId).eq('id', revisionId).maybeSingle().then(result);
+  if (!revision) throw missing;
+  return revision as { id: string; state: string; snapshot: Snapshot; createdAt: string };
 }
 
 /** Calls a database function and turns its errors into answers the editor understands. */
@@ -86,6 +111,10 @@ export async function callForItem<T>(
     }
     case '23505':
       throw new RouteError(400, { error: 'That address is already in use.', field: 'slug', code: 'invalid' });
+    case '23503':
+      throw new RouteError(400, {
+        error: 'Choose a thread or project that still exists. A published item cannot move to another one.', code: 'invalid',
+      });
     case '22023':
       throw new RouteError(400, { error: 'This item is in the trash or not ready to publish.', code: 'invalid' });
     case 'P0002':
@@ -95,21 +124,26 @@ export async function callForItem<T>(
   }
 }
 
-export async function publishItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number) {
-  const { version, draft, live } = await loadItem(db, kind, id);
+/** An update is shared in the public list of what is new. Other edits leave that list alone. */
+export async function publishItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number, isUpdate = false) {
+  const { version, draft, live, isFromEarlierEditor } = await readItem(db, kind, id);
   const snapshot = draft ?? live;
   if (!snapshot) throw notFound();
   // An outdated writer gets the conflict, not a complaint about a text it has not seen.
   const fields = version === baseVersion ? toLiveFields(kind, id, snapshot) : {};
   return callForItem<{ version: number; liveAt: string; slug: string; redirectedFrom: string | null }>(
-    db, kind, id, 'publish_content',
-    { p_base_version: baseVersion, p_snapshot: snapshot, p_fields: fields, p_document: snapshot.body },
+    db, kind, id, isUpdate ? 'publish_content_update' : 'publish_content',
+    {
+      p_base_version: baseVersion, p_snapshot: snapshot, p_document: snapshot.body,
+      p_fields: { ...fields, plain_text: paragraphs(snapshot.body) },
+      p_replaced: isFromEarlierEditor ? live : null,
+    },
   );
 }
 
 export function refreshPublicPages(kind: ContentKind) {
   revalidatePath('/');
-  revalidatePath(kind === 'news' ? '/news' : '/projects', 'layout');
+  revalidatePath({ journey: '/journey', project: '/projects', devlog: '/projects', news: '/news' }[kind], 'layout');
 }
 
 type ListFilter = { kind: string | null; state: string | null; query: string };
@@ -125,9 +159,10 @@ export async function listItems(db: AdminDatabase, filter: ListFilter) {
 }
 
 async function listKind(db: AdminDatabase, kind: ContentKind) {
-  const live = db.from(TABLES[kind]).select('id,title,slug,status,updated_at');
+  const parent = PARENTS[kind];
+  const live = db.from(TABLES[kind]).select<string, LiveRow>(['id,title,slug,status,updated_at', parent?.column].filter(Boolean).join());
   const [items, rows] = await Promise.all([
-    db.from('content_items').select('id,published_at,trashed_at,updated_at,draft->title,draft->slug,has_draft:draft->body->type')
+    db.from('content_items').select('id,published_at,trashed_at,updated_at,draft->title,draft->slug,draft->fields,has_draft:draft->body->type')
       .eq('kind', kind).then(result),
     (kind === 'project' ? live.eq('destination', 'projects') : live).then(result),
   ]);
@@ -141,6 +176,7 @@ async function listKind(db: AdminDatabase, kind: ContentKind) {
     const state = stateOf(item ? { trashed_at: item.trashed_at, draft: item.has_draft } : null, row?.status);
     return {
       id, kind, state,
+      ...(parent && { [parent.field]: (item?.has_draft ? (item.fields as Snapshot['fields'] | null)?.[parent.field] : row?.[parent.column]) ?? null }),
       title: String((item?.has_draft ? item.title : row?.title) ?? ''),
       slug: String((item?.has_draft ? item.slug : row?.slug) ?? ''),
       liveAt: row?.status === 'published' ? item?.published_at ?? row.updated_at : null,

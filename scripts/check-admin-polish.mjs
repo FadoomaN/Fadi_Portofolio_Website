@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks -- this is a Node test harness; useDb is not a React hook. */
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -21,14 +20,13 @@ const http = { readJsonObject: async request => request.json() };
 const server = { NextResponse: { json: (value, init) => Response.json(value, init) } };
 const content = load('lib/content.ts');
 const about = load('lib/about.ts', { './content': content });
-const projects = load('lib/projects.ts', { './content': content });
 const id = '11111111-1111-4111-8111-111111111111';
-const request = (body, method = 'POST', origin = 'http://localhost') => new Request('http://localhost/api/admin/projects', {
-  method, headers: { 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) }, body: JSON.stringify(body),
+const request = body => new Request('http://localhost/api/admin/content', {
+  method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' }, body: JSON.stringify(body),
 });
 const plain = value => JSON.parse(JSON.stringify(value));
 
-// A query recorder catches broad deletes and non-minimal keep-alive reads.
+// A query recorder catches non-minimal keep-alive reads.
 function database(responses) {
   const calls = [];
   return {
@@ -78,36 +76,10 @@ assert.equal(about.aboutIsDirty(state), false);
 state = about.aboutEditorReducer(state, { type: 'received', snapshot: { ...saved, intro: 'Fresh server content', updatedAt: '2026-03-01' } });
 assert.equal(state.current.intro, 'Fresh server content');
 
-let db = database([]);
-let authResult = { supabase: db, user: { id } };
-const invalidated = [];
+let authResult;
 const auth = { authorizeAdmin: async () => authResult, sameOrigin: r => r.headers.get('origin') === 'http://localhost' };
-const imports = { 'next/server': server, 'next/cache': { revalidatePath: (...args) => invalidated.push(args) },
-  '@/lib/admin-auth': auth, '@/lib/http': http, '@/lib/content': content, '@/lib/projects': projects, '@/lib/about': about };
-imports['@/lib/input-error'] = load('lib/input-error.ts');
-imports['@/lib/server/project-input'] = load('lib/server/project-input.ts', imports);
-const projectRoute = load('app/api/admin/projects/route.ts', imports);
-assert.equal((await projectRoute.DELETE(request({ id, confirmTitle: 'Project' }, 'DELETE', 'https://attacker.example'))).status, 403);
-for (const status of [401, 403]) {
-  authResult = { error: 'Authentication required', status };
-  assert.equal((await projectRoute.DELETE(request({ id, confirmTitle: 'Project' }, 'DELETE'))).status, status);
-}
-const useDb = responses => { db = database(responses); authResult = { supabase: db, user: { id } }; };
-useDb([]);
-assert.equal((await projectRoute.DELETE(request({ id: 'invalid', confirmTitle: 'Project' }, 'DELETE'))).status, 400);
-assert.equal(db.calls.length, 0);
-for (const [row, expected] of [[{ data: null, error: {} }, 503], [{ data: null, error: null }, 404], [{ data: { title: 'Changed', slug: 'project' }, error: null }, 409]]) {
-  useDb([row]);
-  assert.equal((await projectRoute.DELETE(request({ id, confirmTitle: 'Project' }, 'DELETE'))).status, expected);
-  assert.equal(db.calls.length, 1);
-}
-for (const [result, expected] of [[{ data: { id }, error: null }, 200], [{ data: null, error: null }, 409], [{ data: null, error: {} }, 503]]) {
-  useDb([{ data: { title: 'Project', slug: 'project' }, error: null }, result]);
-  assert.equal((await projectRoute.DELETE(request({ id, confirmTitle: 'Project' }, 'DELETE'))).status, expected);
-  assert.equal(db.calls.length, 2);
-  assert.deepEqual(plain(db.calls[1]), { table: 'threads', operations: [ ['delete'], ['eq', 'id', id], ['eq', 'destination', 'projects'], ['eq', 'title', 'Project'], ['select', 'id'], ['maybeSingle'] ] });
-}
-assert.ok(invalidated.some(args => args[0] === '/projects/project' && args[1] === 'layout'));
+const imports = { 'next/server': server, 'next/cache': { revalidatePath: () => {} },
+  '@/lib/admin-auth': auth, '@/lib/http': http, '@/lib/content': content, '@/lib/about': about };
 const contentRoute = load('app/api/admin/content/route.ts', imports);
 let rpcCalls = [];
 authResult = { user: { id }, supabase: { rpc: async (...args) => {
@@ -123,6 +95,7 @@ assert.deepEqual(plain(rpcCalls), [['save_about', { p_intro: 'Saved intro', p_se
 authResult.supabase.rpc = async () => ({ error: { message: 'internal SQL details' } });
 assert.equal((await contentRoute.POST(request({ kind: 'about', intro: 'Saved intro', sections: [] }))).status, 503);
 
+let db;
 const env = {};
 const keepalive = load('app/api/internal/supabase-keepalive/route.ts', {
   'next/server': server, '@/lib/supabase/server': { createServerSupabaseClient: async () => db },
@@ -144,4 +117,4 @@ const failedHealth = await keepalive.GET(healthRequest('Bearer test-only-secret'
 assert.equal(failedHealth.status, 503);
 assert.deepEqual(await failedHealth.json(), { ok: false });
 
-console.log('PASS: About canonical state/IDs/media/reset/refresh; validation before writes; title-confirmed, scoped deletion/error races; keep-alive auth/minimal query/no leaked content. Supabase mocked; no production mutations.');
+console.log('PASS: About canonical state/IDs/media/reset/refresh; validation before writes; keep-alive auth/minimal query/no leaked content. Supabase mocked; no production mutations.');

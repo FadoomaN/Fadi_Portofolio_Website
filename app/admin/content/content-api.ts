@@ -1,0 +1,50 @@
+import type { ContentState } from '@/lib/server/content-items';
+import type { ContentKind, Snapshot } from '@/lib/server/content-snapshot';
+import { adminRequest } from '../admin-request';
+
+export type { ContentKind, ContentState, Snapshot };
+
+export type ListedItem = {
+  id: string; kind: ContentKind; title: string; slug: string; state: ContentState;
+  liveAt: string | null; editedAt: string; trashedAt: string | null;
+  threadId?: string | null;
+};
+export type LoadedItem = {
+  version: number; draft: Snapshot | null; live: Snapshot | null; state: ContentState; trashedAt: string | null;
+};
+export type Revision = { id: string; state: 'published' | 'set_aside'; title: string | null; createdAt: string };
+
+const ITEMS = '/api/admin/items';
+
+export const listItems = (query = '', signal?: AbortSignal) =>
+  adminRequest<{ items: ListedItem[] }>(`${ITEMS}?${query}`, 'The content could not be loaded.', { method: 'GET', signal, expects: 'items' });
+
+// Browsers refuse a request that outlives the page when it is larger than 64 KB.
+const canOutlivePage = (snapshot: Snapshot) => new Blob([JSON.stringify(snapshot)]).size < 60_000;
+
+/** The calls for one item. Each write names the version it is based on. */
+export function itemApi(kind: ContentKind, id: string) {
+  const path = `${ITEMS}/${kind}/${id}`;
+  return {
+    load: (signal?: AbortSignal) => adminRequest<LoadedItem>(path, 'The item could not be loaded.', { method: 'GET', signal, expects: 'state' }),
+    saveDraft: (snapshot: Snapshot, baseVersion: number, keepalive = false) =>
+      adminRequest<{ version: number }>(`${path}/draft`, 'Your draft is not saved yet.', { method: 'PUT', body: { snapshot, baseVersion }, keepalive: keepalive && canOutlivePage(snapshot), expects: 'version' }),
+    discardDraft: (baseVersion: number) =>
+      adminRequest<{ version: number }>(`${path}/draft`, 'The draft was not discarded.', { method: 'DELETE', body: { baseVersion }, expects: 'version' }),
+    publish: (baseVersion: number) =>
+      adminRequest<{ version: number; slug: string }>(`${path}/publish`, 'Nothing was published.', { body: { baseVersion }, expects: 'version' }),
+    unpublish: (baseVersion: number) =>
+      adminRequest<{ version: number }>(`${path}/unpublish`, 'The page is still public.', { body: { baseVersion }, expects: 'version' }),
+    trash: (baseVersion: number) =>
+      adminRequest<{ version: number }>(`${path}/trash`, 'Nothing was moved to the trash.', { body: { baseVersion }, expects: 'version' }),
+    recover: (baseVersion: number) =>
+      adminRequest<{ version: number }>(`${path}/recover`, 'The item is still in the trash.', { body: { baseVersion }, expects: 'version' }),
+    setAside: (snapshot: Snapshot) =>
+      adminRequest<{ id: string }>(`${path}/set-aside`, 'The other version could not be kept.', { body: { snapshot }, expects: 'id' }),
+    revisions: () => adminRequest<{ revisions: Revision[] }>(`${path}/revisions`, 'The history could not be loaded.', { method: 'GET', expects: 'revisions' }),
+    revision: (revisionId: string) =>
+      adminRequest<{ snapshot: Snapshot }>(`${path}/revisions/${revisionId}`, 'This version could not be loaded.', { method: 'GET', expects: 'snapshot' }),
+  };
+}
+
+export type ItemApi = ReturnType<typeof itemApi>;

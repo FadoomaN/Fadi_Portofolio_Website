@@ -9,7 +9,7 @@ const change = ({ db, kind, id, body }: Call, name: string) =>
   callForItem<Item>(db, kind, id, name, { p_base_version: readBaseVersion(body) });
 
 const ACTIONS: Record<string, (call: Call) => Promise<unknown>> = {
-  publish: ({ db, kind, id, body }) => publishItem(db, kind, id, readBaseVersion(body)),
+  publish: ({ db, kind, id, body }) => publishItem(db, kind, id, readBaseVersion(body), body.announce === true),
   unpublish: async (call) => ({ version: (await change(call, 'unpublish_content')).version, state: 'archived' }),
   trash: async (call) => {
     const { version, trashed_at: trashedAt } = await change(call, 'trash_content');

@@ -21,6 +21,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   admin_users: 'ownerOnly',
   contact_messages: 'ownerOnly',
   contact_submission_limits: 'serverOnly',
+  content_events: { published: "item_id = '10000000-0000-4000-8000-0000000000a3'" },
   content_items: 'ownerOnly',
   content_redirects: { published: "slug = 'old-project'" },
   content_revisions: 'ownerOnly',
@@ -28,17 +29,19 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   entry_reactions: 'ownerOnly',
   experiences: { published: "status = 'published'" },
   feedback_rate_limits: 'serverOnly',
-  journey_activity: 'open',
+  journey_activity: { published: "subthread_id = '10000000-0000-4000-8000-0000000000b1'" },
   journey_categories: 'open',
   journey_threads: { published: "status = 'published'" },
   journey_updates: { published: "thread_id = '10000000-0000-4000-8000-0000000000e1'" },
   manual_news: { published: "status = 'published'" },
+  media_assets: 'ownerOnly',
   project_blocks: { published: "project_id = '10000000-0000-4000-8000-0000000000a3'" },
   project_dev_logs: { published: "id = '10000000-0000-4000-8000-0000000000d1'" },
   project_devlog_blocks: { published: "devlog_id = '10000000-0000-4000-8000-0000000000d1'" },
   project_updates: { published: "project_id = '10000000-0000-4000-8000-0000000000f1'" },
   projects: { published: "status = 'published'" },
   public_contact_settings: 'ownerOnly',
+  request_limits: 'serverOnly',
   site_footer_settings: 'open',
   site_profile: 'open',
   thread_entries: { published: "id = '10000000-0000-4000-8000-0000000000c1'" },
@@ -173,7 +176,8 @@ describe.each(outsiders)('$name', ({ caller }) => {
 
 describe('owner', () => {
   const editable = names.filter((name) =>
-    typeof tables[name] === 'object'
+    // Only a trigger writes the activity.
+    (typeof tables[name] === 'object' && name !== 'journey_activity')
     || ['about_content', 'about_sections', 'contact_messages', 'public_contact_settings', 'site_footer_settings', 'site_profile'].includes(name));
 
   it.each(names.filter((name) => tables[name] !== 'serverOnly'))('reads every row in %s', async (table) => {

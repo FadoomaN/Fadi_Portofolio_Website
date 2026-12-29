@@ -60,6 +60,23 @@ test('a published project opens in the editor as it was', () => {
   expect(readSnapshot('project', { ...rest, fields })).toEqual({ ...rest, fields });
 });
 
+test('a published story opens in the editor as it was', () => {
+  const story: Snapshot = {
+    ...project, fields: { threadId: id, publishedOn: '2026-03-01', commentsEnabled: false, sortOrder: 2 },
+  };
+  const { published_on, comments_enabled, ...row } = toLiveFields('journey', id, story);
+  expect(fromLiveRow('journey', { ...row, thread_entries: [{ published_on, comments_enabled, document: body }] }, [])).toEqual(story);
+  expect(fieldOf(() => toLiveFields('journey', id, { ...story, fields: { threadId: id } }))).toBe('publishedOn');
+  expect(fieldOf(() => toLiveFields('journey', id, { ...story, fields: {} }))).toBe('threadId');
+});
+
+test('a story from the earlier editor opens with its image before the text', () => {
+  const media = { media_type: 'image', media_reference: '/a.jpg', media_alt: 'A', caption: '', sort_order: 0 };
+  const opened = fromLiveRow('journey', { title: 'A', thread_id: id, sort_order: 0, thread_entries: [{ content: 'one', thread_media: [media] }] }, []);
+  expect(opened.body.content).toMatchObject([{ type: 'image', attrs: { src: '/a.jpg', alt: 'A' } }, { type: 'paragraph' }]);
+  expect(readSnapshot('journey', opened).body.content).toHaveLength(2);
+});
+
 test('News written in the earlier editor opens with its text', () => {
   const rich = JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Rich' }] }] });
   expect(fromLiveRow('news', { title: 'A', body: rich }, []).body.content).toHaveLength(1);

@@ -1,6 +1,42 @@
 import { describe, expect, test } from 'vitest';
-import { blocksToDocument, documentToBlocks, plainText, readDocument } from '@/lib/content-document';
-import { PROJECT_BLOCK_DEFAULTS, PROJECT_BLOCK_TYPES, type ProjectBlock } from '@/lib/projects';
+import { blocksToDocument, documentToBlocks, paragraphs, plainText, readDocument } from '@/lib/content-document';
+import { PROJECT_BLOCK_TYPES, type ProjectBlock, type ProjectBlockType } from '@/lib/projects';
+
+/** What the earlier project editor saved for a block that was added and not filled in. */
+const EMPTY_BLOCKS: Record<ProjectBlockType, Record<string, unknown>> = {
+  title: { title: 'Section title', subtitle: '', size: 'large' },
+  text: {
+    text: '',
+    richText: { type: 'doc', content: [{ type: 'paragraph' }] },
+  },
+  code: {
+    language: 'cpp',
+    filename: '',
+    code: '',
+    caption: '',
+    lineNumbers: false,
+  },
+  image: {
+    mediaReference: '',
+    alt: '',
+    caption: '',
+    positionX: 50,
+    positionY: 50,
+    fit: 'contain',
+  },
+  milestone: { title: '', description: '', status: 'PLANNED', targetDate: '' },
+  divider: { label: '' },
+  github_code: {
+    repo: '',
+    path: '',
+    ref: 'main',
+    startLine: 1,
+    endLine: 100,
+    language: 'cpp',
+    lineNumbers: false,
+  },
+  github_activity: { repo: '' },
+};
 
 type Block = Pick<ProjectBlock, 'type' | 'data'>;
 const paragraph = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
@@ -35,8 +71,12 @@ describe('existing blocks', () => {
   });
 
   test.each(PROJECT_BLOCK_TYPES.filter((type) => type !== 'image'))('a new, empty %s block can be opened', (type) => {
-    expect(() => readDocument(blocksToDocument([{ type, data: PROJECT_BLOCK_DEFAULTS[type] }]))).not.toThrow();
+    expect(() => readDocument(blocksToDocument([{ type, data: EMPTY_BLOCKS[type] }]))).not.toThrow();
   });
+});
+
+test('an article without formatting keeps its paragraphs', () => {
+  expect(paragraphs(doc(paragraph('one'), { type: 'horizontalRule' }, paragraph('two')))).toBe('one\n\ntwo');
 });
 
 test('News keeps headings and rules inside the text', () => {
@@ -72,6 +112,7 @@ describe('checking a document', () => {
     ['unknown formatting', doc({ type: 'paragraph', content: [{ type: 'text', text: 'a', marks: [{ type: 'glow' }] }] }), 'unsupported formatting: glow'],
     ['a script address', doc({ type: 'image', attrs: { src: 'javascript:alert(1)' } }), 'https:// address'],
     ['an image without an address', doc({ type: 'image' }), 'https:// address'],
+    ['an image description that is too long', doc({ type: 'image', attrs: { src: '/a.png', alt: 'a'.repeat(301) } }), '300 characters'],
     ['a position outside the image', doc({ type: 'image', attrs: { src: '/a.png', focalX: 101 } }), 'between 0 and 100'],
     ['a bad repository', doc({ type: 'githubCode', attrs: { repo: '../secret' } }), 'owner/repository'],
     ['a link without a full address', marked({ type: 'link', attrs: { href: '/about' } }), 'must start with https://'],

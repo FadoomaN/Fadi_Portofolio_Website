@@ -29,15 +29,27 @@ New tables and functions are closed to browsers. A migration that adds one must 
 
 ## Drafts and publishing
 
-Projects, dev logs and news have three layers:
+Journey stories, projects, dev logs and news have three layers:
 
 - `content_items` has one row per item, under the same ID as its live row. It holds the draft, the version and the trash date. An item from before this model has no row until its first draft.
 - `content_revisions` keeps the newest 30 published versions, and 10 that were set aside in a conflict.
 - The live tables hold only what was published. Their `document` column is the article text. When it is empty, the page shows the older blocks or body text, which are converted when the owner opens the item.
 
-All writes go through the functions in `20261229150000_content_items.sql`. Each takes the version the writer started from and fails with `CV409` when somebody saved in between. `publish_content` updates the live row, the history and the redirect in one transaction. A draft is never written to a table that visitors can read.
+A journey story is a row in `thread_subthreads`. Its text, date and comment setting are in the one `thread_entries` row that belongs to it, because comments and reactions point there. An image at the start of the text is the story's lead image.
+
+All writes go through the functions in `20261229150000_content_items.sql` and `20261229160000_journey_content_items.sql`. Each takes the version the writer started from and fails with `CV409` when somebody saved in between. `publish_content` updates the live row, the history and the redirect in one transaction. A draft is never written to a table that visitors can read. The columns of the earlier editors get the plain text of what is published, and what they held before goes into the history first.
 
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
+
+## What is new
+
+`content_events` has one `published` event per item, with the date it first went public. Publishing again never moves it. An edit gets an `updated` event only when the owner shares it, which the publish route accepts as `announce: true`. Order a list of news by `happened_at`, not by `updated_at`, and read titles and addresses from the item. The home page still uses `journey_activity` and `manual_news`.
+
+## Media library
+
+`media_assets` has one row per file in the `media` bucket. Content names an image by its address, so nothing breaks for an image without a row, such as one on another site. `media_usage()` searches whole rows of every table that can name a file and says whether it is live, in a draft or only in the history. A file that is live or in a draft cannot be deleted through `app/api/admin/media/[id]`.
+
+`lib/server/image-file.ts` checks an upload by its content, removes hidden photo details such as the location, and reduces images above 3,840 pixels.
 
 ## Repair of December 2026
 

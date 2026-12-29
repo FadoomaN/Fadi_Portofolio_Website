@@ -3,6 +3,7 @@
 import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminRequest, uploadMedia } from '../admin-request';
+import LibraryButton from '../media/library-button';
 import SaveBar from '../components/save-bar';
 import { useUnsavedChanges } from '../unsaved-changes';
 import { useAction } from '../use-action';
@@ -118,13 +119,16 @@ export default function ProfileEditor({ profile }: { profile: ProfileRecord | nu
                   <img src={form.portraitMediaReference} alt={form.portraitAlt} style={{ objectPosition: form.portraitObjectPosition }} />
                 ) : <span>No portrait selected.</span>}
               </div>
-              <label className="admin-upload-button">
-                {action.busy ? 'Working…' : 'Choose image'}
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handlePortraitUpload} />
-              </label>
-              <button type="button" className="admin-profile-reset" onClick={() => { setForm((current) => ({ ...current, portraitMediaReference: '' })); action.clear(); }}>
-                Remove image
-              </button>
+              <div className="media-actions">
+                <label className="admin-upload-button">
+                  {action.busy ? 'Working…' : 'Choose image'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handlePortraitUpload} />
+                </label>
+                <LibraryButton onChoose={({ src }) => { setForm((current) => ({ ...current, portraitMediaReference: src })); action.clear(); }} />
+                <button type="button" className="admin-profile-reset" onClick={() => { setForm((current) => ({ ...current, portraitMediaReference: '' })); action.clear(); }}>
+                  Remove image
+                </button>
+              </div>
               <input name="portraitMediaReference" value={form.portraitMediaReference} onChange={handleChange} aria-label="Portrait media reference" />
             </div>
           </label>

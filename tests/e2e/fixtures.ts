@@ -16,4 +16,4 @@ export const test = base.extend<{ policyWatch: void }>({
   }, { auto: true }],
 });
 
-export { expect, type Page } from '@playwright/test';
+export { expect, type Page, type Request } from '@playwright/test';

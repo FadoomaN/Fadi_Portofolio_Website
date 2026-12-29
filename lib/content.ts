@@ -1,3 +1,5 @@
+import type { RichTextDocument } from './rich-text';
+
 export type ContentStatus = 'draft' | 'published' | 'archived';
 export type Thread = {
   id: string; title: string; slug: string; destination: 'journey' | 'projects';
@@ -18,15 +20,19 @@ export type EntryMedia = {
 export type Entry = {
   id: string; thread_id: string; subthread_id: string | null; title: string; published_on: string;
   content: string; status: ContentStatus; sort_order: number; comments_enabled: boolean;
-  updated_at: string; thread_media: EntryMedia[];
+  document: RichTextDocument | null; updated_at: string; thread_media: EntryMedia[];
   stats?: {likes:number;dislikes:number;comments:number;pending:number};
 };
 export type PublicComment = { id: string; author_name: string; body: string; created_at: string };
 export type Feedback = { likes: number; dislikes: number; vote: number; commentCount: number; commentsEnabled: boolean; comments: PublicComment[]; commentChecksReady: boolean; turnstileSiteKey?: string };
 
+// Uploaded files. The address only differs from other https:// addresses in local development, where it is http.
+const STORAGE = process.env.NEXT_PUBLIC_SUPABASE_URL && `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
+
 export function safeReference(value: string | null | undefined): string | undefined {
   if (!value || /[\u0000-\u0020\u007f\\]/.test(value)) return undefined;
   if (value.startsWith('/') && !value.startsWith('//')) return value;
+  if (STORAGE && value.startsWith(STORAGE)) return value;
   try { return new URL(value).protocol === 'https:' ? value : undefined; } catch { return undefined; }
 }
 export function threadPath(thread: Pick<Thread, 'destination' | 'slug'>, subthread?: Pick<Subthread, 'slug'>) {

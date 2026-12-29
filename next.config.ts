@@ -23,17 +23,21 @@ const nextConfig: NextConfig = {
 
   // `/admin` is where the pages live internally. Visitors use the admin host instead.
   redirects: async () => [
+    // Addresses of the earlier editors.
+    { source: '/news', has: onAdminHost, destination: '/content/news', permanent: false },
+    { source: '/threads/projects', has: onAdminHost, destination: '/content/project', permanent: false },
     { source: '/admin/:path*', has: onAdminHost, destination: '/', permanent: false },
     { source: '/admin/:path*', has: onPublicHost, destination: ADMIN_ORIGIN, permanent: false },
+    // Sessions belong to one host, so signing in on the public one would lead nowhere.
+    { source: '/:page(login|authenticator|reset-password)', has: onPublicHost, destination: `${ADMIN_ORIGIN}/:page`, permanent: false },
   ],
 
   // Before the public pages, which use some of the same paths. `/news/<slug>` stays a public article.
   rewrites: async () => ({
     beforeFiles: [
       { source: '/', has: onAdminHost, destination: '/admin' },
-      { source: '/news', has: onAdminHost, destination: '/admin/news' },
       {
-        source: '/:section(profile|about|threads|career|contact|security)/:rest*',
+        source: '/:section(content|media|preview|profile|about|threads|career|contact|security)/:rest*',
         has: onAdminHost,
         destination: '/admin/:section/:rest*',
       },

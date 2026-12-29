@@ -27,6 +27,9 @@ export function plainText(node: RichTextNode): string {
   return (node.content ?? []).map(plainText).join(separator);
 }
 
+/** The text of an article without formatting, one paragraph for each part. */
+export const paragraphs = (document: RichTextDocument) => document.content.map(plainText).filter(Boolean).join('\n\n');
+
 /** Converts the blocks of the earlier editors to one document. */
 export function blocksToDocument(blocks: Block[]): RichTextDocument {
   return { type: 'doc', content: blocks.flatMap(blockToNodes) };
@@ -167,9 +170,11 @@ const fit: Reader = (value) => {
   if (isSet(value) && value !== 'cover' && value !== 'contain') throw new InputError('An image must either fill its frame or fit inside it.');
   return value === 'cover' ? 'cover' : 'contain';
 };
+/** A path from the root of a repository. `.` and `..` would change the GitHub address. */
+export const isFilePath = (path: string) => !path.includes('\\') && !path.split('/').some((part) => part === '.' || part === '..');
 const filePath: Reader = (value, name) => {
   const path = optional(500)(value, name) as string;
-  if (path.includes('\\') || path.split('/').some((part) => part === '.' || part === '..')) {
+  if (!isFilePath(path)) {
     throw new InputError('A file path must lead from the root of the repository, without . or .. parts.');
   }
   return path;

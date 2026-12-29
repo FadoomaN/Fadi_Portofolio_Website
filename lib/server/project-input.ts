@@ -1,6 +1,6 @@
 import { safeReference } from '@/lib/content';
 import { InputError } from '@/lib/input-error';
-import { PROJECT_STATUSES, REPOSITORY, validProjectBlocks, type ProjectBlock } from '@/lib/projects';
+import { PROJECT_STATUSES, REPOSITORY } from '@/lib/projects';
 
 export { InputError };
 
@@ -8,7 +8,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 type Body = Record<string, unknown>;
-type SavedBlock = Pick<ProjectBlock, 'type' | 'data'>;
 
 export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID.test(value);
@@ -30,7 +29,7 @@ function readOptionalText(body: Body, key: string, label: string, max: number) {
   return text === undefined ? undefined : text || null;
 }
 
-function readDate(body: Body, key: string, label: string) {
+export function readDate(body: Body, key: string, label: string) {
   const text = readOptionalText(body, key, label, 10);
   if (!text) return text;
   const date = new Date(`${text}T00:00:00Z`);
@@ -40,7 +39,7 @@ function readDate(body: Body, key: string, label: string) {
   return text;
 }
 
-function readInteger(body: Body, key: string, label: string, min: number, max: number) {
+export function readInteger(body: Body, key: string, label: string, min: number, max: number) {
   const value = body[key];
   if (value === undefined) return undefined;
   const number = typeof value === 'string' && value.trim() ? Number(value) : value;
@@ -72,25 +71,6 @@ function readTags(body: Body) {
   const tags = body.tags.map((tag: string) => tag.trim()).filter(Boolean);
   if (tags.length > 24) throw new InputError('Use up to 24 technologies.', 'tags');
   return tags;
-}
-
-function readBlocks(body: Body): SavedBlock[] | null {
-  const { blocks } = body;
-  if (blocks === undefined) return null;
-  if (!Array.isArray(blocks)) throw new InputError('The content blocks are invalid.');
-  // Name the incomplete block, so that it can be found in a long project.
-  blocks.forEach((block, index) => {
-    const data = block?.data ?? {};
-    const isEmpty = (value: unknown) => typeof value !== 'string' || !value.trim();
-    if (block?.type === 'code' && (isEmpty(data.code) || isEmpty(data.language))) {
-      throw new InputError(`CODE block #${index + 1} is incomplete.`);
-    }
-    if (block?.type === 'image' && !safeReference(data.mediaReference)) {
-      throw new InputError(`IMAGE block #${index + 1} is incomplete.`);
-    }
-  });
-  if (!validProjectBlocks(blocks)) throw new InputError('One or more content blocks have invalid data.');
-  return blocks.map(({ type, data }) => ({ type, data }));
 }
 
 function readIdentity(body: Body, titleLength: number) {
@@ -142,7 +122,45 @@ export function readProjectInput(body: Body) {
     project_milestone: readOptionalText(body, 'milestone', 'Milestone', 180),
     project_team: readOptionalText(body, 'team', 'Team', 300),
   };
-  return { id, fields, blocks: readBlocks(body) };
+  return { id, fields };
+}
+
+/** Converts the form of a journey thread to columns of `threads`. */
+export function readThreadInput(body: Body) {
+  const { id, title, slug } = readIdentity(body, 160);
+  const cover = readOptionalText(body, 'cover', 'Cover image', 2000);
+  if (cover && !safeReference(cover)) throw new InputError('Upload the cover image again.', 'cover');
+  if (typeof body.featured !== 'boolean') throw new InputError('The featured setting is invalid.');
+  const fields = {
+    title,
+    slug,
+    status: readStatus(body, PROJECT_STATUSES),
+    description: readText(body, 'description', 'Description', 10_000),
+    category: readText(body, 'category', 'Category', 60),
+    cover_media_reference: cover,
+    cover_position_x: readInteger(body, 'focalX', 'Cover focal position', 0, 100),
+    cover_position_y: readInteger(body, 'focalY', 'Cover focal position', 0, 100),
+    featured: body.featured,
+    sort_order: readInteger(body, 'sortOrder', 'Display order', -100_000, 100_000),
+  };
+  return { id, fields };
+}
+
+/** Converts a journey story to columns of `thread_subthreads` and its `thread_entries` row. */
+export function readStoryInput(body: Body) {
+  const { title, slug } = readIdentity(body, 160);
+  if (!isUuid(body.threadId)) throw new InputError('Choose the thread this story belongs to.', 'threadId');
+  const publishedOn = readDate(body, 'publishedOn', 'Date');
+  if (!publishedOn) throw new InputError('Add a date before publishing.', 'publishedOn');
+  if (typeof body.commentsEnabled !== 'boolean') throw new InputError('The comment setting is invalid.', 'commentsEnabled');
+  return {
+    title,
+    slug,
+    thread_id: body.threadId,
+    published_on: publishedOn,
+    comments_enabled: body.commentsEnabled,
+    sort_order: readInteger(body, 'sortOrder', 'Display order', -100_000, 100_000),
+  };
 }
 
 /** Converts an editor request to columns of `project_dev_logs`. Fields that were not sent stay undefined. */
@@ -164,5 +182,5 @@ export function readDevLogInput(body: Body) {
     content: readText(body, 'content', 'Content', 30_000),
     github_url: readHttpsUrl(body, 'githubUrl', 'GitHub link'),
   };
-  return { id, projectId: body.projectId, fields, blocks: readBlocks(body) };
+  return { id, projectId: body.projectId, fields };
 }

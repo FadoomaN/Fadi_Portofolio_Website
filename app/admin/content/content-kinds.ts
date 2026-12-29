@@ -1,0 +1,53 @@
+import { slugify } from '@/lib/slug';
+import { randomUuid } from '@/lib/uuid';
+import type { ContentKind, ContentState, Snapshot } from './content-api';
+import { markAsNew } from './draft-backup';
+
+export const KINDS: Record<ContentKind, { name: string; plural: string }> = {
+  journey: { name: 'Story', plural: 'Stories' },
+  project: { name: 'Project', plural: 'Projects' },
+  devlog: { name: 'Dev log', plural: 'Dev logs' },
+  news: { name: 'News post', plural: 'News' },
+};
+export const KIND_NAMES = Object.keys(KINDS) as ContentKind[];
+export const isKind = (value: string | undefined): value is ContentKind => KIND_NAMES.some((kind) => kind === value);
+
+export const STATES: Record<ContentState, string> = {
+  draft: 'Draft',
+  live: 'Public',
+  changed: 'Public, with changes to publish',
+  archived: 'Archived',
+  trashed: 'In the trash',
+};
+
+export const itemPath = (kind: ContentKind, id: string) => `/content/${kind}/${id}`;
+
+/** Changes the address without asking the server for the whole workspace again. */
+export const openPath = (path: string) => window.history.pushState(null, '', path);
+
+export function openNew(kind: ContentKind, parentId = '') {
+  const id = randomUuid();
+  markAsNew(id, parentId);
+  openPath(itemPath(kind, id));
+}
+
+const today = () => new Date().toLocaleDateString('en-CA');
+
+export function blankSnapshot(kind: ContentKind, parentId = ''): Snapshot {
+  const fields: Record<ContentKind, Snapshot['fields']> = {
+    journey: { threadId: parentId, publishedOn: today(), commentsEnabled: true, sortOrder: 0 },
+    project: { startedOn: today() },
+    devlog: { projectId: parentId, entryDate: today() },
+    news: {},
+  };
+  return {
+    title: '', slug: '', summary: '', cover: null,
+    body: { type: 'doc', content: [{ type: 'paragraph' }] },
+    fields: fields[kind],
+  };
+}
+
+export const slugFrom = (title: string) => slugify(title.slice(0, 120));
+
+export const formatMoment = (value: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
