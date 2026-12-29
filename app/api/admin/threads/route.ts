@@ -13,7 +13,7 @@ async function findThread(db: AdminDatabase, id: string) {
 }
 
 /** Creates a journey thread, or changes one that is still as the editor loaded it. */
-export const POST = adminRoute(async ({ db, readBody }) => {
+export const POST = adminRoute(async ({ db, userId, readBody }) => {
   const body = await readBody();
   const { id, fields } = readThreadInput(body);
   if (fields.category) {
@@ -23,7 +23,7 @@ export const POST = adminRoute(async ({ db, readBody }) => {
   }
   const { data: thread, error } = id
     ? await db.from('threads').update(fields).eq('id', id).eq('destination', 'journey').eq('updated_at', String(body.updatedAt)).select(COLUMNS).maybeSingle()
-    : await db.from('threads').insert({ ...fields, destination: 'journey', created_by: (await db.auth.getUser()).data.user?.id }).select(COLUMNS).single();
+    : await db.from('threads').insert({ ...fields, destination: 'journey', created_by: userId }).select(COLUMNS).single();
   if (error?.code === '23505') throw new InputError('That address is already in use.', 'slug');
   if (error) throw new Error(error.message);
   if (!thread) {
