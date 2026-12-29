@@ -29,8 +29,6 @@
 .admin-contact-window { display: block; }
 .admin-contact-settings { min-height: 0; grid-template-columns: minmax(0, 1fr); background: var(--hero-surface); }
 .admin-contact-settings .admin-profile-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.admin-contact-settings .admin-profile-actions { display: flex; min-height: 4.5rem; justify-content: flex-end; align-items: stretch; gap: 1px; border-top: 1px solid var(--panel-border); background: var(--hero-surface); }
-.admin-contact-settings .admin-profile-actions > p { display: flex; flex: 1; align-items: center; margin: 0; padding: 0 1.2rem; }
 .admin-contact-settings .admin-profile-save { min-width: 11rem; justify-content: center; background: var(--current); color: #041014; }
 
 .admin-contact-visibility { align-content: start; margin: 0; border: 0; padding: 0; }
@@ -117,8 +115,6 @@
   .contact-form button { justify-self: start; }
   .admin-profile-window .admin-profile-fields { grid-template-columns: 1fr; }
   .admin-profile-window .admin-profile-upload { width: min(100%, 15rem); }
-  .admin-contact-settings .admin-profile-actions { flex-wrap: wrap; }
-  .admin-contact-settings .admin-profile-actions > p { min-height: 2.75rem; flex-basis: 100%; }
   .admin-contact-settings .admin-profile-save { width: 100%; min-height: 3.25rem; }
   .admin-security-center .security-enrollment { grid-template-columns: 1fr; }
   .admin-security-center .security-enrollment img { grid-row: auto; }

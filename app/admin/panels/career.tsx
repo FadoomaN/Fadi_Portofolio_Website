@@ -3,9 +3,12 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { serializeRichText } from '@/lib/rich-text';
-import { adminRequest, errorMessage } from '../admin-request';
+import { adminRequest } from '../admin-request';
+import DeleteButton from '../components/delete-button';
+import SaveBar from '../components/save-bar';
 import RichTextEditor from '../rich-text-editor';
 import { confirmDiscard, useUnsavedChanges } from '../unsaved-changes';
+import { useAction } from '../use-action';
 
 export type ExperienceRecord = {
   id: string;
@@ -86,122 +89,78 @@ export default function ExperienceEditor({ experiences }: { experiences: Experie
   const firstForm = experiences[0] ? experienceToForm(experiences[0]) : EMPTY_EXPERIENCE;
   const [savedForm, setSavedForm] = useState<ExperienceFormState>(firstForm);
   const [form, setForm] = useState<ExperienceFormState>(firstForm);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
-  const [deleteArmed, setDeleteArmed] = useState(false);
+  const action = useAction();
   const hasChanges = (Object.keys(form) as Array<keyof ExperienceFormState>)
     .some((key) => form[key] !== savedForm[key]);
   useUnsavedChanges(hasChanges);
 
-  const clearFeedback = () => {
-    setError('');
-    setNotice('');
-    setDeleteArmed(false);
-  };
-
-  const selectRecord = (record: ExperienceRecord) => {
-    const nextForm = experienceToForm(record);
-    setSelectedId(record.id);
+  const showRecord = (record: ExperienceRecord | null) => {
+    const nextForm = record ? experienceToForm(record) : EMPTY_EXPERIENCE;
+    setSelectedId(record?.id ?? null);
     setSavedForm(nextForm);
     setForm(nextForm);
-    clearFeedback();
   };
 
-  const startNewRecord = () => {
-    setSelectedId(null);
-    setSavedForm(EMPTY_EXPERIENCE);
-    setForm(EMPTY_EXPERIENCE);
-    clearFeedback();
+  const openRecord = (record: ExperienceRecord | null) => {
+    if ((record && record.id === selectedId) || !confirmDiscard(hasChanges)) return;
+    showRecord(record);
+    action.clear();
+  };
+
+  const change = (changes: Partial<ExperienceFormState>) => {
+    setForm((current) => ({ ...current, ...changes }));
+    action.clear();
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const key = event.target.name as keyof ExperienceFormState;
-    setForm((current) => ({ ...current, [key]: event.target.value }));
-    clearFeedback();
+    change({ [event.target.name]: event.target.value });
   };
 
   const handleCurrentChange = (event: ChangeEvent<HTMLInputElement>) => {
     const isCurrent = event.target.checked;
-    setForm((current) => ({ ...current, isCurrent, endDate: isCurrent ? '' : current.endDate }));
-    clearFeedback();
+    change(isCurrent ? { isCurrent, endDate: '' } : { isCurrent });
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError('');
-    setNotice('');
-    setDeleteArmed(false);
-    setIsSaving(true);
-
-    try {
-      const { experience: savedRecord } = await adminRequest<{ experience: ExperienceRecord }>(
+    void action.run(async () => {
+      const { experience } = await adminRequest<{ experience: ExperienceRecord }>(
         '/api/admin/experiences', 'Your changes were not saved.', { body: { ...form, id: selectedId }, expects: 'experience' },
       );
-      const nextRecords = selectedId
-        ? records.map((record) => record.id === savedRecord.id ? savedRecord : record)
-        : [savedRecord, ...records];
-      const nextForm = experienceToForm(savedRecord);
-
-      setRecords(nextRecords);
-      setSelectedId(savedRecord.id);
-      setSavedForm(nextForm);
-      setForm(nextForm);
-      const statusNotice = savedRecord.status === 'published'
-        ? 'Experience published and visible on the Experience page.'
-        : savedRecord.status === 'archived'
-          ? 'Experience archived and hidden from the public site.'
-          : 'Experience saved as draft. It is not visible publicly.';
-      setNotice(statusNotice);
+      setRecords((current) => selectedId
+        ? current.map((record) => record.id === experience.id ? experience : record)
+        : [experience, ...current]);
+      showRecord(experience);
       router.refresh();
-    } catch (reason) {
-      setError(errorMessage(reason));
-    } finally {
-      setIsSaving(false);
-    }
+      if (experience.status === 'published') return 'Experience published and visible on the Experience page.';
+      return experience.status === 'archived'
+        ? 'Experience archived and hidden from the public site.'
+        : 'Experience saved as draft. It is not visible publicly.';
+    });
   };
 
-  const handleDelete = async () => {
-    if (!selectedId) return;
-    if (!deleteArmed) {
-      setDeleteArmed(true);
-      setNotice('Press delete again to confirm.');
-      return;
-    }
-
-    setIsSaving(true);
-    setError('');
-    setNotice('');
-
-    try {
-      await adminRequest('/api/admin/experiences', 'The experience was not deleted.', { method: 'DELETE', body: { id: selectedId } });
-
-      const nextRecords = records.filter((record) => record.id !== selectedId);
-      setRecords(nextRecords);
-      if (nextRecords[0]) selectRecord(nextRecords[0]);
-      else startNewRecord();
-      setNotice('Experience deleted.');
-      router.refresh();
-    } catch (reason) {
-      setError(errorMessage(reason));
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const handleDelete = () => action.run(async () => {
+    await adminRequest('/api/admin/experiences', 'The experience was not deleted.', { method: 'DELETE', body: { id: selectedId } });
+    const remaining = records.filter((record) => record.id !== selectedId);
+    setRecords(remaining);
+    showRecord(remaining[0] ?? null);
+    router.refresh();
+    return 'Experience deleted.';
+  });
 
   return (
-    <div className="admin-experience-manager" inert={isSaving}>
+    <div className="admin-experience-manager" inert={action.busy}>
       <aside className="admin-experience-browser" aria-label="Saved experiences">
         <div className="admin-experience-toolbar">
           <span>{String(records.length).padStart(2, '0')} records</span>
-          <button type="button" onClick={() => { if (confirmDiscard(hasChanges)) startNewRecord(); }}>+ New</button>
+          <button type="button" onClick={() => openRecord(null)}>+ New</button>
         </div>
         <div className="admin-experience-list">
           {records.length ? records.map((record) => (
             <button
               className={selectedId === record.id ? 'is-active' : ''}
               type="button"
-              onClick={() => { if (record.id !== selectedId && confirmDiscard(hasChanges)) selectRecord(record); }}
+              onClick={() => openRecord(record)}
               key={record.id}
             >
               <span>{record.status.toUpperCase()}</span>
@@ -273,39 +232,14 @@ export default function ExperienceEditor({ experiences }: { experiences: Experie
           </label>
           <div className="admin-experience-field admin-experience-summary">
             <span>Summary</span>
-            <RichTextEditor value={form.summary} onChange={(value) => setForm((current) => ({ ...current, summary: serializeRichText(value) }))} />
+            <RichTextEditor value={form.summary} onChange={(value) => change({ summary: serializeRichText(value) })} />
             <small>{form.summary.length} / 2000</small>
           </div>
         </div>
 
-        <div className="admin-experience-actions">
-          <div>
-            <p className="admin-profile-error" role="alert" aria-live="polite">{error}</p>
-            <p className="admin-profile-notice" role="status" aria-live="polite">{notice}</p>
-          </div>
-          {selectedId && (
-            <button
-              className={`admin-experience-delete${deleteArmed ? ' is-armed' : ''}`}
-              type="button"
-              onClick={handleDelete}
-              disabled={isSaving}
-            >
-              {deleteArmed ? 'Confirm delete' : 'Delete'}
-            </button>
-          )}
-          <button
-            className="admin-profile-reset"
-            type="button"
-            onClick={() => setForm(savedForm)}
-            disabled={!hasChanges || isSaving}
-          >
-            Reset
-          </button>
-          <button className="admin-profile-save" type="submit" disabled={!hasChanges || isSaving}>
-            <span>{isSaving ? 'Saving…' : selectedId ? 'Save changes' : 'Create record'}</span>
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
+        <SaveBar action={action} dirty={hasChanges} label={selectedId ? 'Save changes' : 'Create record'} onReset={() => { setForm(savedForm); action.clear(); }}>
+          {selectedId && <DeleteButton kind="experience" title={savedForm.role} consequence="will be removed from the Experience page. This can’t be undone." onDelete={() => void handleDelete()} />}
+        </SaveBar>
       </form>
     </div>
   );

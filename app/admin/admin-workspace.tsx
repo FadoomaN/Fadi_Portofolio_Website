@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import './admin-ui.css';
 import AboutBasicsEditor from './about-editor';
 import ContactInbox from './contact-inbox';
 import ContentManager from './content-manager';
@@ -19,14 +20,15 @@ import type { FooterSettings } from '@/lib/footer';
 import type { Thread } from '@/lib/content';
 import type { Project } from '@/lib/projects';
 
-type PanelId = 'overview' | 'news' | 'profile' | 'about' | 'threads' | 'career' | 'contact' | 'security';
+export type PanelId = 'overview' | 'news' | 'profile' | 'about' | 'threads' | 'career' | 'contact' | 'security';
 
 type AdminWorkspaceProps = {
   experiences: ExperienceRecord[];
   threads: Thread[];
   categories: {id:string;name:string}[];
   threadCount: number;
-  loadError?: string;
+  /** Panels whose content could not be loaded. */
+  unavailable?: PanelId[];
   about: AboutRecord | null;
   aboutSections: AboutSectionRecord[];
   publicContact: PublicContactRecord | null;
@@ -48,12 +50,28 @@ const menuItems: Array<{ id: PanelId; index: string; label: string }> = [
   { id: 'security', index: '08', label: 'Security' },
 ];
 
+type LoadedPanelProps = { name: string; isUnavailable: boolean; onRetry: () => void; children: ReactNode };
+
+/** An editor stays closed until its content has loaded. A later refresh that fails leaves an open editor as it is. */
+function LoadedPanel({ name, isUnavailable, onRetry, children }: LoadedPanelProps) {
+  const [opened, setOpened] = useState<ReactNode>(null);
+  if (!isUnavailable && opened !== children) setOpened(children);
+  if (!isUnavailable) return children;
+  return opened ?? (
+    <div className="admin-unavailable" role="alert">
+      <h2>{name} could not be loaded</h2>
+      <p>Your content is unchanged. The editor stays closed so that nothing is saved over it.</p>
+      <button type="button" className="admin-button is-primary" onClick={onRetry}>Try again</button>
+    </div>
+  );
+}
+
 export default function AdminWorkspace({
   experiences,
   threads,
   categories,
   threadCount,
-  loadError,
+  unavailable = [],
   about,
   aboutSections,
   publicContact,
@@ -144,36 +162,40 @@ export default function AdminWorkspace({
         </header>
 
         <div className="admin-window-view" key={`${activePanel}-${threadsView}`}>
-          {loadError && <p role="alert" className="admin-profile-error">{loadError}</p>}
+          {activePanel === 'overview' && unavailable.length > 0 && (
+            <p role="alert" className="admin-unavailable">Could not be loaded: {unavailable.map((id) => menuItems.find((item) => item.id === id)?.label).join(', ')}. The numbers below may be incomplete.</p>
+          )}
           {activePanel === 'overview' && <Overview experienceCount={experienceCount} threads={threads} threadCount={threadCount} />}
 
-          {activePanel === 'news' && <NewsManager news={news} />}
+          <LoadedPanel name={activeItem.label} isUnavailable={unavailable.includes(activePanel)} onRetry={() => router.refresh()}>
+            {activePanel === 'news' && <NewsManager news={news} />}
 
-          {activePanel === 'profile' && (
-            <div className="admin-module-window admin-profile-window"><div className="admin-module-heading"><div><span>Public identity / 03</span><h2>Profile</h2></div><strong>03</strong></div><ProfileEditor profile={profile} /><FooterEditor settings={footer} /></div>
-          )}
+            {activePanel === 'profile' && (
+              <div className="admin-module-window admin-profile-window"><div className="admin-module-heading"><div><span>Public identity / 03</span><h2>Profile</h2></div><strong>03</strong></div><ProfileEditor profile={profile} /><FooterEditor settings={footer} /></div>
+            )}
 
-          {activePanel === 'about' && (
-            <div className="admin-module-window admin-about-window"><AboutBasicsEditor about={about} sections={aboutSections} /></div>
-          )}
+            {activePanel === 'about' && (
+              <div className="admin-module-window admin-about-window"><AboutBasicsEditor about={about} sections={aboutSections} /></div>
+            )}
 
-          {activePanel === 'threads' && (
-            <div className="admin-module-window admin-journey-window">{threadsView === 'journey' ? <ContentManager initialThreads={threads} initialCategories={categories} /> : <ProjectManager initialProjects={projects} />}</div>
-          )}
+            {activePanel === 'threads' && (
+              <div className="admin-module-window admin-journey-window">{threadsView === 'journey' ? <ContentManager initialThreads={threads} initialCategories={categories} /> : <ProjectManager initialProjects={projects} />}</div>
+            )}
 
-          {activePanel === 'career' && (
-            <div className="admin-module-window admin-experience-window">
-              <div className="admin-module-heading">
-                <div><span>Career module / 06</span><h2>Career</h2></div>
-                <strong>{String(experienceCount).padStart(2, '0')}</strong>
+            {activePanel === 'career' && (
+              <div className="admin-module-window admin-experience-window">
+                <div className="admin-module-heading">
+                  <div><span>Career module / 06</span><h2>Career</h2></div>
+                  <strong>{String(experienceCount).padStart(2, '0')}</strong>
+                </div>
+                <ExperienceEditor experiences={experiences} />
               </div>
-              <ExperienceEditor experiences={experiences} />
-            </div>
-          )}
+            )}
 
-          {activePanel === 'contact' && (
-            <div className="admin-module-window admin-contact-window"><div className="admin-module-heading"><div><span>Public channel / 07</span><h2>Contact</h2></div><strong>07</strong></div><ContactEditor contact={publicContact} /><ContactInbox /></div>
-          )}
+            {activePanel === 'contact' && (
+              <div className="admin-module-window admin-contact-window"><div className="admin-module-heading"><div><span>Public channel / 07</span><h2>Contact</h2></div><strong>07</strong></div><ContactEditor contact={publicContact} /><ContactInbox /></div>
+            )}
+          </LoadedPanel>
 
           {activePanel === 'security' && (
             <div className="admin-module-window admin-security-window"><div className="admin-module-heading"><div><span>Security module / 08</span><h2>Security</h2></div><strong>08</strong></div><SecurityCenter /></div>

@@ -42,14 +42,14 @@ const news = (id: string, title: string) => ({
   id, title, slug: id, body: '', media_reference: null, media_alt: '', published_at: '2026-01-01', updated_at: '',
 });
 
-function openPanel(path: string) {
+function openPanel(path: string, changes: Partial<Parameters<typeof AdminWorkspace>[0]> = {}) {
   pathname = path;
   const props = {
     experiences: [experience, { ...experience, id: 'e2', organization: 'Factory' }], threads: [], categories: [], threadCount: 0,
     about: null, aboutSections: [], publicContact: { id: 1, email: 'old@example.com' }, experienceCount: 2, profile: null,
     news: [news('n1', 'One'), news('n2', 'Two')], projects: [project], footer: null,
   } as unknown as Parameters<typeof AdminWorkspace>[0];
-  return render(<AdminWorkspace {...props} />);
+  return render(<AdminWorkspace {...props} {...changes} />);
 }
 
 async function openProject() {
@@ -108,7 +108,7 @@ test('cancelling a dev log keeps unsaved text', async () => {
   await openProject();
   fireEvent.click(screen.getByText('EDIT'));
   retype('First drive', 'First long drive');
-  fireEvent.click(screen.getByText('CANCEL'));
+  fireEvent.click(screen.getByText('Close'));
   expect(confirm).toHaveBeenCalledOnce();
   expect(screen.getByDisplayValue('First long drive')).toBeTruthy();
 });
@@ -131,7 +131,7 @@ test('closing the tab and pressing Back are guarded', () => {
 test('an archived project stays archived when it is saved', async () => {
   await openProject();
   retype('Rover', 'Rover 2');
-  fireEvent.click(screen.getByText('SAVE PROJECT'));
+  fireEvent.click(screen.getByText('Save project'));
   await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
   expect(JSON.parse(String(request.mock.calls[2][1]?.body))).toMatchObject({ title: 'Rover 2', status: 'archived' });
 });
@@ -141,7 +141,7 @@ test('a failed dev log save shows an error and keeps the text', async () => {
   fireEvent.click(screen.getByText('EDIT'));
   retype('First drive', 'First long drive');
   request.mockRejectedValue(new TypeError('Failed to fetch'));
-  fireEvent.click(screen.getByText('SAVE DEV LOG'));
+  fireEvent.click(screen.getByText('Save dev log'));
   expect(await screen.findByText(/dev log was not saved/)).toBeTruthy();
   expect(screen.getByDisplayValue('First long drive')).toBeTruthy();
 });
@@ -168,4 +168,10 @@ test.each(['/about', '/career'])('clicking inside the text on %s does not press 
   expect(text).not.toBeNull();
   fireEvent.click(text!);
   expect(pressed).not.toHaveBeenCalled();
+});
+
+test('an editor whose content could not be loaded stays closed', () => {
+  openPanel('/contact', { publicContact: null, unavailable: ['contact'] });
+  expect(screen.getByRole('alert').textContent).toContain('Contact could not be loaded');
+  expect(screen.queryByText('Save Contact')).toBeNull();
 });

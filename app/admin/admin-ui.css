@@ -1,0 +1,96 @@
+/* Shared parts of the admin editors. Colours that only the admin uses are set here. */
+.admin-workspace {
+  --admin-danger: #a3342f;
+  --admin-quiet: color-mix(in srgb, var(--ink) 72%, transparent);
+  --admin-control: 2.75rem;
+}
+
+:root[data-theme='dark'] .admin-workspace {
+  --admin-danger: #f0948c;
+}
+
+.admin-workspace .admin-button {
+  min-height: var(--admin-control);
+  margin: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  padding: 0 1.1rem;
+  background: transparent;
+  color: var(--ink);
+  font: 600 0.875rem/1.2 Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.admin-workspace .admin-button:hover:not(:disabled) { border-color: currentColor; }
+.admin-workspace .admin-button:focus-visible { outline: 2px solid var(--current); outline-offset: 2px; }
+.admin-workspace .admin-button:disabled { cursor: default; opacity: 0.45; }
+.admin-workspace .admin-button.is-danger { color: var(--admin-danger); }
+.admin-workspace .admin-button.is-primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+.admin-save-bar {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  border-top: 1px solid var(--panel-border);
+  padding: 0.75rem 1.2rem;
+  background: var(--menu-surface);
+}
+
+.admin-save-state {
+  flex: 1 1 14rem;
+  min-width: 0;
+  color: var(--ink);
+  font: 400 0.875rem/1.45 Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-save-state p { margin: 0; }
+.admin-workspace .admin-save-state small { color: var(--admin-quiet); font: 400 0.8125rem/1.45 Arial, Helvetica, sans-serif; letter-spacing: 0; }
+.admin-save-state .admin-save-error { color: var(--admin-danger); font-weight: 600; }
+
+.admin-dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  padding: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 0.9375rem/1.55 Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.admin-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.admin-dialog h2 { margin: 0 0 0.75rem; font: 700 1.2rem/1.3 Arial, Helvetica, sans-serif; letter-spacing: 0; }
+.admin-dialog p { margin: 0 0 1.25rem; overflow-wrap: anywhere; }
+.admin-dialog label { display: grid; gap: 0.4rem; margin-bottom: 1.25rem; font-weight: 600; }
+
+.admin-dialog input {
+  min-height: var(--admin-control);
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  padding: 0 0.75rem;
+  background: var(--menu-surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.admin-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.65rem; }
+
+.admin-unavailable { margin: 0; padding: clamp(1.25rem, 3vw, 2.5rem); color: var(--ink); font: 400 0.9375rem/1.55 Arial, Helvetica, sans-serif; }
+.admin-unavailable h2 { margin: 0 0 0.5rem; font: 700 1.35rem/1.3 Arial, Helvetica, sans-serif; letter-spacing: 0; }
+
+@media (max-width: 40rem) {
+  .admin-save-bar { gap: 0.4rem; padding: 0.6rem 0.75rem; }
+  .admin-save-state { flex-basis: 100%; }
+  .admin-save-bar .admin-button { flex: 1 1 auto; padding-inline: 0.6rem; font-size: 0.8125rem; }
+}
