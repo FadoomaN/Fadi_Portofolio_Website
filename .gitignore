@@ -15,6 +15,14 @@
 /.next/
 /out/
 
+# output and local state of the earlier vinext and Cloudflare setup
+/dist/
+/.vinext/
+/.wrangler/
+
+# personal scratch folder
+/work/
+
 # misc
 .DS_Store
 *.pem

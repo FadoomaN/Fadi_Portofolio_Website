@@ -147,6 +147,11 @@ describe.each(outsiders)('$name', ({ caller }) => {
     );
   });
 
+  it('cannot list media files', async () => {
+    await db.query("insert into storage.objects (bucket_id, name) values ('media', 'listed.png')");
+    expect(await actingAs(db, caller, () => affected(db, 'select name from storage.objects'))).toBe(0);
+  });
+
   it('cannot publish a comment without the server', async () => {
     const publish = actingAs(db, caller, () =>
       affected(db, `select public.publish_checked_comment(
