@@ -14,8 +14,6 @@ const request = vi.fn<typeof fetch>();
 beforeEach(() => {
   vi.stubGlobal('confirm', confirm);
   vi.stubGlobal('fetch', request);
-  // The contact panel also loads the message inbox.
-  request.mockImplementation(() => respond({ messages: [] }));
 });
 afterEach(() => {
   cleanup();
@@ -30,8 +28,8 @@ const experience = {
 function openPanel(path: string, changes: Partial<Parameters<typeof AdminWorkspace>[0]> = {}) {
   pathname = path;
   const props = {
-    experiences: [experience, { ...experience, id: 'e2', organization: 'Factory' }], threads: [], categories: [], threadCount: 0,
-    about: null, aboutSections: [], publicContact: { id: 1, email: 'old@example.com' }, experienceCount: 2, profile: null,
+    experiences: [experience, { ...experience, id: 'e2', organization: 'Factory' }], threads: [], categories: [],
+    about: null, aboutSections: [], publicContact: { id: 1, email: 'old@example.com' }, profile: null,
     footer: null,
   } as unknown as Parameters<typeof AdminWorkspace>[0];
   return render(<AdminWorkspace {...props} {...changes} />);
@@ -41,7 +39,7 @@ const retype = (from: string, to: string) => fireEvent.change(screen.getByDispla
 
 test('leaving an unchanged editor does not ask anything', () => {
   openPanel('/contact');
-  fireEvent.click(screen.getAllByRole('button', { name: /Content/ })[0]);
+  fireEvent.click(screen.getByRole('link', { name: 'Content' }));
   expect(confirm).not.toHaveBeenCalled();
   expect(router.push).toHaveBeenCalledWith('/content');
 });
@@ -49,7 +47,7 @@ test('leaving an unchanged editor does not ask anything', () => {
 test('another panel does not open until unsaved contact details are dealt with', () => {
   openPanel('/contact');
   retype('old@example.com', 'new@example.com');
-  const contentButton = screen.getAllByRole('button', { name: /Content/ })[0];
+  const contentButton = screen.getByRole('link', { name: 'Content' });
   fireEvent.click(contentButton);
   expect(router.push).not.toHaveBeenCalled();
   expect(screen.getByDisplayValue('new@example.com')).toBeTruthy();
@@ -85,13 +83,13 @@ test.each([
   ['the server refuses', () => respond({ error: 'Enter a valid public email address.' }, 400), 'Enter a valid public email address.'],
   ['the connection drops', () => Promise.reject(new TypeError('Failed to fetch')), /changes were not saved/],
 ])('contact settings show an error when %s', async (_, answer, message) => {
-  request.mockImplementation((url) => String(url).endsWith('/content') ? answer() : respond({ messages: [] }));
+  request.mockImplementation(answer);
   openPanel('/contact');
   retype('old@example.com', 'new@example.com');
-  fireEvent.click(screen.getByText('Save Contact'));
+  fireEvent.click(screen.getByText('Save contact details'));
   const alert = await screen.findByText(message);
   expect(alert.getAttribute('role')).toBe('alert');
-  expect(screen.queryByText('Public contact settings saved.')).toBeNull();
+  expect(screen.queryByText('Contact details saved.')).toBeNull();
   expect(screen.getByDisplayValue('new@example.com')).toBeTruthy();
 });
 
@@ -108,5 +106,5 @@ test.each(['/about', '/career'])('clicking inside the text on %s does not press 
 test('an editor whose content could not be loaded stays closed', () => {
   openPanel('/contact', { publicContact: null, unavailable: ['contact'] });
   expect(screen.getByRole('alert').textContent).toContain('Contact could not be loaded');
-  expect(screen.queryByText('Save Contact')).toBeNull();
+  expect(screen.queryByText('Save contact details')).toBeNull();
 });

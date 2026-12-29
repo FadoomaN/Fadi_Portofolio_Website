@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Server side for comments, trash, categories, notes, scheduling, export and diagnostics | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
+| Server side for comments, trash, categories, notes, scheduling, export and diagnostics | Claude 03 | #27 | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -36,9 +36,10 @@ Unfixed security problems are not listed here, because this repository is public
 | Journey threads and stories in the new editor | #21 |
 | Contact form, counting per address, roadmap and decisions | #22 |
 | Dates for a public list of what is new | #24 |
-| Media library screen | #23 |
 | Generated files no longer tracked | #16 |
-| Settings, overview and image positions on the server | #25 |
+| Media library screen, and images from it in every editor | #23 |
+| Server side for overview, profile, About, career and settings in the admin | #25 |
+| One design for every admin screen | #26 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

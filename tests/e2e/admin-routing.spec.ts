@@ -3,17 +3,17 @@ import { SESSION_FILE, workspace } from './owner';
 
 test.use({ storageState: SESSION_FILE });
 
-const windowTitle = (page: Page) => page.locator('.admin-window-bar');
+const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 
 test('every section opens from its own address', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   for (const [path, title] of [
-    ['/', 'Overview'], ['/content', 'Content'], ['/media', 'Media'], ['/profile', 'Profile'], ['/about', 'About'], ['/threads', 'Threads'],
+    ['/', 'Overview'], ['/content', 'Content'], ['/media', 'Media'], ['/profile', 'Profile'], ['/about', 'About'], ['/threads', 'Journey threads'], ['/messages', 'Messages'],
     ['/career', 'Career'], ['/contact', 'Contact'], ['/security', 'Security'],
   ]) {
     expect((await page.goto(path))?.status(), path).toBe(200);
-    await expect(windowTitle(page), path).toContainText(title, { ignoreCase: true });
+    await expect(heading(page), path).toHaveText(title);
   }
   expect(errors).toEqual([]);
 });
@@ -26,9 +26,9 @@ test('the internal admin path leads to the overview', async ({ page }) => {
 
 test('Back asks before unsaved changes are lost', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open Contact window' }).click();
+  await page.getByRole('link', { name: 'Contact' }).click();
   await expect(page).toHaveURL(/\/contact$/);
-  const email = page.locator('.admin-contact-window input[type=email]').first();
+  const email = page.getByLabel('Email', { exact: true });
   await email.fill('unsaved@example.test');
 
   let questions = 0;
@@ -41,7 +41,7 @@ test('Back asks before unsaved changes are lost', async ({ page }) => {
   page.once('dialog', (dialog) => dialog.accept());
   await page.evaluate(() => history.back());
   await expect(page).toHaveURL(/:3111\/$/);
-  await expect(windowTitle(page)).toContainText('Overview', { ignoreCase: true });
+  await expect(heading(page)).toHaveText('Overview');
 });
 
 test('an expired session is renewed and stays signed in', async ({ page, context }) => {

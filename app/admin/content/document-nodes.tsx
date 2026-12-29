@@ -11,10 +11,8 @@ import { useState, type ReactNode } from 'react';
 import { safeReference } from '@/lib/content';
 import { isFilePath } from '@/lib/content-document';
 import { PROJECT_CODE_LANGUAGES, REPOSITORY } from '@/lib/projects';
-import { errorMessage, uploadMedia } from '../admin-request';
-import LibraryButton from '../media/library-button';
-import type { MediaItem } from '../media/media-api';
-import MediaPositionEditor from '../media-position-editor';
+import { SelectField } from '../components/field';
+import ImageField from '../components/image-field';
 import ProjectCodeEditor from '../project-code-editor';
 import { richTextExtensions } from '../rich-text-extensions';
 
@@ -162,41 +160,23 @@ function CodeView(props: NodeViewProps) {
 
 function ImageView(props: NodeViewProps) {
   const { node: { attrs }, updateAttributes } = props;
-  const [error, setError] = useState('');
-  const replace = async (file: File) => {
-    setError('');
-    try { updateAttributes({ src: await uploadMedia(file) }); } catch (reason) { setError(errorMessage(reason)); }
-  };
-  const choose = ({ src, alt }: MediaItem) => updateAttributes({ src, alt: attrs.alt || alt });
+  const isCropped = attrs.fit === 'cover';
   return (
     <Frame name="Image" props={props}>
       <div contentEditable={false}>
-        {attrs.fit === 'cover'
-          ? <MediaPositionEditor src={attrs.src} x={attrs.focalX} y={attrs.focalY} alt={attrs.alt} label="Focal point" onChange={(focalX, focalY) => updateAttributes({ focalX, focalY })} onUpload={replace} onChoose={choose} />
-          : <><img src={attrs.src} alt={attrs.alt} /><div className="document-image-actions"><ReplaceImage onUpload={replace} /><LibraryButton onChoose={choose} /></div></>}
-        {error && <p className="admin-save-error" role="alert">{error}</p>}
         <div className="document-section-fields">
-          <Field label="Description for screen readers" value={attrs.alt} max={300} onChange={(alt) => updateAttributes({ alt })} />
+          <div className="is-wide">
+            <ImageField
+              label="Image" isRequired shapes={isCropped ? ['wide'] : []}
+              value={{ src: attrs.src, alt: attrs.alt, focalX: attrs.focalX, focalY: attrs.focalY }}
+              onChange={(image) => { if (image) updateAttributes(image); }}
+            />
+          </div>
           <Field label="Caption" value={attrs.caption} max={500} onChange={(caption) => updateAttributes({ caption })} />
-          <label className="admin-field">
-            <span>Size</span>
-            <select value={attrs.fit} onChange={(event) => updateAttributes({ fit: event.target.value })}>
-              <option value="contain">Show the whole image</option>
-              <option value="cover">Fill the frame, may crop</option>
-            </select>
-          </label>
+          <SelectField label="Size" value={attrs.fit} options={[['contain', 'Show the whole image'], ['cover', 'Fill the frame, may crop']]} onChange={(fit) => updateAttributes({ fit })} />
         </div>
       </div>
     </Frame>
-  );
-}
-
-function ReplaceImage({ onUpload }: { onUpload: (file: File) => void }) {
-  return (
-    <label className="admin-button admin-file-button">
-      Replace image
-      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) onUpload(file); }} />
-    </label>
   );
 }
 

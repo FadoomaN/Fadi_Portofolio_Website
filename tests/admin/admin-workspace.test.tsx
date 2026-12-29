@@ -7,7 +7,6 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/contact',
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
-vi.mock('@/app/admin/contact-inbox', () => ({ default: () => null }));
 
 afterEach(cleanup);
 
@@ -17,7 +16,7 @@ const contact = {
 };
 const workspace = (unavailable: PanelId[] = []) => (
   <AdminWorkspace
-    experiences={[]} experienceCount={0} threads={[]} threadCount={0} categories={[]} about={null} aboutSections={[]}
+    experiences={[]} threads={[]} categories={[]} about={null} aboutSections={[]}
     profile={null} footer={null}
     publicContact={unavailable.length ? null : contact} unavailable={unavailable}
   />

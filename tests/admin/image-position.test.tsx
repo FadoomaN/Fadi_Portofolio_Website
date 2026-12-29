@@ -14,8 +14,10 @@ test('an About image keeps both position values', () => {
   };
   render(<AboutEditor about={null} sections={[section]} />);
   fireEvent.click(screen.getByText('Heading'));
-  fireEvent.change(screen.getByLabelText('Horizontal'), { target: { value: '80' } });
-  expect(screen.getByText('80% / 50%')).toBeTruthy();
-  fireEvent.change(screen.getByLabelText('Vertical'), { target: { value: '0' } });
-  expect(screen.getByText('80% / 0%')).toBeTruthy();
+  const fromLeft = screen.getByLabelText<HTMLInputElement>(/^Focus point from the left/);
+  const fromTop = screen.getByLabelText<HTMLInputElement>(/^Focus point from the top/);
+  fireEvent.change(fromLeft, { target: { value: '80' } });
+  expect([fromLeft.value, fromTop.value]).toEqual(['80', '50']);
+  fireEvent.change(fromTop, { target: { value: '0' } });
+  expect([fromLeft.value, fromTop.value]).toEqual(['80', '0']);
 });
