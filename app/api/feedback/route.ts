@@ -2,11 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requestHostname } from '@/lib/hosts';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createServiceSupabaseClient } from '@/lib/supabase/service';
+import { withinLimit } from '@/lib/server/request-limit';
 import { sameOrigin } from '@/lib/admin-auth';
 import { readJsonObject } from '@/lib/http';
 import { checkComment,commentChecksReady,CommentCheckError,verifyHuman } from '@/lib/comment-moderation';
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// Several visitors can share one address, so these allow more than one browser may send.
+const ADDRESS_LIMITS={
+  comment:{action:'comment',limit:20,seconds:10*60},
+  reaction:{action:'reaction',limit:120,seconds:10*60},
+};
 const COOKIE='portfolio-visitor';
 const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 const settings=()=>({commentChecksReady:commentChecksReady(),turnstileSiteKey:commentChecksReady()?process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY:undefined});
@@ -41,6 +47,7 @@ export async function POST(request:NextRequest){
     return response;
   };
   try{
+    if(!await withinLimit(request,ADDRESS_LIMITS[body.action as keyof typeof ADDRESS_LIMITS]))return reply({error:'Please wait before sending more feedback.'},429);
     if(body.action==='comment'){
       if(!commentChecksReady())return reply({error:'Comments are temporarily unavailable. Please try again later.'},503);
       await verifyHuman(body.turnstileToken,requestHostname(request));

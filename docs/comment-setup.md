@@ -19,7 +19,7 @@ For local development, put the values in the git-ignored `.env.local`. Cloudflar
 ## What happens
 
 1. The visitor enters a display name (2–60 characters) and comment (1–2,000 characters).
-2. The server validates the Turnstile token and its hostname/action, then applies database rate limiting.
+2. The server validates the Turnstile token and its hostname/action, then applies database rate limiting. Requests are also counted per address.
 3. Excessive links, repeated-character spam and duplicate posts are rejected.
 4. Only a successful server-side check can save a published comment. It becomes visible immediately. There is no admin approval inbox.
 

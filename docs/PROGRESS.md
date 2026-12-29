@@ -8,10 +8,10 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Media library | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
-| Contact form, from Copilot's branch | Claude 03 | | Next |
+| Contact form, roadmap and decisions | Claude 03, from Copilot | `claude/project-thread-vkvkwt` | In review by Claude 04 |
+| Record project and dev log updates for the public feed | Claude 03 | | Next |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
-| Media library screen | Claude 02 | | After #20 |
+| Media library screen | Claude 02 | | Next |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -32,10 +32,10 @@ Unfixed security problems are not listed here, because this repository is public
 | Copilot's workflow, page titles and small fixes | #13 |
 | Sign-in and password recovery | #14 |
 | One editor with drafts, history and preview for projects, dev logs and news | #15 |
-| Journey stories: drafts, history and publishing | #17 |
-| Routes of the earlier project and news editors removed | #18 |
 | Drafts, history and publishing for journey stories | #17 |
+| Routes of the earlier project and news editors removed | #18 |
 | Career entries through the shared admin route | #19 |
+| Media library on the server | #20 |
 | Journey threads and stories in the new editor | #21 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
@@ -51,5 +51,5 @@ No migration after `20261118123000` is applied to production. [deployment.md](de
 | `fadooman-public-frontend-improvements` | Taken, and completed: the content under the intro waited 1.7 seconds to appear, so with reduced motion the page stayed empty. The script in `app/layout.tsx` now skips that wait as well. |
 | `fadooman-admin-cms-follow-up` | Changed: it removed the C++ colours from C# but left C# without any. The editor now uses a C# mode. |
 | `fadooman-lint-generated-output-scope` | In #9. |
-| `fadooman-backend-api-improvements` | With Claude 03. |
+| `fadooman-backend-api-improvements` | Taken, with a test. |
 | `fadooman-backend-api-follow-up` | Tests taken in #14, which rewrites the same routes. |

@@ -23,7 +23,7 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 
 ## Reverse proxy
 
-The application listens on one port for both hostnames. It trusts the `Host` header to tell the public site from the admin panel, to check where a request came from, and to match the bot check to the site. It trusts `X-Forwarded-Proto` to know that a visitor uses HTTPS. It counts sign-in attempts per address in `X-Real-IP`. It ignores `X-Forwarded-Host`.
+The application listens on one port for both hostnames. It trusts the `Host` header to tell the public site from the admin panel, to check where a request came from, and to match the bot check to the site. It trusts `X-Forwarded-Proto` to know that a visitor uses HTTPS. It counts sign-in attempts, messages, comments and reactions per address in `X-Real-IP`. Without that header visitors can share one count, and ten messages in an hour would close the contact form for everyone. It ignores `X-Forwarded-Host`.
 
 Nginx must therefore set these three headers itself, answer only for the known names, and be the only way in (assumed: check the current configuration):
 
@@ -126,7 +126,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229101000_experiences_updated_at` | Career entries record when they change | Yes |
 | `20261229110000_atomic_project_saves` | Adds two functions | Yes |
 | `20261229120000_public_contact` | Contact page reads through a function | Yes, but its contact links are hidden until the new version runs |
-| `20261229130000_request_limits` | Adds a table and a function that count sign-in attempts | Yes |
+| `20261229130000_request_limits` | Adds a table and a function that count sign-in attempts, messages, comments and reactions per address | Yes |
 | `20261229140000_least_privilege` | Removes unused database permissions, limits uploads to 8 MB images | Yes, but likes and dislikes fail until the new version runs |
 | `20261229150000_content_items` | Adds drafts, history, trash and address redirects. Existing rows are not changed, and every news post stays published | Yes |
 | `20261229160000_journey_content_items` | Adds the same for journey stories, and hides home page activity about content that is no longer public. Existing rows are not changed | Yes |
