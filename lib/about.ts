@@ -1,16 +1,6 @@
 import { safeReference } from './content';
 import { InputError } from './input-error';
 
-export type AboutRecord = {
-  id: number;
-  title: string;
-  intro: string;
-  body: string;
-  sections: unknown[];
-  media_reference: string | null;
-  updated_at: string;
-};
-
 export type AboutSectionRecord = {
   id: string;
   about_id: number;
@@ -66,25 +56,4 @@ export function prepareAboutSections(value: unknown) {
       meta: text(section.meta), sort_order: index,
     };
   });
-}
-
-export type AboutSnapshot = { intro: string; sections: AboutSectionRecord[]; updatedAt: string };
-export type AboutEditorState = { current: AboutSnapshot; saved: AboutSnapshot };
-export type AboutEditorAction =
-  | { type: 'edit'; current: AboutSnapshot }
-  | { type: 'saved' | 'received'; snapshot: AboutSnapshot }
-  | { type: 'reset' };
-
-export function aboutIsDirty(state: AboutEditorState) {
-  return state.current.intro !== state.saved.intro || JSON.stringify(state.current.sections) !== JSON.stringify(state.saved.sections);
-}
-
-export function aboutEditorReducer(state: AboutEditorState, action: AboutEditorAction): AboutEditorState {
-  if (action.type === 'edit') return { ...state, current: action.current };
-  if (action.type === 'reset') return { ...state, current: state.saved };
-  if (action.type === 'received') {
-    // Refreshes must neither overwrite a draft nor roll back a newer save response.
-    if (aboutIsDirty(state) || action.snapshot.updatedAt <= state.saved.updatedAt) return state;
-  }
-  return { current: action.snapshot, saved: action.snapshot };
 }

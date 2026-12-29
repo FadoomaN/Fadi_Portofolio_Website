@@ -59,6 +59,98 @@ test.describe('signed in', () => {
     }
   });
 
+  test('Ctrl+K finds content and starts new items, and asks before unsaved text is lost', async ({ page }) => {
+    const db = serviceClient();
+    await page.goto('/content/news');
+    await page.getByRole('button', { name: 'New news post' }).click();
+    await page.getByLabel('Title', { exact: true }).fill('E2E findable');
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    const item = page.url();
+
+    await page.goto('/contact');
+    const search = page.getByRole('combobox', { name: 'Search pages and content' });
+    const email = page.getByLabel('Email', { exact: true });
+    await email.fill('unsaved@example.test');
+    await page.keyboard.press('ControlOrMeta+K');
+    await search.fill('findable');
+    await expect(page.getByRole('option', { name: /E2E findable/ })).toBeVisible();
+    page.once('dialog', (question) => question.dismiss());
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/contact$/);
+    page.once('dialog', (question) => question.accept());
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(item);
+    await expect(search).toHaveCount(0);
+
+    await page.keyboard.press('ControlOrMeta+K');
+    await search.fill('new project');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/content\/project\/[0-9a-f-]{36}$/);
+    await db.from('content_items').delete().like('draft->>title', 'E2E%');
+  });
+
+  test('settings changed in another tab lead to a choice, and nothing is overwritten before it', async ({ page, context }) => {
+    const db = serviceClient();
+    const { data: before } = await db.from('site_settings').select('value').eq('name', 'site').single();
+    const title = page.getByLabel('Title', { exact: true });
+    const storedTitle = async () => (await db.from('site_settings').select('value').eq('name', 'site').single()).data?.value.title;
+    try {
+      await page.goto('/website');
+      await title.fill('E2E mine');
+      const other = await context.newPage();
+      await other.goto('/website');
+      await other.getByLabel('Title', { exact: true }).fill('E2E other');
+      await other.getByRole('button', { name: 'Save settings' }).click();
+      await expect(other.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
+
+      await page.getByRole('button', { name: 'Save settings' }).click();
+      const choice = page.getByRole('alert').filter({ hasText: 'changed somewhere else' });
+      await expect(choice).toBeVisible();
+      await expect(title).toHaveValue('E2E mine');
+      expect(await storedTitle()).toBe('E2E other');
+      await choice.getByRole('button', { name: 'Keep this version' }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
+      expect(await storedTitle()).toBe('E2E mine');
+    } finally {
+      await db.from('site_settings').update({ value: before!.value }).eq('name', 'site');
+    }
+  });
+
+  test('an announcement and a pinned page are kept, and the server’s reason for a refusal is shown', async ({ page }) => {
+    const db = serviceClient();
+    const { data: before } = await db.from('site_settings').select('name,value');
+    await db.from('manual_news').delete().eq('slug', 'e2e-pinned');
+    const { error } = await db.from('manual_news').insert({ title: 'E2E pinned', slug: 'e2e-pinned', status: 'published' });
+    if (error) throw error;
+    const saved = expect(page.getByRole('status').filter({ hasText: 'Saved.' }));
+    try {
+      await page.goto('/website');
+      await page.getByLabel('Announce something').check();
+      await page.getByRole('button', { name: 'Save settings' }).click();
+      await expect(page.getByText('Write the announcement, or remove it.').first()).toBeVisible();
+      await page.getByLabel(/^Text/).fill('E2E news');
+      await page.getByLabel('Remove it after').fill('2030-05-01T12:30');
+      await page.getByRole('button', { name: 'Save settings' }).click();
+      await saved.toBeVisible();
+      await page.reload();
+      await expect(page.getByLabel(/^Text/)).toHaveValue('E2E news');
+      await expect(page.getByLabel('Remove it after')).toHaveValue('2030-05-01T12:30');
+
+      await page.goto('/home');
+      await page.getByLabel(/^Text/).fill('E2E building a robot');
+      const pin = page.getByLabel('Pin an item');
+      await pin.selectOption('E2E pinned (news post)');
+      await page.getByRole('button', { name: 'Save home page' }).click();
+      await saved.toBeVisible();
+      await page.reload();
+      await page.getByRole('button', { name: 'Unpin E2E pinned' }).click();
+      await expect(page.getByText('Unsaved changes')).toBeVisible();
+    } finally {
+      await db.from('manual_news').delete().eq('slug', 'e2e-pinned');
+      for (const { name, value } of before!) await db.from('site_settings').update({ value }).eq('name', name);
+    }
+  });
+
   test('on a phone the menu opens, leads to a page and closes', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');

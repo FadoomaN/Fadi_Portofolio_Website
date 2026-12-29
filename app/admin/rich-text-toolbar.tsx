@@ -47,8 +47,8 @@ export function ToolbarMenu({ label, title, active = false, className = '', chil
   );
 }
 
-export function MenuItem({ children, onSelect, style }: { children: ReactNode; onSelect: () => void; style?: { fontFamily: string } }) {
-  return <button type="button" style={style} onMouseDown={keepSelection} onClick={onSelect}>{children}</button>;
+export function MenuItem({ children, onSelect, style, disabled }: { children: ReactNode; onSelect: () => void; style?: { fontFamily: string }; disabled?: boolean }) {
+  return <button type="button" style={style} disabled={disabled} onMouseDown={keepSelection} onClick={onSelect}>{children}</button>;
 }
 
 function styleName(editor: Editor) {

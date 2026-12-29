@@ -91,6 +91,30 @@ test('a post is written, reloaded, previewed, published, changed and moved to th
   await expect(title(page)).toHaveValue('E2E second title');
 });
 
+test('only a change that is shared is listed as an update', async ({ page }) => {
+  await startNews(page, 'E2E shared', 'First body.');
+  const id = page.url().split('/').pop();
+  const events = async () => (await serviceClient().from('content_events').select('event').eq('item_id', id).order('happened_at')).data?.map(({ event }) => event);
+  const share = page.getByRole('button', { name: 'Publish and share as an update' });
+
+  await page.getByRole('button', { name: /^More/ }).click();
+  await expect(share).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await publish(page);
+  expect(await events()).toEqual(['published']);
+
+  await title(page).fill('E2E shared, corrected');
+  await saved(page);
+  await publish(page, 'Publish changes');
+  expect(await events()).toEqual(['published']);
+
+  await title(page).fill('E2E shared, with news');
+  await saved(page);
+  await more(page, 'Publish and share as an update');
+  await expect(page.getByText('Published, and shared as an update.')).toBeVisible();
+  expect(await events()).toEqual(['published', 'updated']);
+});
+
 test('a project and its dev log reach visitors with every part of the article', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   await page.goto('/content');
