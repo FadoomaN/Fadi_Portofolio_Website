@@ -44,7 +44,18 @@ insert into public.project_devlog_blocks (devlog_id, type, sort_order) values
 insert into public.experiences (organization, role, start_date, status) values
   ('Test Lab', 'Engineer', '2026-01-01', 'published'),
   ('Test Lab', 'Engineer', '2026-01-01', 'draft');
-insert into public.manual_news (slug, title) values ('test-news', 'News');
+insert into public.manual_news (slug, title, status) values
+  ('test-news', 'News', 'published'),
+  ('test-news-archived', 'Archived news', 'archived');
+
+insert into public.content_items (id, kind, draft) values
+  ('10000000-0000-4000-8000-0000000000a3', 'project', '{"title": "Unpublished change"}'),
+  ('10000000-0000-4000-8000-0000000000a4', 'project', null);
+insert into public.content_revisions (item_id, state, snapshot) values
+  ('10000000-0000-4000-8000-0000000000a3', 'published', '{"title": "Project"}');
+insert into public.content_redirects (kind, slug, item_id) values
+  ('project', 'old-project', '10000000-0000-4000-8000-0000000000a3'),
+  ('project', 'old-draft', '10000000-0000-4000-8000-0000000000a4');
 insert into public.contact_messages (name, email, subject, message) values
   ('Reader', 'reader@example.test', 'Hello', 'A message long enough to store.');
 insert into public.contact_submission_limits (visitor_id) values (gen_random_uuid());

@@ -1,0 +1,168 @@
+import { safeReference } from '@/lib/content';
+import { blocksToDocument, readDocument } from '@/lib/content-document';
+import { InputError } from '@/lib/input-error';
+import type { ProjectBlock } from '@/lib/projects';
+import { legacyParagraphs, parseRichText, type RichTextDocument } from '@/lib/rich-text';
+import { isUuid, readDevLogInput, readProjectInput, readText, SLUG } from './project-input';
+
+export const CONTENT_KINDS = ['project', 'devlog', 'news'] as const;
+export type ContentKind = (typeof CONTENT_KINDS)[number];
+export type Cover = { src: string; alt: string; focalX: number; focalY: number };
+
+/** What the editor works on: the same shape for every kind of content. */
+export type Snapshot = {
+  title: string;
+  slug: string;
+  summary: string;
+  cover: Cover | null;
+  body: RichTextDocument;
+  fields: Record<string, unknown>;
+};
+
+type Row = Record<string, unknown>;
+type Block = Pick<ProjectBlock, 'type' | 'data'>;
+
+const FIELDS: Record<ContentKind, readonly string[]> = {
+  project: [
+    'domain', 'version', 'startedOn', 'tags', 'progress', 'repository', 'liveUrl', 'license', 'milestone', 'team',
+    'featured', 'sortOrder',
+  ],
+  devlog: ['projectId', 'entryDate', 'version', 'tag', 'githubUrl'],
+  news: [],
+};
+
+const isObject = (value: unknown): value is Row => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+/** Checks the shape of a draft. It may be incomplete, but must not hold anything the editor cannot show again. */
+export function readSnapshot(kind: ContentKind, value: unknown): Snapshot {
+  if (!isObject(value)) throw new InputError('The draft is invalid.');
+  const fields = value.fields ?? {};
+  if (!isObject(fields)) throw new InputError('The draft is invalid.');
+  for (const [name, field] of Object.entries(fields)) {
+    if (!FIELDS[kind].includes(name)) throw new InputError(`Unknown field: ${name.slice(0, 40)}.`);
+    const isList = Array.isArray(field) && field.length <= 50 && field.every((item) => typeof item === 'string');
+    if (field !== null && !isList && !['string', 'number', 'boolean'].includes(typeof field)) {
+      throw new InputError('This field is invalid.', name);
+    }
+  }
+  return {
+    title: readText(value, 'title', 'Title', 180) ?? '',
+    slug: readText(value, 'slug', 'Address', 120) ?? '',
+    summary: readText(value, 'summary', 'Summary', 1000) ?? '',
+    cover: readCover(kind, value.cover),
+    body: readDocument(value.body),
+    fields,
+  };
+}
+
+function readCover(kind: ContentKind, value: unknown): Cover | null {
+  if (value === null || value === undefined) return null;
+  if (kind === 'devlog') throw new InputError('Dev logs have no cover image.', 'cover');
+  const cover = isObject(value) ? value : {};
+  const { src, alt = '', focalX = 50, focalY = 50 } = cover;
+  const isPosition = (number: unknown): number is number => Number.isInteger(number) && Number(number) >= 0 && Number(number) <= 100;
+  if (typeof src !== 'string' || src.length > 2000 || !safeReference(src)) {
+    throw new InputError('The cover needs an https:// address or a local path.', 'cover');
+  }
+  if (typeof alt !== 'string' || alt.length > 300) throw new InputError('The cover description can be up to 300 characters.', 'cover');
+  if (!isPosition(focalX) || !isPosition(focalY)) throw new InputError('The cover position is invalid.', 'cover');
+  return { src, alt, focalX, focalY };
+}
+
+/** Converts a complete snapshot to the columns of the live table, or says what is missing. */
+export function toLiveFields(kind: ContentKind, id: string, snapshot: Snapshot): Row {
+  if (kind === 'project') return toProject(id, snapshot);
+  if (kind === 'devlog') return toDevLog(id, snapshot);
+  return toNews(snapshot);
+}
+
+function toProject(id: string, { title, slug, summary, cover, fields }: Snapshot) {
+  const required: [string, unknown, string][] = [
+    ['summary', summary, 'Add a summary before publishing.'],
+    ['domain', fields.domain, 'Add a domain before publishing.'],
+    ['version', fields.version, 'Add a version before publishing.'],
+    ['startedOn', fields.startedOn, 'Add the date the project started before publishing.'],
+    ['tags', Array.isArray(fields.tags) && fields.tags.some((tag) => tag.trim()), 'Add at least one technology before publishing.'],
+  ];
+  for (const [name, value, message] of required) if (!value) throw new InputError(message, name);
+
+  const input = readProjectInput({
+    ...Object.fromEntries(FIELDS.project.map((name) => [name, fields[name] ?? null])),
+    featured: fields.featured ?? false,
+    sortOrder: fields.sortOrder ?? 0,
+    id, title, slug, description: summary,
+    coverMediaReference: cover?.src ?? null, coverPositionX: cover?.focalX ?? 50, coverPositionY: cover?.focalY ?? 50,
+  });
+  return { ...input.fields, cover_alt: cover?.alt ?? '' };
+}
+
+function toDevLog(id: string, { title, slug, summary, fields }: Snapshot) {
+  if (!isUuid(fields.projectId)) throw new InputError('Choose the project this log belongs to.', 'projectId');
+  const input = readDevLogInput({
+    ...Object.fromEntries(FIELDS.devlog.map((name) => [name, fields[name] ?? null])),
+    id, title, slug, summary,
+  });
+  return { ...input.fields, project_id: input.projectId };
+}
+
+function toNews({ title, slug, summary, cover }: Snapshot) {
+  if (title.length < 2) throw new InputError('Title needs at least 2 characters.', 'title');
+  if (!SLUG.test(slug)) throw new InputError('A valid URL slug is required.', 'slug');
+  return {
+    title, slug, summary,
+    media_reference: cover?.src ?? null, media_alt: cover?.alt || null,
+    media_position_x: cover?.focalX ?? 50, media_position_y: cover?.focalY ?? 50,
+  };
+}
+
+const text = (value: unknown) => (typeof value === 'string' ? value : '');
+
+/** Converts a live row to what the editor shows, including rows written by the earlier editors. */
+export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snapshot {
+  const base = { title: text(row.title), slug: text(row.slug) };
+  if (kind === 'project') {
+    return {
+      ...base,
+      summary: text(row.description),
+      cover: liveCover(row.cover_media_reference, row.cover_alt, row.cover_position_x, row.cover_position_y),
+      body: liveDocument(row, blocks, ''),
+      fields: {
+        domain: row.category, version: row.project_version, startedOn: row.project_started_on, tags: row.tags,
+        progress: row.project_progress, repository: row.project_repository, liveUrl: row.live_url,
+        license: row.project_license, milestone: row.project_milestone, team: row.project_team,
+        featured: row.featured, sortOrder: row.sort_order,
+      },
+    };
+  }
+  if (kind === 'devlog') {
+    return {
+      ...base,
+      summary: text(row.summary),
+      cover: null,
+      body: liveDocument(row, blocks, text(row.content)),
+      fields: {
+        projectId: row.project_id, entryDate: row.entry_date, version: row.version, tag: row.tag, githubUrl: row.github_url,
+      },
+    };
+  }
+  return {
+    ...base,
+    summary: text(row.summary),
+    cover: liveCover(row.media_reference, row.media_alt, row.media_position_x, row.media_position_y),
+    body: liveDocument(row, blocks, text(row.body)),
+    fields: {},
+  };
+}
+
+function liveCover(src: unknown, alt: unknown, x: unknown, y: unknown): Cover | null {
+  return src ? { src: text(src), alt: text(alt), focalX: Number(x ?? 50), focalY: Number(y ?? 50) } : null;
+}
+
+function liveDocument(row: Row, blocks: Block[], body: string): RichTextDocument {
+  if (row.document) return row.document as RichTextDocument;
+  if (blocks.length) return blocksToDocument(blocks);
+  return parseRichText(body) ?? {
+    type: 'doc',
+    content: legacyParagraphs(body).map((line) => ({ type: 'paragraph', content: [{ type: 'text', text: line }] })),
+  };
+}
