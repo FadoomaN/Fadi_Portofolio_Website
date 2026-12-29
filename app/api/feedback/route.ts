@@ -13,7 +13,10 @@ import {
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 const COOKIE = 'portfolio-visitor';
-const ACTIONS = { reaction: react, comment };
+const ACTIONS = {
+  reaction: { run: react, failure: 'Your reaction was not saved. Please try again.' },
+  comment: { run: comment, failure: 'Your comment was not published. Please try again.' },
+};
 const UNAVAILABLE = 'Feedback is temporarily unavailable. Please try again.';
 
 /** The reactions and comments of an entry. `before` and `beforeId` name the last comment already shown. */
@@ -48,10 +51,11 @@ export async function POST(request: NextRequest) {
     if (!isUuid(entry) || (action !== 'reaction' && action !== 'comment'))
       throw new FormError('Invalid feedback.', 400);
 
+    const { run, failure } = ACTIONS[action];
     const visitor = readVisitor(request, COOKIE);
-    const response = await ACTIONS[action](request, visitor, entry, form).then(
+    const response = await run(request, visitor, entry, form).then(
       (feedback) => privateJson({ ...feedback, ...commentSettings() }),
-      (reason) => failedForm(reason, UNAVAILABLE),
+      (reason) => failedForm(reason, failure),
     );
     return rememberVisitor(request, response, COOKIE, visitor);
   } catch (reason) {
