@@ -9,6 +9,7 @@ import SecurityCenter from './security-center';
 import AboutBasicsEditor from './about-editor';
 import FooterEditor from './footer-editor';
 import RichTextEditor from './rich-text-editor';
+import { confirmDiscard, useNavigationGuard, useUnsavedChanges } from './unsaved-changes';
 import { serializeRichText } from '@/lib/rich-text';
 import type { AboutRecord, AboutSectionRecord } from '@/lib/about';
 import type { FooterSettings } from '@/lib/footer';
@@ -189,6 +190,7 @@ function ExperienceEditor({ experiences }: { experiences: ExperienceRecord[] }) 
   const [deleteArmed, setDeleteArmed] = useState(false);
   const hasChanges = (Object.keys(form) as Array<keyof ExperienceFormState>)
     .some((key) => form[key] !== savedForm[key]);
+  useUnsavedChanges(hasChanges);
 
   const clearFeedback = () => {
     setError('');
@@ -306,18 +308,18 @@ function ExperienceEditor({ experiences }: { experiences: ExperienceRecord[] }) 
   };
 
   return (
-    <div className="admin-experience-manager">
+    <div className="admin-experience-manager" inert={isSaving}>
       <aside className="admin-experience-browser" aria-label="Saved experiences">
         <div className="admin-experience-toolbar">
           <span>{String(records.length).padStart(2, '0')} records</span>
-          <button type="button" onClick={startNewRecord}>+ New</button>
+          <button type="button" onClick={() => { if (confirmDiscard(hasChanges)) startNewRecord(); }}>+ New</button>
         </div>
         <div className="admin-experience-list">
           {records.length ? records.map((record) => (
             <button
               className={selectedId === record.id ? 'is-active' : ''}
               type="button"
-              onClick={() => selectRecord(record)}
+              onClick={() => { if (record.id !== selectedId && confirmDiscard(hasChanges)) selectRecord(record); }}
               key={record.id}
             >
               <span>{record.status.toUpperCase()}</span>
@@ -387,11 +389,11 @@ function ExperienceEditor({ experiences }: { experiences: ExperienceRecord[] }) 
             <span>Sort order</span>
             <input name="sortOrder" value={form.sortOrder} onChange={handleChange} type="number" min="-9999" max="9999" step="1" />
           </label>
-          <label className="admin-experience-field admin-experience-summary">
+          <div className="admin-experience-field admin-experience-summary">
             <span>Summary</span>
             <RichTextEditor value={form.summary} onChange={(value) => setForm((current) => ({ ...current, summary: serializeRichText(value) }))} />
             <small>{form.summary.length} / 2000</small>
-          </label>
+          </div>
         </div>
 
         <div className="admin-experience-actions">
@@ -446,6 +448,7 @@ function ProfileEditor({ profile }: { profile: ProfileRecord | null }) {
   const [isUploading, setIsUploading] = useState(false);
   const hasChanges = (Object.keys(form) as Array<keyof ProfileFormState>)
     .some((key) => form[key] !== savedForm[key]);
+  useUnsavedChanges(hasChanges);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const key = event.target.name as keyof ProfileFormState;
@@ -507,7 +510,7 @@ function ProfileEditor({ profile }: { profile: ProfileRecord | null }) {
   const lastUpdated = profile?.updated_at;
 
   return (
-    <form className="admin-profile-form" onSubmit={handleSubmit} noValidate>
+    <form className="admin-profile-form" onSubmit={handleSubmit} inert={isSaving} noValidate>
       <fieldset className="admin-profile-section">
         <legend>
           <span>01</span>
@@ -585,15 +588,35 @@ function ProfileEditor({ profile }: { profile: ProfileRecord | null }) {
 }
 
 function ContactEditor({ contact }: { contact: PublicContactRecord | null }) {
-  const [form, setForm] = useState({ email: contact?.email ?? '', phoneNumber: contact?.phone_number ?? '', showEmail: contact?.show_email ?? false, showPhone: contact?.show_phone ?? false, githubUrl: contact?.github_url ?? '', linkedinUrl: contact?.linkedin_url ?? '', cvUrl: contact?.cv_url ?? '' });
+  const [savedForm, setSavedForm] = useState(() => ({ email: contact?.email ?? '', phoneNumber: contact?.phone_number ?? '', showEmail: contact?.show_email ?? false, showPhone: contact?.show_phone ?? false, githubUrl: contact?.github_url ?? '', linkedinUrl: contact?.linkedin_url ?? '', cvUrl: contact?.cv_url ?? '' }));
+  const [form, setForm] = useState(savedForm);
   const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const hasChanges = (Object.keys(form) as Array<keyof typeof form>).some((key) => form[key] !== savedForm[key]);
+  useUnsavedChanges(hasChanges);
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const response = await fetch('/api/admin/content', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'contact', ...form }) });
-    setNotice(response.ok ? 'Public contact settings saved.' : 'Contact settings could not be saved.');
+    setNotice('');
+    setError('');
+    setIsSaving(true);
+    try {
+      const response = await fetch('/api/admin/content', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'contact', ...form }) });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({})) as { error?: string };
+        setError(result.error ?? 'Contact settings could not be saved. Your changes are still here.');
+        return;
+      }
+      setSavedForm(form);
+      setNotice('Public contact settings saved.');
+    } catch {
+      setError('Connection unavailable. Your changes were not saved.');
+    } finally {
+      setIsSaving(false);
+    }
   };
   return (
-    <form className="admin-profile-form admin-contact-settings" onSubmit={save}>
+    <form className="admin-profile-form admin-contact-settings" onSubmit={save} inert={isSaving}>
       <fieldset className="admin-profile-section">
         <legend><span>01</span><strong>Contact settings</strong><small>Public information</small></legend>
         <div className="admin-profile-fields">
@@ -609,7 +632,7 @@ function ContactEditor({ contact }: { contact: PublicContactRecord | null }) {
           <label className="admin-profile-field"><span>CV / resume</span><input value={form.cvUrl} onChange={(event) => setForm({ ...form, cvUrl: event.target.value })} /></label>
         </div>
       </fieldset>
-      <div className="admin-profile-actions"><p className="admin-profile-notice" role="status">{notice}</p><button className="admin-profile-save" type="submit">Save Contact</button></div>
+      <div className="admin-profile-actions"><div><p className="admin-profile-error" role="alert">{error}</p><p className="admin-profile-notice" role="status">{notice}</p>{!error && !notice && <small>{hasChanges ? 'Unsaved changes' : 'No unsaved changes'}</small>}</div><button className="admin-profile-save" type="submit" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save Contact'}</button></div>
     </form>
   );
 }
@@ -626,6 +649,7 @@ function NewsManager({ news }: { news: NewsRecord[] }) {
   const [savedForm, setSavedForm] = useState<NewsFormState>(news[0] ? newsToForm(news[0]) : EMPTY_NEWS);
   const [notice, setNotice] = useState(''); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [deleteArmed, setDeleteArmed] = useState(false);
   const dirty = (Object.keys(form) as Array<keyof NewsFormState>).some(key => form[key] !== savedForm[key]);
+  useUnsavedChanges(dirty);
   const resetFeedback = () => { setNotice(''); setError(''); setDeleteArmed(false); };
   const choose = (record: NewsRecord) => { const next = newsToForm(record); setSelectedId(record.id); setForm(next); setSavedForm(next); resetFeedback(); };
   const create = () => { setSelectedId(null); setForm(EMPTY_NEWS); setSavedForm(EMPTY_NEWS); resetFeedback(); };
@@ -634,7 +658,7 @@ function NewsManager({ news }: { news: NewsRecord[] }) {
   const upload = async (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; try { update('mediaReference', await uploadMedia(file)); setNotice('Image uploaded. Save the post to keep it.'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'The image could not be uploaded.'); } finally { event.target.value=''; } };
   const save = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setSaving(true); resetFeedback(); try { const response = await fetch('/api/admin/news',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:selectedId,...form})}); const result = await response.json() as {post?:NewsRecord;error?:string}; if(!response.ok||!result.post) throw new Error(result.error ?? 'The news post could not be saved.'); const post=result.post; setRecords(current => { const existing=current.findIndex(item=>item.id===post.id); return existing<0?[post,...current]:current.map(item=>item.id===post.id?post:item); }); const next=newsToForm(post); setSelectedId(post.id);setForm(next);setSavedForm(next);setNotice('News post saved.');router.refresh(); } catch(reason) { setError(reason instanceof Error ? reason.message : 'The news post could not be saved.'); } finally { setSaving(false); } };
   const remove = async () => { if(!selectedId) return; if(!deleteArmed){setDeleteArmed(true);setNotice('Select Delete again to confirm.');return;} setSaving(true);resetFeedback();try{const response=await fetch('/api/admin/news',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:selectedId,confirmTitle:form.title})});const result=await response.json() as {error?:string};if(!response.ok)throw new Error(result.error??'The news post could not be deleted.');const next=records.filter(record=>record.id!==selectedId);setRecords(next);if(next[0])choose(next[0]);else create();setNotice('News post deleted.');router.refresh();}catch(reason){setError(reason instanceof Error?reason.message:'The news post could not be deleted.');}finally{setSaving(false);}};
-  return <div className="admin-module-window admin-news-window"><div className="admin-module-heading"><div><span>News module / 02</span><h2>Post News</h2></div><strong>{String(records.length).padStart(2,'0')}</strong></div><div className="admin-news-manager"><aside><button type="button" className="admin-news-new" onClick={create}>+ New post</button>{records.map(record=><button type="button" className={selectedId===record.id?'is-active':''} onClick={()=>choose(record)} key={record.id}><strong>{record.title}</strong><span>{formatDate(record.published_at)}</span></button>)}</aside><form onSubmit={save}><div className="admin-news-form-heading"><span>{selectedId?'Edit post':'New post'}</span><a href={selectedId?`/news/${form.slug}`:'#'} target="_blank" rel="noreferrer" aria-disabled={!selectedId}>Preview ↗</a></div><label><span>Title</span><input required maxLength={180} value={form.title} onChange={event=>update('title',event.target.value)} /></label><label><span>URL slug</span><input required maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={form.slug} onChange={event=>update('slug',event.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'').replace(/--+/g,'-'))} /></label><label><span>Body</span><textarea rows={8} maxLength={12000} value={form.body} onChange={event=>update('body',event.target.value)} /></label><fieldset className="admin-news-media"><legend>Media</legend><div className="admin-news-media-choice"><button type="button" className={form.mediaMode==='none'?'is-active':''} onClick={()=>setMediaMode('none')}>No media</button><button type="button" className={form.mediaMode==='image'?'is-active':''} onClick={()=>setMediaMode('image')}>Image</button></div>{form.mediaMode==='image'&&<>{form.mediaReference&&<img src={form.mediaReference} alt={form.mediaAlt} />}<label className="admin-upload-button">{form.mediaReference?'Replace image':'Upload image'}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={upload} /></label>{form.mediaReference&&<button type="button" className="admin-profile-reset" onClick={()=>setMediaMode('none')}>Remove image</button>}<label><span>Image alt text</span><input maxLength={300} value={form.mediaAlt} onChange={event=>update('mediaAlt',event.target.value)} /></label></>}</fieldset><div className="admin-profile-actions"><div><p className="admin-profile-error" role="alert">{error}</p><p className="admin-profile-notice" role="status">{notice}</p>{!error&&!notice&&<small>{dirty?'Unsaved changes':'Ready to post'}</small>}</div><button type="button" className="admin-profile-reset" onClick={()=>{setForm(savedForm);resetFeedback();}} disabled={!dirty||saving}>Reset</button>{selectedId&&<button type="button" className="admin-experience-delete" onClick={remove} disabled={saving}>{deleteArmed?'Confirm delete':'Delete'}</button>}<button className="admin-profile-save" type="submit" disabled={saving||!dirty}>{saving?'Saving…':selectedId?'Save changes':'Post News'}</button></div></form></div></div>;
+  return <div className="admin-module-window admin-news-window"><div className="admin-module-heading"><div><span>News module / 02</span><h2>Post News</h2></div><strong>{String(records.length).padStart(2,'0')}</strong></div><div className="admin-news-manager" inert={saving}><aside><button type="button" className="admin-news-new" onClick={()=>{if(confirmDiscard(dirty))create();}}>+ New post</button>{records.map(record=><button type="button" className={selectedId===record.id?'is-active':''} onClick={()=>{if(record.id!==selectedId&&confirmDiscard(dirty))choose(record);}} key={record.id}><strong>{record.title}</strong><span>{formatDate(record.published_at)}</span></button>)}</aside><form onSubmit={save}><div className="admin-news-form-heading"><span>{selectedId?'Edit post':'New post'}</span><a href={selectedId?`/news/${form.slug}`:'#'} target="_blank" rel="noreferrer" aria-disabled={!selectedId}>Preview ↗</a></div><label><span>Title</span><input required maxLength={180} value={form.title} onChange={event=>update('title',event.target.value)} /></label><label><span>URL slug</span><input required maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={form.slug} onChange={event=>update('slug',event.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'').replace(/--+/g,'-'))} /></label><label><span>Body</span><textarea rows={8} maxLength={12000} value={form.body} onChange={event=>update('body',event.target.value)} /></label><fieldset className="admin-news-media"><legend>Media</legend><div className="admin-news-media-choice"><button type="button" className={form.mediaMode==='none'?'is-active':''} onClick={()=>setMediaMode('none')}>No media</button><button type="button" className={form.mediaMode==='image'?'is-active':''} onClick={()=>setMediaMode('image')}>Image</button></div>{form.mediaMode==='image'&&<>{form.mediaReference&&<img src={form.mediaReference} alt={form.mediaAlt} />}<label className="admin-upload-button">{form.mediaReference?'Replace image':'Upload image'}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={upload} /></label>{form.mediaReference&&<button type="button" className="admin-profile-reset" onClick={()=>setMediaMode('none')}>Remove image</button>}<label><span>Image alt text</span><input maxLength={300} value={form.mediaAlt} onChange={event=>update('mediaAlt',event.target.value)} /></label></>}</fieldset><div className="admin-profile-actions"><div><p className="admin-profile-error" role="alert">{error}</p><p className="admin-profile-notice" role="status">{notice}</p>{!error&&!notice&&<small>{dirty?'Unsaved changes':'Ready to post'}</small>}</div><button type="button" className="admin-profile-reset" onClick={()=>{setForm(savedForm);resetFeedback();}} disabled={!dirty||saving}>Reset</button>{selectedId&&<button type="button" className="admin-experience-delete" onClick={remove} disabled={saving}>{deleteArmed?'Confirm delete':'Delete'}</button>}<button className="admin-profile-save" type="submit" disabled={saving||!dirty}>{saving?'Saving…':selectedId?'Save changes':'Post News'}</button></div></form></div></div>;
 }
 
 export default function AdminWorkspace({
@@ -662,22 +686,17 @@ export default function AdminWorkspace({
   const threadsView = pathSegments[1] === 'projects' ? 'projects' : 'journey';
   const [compactMenuOpen, setCompactMenuOpen] = useState(false);
   const compactToggleRef = useRef<HTMLButtonElement>(null);
-  const [hasUnsavedContent, setHasUnsavedContent] = useState(false);
+  useNavigationGuard();
   useEffect(() => {
-    const listener = (event: Event) => setHasUnsavedContent(Boolean((event as CustomEvent).detail));
-    window.addEventListener('admin-dirty', listener);
-    return () => window.removeEventListener('admin-dirty', listener);
-  }, []);
-  useEffect(() => {
-    const openProjects = () => { router.push('/threads/projects'); setCompactMenuOpen(false); };
+    const openProjects = () => { if (!confirmDiscard()) return; router.push('/threads/projects'); setCompactMenuOpen(false); };
     window.addEventListener('open-projects', openProjects);
-    const openJourney = () => { router.push('/threads/journey'); setCompactMenuOpen(false); };
+    const openJourney = () => { if (!confirmDiscard()) return; router.push('/threads/journey'); setCompactMenuOpen(false); };
     window.addEventListener('open-journey', openJourney);
     return () => { window.removeEventListener('open-projects', openProjects); window.removeEventListener('open-journey', openJourney); };
   }, [router]);
   const activeItem = menuItems.find((item) => item.id === activePanel) ?? menuItems[0];
   const choosePanel = (id: PanelId) => {
-    if (id !== activePanel && hasUnsavedContent && !window.confirm('Discard unsaved content changes?')) return;
+    if (id === activePanel ? id === 'threads' && !confirmDiscard() : !confirmDiscard()) return;
     router.push(id === 'overview' ? '/' : `/${id}`);
     setCompactMenuOpen(false);
   };

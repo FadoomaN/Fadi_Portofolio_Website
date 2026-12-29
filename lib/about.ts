@@ -29,6 +29,10 @@ export type AboutSectionRecord = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+const percentage = (value: unknown) => {
+  const number = value === null || value === undefined || value === '' ? NaN : Number(value);
+  return Number.isFinite(number) ? Math.max(0, Math.min(100, Math.round(number))) : 50;
+};
 
 // Validate the whole submission before the database transaction changes anything.
 export function prepareAboutSections(value: unknown) {
@@ -56,8 +60,8 @@ export function prepareAboutSections(value: unknown) {
       id, about_id: 1, label, heading, body,
       media_reference: reference || null, media_alt: text(section.media_alt),
       media_position: position, media_shape: shape,
-      media_position_x: Math.max(0, Math.min(100, Number(section.media_position_x) || 50)),
-      media_position_y: Math.max(0, Math.min(100, Number(section.media_position_y) || 50)),
+      media_position_x: percentage(section.media_position_x),
+      media_position_y: percentage(section.media_position_y),
       meta: text(section.meta), sort_order: index,
     };
   });

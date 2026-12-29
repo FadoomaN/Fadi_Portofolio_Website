@@ -83,6 +83,21 @@
 
 .rich-text-editor .tiptap a { color: var(--current); }
 .rich-text-editor .tiptap code { background: var(--paper); padding: 0.08rem 0.25rem; font-family: Consolas, 'Courier New', monospace; }
+.rich-text-editor .tiptap pre,
+.rich-text-code {
+  overflow-x: auto;
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--panel-border);
+  padding: 0.85rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 0.88rem/1.6 Consolas, 'Courier New', monospace;
+  tab-size: 2;
+  text-transform: none;
+  white-space: pre;
+}
+.rich-text-editor .tiptap pre code,
+.rich-text-code code { padding: 0; background: none; color: inherit; font: inherit; }
 .rich-text-editor .tiptap blockquote { border-left: 2px solid var(--current); padding-left: 0.9rem; color: var(--muted-ink); }
 
 .about-settings-panel .rich-text-editor,
