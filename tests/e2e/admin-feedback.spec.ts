@@ -7,17 +7,17 @@ test('a save after the sign-in has ended keeps the text and says how to continue
   const { error } = await serviceClient().from('public_contact_settings').update({ github_url: null }).eq('id', 1);
   if (error) throw error;
   await page.goto('/contact');
-  const github = page.getByLabel('GitHub');
+  const github = page.getByLabel('GitHub', { exact: true });
   await github.fill('https://github.com/example');
   const cookies = await context.cookies();
   await context.clearCookies();
-  await page.getByRole('button', { name: 'Save Contact' }).click();
+  await page.getByRole('button', { name: 'Save contact details' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Your sign-in has ended.' })).toBeVisible();
   await expect(github).toHaveValue('https://github.com/example');
 
   await context.addCookies(cookies);
-  await page.getByRole('button', { name: 'Save Contact' }).click();
-  await expect(page.getByText('Public contact settings saved.')).toBeVisible();
+  await page.getByRole('button', { name: 'Save contact details' }).click();
+  await expect(page.getByText('Contact details saved.')).toBeVisible();
 });
 
 test('a new message is marked as read when opened, and can be archived', async ({ page }) => {
@@ -31,11 +31,11 @@ test('a new message is marked as read when opened, and can be archived', async (
   if (error) throw error;
   const status = async () => (await service.from('contact_messages').select('status').eq('subject', 'E2E second').single()).data?.status;
 
-  await page.goto('/contact');
+  await page.goto('/messages');
   await page.getByRole('button', { name: /E2E second/ }).click();
-  await expect(page.locator('.admin-contact-message')).toHaveText('Hello from the test.');
+  await expect(page.locator('.admin-message-text')).toHaveText('Hello from the test.');
   await expect.poll(status).toBe('read');
-  await page.getByRole('button', { name: 'ARCHIVE' }).click();
+  await page.getByRole('button', { name: 'Archive' }).click();
   await expect(page.getByRole('button', { name: /E2E second/ })).toHaveCount(0);
   await expect.poll(status).toBe('archived');
 });

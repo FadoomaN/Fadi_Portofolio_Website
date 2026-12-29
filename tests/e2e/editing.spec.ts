@@ -10,7 +10,7 @@ test('About keeps text typed mid-sentence and a code block, in the editor and in
   const { error } = await serviceClient().from('about_content').update({ intro: text('Hello world') }).eq('id', 1);
   if (error) throw error;
   await page.goto('/about');
-  const editor = page.locator('.about-settings-field .tiptap');
+  const editor = page.getByRole('region', { name: 'Introduction' }).locator('.tiptap');
   await editor.click();
   // The editor learns about a moved cursor from an event that follows the key press, so press at the
   // speed of a held key. Faster presses overtake that event and the cursor falls back.
@@ -40,12 +40,12 @@ test('a Career summary can be edited and saved', async ({ page }) => {
   const { error } = await serviceClient().from('experiences').update({ summary: 'Before' }).like('summary', '%Built sensor boards.%');
   if (error) throw error;
   await page.goto('/career');
-  const editor = page.locator('.admin-experience-summary .tiptap');
+  const editor = page.getByRole('group', { name: 'Summary' }).locator('.tiptap');
   await editor.click();
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.type('Built sensor boards.');
   await page.getByRole('button', { name: /^save/i }).first().click();
-  await expect(page.getByRole('status').filter({ hasText: 'visible on the Experience page' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
   const { data } = await serviceClient().from('experiences').select('id').like('summary', '%Built sensor boards.%');
   expect(data).toHaveLength(1);
 });

@@ -11,7 +11,10 @@ async function loadAboutSections(db: Awaited<ReturnType<typeof createServerSupab
   return { ...fallback, data: fallback.data?.map((section) => ({ ...section, media_position_x: 50, media_position_y: 50 })) ?? null };
 }
 
-/** Holds the workspace, so that moving between addresses and refreshing never replaces an open editor. */
+/**
+ * Holds the workspace, so that moving between addresses and refreshing never replaces an open editor.
+ * A crafted request can skip a layout. A page below it that loads data must check the owner itself.
+ */
 export default async function AdminLayout() {
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -49,7 +52,7 @@ export default async function AdminLayout() {
   ] = await Promise.all([
     supabase
       .from('experiences')
-      .select('id, organization, role, employment_type, location, summary, start_date, end_date, is_current, status, sort_order, updated_at', { count: 'exact' })
+      .select('id, organization, role, employment_type, location, summary, start_date, end_date, is_current, status, sort_order, updated_at')
       .order('sort_order', { ascending: true })
       .order('start_date', { ascending: false }),
     supabase
@@ -60,28 +63,26 @@ export default async function AdminLayout() {
     supabase.from('about_content').select('id, title, intro, body, sections, media_reference, updated_at').eq('id', 1).maybeSingle(),
     loadAboutSections(supabase),
     supabase.from('public_contact_settings').select('id, email, phone_number, show_email, show_phone, github_url, linkedin_url, cv_url, updated_at').eq('id', 1).maybeSingle(),
-    supabase.from('threads').select('id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, updated_at', { count: 'exact' }).eq('destination','journey').order('sort_order').order('created_at'),
+    supabase.from('threads').select('id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, updated_at').eq('destination','journey').order('sort_order').order('created_at'),
     supabase.from('journey_categories').select('id,name').order('sort_order').order('name'),
     supabase.from('site_footer_settings').select('id, links, updated_at').eq('id', 1).maybeSingle(),
   ]);
 
   // An editor opened without its content would save empty fields over the real ones.
   const unavailable: PanelId[] = [
-    ...(profileResult.error || footerResult.error ? ['profile' as const] : []),
+    ...(profileResult.error ? ['profile' as const] : []),
     ...(aboutResult.error || aboutSectionResult.error ? ['about' as const] : []),
     ...(threadResult.error || categoryResult.error ? ['threads' as const] : []),
     ...(experienceResult.error ? ['career' as const] : []),
-    ...(contactResult.error ? ['contact' as const] : []),
+    ...(contactResult.error || footerResult.error ? ['contact' as const] : []),
   ];
 
   return (
       <main className="admin-canvas">
         <AdminWorkspace
           experiences={experienceResult.data ?? []}
-          experienceCount={experienceResult.count ?? 0}
           threads={threadResult.data ?? []}
           categories={categoryResult.data ?? []}
-          threadCount={threadResult.count ?? 0}
           unavailable={unavailable}
           about={aboutResult.data}
           aboutSections={aboutSectionResult.data ?? []}

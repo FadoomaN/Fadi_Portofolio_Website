@@ -32,7 +32,7 @@ const OTHER_PLACES: Record<string, { name: string; path?: string }> = {
   career: { name: 'Career', path: '/career' },
   profile: { name: 'Profile', path: '/profile' },
   about: { name: 'About', path: '/about' },
-  footer: { name: 'Footer', path: '/profile' },
+  footer: { name: 'Footer', path: '/contact' },
   contact: { name: 'Contact', path: '/contact' },
   archive: { name: 'Content from the earliest version of the site' },
 };

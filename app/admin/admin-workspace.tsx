@@ -1,53 +1,48 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import './admin-ui.css';
-import AboutBasicsEditor from './about-editor';
-import ContactInbox from './contact-inbox';
+import './content/content.css';
+import AboutEditor from './about-editor';
+import { MenuIcon } from './components/menu-icon';
+import ThemeSwitch from './components/theme-switch';
 import ContentSection from './content/content-section';
-import FooterEditor from './footer-editor';
 import MediaSection from './media/media-section';
-import ExperienceEditor, { type ExperienceRecord } from './panels/career';
-import ContactEditor, { type PublicContactRecord } from './panels/contact';
+import CareerPanel, { type ExperienceRecord } from './panels/career';
+import ContactPanel, { type PublicContactRecord } from './panels/contact';
+import MessagesPanel from './panels/messages';
 import Overview from './panels/overview';
 import ProfileEditor, { type ProfileRecord } from './panels/profile';
-import SecurityCenter from './security-center';
+import SecurityPanel from './panels/security';
 import ThreadsSection from './threads/threads-section';
 import { confirmDiscard, useNavigationGuard } from './unsaved-changes';
 import type { AboutRecord, AboutSectionRecord } from '@/lib/about';
 import type { FooterSettings } from '@/lib/footer';
 import type { Thread } from '@/lib/content';
 
-export type PanelId = 'overview' | 'content' | 'media' | 'profile' | 'about' | 'threads' | 'career' | 'contact' | 'security';
+const MENU = [
+  { name: '', panels: [{ id: 'overview', label: 'Overview' }, { id: 'messages', label: 'Messages' }] },
+  { name: 'Publish', panels: [{ id: 'content', label: 'Content' }, { id: 'threads', label: 'Journey threads' }, { id: 'media', label: 'Media' }] },
+  { name: 'Pages', panels: [{ id: 'profile', label: 'Profile' }, { id: 'about', label: 'About' }, { id: 'career', label: 'Career' }, { id: 'contact', label: 'Contact' }] },
+  { name: 'Owner', panels: [{ id: 'security', label: 'Security' }] },
+] as const;
+const PANELS = MENU.flatMap(({ panels }) => [...panels]);
+
+export type PanelId = (typeof PANELS)[number]['id'];
 
 type AdminWorkspaceProps = {
   experiences: ExperienceRecord[];
   threads: Thread[];
-  categories: {id:string;name:string}[];
-  threadCount: number;
+  categories: { id: string; name: string }[];
   /** Panels whose content could not be loaded. */
   unavailable?: PanelId[];
   about: AboutRecord | null;
   aboutSections: AboutSectionRecord[];
   publicContact: PublicContactRecord | null;
-  experienceCount: number;
   profile: ProfileRecord | null;
   footer: FooterSettings | null;
 };
-
-const panels: Array<{ id: PanelId; label: string }> = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'content', label: 'Content' },
-  { id: 'media', label: 'Media' },
-  { id: 'profile', label: 'Profile' },
-  { id: 'about', label: 'About' },
-  { id: 'threads', label: 'Threads' },
-  { id: 'career', label: 'Career' },
-  { id: 'contact', label: 'Contact' },
-  { id: 'security', label: 'Security' },
-];
-const menuItems = panels.map((panel, position) => ({ ...panel, index: String(position + 1).padStart(2, '0') }));
 
 type LoadedPanelProps = { name: string; isUnavailable: boolean; onRetry: () => void; children: ReactNode };
 
@@ -65,136 +60,77 @@ function LoadedPanel({ name, isUnavailable, onRetry, children }: LoadedPanelProp
   );
 }
 
-export default function AdminWorkspace({
-  experiences,
-  threads,
-  categories,
-  threadCount,
-  unavailable = [],
-  about,
-  aboutSections,
-  publicContact,
-  experienceCount,
-  profile,
-  footer,
-}: AdminWorkspaceProps) {
+export default function AdminWorkspace({ experiences, threads, categories, unavailable = [], about, aboutSections, publicContact, profile, footer }: AdminWorkspaceProps) {
   const router = useRouter();
-  const pathname = usePathname();
-  const pathSegments = pathname.split('/').filter(Boolean);
-  const requestedPanel = (pathSegments[0] || 'overview') as PanelId;
-  const activePanel = menuItems.some((item) => item.id === requestedPanel)
-    ? requestedPanel
-    : 'overview';
-  const [compactMenuOpen, setCompactMenuOpen] = useState(false);
-  const compactToggleRef = useRef<HTMLButtonElement>(null);
+  const [section = 'overview', ...path] = usePathname().split('/').filter(Boolean);
+  const active = PANELS.find(({ id }) => id === section) ?? PANELS[0];
+  const [isMenuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const view = useRef<HTMLDivElement>(null);
+  const address = path.join('/');
   useNavigationGuard();
-  const activeItem = menuItems.find((item) => item.id === activePanel) ?? menuItems[0];
-  const choosePanel = (id: PanelId) => {
-    if (id !== activePanel && !confirmDiscard()) return;
-    router.push(id === 'overview' ? '/' : `/${id}`);
+  // Another page starts at its top.
+  useEffect(() => { view.current?.scrollTo?.(0, 0); }, [active.id, address]);
+
+  const choose = (event: MouseEvent, target: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!confirmDiscard()) return;
+    setMenuOpen(false);
+    router.push(target);
     // The layout holds the data and stays when the address changes.
     router.refresh();
-    setCompactMenuOpen(false);
   };
 
   return (
     <section className="admin-workspace" aria-label="Administrator workspace">
-      <div className="admin-compact-navigation" onKeyDown={event => { if (event.key === 'Escape' && compactMenuOpen) { setCompactMenuOpen(false); compactToggleRef.current?.focus(); } }}>
-        <button ref={compactToggleRef} type="button" className="admin-compact-toggle" aria-expanded={compactMenuOpen} aria-controls="admin-compact-menu" onClick={() => setCompactMenuOpen(open => !open)}>
-          ADMIN / {activeItem.label} <span className="admin-compact-caret" aria-hidden="true">▾</span>
-        </button>
-        <nav id="admin-compact-menu" className={`admin-compact-menu${compactMenuOpen ? ' is-open' : ''}`} aria-label="Admin modules" aria-hidden={!compactMenuOpen} inert={!compactMenuOpen}>
-          {menuItems.map(item => <button type="button" key={item.id} aria-current={activePanel === item.id ? 'page' : undefined} onClick={() => choosePanel(item.id)}>{item.label}</button>)}
-          <form action="/api/auth/logout" method="post"><button type="submit">Sign out</button></form>
-        </nav>
-      </div>
-      <aside className="admin-sidebar">
-        <div className="admin-sidebar-brand">
-          <span className="admin-brand-mark" aria-hidden="true" />
-          <div>
-            <strong>CONTROL</strong>
-            <small>NODE / 001</small>
-          </div>
-        </div>
-
-        <nav className="admin-sidebar-menu" aria-label="Admin modules">
-          {menuItems.map((item) => (
-            <button
-              className={activePanel === item.id ? 'is-active' : ''}
-              type="button"
-              aria-current={activePanel === item.id ? 'page' : undefined}
-              aria-label={`Open ${item.label} window`}
-              onClick={() => choosePanel(item.id)}
-              key={item.id}
-            >
-              <span>{item.index}</span>
-              <strong>{item.label}</strong>
-              <i aria-hidden="true">↗</i>
-            </button>
+      <header className="admin-topbar">
+        <button ref={menuButton} type="button" className="admin-button" aria-expanded={isMenuOpen} aria-controls="admin-menu" onClick={() => setMenuOpen(!isMenuOpen)}>Menu</button>
+        <strong>{active.label}</strong>
+      </header>
+      <aside
+        id="admin-menu" className={`admin-sidebar${isMenuOpen ? ' is-open' : ''}`}
+        onKeyDown={(event) => { if (event.key === 'Escape' && isMenuOpen) { setMenuOpen(false); menuButton.current?.focus(); } }}
+      >
+        <p className="admin-brand">Fadi Al Hazim</p>
+        <nav aria-label="Admin pages">
+          {MENU.map(({ name, panels }) => (
+            <div key={name} role="group" aria-label={name || undefined}>
+              {name && <h2>{name}</h2>}
+              {panels.map(({ id, label }) => {
+                const target = id === 'overview' ? '/' : `/${id}`;
+                return (
+                  <a key={id} href={target} aria-current={active.id === id ? 'page' : undefined} onClick={(event) => choose(event, target)}>
+                    <MenuIcon name={id} />{label}
+                  </a>
+                );
+              })}
+            </div>
           ))}
         </nav>
-
-        <div className="admin-sidebar-footer">
-          <span className="admin-session-label">Admin session</span>
-          <form action="/api/auth/logout" method="post">
-            <button type="submit">Sign out</button>
-          </form>
-        </div>
+        <footer>
+          <a href="https://fadialhazim.com" target="_blank" rel="noreferrer">View the website</a>
+          <ThemeSwitch />
+          <form action="/api/auth/logout" method="post"><button type="submit">Sign out</button></form>
+        </footer>
       </aside>
 
-      <div className="admin-window">
-        <header className="admin-window-bar">
-          <span>{activeItem.index} / {activeItem.label}</span>
-          <div className="admin-window-controls" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
-        </header>
-
-        <div className="admin-window-view" key={activePanel}>
-          {activePanel === 'overview' && unavailable.length > 0 && (
-            <p role="alert" className="admin-unavailable">Could not be loaded: {unavailable.map((id) => menuItems.find((item) => item.id === id)?.label).join(', ')}. The numbers below may be incomplete.</p>
-          )}
-          {activePanel === 'overview' && <Overview experienceCount={experienceCount} threads={threads} threadCount={threadCount} />}
-
-          <LoadedPanel name={activeItem.label} isUnavailable={unavailable.includes(activePanel)} onRetry={() => router.refresh()}>
-
-            {activePanel === 'profile' && (
-              <div className="admin-module-window admin-profile-window"><div className="admin-module-heading"><div><span>Public identity</span><h2>Profile</h2></div></div><ProfileEditor profile={profile} /><FooterEditor settings={footer} /></div>
-            )}
-
-            {activePanel === 'about' && (
-              <div className="admin-module-window admin-about-window"><AboutBasicsEditor about={about} sections={aboutSections} /></div>
-            )}
-
-            {activePanel === 'threads' && (
-              <ThreadsSection path={pathSegments.slice(1)} initialThreads={threads} initialCategories={categories} />
-            )}
-
-            {activePanel === 'career' && (
-              <div className="admin-module-window admin-experience-window">
-                <div className="admin-module-heading">
-                  <div><span>Career module</span><h2>Career</h2></div>
-                  <strong>{String(experienceCount).padStart(2, '0')}</strong>
-                </div>
-                <ExperienceEditor experiences={experiences} />
-              </div>
-            )}
-
-            {activePanel === 'contact' && (
-              <div className="admin-module-window admin-contact-window"><div className="admin-module-heading"><div><span>Public channel</span><h2>Contact</h2></div></div><ContactEditor contact={publicContact} /><ContactInbox /></div>
-            )}
-          </LoadedPanel>
-
-          {activePanel === 'content' && <ContentSection path={pathSegments.slice(1)} threads={threads} />}
-
-          {activePanel === 'media' && <MediaSection />}
-
-          {activePanel === 'security' && (
-            <div className="admin-module-window admin-security-window"><div className="admin-module-heading"><div><span>Security module</span><h2>Security</h2></div></div><SecurityCenter /></div>
-          )}
-        </div>
+      <div className="admin-view" ref={view} key={active.id}>
+        {active.id === 'overview' && unavailable.length > 0 && (
+          <p role="alert" className="admin-unavailable">Could not be loaded: {unavailable.map((id) => PANELS.find((panel) => panel.id === id)?.label).join(', ')}.</p>
+        )}
+        {active.id === 'overview' && <Overview />}
+        {active.id === 'messages' && <MessagesPanel />}
+        {active.id === 'content' && <ContentSection path={path} threads={threads} />}
+        {active.id === 'media' && <MediaSection />}
+        {active.id === 'security' && <SecurityPanel />}
+        <LoadedPanel name={active.label} isUnavailable={unavailable.includes(active.id)} onRetry={() => router.refresh()}>
+          {active.id === 'threads' && <ThreadsSection path={path} initialThreads={threads} initialCategories={categories} />}
+          {active.id === 'profile' && <ProfileEditor profile={profile} />}
+          {active.id === 'about' && <AboutEditor about={about} sections={aboutSections} />}
+          {active.id === 'career' && <CareerPanel experiences={experiences} />}
+          {active.id === 'contact' && <ContactPanel contact={publicContact} footer={footer} />}
+        </LoadedPanel>
       </div>
     </section>
   );

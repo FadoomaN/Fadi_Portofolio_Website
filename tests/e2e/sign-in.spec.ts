@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './fixtures';
 import { enterCode, enterPassword, signIn, workspace } from './owner';
 
-const adminPages = ['/', '/profile', '/content', '/media', '/preview/news/x', '/threads', '/career', '/contact', '/security'];
+const adminPages = ['/', '/profile', '/content', '/media', '/preview/news/x', '/threads', '/career', '/contact', '/messages', '/security'];
 const adminReads = ['/api/admin/contact-messages', '/api/admin/items?kind=project', '/api/admin/media'];
 const adminWrites = ['categories', 'content', 'experiences', 'footer', 'items/project/x/publish', 'media', 'profile', 'threads']
   .map((name) => `/api/admin/${name}`);
@@ -52,7 +52,7 @@ test('a password alone does not open the workspace or its API', async ({ page })
 test('signing out ends the session', async ({ page }) => {
   await signIn(page);
   await page.goto('/security');
-  await page.getByRole('button', { name: 'Sign out this session' }).click();
+  await page.getByRole('button', { name: 'Sign out this device' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/');
   await expect(page).toHaveURL(/\/login$/);

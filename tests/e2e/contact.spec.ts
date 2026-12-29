@@ -9,16 +9,16 @@ test('the contact page follows the email and phone switches', async ({ page, bro
   const phone = visitor.getByRole('link', { name: '+46700000000' });
 
   await page.goto('/contact');
-  const form = page.locator('.admin-contact-settings');
-  const [showEmail, showPhone] = [form.getByRole('checkbox').nth(0), form.getByRole('checkbox').nth(1)];
-  await form.locator('input[type=email], input').first().fill('hello@example.test');
-  await form.getByLabel(/phone number/i).first().fill('+46700000000');
+  const form = page.getByRole('form', { name: 'Contact details' });
+  const [showEmail, showPhone] = [form.getByLabel('Show the email address'), form.getByLabel('Show the phone number')];
+  await form.getByLabel('Email', { exact: true }).fill('hello@example.test');
+  await form.getByLabel(/^Phone number/).fill('+46700000000');
 
   for (const [withEmail, withPhone] of [[true, true], [true, false], [false, true], [false, false]]) {
-    await showEmail.setChecked(withEmail, { force: true });
-    await showPhone.setChecked(withPhone, { force: true });
+    await showEmail.setChecked(withEmail);
+    await showPhone.setChecked(withPhone);
     const saved = page.waitForResponse((response) => response.url().endsWith('/api/admin/content') && response.request().method() === 'POST');
-    await form.getByRole('button', { name: 'Save Contact' }).click();
+    await form.getByRole('button', { name: 'Save contact details' }).click();
     expect((await saved).status()).toBe(200);
     await visitor.goto('http://127.0.0.1:3111/contact');
     await expect(email).toHaveCount(withEmail ? 1 : 0);
