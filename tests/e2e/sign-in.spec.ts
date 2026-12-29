@@ -3,6 +3,9 @@ import { enterCode, enterPassword, signIn, workspace } from './owner';
 
 const adminPages = [
   '/',
+  '/comments',
+  '/notes',
+  '/status',
   '/home',
   '/website',
   '/profile',

@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation';
 import type { Thread } from '@/lib/content';
 import '../content/content.css';
 import { openPath } from '../content/content-kinds';
+import Categories from './categories';
 import ThreadEditor, { type Category } from './thread-editor';
 import ThreadList from './thread-list';
 
 type Props = { path: string[]; initialThreads: Thread[]; initialCategories: Category[] };
 
-/** Shows what the address names: `/threads`, `/threads/new` or `/threads/<id>`. */
+/** Shows what the address names: `/threads`, `/threads/new`, `/threads/categories` or `/threads/<id>`. */
 export default function ThreadsSection({ path: [view], initialThreads, initialCategories }: Props) {
   const router = useRouter();
   const [threads, setThreads] = useState(initialThreads);
@@ -20,6 +21,20 @@ export default function ThreadsSection({ path: [view], initialThreads, initialCa
   const thread = threads.find(({ id }) => id === view);
 
   if (!view) return <ThreadList threads={threads} />;
+  if (view === 'categories') {
+    return (
+      <Categories
+        onChanged={(next, renamed) => {
+          setCategories(next);
+          if (renamed)
+            setThreads((all) =>
+              all.map((item) => (item.category === renamed.from ? { ...item, category: renamed.to } : item)),
+            );
+          router.refresh();
+        }}
+      />
+    );
+  }
   if (view !== 'new' && !thread) {
     return (
       <div className="admin-unavailable" role="alert">

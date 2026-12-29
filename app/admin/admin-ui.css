@@ -402,8 +402,11 @@ body:has(.admin-canvas) .site-footer {
   gap: 0.4rem;
   padding: 0.4rem 0.6rem 0.4rem 0;
 }
+.admin-stack-row:has(> span) {
+  flex-wrap: wrap;
+}
 .admin-stack-row > span {
-  flex: 1;
+  flex: 1 1 12rem;
   min-width: 0;
   padding-left: 0.9rem;
 }
@@ -842,4 +845,73 @@ body:has(.admin-canvas) .site-footer {
 }
 .admin-search p:empty {
   display: none;
+}
+
+/* Comments, and forms on one line */
+.admin-screen > .content-filters {
+  margin-bottom: 1.5rem;
+}
+.admin-comments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-comments li {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 1.1rem 0;
+}
+.admin-comments li:first-child {
+  padding-top: 0;
+}
+.admin-comments p {
+  margin: 0;
+}
+.admin-comments time {
+  margin-left: 0.5rem;
+  color: var(--admin-quiet);
+  font-size: 0.875rem;
+}
+.admin-comments em {
+  margin-left: 0.6rem;
+  border: 1px solid var(--admin-control-border);
+  border-radius: var(--admin-radius);
+  padding: 0.05rem 0.4rem;
+  font-size: 0.8125rem;
+  font-style: normal;
+}
+.admin-comments .admin-message-text {
+  margin: 0.4rem 0 0.8rem;
+}
+.admin-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+}
+.admin-inline-form > :is(input, .admin-field) {
+  flex: 1 1 14rem;
+}
+.admin-stack .admin-inline-form {
+  padding: 0.5rem 0.9rem;
+}
+.admin-dialog .admin-check {
+  display: flex;
+  font-weight: 400;
+}
+.admin-dialog .admin-field > small {
+  font-weight: 400;
+}
+.admin-section-body > p {
+  margin: 0;
+}
+@media (max-width: 40rem) {
+  .admin-stack-row > span {
+    flex-basis: 100%;
+  }
+  .admin-stack-row:has(> span) {
+    padding-left: 0.9rem;
+  }
+  .admin-stack-row > span {
+    padding-left: 0;
+  }
 }

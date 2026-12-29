@@ -4,6 +4,9 @@ import { adminRequest } from '../admin-request';
 
 export type { ContentKind, ContentState, Snapshot };
 
+/** `error` says why an attempt to publish failed. */
+export type Schedule = { publishAt: string; announce: boolean; error: string | null };
+
 export type ListedItem = {
   id: string;
   kind: ContentKind;
@@ -14,6 +17,7 @@ export type ListedItem = {
   editedAt: string;
   trashedAt: string | null;
   threadId?: string | null;
+  schedule: Schedule | null;
 };
 export type LoadedItem = {
   version: number;
@@ -21,6 +25,7 @@ export type LoadedItem = {
   live: Snapshot | null;
   state: ContentState;
   trashedAt: string | null;
+  schedule: Schedule | null;
 };
 export type Revision = { id: string; state: 'published' | 'set_aside'; title: string | null; createdAt: string };
 
@@ -76,6 +81,17 @@ export function itemApi(kind: ContentKind, id: string) {
         body: { baseVersion },
         expects: 'version',
       }),
+    /** Deletes an item in the trash with its history. */
+    destroy: (baseVersion: number) =>
+      adminRequest(path, 'The item was not deleted.', { method: 'DELETE', body: { baseVersion } }),
+    schedule: (baseVersion: number, publishAt: string, announce: boolean) =>
+      adminRequest<{ schedule: Schedule }>(`${path}/schedule`, 'The item was not scheduled.', {
+        method: 'PUT',
+        body: { baseVersion, publishAt, announce },
+        expects: 'schedule',
+      }),
+    cancelSchedule: () =>
+      adminRequest(`${path}/schedule`, 'The item is still scheduled.', { method: 'DELETE', body: {} }),
     setAside: (snapshot: Snapshot) =>
       adminRequest<{ id: string }>(`${path}/set-aside`, 'The other version could not be kept.', {
         body: { snapshot },

@@ -123,6 +123,9 @@ export default function ContentList({ view }: { view: ListView }) {
               : 'Nothing here yet.'}
         </p>
       )}
+      {isTrash && listed && listed.length > 0 && (
+        <p className="content-quiet">Items are deleted for good 30 days after they were moved here.</p>
+      )}
       {listed && listed.length > 0 && <ItemRows items={listed} />}
     </div>
   );
@@ -131,12 +134,18 @@ export default function ContentList({ view }: { view: ListView }) {
 export function ItemRows({ items }: { items: ListedItem[] }) {
   return (
     <ul className="content-rows">
-      {items.map(({ kind, id, title, state, editedAt }) => (
+      {items.map(({ kind, id, title, state, editedAt, schedule }) => (
         <li key={`${kind}-${id}`}>
           <a href={itemPath(kind, id)} onClick={(event) => follow(event, itemPath(kind, id))}>
             <strong>{title || 'Untitled'}</strong>
             <span>{KINDS[kind].name}</span>
-            <span className={`content-item-state is-${state}`}>{STATES[state]}</span>
+            <span className={`content-item-state is-${state}`}>
+              {!schedule
+                ? STATES[state]
+                : schedule.error
+                  ? 'Not published, see why'
+                  : `Public on ${formatMoment(schedule.publishAt)}`}
+            </span>
             <time dateTime={editedAt}>{formatMoment(editedAt)}</time>
           </a>
         </li>

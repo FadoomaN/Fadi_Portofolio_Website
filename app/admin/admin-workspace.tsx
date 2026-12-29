@@ -11,12 +11,15 @@ import ThemeSwitch from './components/theme-switch';
 import ContentSection from './content/content-section';
 import MediaSection from './media/media-section';
 import CareerPanel from './panels/career';
+import CommentsPanel from './panels/comments';
 import ContactPanel, { type PublicContactRecord } from './panels/contact';
 import HomePanel from './panels/home';
 import MessagesPanel from './panels/messages';
+import NotesPanel from './panels/notes';
 import Overview from './panels/overview';
 import ProfileEditor from './panels/profile';
 import SecurityPanel from './panels/security';
+import StatusPanel from './panels/status';
 import WebsitePanel from './panels/website';
 import ThreadsSection from './threads/threads-section';
 import { confirmDiscard, useNavigationGuard } from './unsaved-changes';
@@ -29,6 +32,8 @@ const MENU = [
     panels: [
       { id: 'overview', label: 'Overview' },
       { id: 'messages', label: 'Messages' },
+      { id: 'comments', label: 'Comments' },
+      { id: 'notes', label: 'Private notes' },
     ],
   },
   {
@@ -54,6 +59,7 @@ const MENU = [
     panels: [
       { id: 'website', label: 'Website' },
       { id: 'security', label: 'Security' },
+      { id: 'status', label: 'System status' },
     ],
   },
 ] as const;
@@ -189,6 +195,9 @@ export default function AdminWorkspace({
         {active.id === 'messages' && <MessagesPanel />}
         {active.id === 'content' && <ContentSection path={path} threads={threads} />}
         {active.id === 'media' && <MediaSection />}
+        {active.id === 'comments' && <CommentsPanel />}
+        {active.id === 'notes' && <NotesPanel />}
+        {active.id === 'status' && <StatusPanel />}
         {active.id === 'home' && <HomePanel />}
         {active.id === 'profile' && <ProfileEditor />}
         {active.id === 'about' && <AboutEditor />}

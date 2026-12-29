@@ -61,17 +61,23 @@
   flex-wrap: wrap;
   gap: 0 1.35rem;
 }
-.content-filters a {
+.content-filters nav button {
+  border-width: 0 0 2px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.content-filters :is(a, nav button) {
   margin-bottom: -1px;
   border-bottom: 2px solid transparent;
   padding: 0.75rem 0;
   color: var(--admin-quiet);
   text-decoration: none;
 }
-.content-filters a:hover {
+.content-filters :is(a, nav button):hover {
   color: var(--ink);
 }
-.content-filters a[aria-current] {
+.content-filters :is(a, nav button)[aria-current] {
   border-color: var(--ink);
   color: var(--ink);
   font-weight: 600;

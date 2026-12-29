@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Thread } from '@/lib/content';
 import { AdminRequestError, errorMessage } from '../admin-request';
-import { itemApi, type ContentKind, type LoadedItem, type Snapshot } from './content-api';
+import DeleteButton from '../components/delete-button';
+import { useAction } from '../use-action';
+import { itemApi, type ContentKind, type LoadedItem, type Schedule, type Snapshot } from './content-api';
 import ContentEditor from './content-editor';
 import { blankSnapshot, formatMoment, KINDS, openPath } from './content-kinds';
 import { draftBackup, readNewMark, type Backup } from './draft-backup';
@@ -12,7 +14,16 @@ import { sameSnapshot } from './draft-saver';
 /** Items whose last text is still on its way to the server after their editor closed. */
 const closing = new Map<string, Promise<void>>();
 
-type Opened = { item: LoadedItem; snapshot: Snapshot; backup: Backup | null };
+type Opened = {
+  item: LoadedItem;
+  snapshot: Snapshot;
+  backup: Backup | null;
+  /** The item is closed, and this device has text for it that was never saved. */
+  isTextWaiting?: boolean;
+};
+
+/** An item that cannot be edited as it is. Text that only this device has waits until it can. */
+const isClosed = ({ state, schedule }: LoadedItem) => state === 'trashed' || Boolean(schedule && !schedule.error);
 
 async function open(kind: ContentKind, id: string, signal: AbortSignal): Promise<Opened | null> {
   await closing.get(id);
@@ -21,14 +32,15 @@ async function open(kind: ContentKind, id: string, signal: AbortSignal): Promise
   try {
     const item = await itemApi(kind, id).load(signal);
     const snapshot = (item.draft ?? item.live)!;
-    const isKept = !backup || item.state === 'trashed' || sameSnapshot(backup.snapshot, snapshot);
-    if (isKept && item.state !== 'trashed') store.clear();
-    return { item, snapshot, backup: isKept ? null : backup };
+    const isNewer = Boolean(backup) && !sameSnapshot(backup!.snapshot, snapshot);
+    if (isClosed(item)) return { item, snapshot, backup: null, isTextWaiting: isNewer };
+    if (!isNewer) store.clear();
+    return { item, snapshot, backup: isNewer ? backup : null };
   } catch (reason) {
     if (!(reason instanceof AdminRequestError) || reason.status !== 404) throw reason;
     const parentId = readNewMark(id);
     if (parentId === null && !backup) return null;
-    const item: LoadedItem = { version: 0, draft: null, live: null, state: 'draft', trashedAt: null };
+    const item: LoadedItem = { version: 0, draft: null, live: null, state: 'draft', trashedAt: null, schedule: null };
     return { item, snapshot: blankSnapshot(kind, parentId ?? ''), backup: backup && { ...backup, baseVersion: 0 } };
   }
 }
@@ -92,7 +104,7 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
       </div>
     );
   }
-  const { item, snapshot, backup } = opened.result;
+  const { item, snapshot, backup, isTextWaiting } = opened.result;
   if (item.state === 'trashed')
     return (
       <TrashedItem
@@ -102,6 +114,21 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
           await api.recover(item.version);
           reload();
         }}
+        onDestroy={async () => {
+          await api.destroy(item.version);
+          draftBackup(kind, id).clear();
+        }}
+      />
+    );
+  if (item.schedule && isClosed(item))
+    return (
+      <ScheduledItem
+        title={snapshot.title}
+        schedule={item.schedule}
+        isTextWaiting={isTextWaiting}
+        previewPath={`/preview/${kind}/${id}`}
+        onCancel={api.cancelSchedule}
+        onReload={reload}
       />
     );
   return (
@@ -125,43 +152,97 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
   );
 }
 
-function TrashedItem({
-  title,
-  trashedAt,
-  onRecover,
-}: {
+type TrashedProps = {
   title: string;
   trashedAt: string | null;
   onRecover: () => Promise<void>;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const recover = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      await onRecover();
-    } catch (reason) {
-      setError(errorMessage(reason));
-      setBusy(false);
-    }
-  };
+  onDestroy: () => Promise<unknown>;
+};
+
+function TrashedItem({ title, trashedAt, onRecover, onDestroy }: TrashedProps) {
+  const action = useAction();
+  const destroy = () =>
+    void action.run(async () => {
+      await onDestroy();
+      openPath('/content/trash');
+    });
   return (
     <div className="admin-unavailable">
       <h2>{title || 'Untitled'} is in the trash</h2>
       <p>
-        {trashedAt ? `Moved there on ${formatMoment(trashedAt)}. ` : ''}Visitors can’t see it. Take it out of the trash
-        to edit or publish it.
+        {trashedAt ? `Moved there on ${formatMoment(trashedAt)}, and deleted for good after 30 days. ` : ''}Visitors
+        can’t see it. Take it out of the trash to edit or publish it.
       </p>
-      {error && (
+      {action.error && (
         <p className="admin-save-error" role="alert">
-          {error}
+          {action.error}
         </p>
       )}
       <div className="content-choices">
-        <button type="button" className="admin-button is-primary" disabled={busy} onClick={() => void recover()}>
+        <button
+          type="button"
+          className="admin-button is-primary"
+          disabled={action.busy}
+          onClick={() => void action.run(onRecover)}
+        >
           Take out of the trash
         </button>
+        <DeleteButton
+          kind="item"
+          title={title}
+          consequence="is deleted with its history. This can’t be undone."
+          disabled={action.busy}
+          onDelete={destroy}
+        />
+        <button type="button" className="admin-button" onClick={() => openPath('/content')}>
+          Back to content
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type ScheduledProps = {
+  title: string;
+  schedule: Schedule;
+  isTextWaiting?: boolean;
+  previewPath: string;
+  onCancel: () => Promise<unknown>;
+  onReload: () => void;
+};
+
+function ScheduledItem({ title, schedule, isTextWaiting, previewPath, onCancel, onReload }: ScheduledProps) {
+  const action = useAction();
+  const cancel = () =>
+    void action.run(async () => {
+      try {
+        await onCancel();
+      } catch (reason) {
+        // It was published in the meantime, so the editor shows what is true now.
+        if (!(reason instanceof AdminRequestError) || reason.code !== 'conflict') throw reason;
+      }
+      onReload();
+    });
+  return (
+    <div className="admin-unavailable">
+      <h2>{title || 'Untitled'} is scheduled</h2>
+      <p>
+        It becomes public on {formatMoment(schedule.publishAt)}
+        {schedule.announce && ', and is shared as an update'}. It can’t be changed until then, unless you cancel.
+      </p>
+      {isTextWaiting && <p>This device also has newer text that was never saved. You see it when you cancel.</p>}
+      {action.error && (
+        <p className="admin-save-error" role="alert">
+          {action.error}
+        </p>
+      )}
+      <div className="content-choices">
+        <button type="button" className="admin-button is-primary" disabled={action.busy} onClick={cancel}>
+          Cancel to edit
+        </button>
+        <a className="admin-button" href={previewPath} target="_blank" rel="noreferrer">
+          Preview
+        </a>
         <button type="button" className="admin-button" onClick={() => openPath('/content')}>
           Back to content
         </button>
