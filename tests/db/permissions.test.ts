@@ -40,9 +40,11 @@ it('lets visitors call only the public functions', async () => {
 
 it('lets a signed-in session call only the public and owner functions', async () => {
   expect(await callableBy('authenticated')).toEqual([
-    'admin_entry_stats', 'get_entry_feedback', 'get_public_contact', 'is_admin', 'save_about',
-    'save_admin_profile', 'save_journey_subthread', 'save_project', 'save_project_dev_log',
-    'save_thread_entry',
+    'add_content_revision', 'admin_entry_stats', 'archive_live_content', 'discard_content_draft',
+    'get_entry_feedback', 'get_public_contact', 'is_admin', 'lock_content_item', 'publish_content',
+    'recover_content', 'save_about', 'save_admin_profile', 'save_content_draft', 'save_journey_subthread',
+    'save_project', 'save_project_dev_log', 'save_thread_entry', 'set_content_aside', 'trash_content',
+    'unpublish_content',
   ]);
 });
 

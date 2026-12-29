@@ -84,6 +84,7 @@ const invalidated = [];
 const auth = { authorizeAdmin: async () => authResult, sameOrigin: r => r.headers.get('origin') === 'http://localhost' };
 const imports = { 'next/server': server, 'next/cache': { revalidatePath: (...args) => invalidated.push(args) },
   '@/lib/admin-auth': auth, '@/lib/http': http, '@/lib/content': content, '@/lib/projects': projects, '@/lib/about': about };
+imports['@/lib/input-error'] = load('lib/input-error.ts');
 imports['@/lib/server/project-input'] = load('lib/server/project-input.ts', imports);
 const projectRoute = load('app/api/admin/projects/route.ts', imports);
 assert.equal((await projectRoute.DELETE(request({ id, confirmTitle: 'Project' }, 'DELETE', 'https://attacker.example'))).status, 403);

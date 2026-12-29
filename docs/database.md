@@ -27,6 +27,18 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/portfolio_test npm
 
 New tables and functions are closed to browsers. A migration that adds one must grant what `anon` (visitors) and `authenticated` (the owner) need, and still enable row-level security. `tests/db/access.test.ts` lists every table, `tests/db/permissions.test.ts` every function a browser can call.
 
+## Drafts and publishing
+
+Projects, dev logs and news have three layers:
+
+- `content_items` has one row per item, under the same ID as its live row. It holds the draft, the version and the trash date. An item from before this model has no row until its first draft.
+- `content_revisions` keeps the newest 30 published versions, and 10 that were set aside in a conflict.
+- The live tables hold only what was published. Their `document` column is the article text. When it is empty, the page shows the older blocks or body text, which are converted when the owner opens the item.
+
+All writes go through the functions in `20261229150000_content_items.sql`. Each takes the version the writer started from and fails with `CV409` when somebody saved in between. `publish_content` updates the live row, the history and the redirect in one transaction. A draft is never written to a table that visitors can read.
+
+The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
+
 ## Repair of December 2026
 
 The migrations could not build a database from empty: `experiences` was created by a file outside the migrations folder, and one migration expected a row that only existed in production. Three files were corrected so that they describe what production already has. Their version numbers are unchanged, so production's migration history still matches and nothing needs to be re-run there:

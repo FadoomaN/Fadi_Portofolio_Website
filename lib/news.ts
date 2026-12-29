@@ -1,3 +1,14 @@
+import { plainText } from './content-document';
+import { parseRichText, type RichTextDocument } from './rich-text';
+
+type Post = { summary: string; body: string; document: RichTextDocument | null };
+
+/** What a post says without formatting. The summary comes first, when there is one. */
+export function newsText({ summary, body, document }: Post) {
+  const article = document ?? parseRichText(body);
+  return summary || (article ? plainText({ ...article }) : body);
+}
+
 /** The start of a news post on one line, for lists and page descriptions. */
 export function newsExcerpt(body: string, limit = 140) {
   const compact = body.replace(/\s+/g, ' ').trim();
