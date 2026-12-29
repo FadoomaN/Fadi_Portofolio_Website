@@ -23,7 +23,7 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 
 ## Reverse proxy
 
-The application listens on one port for both hostnames. It trusts the `Host` header to tell the public site from the admin panel, to check where a request came from, and to match the bot check to the site. It trusts `X-Forwarded-Proto` to know that a visitor uses HTTPS. It counts sign-in attempts per address in `X-Real-IP`. It ignores `X-Forwarded-Host`.
+The application listens on one port for both hostnames. It trusts the `Host` header to tell the public site from the admin panel, to check where a request came from, and to match the bot check to the site. It trusts `X-Forwarded-Proto` to know that a visitor uses HTTPS. It counts sign-in attempts, messages, comments and reactions per address in `X-Real-IP`. Without that header visitors can share one count, and ten messages in an hour would close the contact form for everyone. It ignores `X-Forwarded-Host`.
 
 Nginx must therefore set these three headers itself, answer only for the known names, and be the only way in (assumed: check the current configuration):
 
