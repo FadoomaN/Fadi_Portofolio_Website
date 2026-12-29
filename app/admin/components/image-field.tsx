@@ -76,8 +76,8 @@ export default function ImageField({
       <span>{label}</span>
       {!value && <div className="image-field-empty">No image</div>}
       {value && !shapes.length && (
-        // eslint-disable-next-line @next/next/no-img-element
         <div className="image-field-whole">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={value.src} alt={value.alt} />
         </div>
       )}

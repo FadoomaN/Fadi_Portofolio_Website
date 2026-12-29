@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { checkComment, commentChecksReady, looksLikeSpam, verifyHuman } from '@/lib/comment-moderation';
+import { commentsReady, refuseSpam, verifyHuman } from '@/lib/server/form-checks';
 
 const siteverify = vi.fn<typeof fetch>();
 const answer = (result: object) => siteverify.mockResolvedValue(Response.json(result));
@@ -12,23 +12,24 @@ beforeEach(() => {
 });
 
 test('comments need every key', () => {
-  expect(commentChecksReady()).toBe(true);
+  expect(commentsReady()).toBe(true);
   vi.stubEnv('TURNSTILE_SECRET_KEY', '');
-  expect(commentChecksReady()).toBe(false);
+  expect(commentsReady()).toBe(false);
 });
 
 test('criticism is welcome, a pile of links is not', () => {
   const links = 'https://one.example https://two.example https://three.example';
-  checkComment('Reader', 'I disagree. The explanation is bad and needs work.');
-  expect(() => checkComment('Reader', links)).toThrow(expect.objectContaining({ status: 422 }));
-  expect(looksLikeSpam(links)).toBe(true);
-  expect(looksLikeSpam('I strongly disagree with you.')).toBe(false);
+  refuseSpam('Reader', 'I disagree. The explanation is bad and needs work.');
+  refuseSpam('I strongly disagree with you.');
+  for (const spam of [links, 'a'.repeat(20), 'bell\u0007']) {
+    expect(() => refuseSpam('Reader', spam)).toThrow(expect.objectContaining({ status: 422 }));
+  }
   expect(siteverify).not.toHaveBeenCalled();
 });
 
 test('the bot check must succeed for this site and this form', async () => {
   answer({ success: true, hostname: 'localhost', action: 'comment' });
-  await verifyHuman('token', 'localhost');
+  await verifyHuman('token', 'localhost', 'comment');
   expect(siteverify.mock.calls[0][0]).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify');
 });
 
@@ -39,5 +40,5 @@ test.each([
   ['another form', { success: true, hostname: 'localhost', action: 'contact' }, 'localhost'],
 ])('refuses %s', async (_name, result, hostname) => {
   answer(result);
-  await expect(verifyHuman('token', hostname)).rejects.toMatchObject({ status: 400 });
+  await expect(verifyHuman('token', hostname, 'comment')).rejects.toMatchObject({ status: 400 });
 });

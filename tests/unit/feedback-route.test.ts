@@ -36,3 +36,14 @@ test.each([
   expect(withinLimit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ action }));
   expect(rpc).not.toHaveBeenCalled();
 });
+
+test.each([
+  ['reaction', { value: 1 }, 'Your reaction was not saved. Please try again.'],
+  ['comment', { name: 'Reader', body: 'Hello', requestId: entry }, 'Your comment was not published. Please try again.'],
+])('a visitor learns what happened to a %s when a service cannot be reached', async (action, fields, error) => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  withinLimit.mockRejectedValue(new Error('no connection'));
+  const response = await send({ action, ...fields });
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({ error });
+});

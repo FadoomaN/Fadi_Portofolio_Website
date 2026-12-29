@@ -3,8 +3,10 @@ import { blocksToDocument, readDocument } from '@/lib/content-document';
 import { InputError } from '@/lib/input-error';
 import type { ProjectBlock } from '@/lib/projects';
 import { legacyParagraphs, parseRichText, type RichTextDocument, type RichTextNode } from '@/lib/rich-text';
+import { isUuid } from '@/lib/uuid';
 import { readImageInput, storedImage, type Image } from './image-input';
-import { isUuid, readDevLogInput, readProjectInput, readStoryInput, readText, SLUG } from './project-input';
+import { readText, SLUG } from './form-fields';
+import { readDevLogInput, readProjectInput, readStoryInput } from './project-input';
 
 export const CONTENT_KINDS = ['journey', 'project', 'devlog', 'news'] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];

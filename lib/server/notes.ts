@@ -1,6 +1,7 @@
 import { InputError } from '@/lib/input-error';
+import { isUuid } from '@/lib/uuid';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
-import { isUuid, readText, readUpdatedAt } from './project-input';
+import { readText, readUpdatedAt } from './form-fields';
 import { result } from './query';
 
 const COLUMNS = 'id,text,pinned,createdAt:created_at,updatedAt:updated_at';

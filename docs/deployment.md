@@ -15,7 +15,8 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 | `TURNSTILE_SECRET_KEY` | Contact form and comments | Yes |
 | `SUPABASE_SERVICE_ROLE_KEY` | Sign-in, password recovery, contact form, comments and reactions | Yes |
 | `ADMIN_LOGIN_USERNAME`, `ADMIN_AUTH_EMAIL` | Admin sign-in | Yes |
-| `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, `CONTACT_FROM_EMAIL` | Contact mail | Key only |
+| `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL` | Contact form. **Both are required from this version on.** Without the address that messages go to, the form says that it is not configured | Key only |
+| `CONTACT_FROM_EMAIL` | Optional. The sender of contact mail | No |
 | `KEEPALIVE_SECRET` | [Database keep-alive](supabase-keepalive.md) | Yes |
 | `GITHUB_TOKEN` | Optional. A higher GitHub limit for project blocks. Use a token without any permissions | Yes |
 

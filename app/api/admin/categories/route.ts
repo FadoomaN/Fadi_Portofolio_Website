@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { InputError } from '@/lib/input-error';
 import { adminRoute, RouteError, type AdminDatabase } from '@/lib/server/admin-route';
-import { isUuid } from '@/lib/server/project-input';
+import { isUuid } from '@/lib/uuid';
 import { result } from '@/lib/server/query';
 
 const gone = () =>

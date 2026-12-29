@@ -1,6 +1,6 @@
 import { InputError } from '@/lib/input-error';
+import { isUuid } from '@/lib/uuid';
 import type { AdminDatabase } from './admin-route';
-import { isUuid } from './project-input';
 import { result } from './query';
 
 export const COMMENT_COLUMNS =

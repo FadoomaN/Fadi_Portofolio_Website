@@ -1,7 +1,8 @@
 import { InputError } from '@/lib/input-error';
+import { isUuid } from '@/lib/uuid';
 import { RouteError, type AdminDatabase } from './admin-route';
 import { readImage } from './image-file';
-import { isUuid, readText } from './project-input';
+import { readText } from './form-fields';
 import { result } from './query';
 
 type Asset = {

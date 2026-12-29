@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Automatic formatting with Prettier | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
+| Public forms and shared readers divided by purpose, earlier admin routes removed | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -42,6 +42,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Generated files are no longer tracked | #16 |
 | Home page and Website settings, quick search, and one way to load and save in the admin | #28 |
 | Server side for comments, trash, categories, notes, scheduling, export and diagnostics | #27 |
+| One layout for all code, checked in CI | #29 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
