@@ -31,7 +31,8 @@ export const PROJECT_CODE_LANGUAGES = [
 ] as const;
 
 export type ProjectBlockType = (typeof PROJECT_BLOCK_TYPES)[number];
-export type ProjectStatus = 'draft' | 'published' | 'archived';
+export const PROJECT_STATUSES = ['draft', 'published', 'archived'] as const;
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export type ProjectVisibility = Exclude<ProjectStatus, 'archived'>;
 export type ImageFit = 'contain' | 'cover';
 

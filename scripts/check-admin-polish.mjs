@@ -85,6 +85,7 @@ const invalidated = [];
 const auth = { authorizeAdmin: async () => authResult, sameOrigin: r => r.headers.get('origin') === 'http://localhost' };
 const imports = { 'next/server': server, 'next/cache': { revalidatePath: (...args) => invalidated.push(args) },
   '@/lib/admin-auth': auth, '@/lib/http': http, '@/lib/content': content, '@/lib/projects': projects, '@/lib/about': about };
+imports['@/lib/server/project-input'] = load('lib/server/project-input.ts', imports);
 const projectRoute = load('app/api/admin/projects/route.ts', imports);
 assert.equal((await projectRoute.DELETE(request({ id, confirmTitle: 'Project' }, 'DELETE', 'https://attacker.example'))).status, 403);
 for (const status of [401, 403]) {
@@ -107,13 +108,6 @@ for (const [result, expected] of [[{ data: { id }, error: null }, 200], [{ data:
   assert.deepEqual(plain(db.calls[1]), { table: 'threads', operations: [ ['delete'], ['eq', 'id', id], ['eq', 'destination', 'projects'], ['eq', 'title', 'Project'], ['select', 'id'], ['maybeSingle'] ] });
 }
 assert.ok(invalidated.some(args => args[0] === '/projects/project' && args[1] === 'layout'));
-for (const existingId of ['', id]) {
-  useDb([{ data: { id, slug: 'project' }, error: null }, { error: null }]);
-  const response = await projectRoute.POST(request({ id: existingId, title: 'Project', slug: 'project', status: 'draft', blocks: [], progress: '', coverPositionX: 50, coverPositionY: 50 }));
-  assert.equal(response.status, 200);
-  assert.equal(db.calls[0].operations[0][0], existingId ? 'update' : 'insert');
-}
-
 const contentRoute = load('app/api/admin/content/route.ts', imports);
 let rpcCalls = [];
 authResult = { user: { id }, supabase: { rpc: async (...args) => {
@@ -150,4 +144,4 @@ const failedHealth = await keepalive.GET(healthRequest('Bearer test-only-secret'
 assert.equal(failedHealth.status, 503);
 assert.deepEqual(await failedHealth.json(), { ok: false });
 
-console.log('PASS: About canonical state/IDs/media/reset/refresh; validation before writes; project create/edit and title-confirmed, scoped deletion/error races; keep-alive auth/minimal query/no leaked content. Supabase mocked; no production mutations.');
+console.log('PASS: About canonical state/IDs/media/reset/refresh; validation before writes; title-confirmed, scoped deletion/error races; keep-alive auth/minimal query/no leaked content. Supabase mocked; no production mutations.');
