@@ -1,6 +1,8 @@
 import { revalidatePath } from 'next/cache';
 import { adminRoute, RouteError, type AdminDatabase } from '@/lib/server/admin-route';
-import { InputError, isUuid, readThreadInput } from '@/lib/server/project-input';
+import { InputError } from '@/lib/input-error';
+import { readThreadInput } from '@/lib/server/project-input';
+import { isUuid } from '@/lib/uuid';
 
 const COLUMNS =
   'id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, updated_at';

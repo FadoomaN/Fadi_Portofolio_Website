@@ -2,7 +2,8 @@ import { revalidatePath } from 'next/cache';
 import { InputError } from '@/lib/input-error';
 import { adminRoute, RouteError } from '@/lib/server/admin-route';
 import { readImageInput, storedImage } from '@/lib/server/image-input';
-import { isUuid, readDate, readInteger, readText } from '@/lib/server/project-input';
+import { readDate, readInteger, readText } from '@/lib/server/form-fields';
+import { isUuid } from '@/lib/uuid';
 
 type Body = Record<string, unknown>;
 

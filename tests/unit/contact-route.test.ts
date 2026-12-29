@@ -10,8 +10,8 @@ vi.mock('@/lib/supabase/service', () => ({
     from: () => ({ insert: () => ({ select: () => ({ single: database.insert }) }) }),
   }),
 }));
-vi.mock('@/lib/comment-moderation', async (original) => ({
-  ...(await original<typeof import('@/lib/comment-moderation')>()),
+vi.mock('@/lib/server/form-checks', async (original) => ({
+  ...(await original<typeof import('@/lib/server/form-checks')>()),
   verifyHuman: vi.fn(),
 }));
 
@@ -83,5 +83,13 @@ test('an address over its limit is refused before anything is stored', async () 
   withinLimit.mockRejectedValue(new Error('down'));
   expect((await send()).status).toBe(503);
   expect(database.rpc).not.toHaveBeenCalled();
+  expect(database.insert).not.toHaveBeenCalled();
+});
+
+test('the form is closed without an address to send to', async () => {
+  vi.stubEnv('CONTACT_RECIPIENT_EMAIL', '');
+  const response = await send();
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({ error: 'The contact service is not configured yet.' });
   expect(database.insert).not.toHaveBeenCalled();
 });

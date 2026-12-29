@@ -1,5 +1,6 @@
 import { safeReference } from './content';
 import { InputError } from './input-error';
+import { isUuid } from './uuid';
 
 export type AboutSectionRecord = {
   id: string;
@@ -18,7 +19,6 @@ export type AboutSectionRecord = {
   updated_at: string;
 };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const percentage = (value: unknown) => {
   const number = value === null || value === undefined || value === '' ? NaN : Number(value);
@@ -34,7 +34,7 @@ export function prepareAboutSections(value: unknown) {
     const section = item as Record<string, unknown>;
     const submittedId = text(section.id);
     const id = submittedId.startsWith('new-') ? submittedId.slice(4) : submittedId;
-    if (!UUID.test(id) || ids.has(id)) throw new InputError('Invalid or duplicate About section ID.');
+    if (!isUuid(id) || ids.has(id)) throw new InputError('Invalid or duplicate About section ID.');
     ids.add(id);
     const position = text(section.media_position);
     const shape = text(section.media_shape);

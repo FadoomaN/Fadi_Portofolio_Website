@@ -11,7 +11,7 @@ import { RouteError, type AdminDatabase } from '@/lib/server/admin-route';
 import type { ContentKind } from '../../../content/content-api';
 import { loadItem, loadRevision, readTarget } from '@/lib/server/content-items';
 import type { Snapshot } from '@/lib/server/content-snapshot';
-import { isUuid } from '@/lib/server/project-input';
+import { isUuid } from '@/lib/uuid';
 import '../../../content/content.css';
 
 export const dynamic = 'force-dynamic';

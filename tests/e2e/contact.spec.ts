@@ -23,7 +23,7 @@ test('the contact page follows the email and phone switches', async ({ page, bro
     await showEmail.setChecked(withEmail);
     await showPhone.setChecked(withPhone);
     const saved = page.waitForResponse(
-      (response) => response.url().endsWith('/api/admin/content') && response.request().method() === 'POST',
+      (response) => response.url().endsWith('/api/admin/contact-details') && response.request().method() === 'PUT',
     );
     await form.getByRole('button', { name: 'Save contact details' }).click();
     expect((await saved).status()).toBe(200);
