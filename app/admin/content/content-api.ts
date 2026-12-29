@@ -1,8 +1,10 @@
 import type { ContentState } from '@/lib/server/content-items';
-import type { ContentKind, Snapshot } from '@/lib/server/content-snapshot';
+import type { ContentKind as StoredKind, Snapshot } from '@/lib/server/content-snapshot';
 import { adminRequest } from '../admin-request';
 
-export type { ContentKind, ContentState, Snapshot };
+export type { ContentState, Snapshot };
+/** Journey stories still have their own editor. */
+export type ContentKind = Exclude<StoredKind, 'journey'>;
 
 export type ListedItem = {
   id: string; kind: ContentKind; title: string; slug: string; state: ContentState;

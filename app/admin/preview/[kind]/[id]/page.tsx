@@ -7,8 +7,9 @@ import ProjectHeader from '@/app/projects/project-header';
 import { authorizeAdmin } from '@/lib/admin-auth';
 import { documentToBlocks } from '@/lib/content-document';
 import { RouteError, type AdminDatabase } from '@/lib/server/admin-route';
+import type { ContentKind } from '../../../content/content-api';
 import { loadItem, loadRevision, readTarget } from '@/lib/server/content-items';
-import type { ContentKind, Snapshot } from '@/lib/server/content-snapshot';
+import type { Snapshot } from '@/lib/server/content-snapshot';
 import { isUuid } from '@/lib/server/project-input';
 import '../../../content/content.css';
 
@@ -20,6 +21,7 @@ type Props = { params: Promise<{ kind: string; id: string }>; searchParams: Prom
 async function load(db: AdminDatabase, params: { kind: string; id: string }, revisionId?: string) {
   try {
     const { kind, id } = readTarget(params);
+    if (kind === 'journey') notFound();
     if (revisionId) return { kind, snapshot: (await loadRevision(db, id, revisionId)).snapshot };
     const { draft, live } = await loadItem(db, kind, id);
     return { kind, snapshot: (draft ?? live)! };

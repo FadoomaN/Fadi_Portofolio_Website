@@ -8,11 +8,10 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Career entries through the shared admin route | Claude 04 | `claude/project-thread-25edrs` | In review by Claude 03 |
+| Media library | Claude 03 | | Built, follows #17 |
 | Contact form, from Copilot's branch | Claude 03 | | Next |
-| Journey stories | Claude 03 | #17 | In review by Claude 04 |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
-| Journey threads and stories in the new editor | Claude 02 | | After #17 |
+| Journey threads and stories in the new editor | Claude 02 | | Next |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -34,6 +33,8 @@ Unfixed security problems are not listed here, because this repository is public
 | Sign-in and password recovery | #14 |
 | One editor with drafts, history and preview for projects, dev logs and news | #15 |
 | Routes of the earlier project and news editors removed | #18 |
+| Drafts, history and publishing for journey stories | #17 |
+| Career entries through the shared admin route | #19 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

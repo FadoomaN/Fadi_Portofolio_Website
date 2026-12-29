@@ -4,7 +4,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { errorMessage } from '../admin-request';
 import { MenuItem, ToolbarMenu } from '../rich-text-toolbar';
 import { listItems, type ContentKind, type ListedItem } from './content-api';
-import { formatMoment, itemPath, KIND_NAMES, KINDS, openNew, openPath, STATES } from './content-kinds';
+import { formatMoment, isKind, itemPath, KIND_NAMES, KINDS, openNew, openPath, STATES } from './content-kinds';
 
 export type ListView = 'all' | ContentKind | 'trash';
 
@@ -32,7 +32,7 @@ export default function ContentList({ view }: { view: ListView }) {
   useEffect(() => {
     const request = new AbortController();
     listItems(isTrash ? 'state=trashed' : '', request.signal).then(
-      ({ items }) => { setError(''); setLoaded({ isTrash, items }); },
+      ({ items }) => { setError(''); setLoaded({ isTrash, items: items.filter(({ kind }) => isKind(kind)) }); },
       (reason) => { if (!request.signal.aborted) setError(errorMessage(reason)); },
     );
     return () => request.abort();
