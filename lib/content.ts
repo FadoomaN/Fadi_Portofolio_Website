@@ -27,9 +27,12 @@ export type Subthread = {
   slug: string;
   description: string;
   cover_media_reference: string | null;
+  cover_alt: string;
   cover_position_x: number;
   cover_position_y: number;
   status: ContentStatus;
+  share_title: string;
+  share_description: string;
   sort_order: number;
   thread_entries?: Entry[];
 };

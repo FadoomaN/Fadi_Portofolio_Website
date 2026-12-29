@@ -3,18 +3,17 @@ import { headers } from 'next/headers';
 import './globals.css';
 import SiteFooter from './site-footer';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { siteImage } from '@/lib/sharing-metadata';
 import { loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
 import { normalizeFooterLinks, type FooterSettings } from '@/lib/footer';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
-const SHARING_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'Fadi Al Hazim — Creative Developer' };
-
 export async function generateMetadata(): Promise<Metadata> {
   const site = await loadSiteDetails();
   const title = site?.title || 'Fadi Al Hazim — Portfolio';
   const sharedDescription = site?.description || 'Creative developer in Sweden.';
-  const image = site?.image ? { url: site.image.src, alt: site.image.alt } : SHARING_IMAGE;
+  const image = await siteImage();
   return {
     metadataBase: new URL(siteUrl),
     title,
