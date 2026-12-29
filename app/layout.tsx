@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import './globals.css';
 import SiteFooter from './site-footer';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { siteImage } from '@/lib/sharing-metadata';
+import { siteSharing } from '@/lib/sharing-metadata';
 import { loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
 import { normalizeFooterLinks, type FooterSettings } from '@/lib/footer';
 
@@ -12,8 +12,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 export async function generateMetadata(): Promise<Metadata> {
   const site = await loadSiteDetails();
   const title = site?.title || 'Fadi Al Hazim — Portfolio';
-  const sharedDescription = site?.description || 'Creative developer in Sweden.';
-  const image = await siteImage();
+  const { description: sharedDescription, image } = await siteSharing();
   return {
     metadataBase: new URL(siteUrl),
     title,

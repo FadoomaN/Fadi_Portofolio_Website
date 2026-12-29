@@ -39,15 +39,15 @@ A journey story is a row in `thread_subthreads`. Its text, date and comment sett
 
 All writes go through the functions in `20261229150000_content_items.sql` and `20261229160000_journey_content_items.sql`. Each takes the version the writer started from and fails with `CV409` when somebody saved in between. `publish_content` updates the live row, the history and the redirect in one transaction. A draft is never written to a table that visitors can read. The columns of the earlier editors get the plain text of what is published, and what they held before goes into the history first.
 
+`publish_content` calls `put_content_live`, which writes the item to its live table, and then stores its title and description for sharing. Call only `publish_content`.
+
+`content_templates` holds items to start new ones from, without an address. `media_usage()` counts their images as used.
+
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
 
 `delete_content` removes an item in the trash with its history, and cannot be undone. A project stays until all its dev logs are in the trash. Items keep their earlier addresses in `content_redirects`, and journey threads in `thread_redirects`, which a trigger on `threads` fills.
 
 ## Scheduled publishing
-
-`publish_content` calls `put_content_live`, which writes the item to its live table, and then stores its title and description for sharing. Call only `publish_content`.
-
-`content_templates` holds items to start new ones from, without an address. `media_usage()` counts their images as used.
 
 `schedule_content` stores what will be published and tests it at once, by publishing and taking it back. The item cannot change until its time or until the owner cancels. A job in the database calls `publish_due_content` every minute. It publishes in the name of the user who chose the time, and `is_admin()` still checks that user. No API role may call it. A failure is kept in `content_schedule.failure`, and the owner can edit the item again.
 

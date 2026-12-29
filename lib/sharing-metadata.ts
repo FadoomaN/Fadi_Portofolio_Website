@@ -3,10 +3,13 @@ import { loadSiteDetails } from './site-settings';
 
 const SITE_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'Fadi Al Hazim — Creative Developer' };
 
-/** The image of a shared link, for pages without one of their own. */
-export async function siteImage() {
+/** What a shared link shows for a page that has no image or description of its own. */
+export async function siteSharing() {
   const site = await loadSiteDetails();
-  return site?.image ? { url: site.image.src, alt: site.image.alt } : SITE_IMAGE;
+  return {
+    description: site?.description || 'Creative developer in Sweden.',
+    image: site?.image ? { url: site.image.src, alt: site.image.alt } : SITE_IMAGE,
+  };
 }
 
 type Shared = {
@@ -19,8 +22,10 @@ type Shared = {
 };
 
 /** What the browser tab, search engines and shared links say about one page. */
-export async function sharingMetadata({ title, within, description, path, image }: Shared): Promise<Metadata> {
-  const images = [image?.src ? { url: image.src, alt: image.alt || title } : await siteImage()];
+export async function sharingMetadata({ title, within, path, image, ...page }: Shared): Promise<Metadata> {
+  const site = await siteSharing();
+  const description = page.description || site.description;
+  const images = [image?.src ? { url: image.src, alt: image.alt || title } : site.image];
   return {
     title: [title, ...within, 'Fadi Al Hazim'].join(' — '),
     description,
