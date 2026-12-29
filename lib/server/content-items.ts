@@ -124,14 +124,15 @@ export async function callForItem<T>(
   }
 }
 
-export async function publishItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number) {
+/** An update is shared in the public list of what is new. Other edits leave that list alone. */
+export async function publishItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number, isUpdate = false) {
   const { version, draft, live, isFromEarlierEditor } = await readItem(db, kind, id);
   const snapshot = draft ?? live;
   if (!snapshot) throw notFound();
   // An outdated writer gets the conflict, not a complaint about a text it has not seen.
   const fields = version === baseVersion ? toLiveFields(kind, id, snapshot) : {};
   return callForItem<{ version: number; liveAt: string; slug: string; redirectedFrom: string | null }>(
-    db, kind, id, 'publish_content',
+    db, kind, id, isUpdate ? 'publish_content_update' : 'publish_content',
     {
       p_base_version: baseVersion, p_snapshot: snapshot, p_document: snapshot.body,
       p_fields: { ...fields, plain_text: paragraphs(snapshot.body) },
