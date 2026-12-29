@@ -6,6 +6,7 @@ import { aboutEditorReducer, aboutIsDirty, type AboutRecord, type AboutSectionRe
 import RichTextEditor from './rich-text-editor';
 import { serializeRichText } from '@/lib/rich-text';
 import MediaPositionEditor from './media-position-editor';
+import { useUnsavedChanges } from './unsaved-changes';
 
 async function uploadMedia(file: File) {
   const payload = new FormData();
@@ -32,15 +33,7 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
     dispatch({ type: 'received', snapshot: { intro: about?.intro ?? '', sections, updatedAt: about?.updated_at ?? '' } });
   }, [about, sections]);
 
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent('admin-dirty', { detail: dirty }));
-    const prevent = (event: BeforeUnloadEvent) => { if (dirty) { event.preventDefault(); event.returnValue = ''; } };
-    window.addEventListener('beforeunload', prevent);
-    return () => {
-      window.removeEventListener('beforeunload', prevent);
-      window.dispatchEvent(new CustomEvent('admin-dirty', { detail: false }));
-    };
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   const edit = (current: typeof state.current) => {
     if (lock.current) return;
@@ -51,8 +44,8 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
   const setRecords = (change: (current: AboutSectionRecord[]) => AboutSectionRecord[]) => {
     edit({ ...state.current, sections: change(records) });
   };
-  const updateSection = (id: string, key: keyof AboutSectionRecord, value: string | number) => {
-    setRecords((current) => current.map((section) => section.id === id ? { ...section, [key]: value } : section));
+  const updateSection = (id: string, changes: Partial<AboutSectionRecord>) => {
+    setRecords((current) => current.map((section) => section.id === id ? { ...section, ...changes } : section));
   };
 
   const saveAbout = async (event: FormEvent<HTMLFormElement>) => {
@@ -136,7 +129,7 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
   };
 
   return (
-    <fieldset className="about-basics-editor admin-editor-fieldset" disabled={busy} aria-busy={busy}>
+    <fieldset className="about-basics-editor admin-editor-fieldset" disabled={busy} inert={busy} aria-busy={busy}>
       <header className="about-admin-header">
         <div><span>Content management / 03</span><h2>About editor</h2><p>Manage the About Me page and its introduction.</p></div>
         <a href="/about" target="_blank" rel="noreferrer">Preview page ↗</a>
@@ -144,7 +137,7 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
 
       <form id="about-settings-form" className="about-settings-panel" onSubmit={saveAbout}>
         <div className="about-settings-copy"><span>Page settings</span><p>Public introduction shown at the top of About Me.</p></div>
-        <label><span>Introduction</span><RichTextEditor key="about-intro-editor" value={intro} onChange={(value) => edit({ ...state.current, intro: serializeRichText(value) })} /></label>
+        <div className="about-settings-field"><span>Introduction</span><RichTextEditor key="about-intro-editor" value={intro} onChange={(value) => edit({ ...state.current, intro: serializeRichText(value) })} /></div>
       </form>
 
       <div className="about-basic-sections">
@@ -156,14 +149,14 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
             </button>
             {expandedId === section.id && <div className="about-basic-expanded">
               <div className="about-admin-fields">
-                <label><span>Section label</span><input value={section.label} onChange={(event) => updateSection(section.id, 'label', event.target.value)} /></label>
-                <label><span>Heading</span><input value={section.heading} onChange={(event) => updateSection(section.id, 'heading', event.target.value)} /></label>
-                <div className="about-admin-body"><span>Body</span><RichTextEditor key={`about-body-editor-${section.id}`} value={section.body} onChange={(value) => updateSection(section.id, 'body', serializeRichText(value))} /></div>
-                <label><span>Meta label</span><input value={section.meta} onChange={(event) => updateSection(section.id, 'meta', event.target.value)} /></label>
+                <label><span>Section label</span><input value={section.label} onChange={(event) => updateSection(section.id, { label: event.target.value })} /></label>
+                <label><span>Heading</span><input value={section.heading} onChange={(event) => updateSection(section.id, { heading: event.target.value })} /></label>
+                <div className="about-admin-body"><span>Body</span><RichTextEditor key={`about-body-editor-${section.id}`} value={section.body} onChange={(value) => updateSection(section.id, { body: serializeRichText(value) })} /></div>
+                <label><span>Meta label</span><input value={section.meta} onChange={(event) => updateSection(section.id, { meta: event.target.value })} /></label>
                 <div className="about-admin-media">
-                  <MediaPositionEditor src={section.media_reference ?? ''} x={section.media_position_x ?? 50} y={section.media_position_y ?? 50} alt={section.media_alt} label="ABOUT IMAGE FOCAL POSITION" aspectRatio={section.media_shape === 'portrait' ? '4 / 5' : section.media_shape === 'square' ? '1' : '16 / 10'} onChange={(x, y) => { updateSection(section.id, 'media_position_x', x); updateSection(section.id, 'media_position_y', y); }} onUpload={(file) => uploadSectionImage(section.id, file)} onRemove={() => updateSection(section.id, 'media_reference', '')} onAltChange={(alt) => updateSection(section.id, 'media_alt', alt)} />
-                  <label><span>Image position</span><select value={section.media_position} onChange={(event) => updateSection(section.id, 'media_position', event.target.value)}><option value="left">Left</option><option value="right">Right</option></select></label>
-                  <label><span>Image format</span><select value={section.media_shape} onChange={(event) => updateSection(section.id, 'media_shape', event.target.value)}><option value="portrait">Portrait</option><option value="landscape">Landscape</option><option value="square">Square</option></select></label>
+                  <MediaPositionEditor src={section.media_reference ?? ''} x={section.media_position_x ?? 50} y={section.media_position_y ?? 50} alt={section.media_alt} label="ABOUT IMAGE FOCAL POSITION" aspectRatio={section.media_shape === 'portrait' ? '4 / 5' : section.media_shape === 'square' ? '1' : '16 / 10'} onChange={(x, y) => updateSection(section.id, { media_position_x: x, media_position_y: y })} onUpload={(file) => uploadSectionImage(section.id, file)} onRemove={() => updateSection(section.id, { media_reference: '' })} onAltChange={(alt) => updateSection(section.id, { media_alt: alt })} />
+                  <label><span>Image position</span><select value={section.media_position} onChange={(event) => updateSection(section.id, { media_position: event.target.value as AboutSectionRecord['media_position'] })}><option value="left">Left</option><option value="right">Right</option></select></label>
+                  <label><span>Image format</span><select value={section.media_shape} onChange={(event) => updateSection(section.id, { media_shape: event.target.value as AboutSectionRecord['media_shape'] })}><option value="portrait">Portrait</option><option value="landscape">Landscape</option><option value="square">Square</option></select></label>
                 </div>
               </div>
               <div className="about-basic-expanded-actions">

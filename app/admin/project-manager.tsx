@@ -6,6 +6,7 @@ import type {
   Project,
   ProjectBlock,
   ProjectBlockType,
+  ProjectStatus,
   ProjectVisibility,
 } from "@/lib/projects";
 import {
@@ -15,6 +16,7 @@ import {
 } from "@/lib/projects";
 import ProjectCodeEditor from "./project-code-editor";
 import ProjectRichTextEditor from "./project-rich-text-editor";
+import { confirmDiscard, useUnsavedChanges } from "./unsaved-changes";
 import MediaPositionEditor from "./media-position-editor";
 import ProjectBlockEditor, { DEVLOG_BLOCK_TYPES, normalizeProjectBlocks } from "./project-block-editor";
 
@@ -31,7 +33,7 @@ type Form = {
   coverPositionY: number;
   repository: string;
   progress: string | number;
-  status: ProjectVisibility;
+  status: ProjectStatus;
   blocks: ProjectBlock[];
 };
 type LogForm = {
@@ -90,7 +92,7 @@ const toForm = (p: Project, blocks: ProjectBlock[] = []): Form => ({
   coverPositionY: clamp(p.cover_position_y ?? 50),
   repository: p.project_repository ?? "",
   progress: p.project_progress ?? "",
-  status: p.status === "published" ? "published" : "draft",
+  status: p.status,
   blocks,
 });
 const logForm = (x: DevLogEntry): LogForm => ({
@@ -177,6 +179,7 @@ export default function ProjectManager({
     [savedForm, setSavedForm] = useState<Form>(blank()),
     [logs, setLogs] = useState<DevLogEntry[]>([]),
     [editingLog, setEditingLog] = useState<LogForm | null>(null),
+    [savedLog, setSavedLog] = useState<LogForm | null>(null),
     [collapsed, setCollapsed] = useState<Set<number>>(new Set()),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -186,7 +189,14 @@ export default function ProjectManager({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const lock = useRef(false);
-  const dirty = JSON.stringify(form) !== JSON.stringify(savedForm);
+  const dirty = Boolean(selected) && JSON.stringify(form) !== JSON.stringify(savedForm);
+  const logDirty = Boolean(selected && editingLog) && JSON.stringify(editingLog) !== JSON.stringify(savedLog);
+  useUnsavedChanges(dirty || logDirty);
+  const openLog = (log: LogForm | null) => {
+    if (!confirmDiscard(logDirty)) return;
+    setEditingLog(log);
+    setSavedLog(log);
+  };
   const normalize = (blocks: ProjectBlock[]) =>
     blocks.map((block, index) => ({ ...block, sort_order: index }));
   const update = (key: keyof Form, value: Form[keyof Form]) =>
@@ -376,8 +386,12 @@ export default function ProjectManager({
     } finally { lock.current = false; setBusy(false); }
   };
   const saveLog = async () => {
-    if (!selected?.id || !editingLog) return;
+    if (lock.current || !selected?.id || !editingLog) return;
+    lock.current = true;
+    setBusy(true);
     setError("");
+    setNotice("");
+    try {
     const r = await fetch("/api/admin/project-devlogs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -397,13 +411,16 @@ export default function ProjectManager({
     setEditingLog(null);
     setNotice("Dev log saved successfully.");
     router.refresh();
+    } catch {
+      setError("Connection unavailable. The dev log was not saved. Your text is still here.");
+    } finally { lock.current = false; setBusy(false); }
   };
   const removeLog = async (id: string) => {
     if (!confirm("Delete this dev log?")) return;
     const r = await fetch(`/api/admin/project-devlogs?id=${id}`, {
       method: "DELETE",
-    });
-    if (!r.ok) {
+    }).catch(() => null);
+    if (!r?.ok) {
       setError("Dev log could not be deleted.");
       return;
     }
@@ -591,7 +608,7 @@ export default function ProjectManager({
           Projects
         </button>
       </nav>
-      <fieldset className="project-admin admin-editor-fieldset" disabled={busy} aria-busy={busy}>
+      <fieldset className="project-admin admin-editor-fieldset" disabled={busy} inert={busy} aria-busy={busy}>
         {!selected ? (
           <section className="project-admin-overview admin-window-view">
             <header>
@@ -646,7 +663,7 @@ export default function ProjectManager({
             <header>
               <small>PROJECT / {selected.title}</small>
               <h2>PROJECT BUILDER</h2>
-              <button type="button" onClick={() => setSelected(null)}>
+              <button type="button" onClick={() => { if (confirmDiscard(dirty || logDirty)) setSelected(null); }}>
                 ← PROJECTS
               </button>
             </header>
@@ -740,6 +757,7 @@ export default function ProjectManager({
                 >
                   <option value="draft">Draft</option>
                   <option value="published">Published</option>
+                  <option value="archived">Archived</option>
                 </select>
               </label>
             </fieldset>
@@ -862,7 +880,7 @@ export default function ProjectManager({
                 <button
                   type="button"
                   disabled={!selected.id}
-                  onClick={() => setEditingLog(blankLog())}
+                  onClick={() => openLog(blankLog())}
                 >
                   + NEW DEV LOG
                 </button>
@@ -883,7 +901,7 @@ export default function ProjectManager({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setEditingLog(logForm(log))}
+                    onClick={() => openLog(logForm(log))}
                   >
                     EDIT
                   </button>
@@ -994,7 +1012,7 @@ export default function ProjectManager({
                     <button type="button" onClick={() => void saveLog()}>
                       SAVE DEV LOG
                     </button>
-                    <button type="button" onClick={() => setEditingLog(null)}>
+                    <button type="button" onClick={() => openLog(null)}>
                       CANCEL
                     </button>
                   </div>

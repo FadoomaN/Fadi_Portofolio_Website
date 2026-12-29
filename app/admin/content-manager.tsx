@@ -9,6 +9,7 @@ import CircuitDivider from '../circuit-divider';
 import MediaPositionEditor from './media-position-editor';
 import './cms.css';
 import RichTextEditor from './rich-text-editor';
+import { confirmDiscard, useUnsavedChanges } from './unsaved-changes';
 import { serializeRichText } from '@/lib/rich-text';
 
 type Category = { id: string; name: string };
@@ -72,12 +73,7 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
     .sort((a,b)=>Number(b.featured)-Number(a.featured)||a.sort_order-b.sort_order||a.title.localeCompare(b.title));
   const visibleSubthreads=filterContent(subthreads,subthreadSearch,item=>[item.title,item.description]);
 
-  useEffect(()=>{
-    window.dispatchEvent(new CustomEvent('admin-dirty',{detail:dirty}));
-    const prevent=(event:BeforeUnloadEvent)=>{if(dirty){event.preventDefault();event.returnValue='';}};
-    window.addEventListener('beforeunload',prevent);
-    return()=>{window.removeEventListener('beforeunload',prevent);window.dispatchEvent(new CustomEvent('admin-dirty',{detail:false}));};
-  },[dirty]);
+  useUnsavedChanges(dirty);
   useEffect(()=>{
     if(!threadId)return;
     const controller=new AbortController();
@@ -88,7 +84,7 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
     }).catch(cause=>{if(!controller.signal.aborted){setError(cause.message);setContent({key:contentKey,subthreads:[]});}});
     return()=>controller.abort();
   },[threadId,contentKey]);
-  const canLeave=()=>!busy&&(!dirty||window.confirm('You have unsaved changes. Leave without saving?'));
+  const canLeave=()=>!busy&&confirmDiscard(dirty);
   function select(nextKind:Kind,record:Partial<Thread|SubthreadWithPost>={}) {
     const post='thread_entries' in record?record.thread_entries?.[0]:undefined;
     const image=post?.thread_media?.find(item=>item.media_type==='image');
@@ -196,7 +192,7 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
       {!visible.length&&<div className="journey-admin-empty"><h3>{threads.length?'No matching threads':'Your Journey starts here'}</h3><p>{threads.length?'Try another search or filter.':'Create a thread, then add a subthread with a photo or article.'}</p>{!threads.length&&<button type="button" onClick={()=>create('thread')}>Create your first thread</button>}</div>}
     </>:<form onSubmit={save} onInvalid={event=>{const settings=(event.target as HTMLElement).closest('details');if(settings)settings.open=true;}} className="journey-admin-page">
       <div className="journey-admin-edit-hint"><span>EDITING {kind.toUpperCase()}</span><p>{kind==='thread'?'This page contains your subthreads.':'This subthread is what visitors will read and react to.'}</p>{canPreview&&<a href={preview} target="_blank" rel="noopener noreferrer">View live page ↗</a>}</div>
-      <fieldset disabled={busy} className="journey-admin-surface">
+      <fieldset disabled={busy} inert={busy} className="journey-admin-surface">
         <header className="journey-subthread-intro"><label className="journey-admin-inline-label"><span>{kind==='thread'?'Thread title':'Subthread title'}</span><textarea className="journey-admin-title" rows={1} required maxLength={160} placeholder={kind==='thread'?'Name your thread':'Name this story'} value={draft.title} onChange={event=>{const title=event.target.value;setDraft(current=>({...current,title,slug:!current.id&&current.slug===slugify(current.title)?slugify(title):current.slug}));setDirty(true);setNotice('');}} /></label>
           <label className="journey-admin-inline-label"><span>{kind==='thread'?'Description':'Short introduction'}</span><textarea className="journey-admin-description" rows={2} maxLength={10000} placeholder="A few words about this…" value={draft.description} onChange={event=>change('description',event.target.value)} /></label>
         </header>

@@ -149,7 +149,7 @@ export function validProjectBlocks(value: unknown): value is ProjectBlock[] {
     switch (candidate.type) {
       case 'image':
         return Boolean(safeReference(readText(blockData.mediaReference, 2_000)))
-          && Number(readText(blockData.alt, 300)) <= 300;
+          && (typeof blockData.alt !== 'string' || blockData.alt.trim().length <= 300);
       case 'code':
         return readText(blockData.code, 50_000).length > 0
           && readText(blockData.language, 30).length > 0;
