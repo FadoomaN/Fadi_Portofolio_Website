@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { serializeRichText } from '@/lib/rich-text';
-import { AdminRequestError, adminRequest } from '../admin-request';
+import { adminRequest } from '../admin-request';
 import DeleteButton from '../components/delete-button';
 import { CheckField, NumberField, RichField, SelectField, TextField } from '../components/field';
 import ImageField, { type ImageValue } from '../components/image-field';
@@ -90,17 +90,15 @@ function Career({ experiences }: { experiences: ExperienceRecord[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(experiences[0]?.id ?? null);
   const [saved, setSaved] = useState(() => formOf(experiences[0] ?? null));
   const [form, setForm] = useState(saved);
-  const [refused, setRefused] = useState<{ field: string; message: string } | null>(null);
   const action = useAction();
   const dirty = (Object.keys(form) as Array<keyof Form>).some((key) => form[key] !== saved[key]);
   useUnsavedChanges(dirty);
-  const problemOf = (field: string) => (refused?.field === field ? refused.message : '');
+  const { problemOf } = action;
 
   const show = (record: ExperienceRecord | null) => {
     setSelectedId(record?.id ?? null);
     setSaved(formOf(record));
     setForm(formOf(record));
-    setRefused(null);
   };
   const open = (record: ExperienceRecord | null) => {
     if ((record && record.id === selectedId) || !confirmDiscard(dirty)) return;
@@ -109,31 +107,24 @@ function Career({ experiences }: { experiences: ExperienceRecord[] }) {
   };
   const change = (changes: Partial<Form>) => {
     setForm((current) => ({ ...current, ...changes }));
-    setRefused(null);
     action.clear();
   };
 
   const save = (event: FormEvent) => {
     event.preventDefault();
     void action.run(async () => {
-      try {
-        const { experience } = await adminRequest<{ experience: ExperienceRecord }>(
-          '/api/admin/experiences',
-          'Your changes were not saved.',
-          { body: { ...form, id: selectedId }, expects: 'experience' },
-        );
-        setRecords((current) =>
-          selectedId
-            ? current.map((record) => (record.id === experience.id ? experience : record))
-            : [experience, ...current],
-        );
-        show(experience);
-        return NOTICES[experience.status];
-      } catch (reason) {
-        if (reason instanceof AdminRequestError && reason.field)
-          setRefused({ field: reason.field, message: reason.message });
-        throw reason;
-      }
+      const { experience } = await adminRequest<{ experience: ExperienceRecord }>(
+        '/api/admin/experiences',
+        'Your changes were not saved.',
+        { body: { ...form, id: selectedId }, expects: 'experience' },
+      );
+      setRecords((current) =>
+        selectedId
+          ? current.map((record) => (record.id === experience.id ? experience : record))
+          : [experience, ...current],
+      );
+      show(experience);
+      return NOTICES[experience.status];
     });
   };
   const remove = () =>
@@ -285,7 +276,6 @@ function Career({ experiences }: { experiences: ExperienceRecord[] }) {
             label={selectedId ? 'Save changes' : 'Create entry'}
             onReset={() => {
               setForm(saved);
-              setRefused(null);
               action.clear();
             }}
           >
