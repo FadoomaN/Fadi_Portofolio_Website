@@ -29,7 +29,7 @@ function readOptionalText(body: Body, key: string, label: string, max: number) {
   return text === undefined ? undefined : text || null;
 }
 
-function readDate(body: Body, key: string, label: string) {
+export function readDate(body: Body, key: string, label: string) {
   const text = readOptionalText(body, key, label, 10);
   if (!text) return text;
   const date = new Date(`${text}T00:00:00Z`);
@@ -39,7 +39,7 @@ function readDate(body: Body, key: string, label: string) {
   return text;
 }
 
-function readInteger(body: Body, key: string, label: string, min: number, max: number) {
+export function readInteger(body: Body, key: string, label: string, min: number, max: number) {
   const value = body[key];
   if (value === undefined) return undefined;
   const number = typeof value === 'string' && value.trim() ? Number(value) : value;

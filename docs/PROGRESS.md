@@ -34,6 +34,8 @@ Unfixed security problems are not listed here, because this repository is public
 | One editor with drafts, history and preview for projects, dev logs and news | #15 |
 | Journey stories: drafts, history and publishing | #17 |
 | Routes of the earlier project and news editors removed | #18 |
+| Drafts, history and publishing for journey stories | #17 |
+| Career entries through the shared admin route | #19 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
