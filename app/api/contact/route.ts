@@ -22,17 +22,24 @@ export async function POST(request:NextRequest){
   if(!process.env.TURNSTILE_SECRET_KEY||!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY||!process.env.SUPABASE_SERVICE_ROLE_KEY||!process.env.RESEND_API_KEY)return json({error:"The contact service is not configured yet."},503);
   const existing=request.cookies.get(COOKIE)?.value;
   const visitor=existing&&UUID.test(existing)?existing:crypto.randomUUID();
+  let reservationSucceeded=false;
+  const visitorJson=(data:unknown,status=200)=>{
+    const response=json(data,status);
+    if(reservationSucceeded)response.cookies.set(COOKIE,visitor,{httpOnly:true,sameSite:"lax",secure:request.nextUrl.protocol==="https:",path:"/",maxAge:60*60*24*365});
+    return response;
+  };
   try{
     await verifyHuman(body.turnstileToken,requestHostname(request),"contact");
     const db=createServiceSupabaseClient();
     const {error:limitError}=await db.rpc("reserve_contact_submission",{p_visitor:visitor});
-    if(limitError)return json({error:limitError.code==="P0001"?"Too many messages. Please try again later.":"The contact service is temporarily unavailable."},limitError.code==="P0001"?429:503);
+    if(limitError)return visitorJson({error:limitError.code==="P0001"?"Too many messages. Please try again later.":"The contact service is temporarily unavailable."},limitError.code==="P0001"?429:503);
+    reservationSucceeded=true;
     const {data:record,error:insertError}=await db.from("contact_messages").insert({name,email,subject,message}).select("id").single();
-    if(insertError||!record)return json({error:"Your message could not be stored. Please try again."},503);
+    if(insertError||!record)return visitorJson({error:"Your message could not be stored. Please try again."},503);
     const recipient=process.env.CONTACT_RECIPIENT_EMAIL||"fadi.alhazeembest2017@gmail.com";
     const from=process.env.CONTACT_FROM_EMAIL||"Portfolio Contact <contact@fadialhazim.com>";
     const mail=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,"Content-Type":"application/json","Idempotency-Key":`contact/${record.id}`},body:JSON.stringify({from,to:[recipient],reply_to:email,subject:`Portfolio contact: ${subject}`,text:`Name: ${name}\nEmail: ${email}\n\n${message}`})});
-    if(!mail.ok)return json({error:"Your message was saved, but the email notification failed. It is still available in the admin inbox."},502);
-    const response=json({ok:true}); response.cookies.set(COOKIE,visitor,{httpOnly:true,sameSite:"lax",secure:request.nextUrl.protocol==="https:",path:"/",maxAge:60*60*24*365}); return response;
-  }catch(error){if(error instanceof CommentCheckError)return json({error:error.message},error.status);return json({error:"The contact service is temporarily unavailable. Please try again."},503)}
+    if(!mail.ok)return visitorJson({error:"Your message was saved, but the email notification failed. It is still available in the admin inbox."},502);
+    return visitorJson({ok:true});
+  }catch(error){if(error instanceof CommentCheckError)return json({error:error.message},error.status);return visitorJson({error:"The contact service is temporarily unavailable. Please try again."},503)}
 }
