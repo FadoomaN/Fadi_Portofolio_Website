@@ -80,5 +80,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Supabase's ports are in the range for outgoing connections, so a download could take one first.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: npx supabase start
       - run: npm run test:e2e
