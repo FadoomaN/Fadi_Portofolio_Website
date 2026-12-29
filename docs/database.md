@@ -1,0 +1,34 @@
+# Database
+
+The schema lives in `supabase/migrations/`. Files run in name order, and together they build the whole database from empty.
+
+## Rules
+
+- Change the schema only through a new migration. Name it `YYYYMMDDHHMMSS_what_it_does.sql`.
+- Never edit a migration that production has already run. The one exception was the repair described below.
+- Add or update a test in `tests/db/` with every migration.
+- Applying a migration to production needs the owner's approval.
+
+## Test database
+
+`npm run test:db` drops and rebuilds the database in `TEST_DATABASE_URL`, applies every migration, and runs `tests/db/`. It refuses any host that is not local and any database name without `test` in it.
+
+```sh
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/portfolio_test npm run test:db
+```
+
+`scripts/db/bootstrap.sql` supplies the few parts of Supabase that the migrations use (roles, `auth`, `storage`). It is not a full Supabase server.
+
+## Comparing with production
+
+`scripts/db/schema-fingerprint.sql` is one read-only query that returns a hash per kind of object: columns, constraints, indexes, policies, functions, triggers and grants. `supabase/production-schema.json` records the result from production, and a test checks that the migrations rebuild exactly that schema. After applying migrations to production, run the query there and update the file.
+
+## Repair of December 2026
+
+The migrations could not build a database from empty: `experiences` was created by a file outside the migrations folder, and one migration expected a row that only existed in production. Three files were corrected so that they describe what production already has. Their version numbers are unchanged, so production's migration history still matches and nothing needs to be re-run there:
+
+- `20260913_experiences_seed.sql` now creates `experiences`.
+- `20260917_about_sections_seed.sql` now creates the single `about_content` row when it is missing.
+- `20260920100000_projects_workspace.sql` now allows the `dev_log` block type, as production does.
+
+`supabase/legacy-migrations/` was removed because its contents are either in the migrations above or were never used.
