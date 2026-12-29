@@ -23,6 +23,10 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/portfolio_test npm
 
 `scripts/db/schema-fingerprint.sql` is one read-only query that returns a hash per kind of object: columns, constraints, indexes, policies, functions, triggers, grants and storage buckets. `supabase/production-schema.json` records the result from production, and a test checks that the migrations rebuild exactly that schema. After applying migrations to production, run the query there and update the file.
 
+## Permissions
+
+New tables and functions are closed to browsers. A migration that adds one must grant what `anon` (visitors) and `authenticated` (the owner) need, and still enable row-level security. PostgreSQL lets everyone run a new function, so also `revoke all on function … from public`. `tests/db/access.test.ts` lists every table, `tests/db/permissions.test.ts` every function a browser can call.
+
 ## Repair of December 2026
 
 The migrations could not build a database from empty: `experiences` was created by a file outside the migrations folder, and one migration expected a row that only existed in production. Three files were corrected so that they describe what production already has. Their version numbers are unchanged, so production's migration history still matches and nothing needs to be re-run there:
