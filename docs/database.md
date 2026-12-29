@@ -21,7 +21,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/portfolio_test npm
 
 ## Comparing with production
 
-`scripts/db/schema-fingerprint.sql` is one read-only query that returns a hash per kind of object: columns, constraints, indexes, policies, functions, triggers and grants. `supabase/production-schema.json` records the result from production, and a test checks that the migrations rebuild exactly that schema. After applying migrations to production, run the query there and update the file.
+`scripts/db/schema-fingerprint.sql` is one read-only query that returns a hash per kind of object: columns, constraints, indexes, policies, functions, triggers, grants and storage buckets. `supabase/production-schema.json` records the result from production, and a test checks that the migrations rebuild exactly that schema. After applying migrations to production, run the query there and update the file.
 
 ## Repair of December 2026
 
