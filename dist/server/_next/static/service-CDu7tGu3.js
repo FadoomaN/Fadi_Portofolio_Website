@@ -1,1 +1,0 @@
-import{i as e,n as t}from"./env-g1h0DZh0.js";function n(){let n=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!n)throw Error(`Comment service is not configured.`);return e(t().url,n,{auth:{persistSession:!1,autoRefreshToken:!1}})}export{n as t};

@@ -1,1 +1,0 @@
-async function e(e){let t=await e.json();if(!t||typeof t!=`object`||Array.isArray(t))throw Error(`Invalid JSON object`);return t}export{e as t};
