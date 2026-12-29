@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import type { Thread } from '@/lib/content';
 import { AdminRequestError, errorMessage } from '../admin-request';
 import { itemApi, type ContentKind, type LoadedItem, type Snapshot } from './content-api';
 import ContentEditor from './content-editor';
@@ -25,14 +26,14 @@ async function open(kind: ContentKind, id: string, signal: AbortSignal): Promise
     return { item, snapshot, backup: isKept ? null : backup };
   } catch (reason) {
     if (!(reason instanceof AdminRequestError) || reason.status !== 404) throw reason;
-    const projectId = readNewMark(id);
-    if (projectId === null && !backup) return null;
+    const parentId = readNewMark(id);
+    if (parentId === null && !backup) return null;
     const item: LoadedItem = { version: 0, draft: null, live: null, state: 'draft', trashedAt: null };
-    return { item, snapshot: blankSnapshot(kind, projectId ?? ''), backup: backup && { ...backup, baseVersion: 0 } };
+    return { item, snapshot: blankSnapshot(kind, parentId ?? ''), backup: backup && { ...backup, baseVersion: 0 } };
   }
 }
 
-export default function ContentLoader({ kind, id }: { kind: ContentKind; id: string }) {
+export default function ContentLoader({ kind, id, threads }: { kind: ContentKind; id: string; threads: Thread[] }) {
   const [attempt, setAttempt] = useState(0);
   const [opened, setOpened] = useState<{ attempt: number; result: Opened | null } | null>(null);
   const [error, setError] = useState('');
@@ -71,7 +72,7 @@ export default function ContentLoader({ kind, id }: { kind: ContentKind; id: str
   if (item.state === 'trashed') return <TrashedItem title={snapshot.title} trashedAt={item.trashedAt} onRecover={async () => { await api.recover(item.version); reload(); }} />;
   return (
     <ContentEditor
-      key={opened.attempt} kind={kind} id={id} api={api} item={item} stored={snapshot} backup={backup} onReload={reload}
+      key={opened.attempt} kind={kind} id={id} api={api} item={item} stored={snapshot} backup={backup} threads={threads} onReload={reload}
       onClosing={(saved) => { closing.set(id, saved); void saved.finally(() => { if (closing.get(id) === saved) closing.delete(id); }); }}
     />
   );

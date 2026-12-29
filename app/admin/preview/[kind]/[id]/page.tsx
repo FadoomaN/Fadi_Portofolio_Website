@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import Story from '@/app/journey/story';
 import NewsArticle from '@/app/news/news-article';
 import DevLogHeader from '@/app/projects/dev-log-header';
 import ProjectBlocks from '@/app/projects/project-blocks';
@@ -21,7 +22,6 @@ type Props = { params: Promise<{ kind: string; id: string }>; searchParams: Prom
 async function load(db: AdminDatabase, params: { kind: string; id: string }, revisionId?: string) {
   try {
     const { kind, id } = readTarget(params);
-    if (kind === 'journey') notFound();
     if (revisionId) return { kind, snapshot: (await loadRevision(db, id, revisionId)).snapshot };
     const { draft, live } = await loadItem(db, kind, id);
     return { kind, snapshot: (draft ?? live)! };
@@ -56,6 +56,16 @@ async function drawPage(db: AdminDatabase, kind: ContentKind, { title, summary, 
           <ProjectBlocks blocks={documentToBlocks(body, { headingBlocks: false })} repository={null} plain />
         </NewsArticle>
       </article></main>
+    );
+  }
+  if (kind === 'journey') {
+    const { data: thread } = isUuid(fields.threadId)
+      ? await db.from('threads').select('title, slug').eq('id', fields.threadId).maybeSingle()
+      : { data: null };
+    return (
+      <main className="journey-canvas journey-subthread-page">
+        <Story thread={thread ?? { title: 'No thread yet', slug: '' }} title={title} description={summary} post={{ document: body, content: '', thread_media: [] }} />
+      </main>
     );
   }
   if (kind === 'devlog') {

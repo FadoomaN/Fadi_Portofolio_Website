@@ -16,7 +16,7 @@ for (const [name, address] of [['a public page', `${PUBLIC}/about`], ['sign-in',
 
 test('an API answer is sent with the security headers', async ({ page }) => {
   await page.goto('/login');
-  const value = await page.evaluate(async () => (await fetch('/api/admin/editor')).headers.get('x-content-type-options'));
+  const value = await page.evaluate(async () => (await fetch('/api/admin/items')).headers.get('x-content-type-options'));
   expect(value).toBe('nosniff');
 });
 

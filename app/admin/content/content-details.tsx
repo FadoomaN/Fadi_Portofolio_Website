@@ -1,20 +1,25 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import type { Thread } from '@/lib/content';
 import { errorMessage, uploadMedia } from '../admin-request';
+import { FieldFrame, NumberField, TextField } from '../components/field';
 import MediaPositionEditor from '../media-position-editor';
 import { listItems, type ContentKind, type ListedItem, type Snapshot } from './content-api';
-import { KINDS } from './content-kinds';
 
 type Props = {
   kind: ContentKind;
   snapshot: Snapshot;
   /** The field that the server refused, with the reason. */
   problem: { field: string; message: string } | null;
+  /** The journey threads that a story can belong to. */
+  threads: Thread[];
+  /** A dev log or story stays where it was published first. */
+  isPlaced: boolean;
   onChange: (changes: Partial<Snapshot>) => void;
 };
 
-export default function ContentDetails({ kind, snapshot, problem, onChange }: Props) {
+export default function ContentDetails({ kind, snapshot, problem, threads, isPlaced, onChange }: Props) {
   const { fields } = snapshot;
   const setField = (name: string, value: unknown) => onChange({ fields: { ...fields, [name]: value } });
   const problemOf = (name: string) => (problem?.field === name ? problem.message : '');
@@ -24,12 +29,24 @@ export default function ContentDetails({ kind, snapshot, problem, onChange }: Pr
 
   return (
     <div className="content-details">
-      {kind === 'devlog' && <ProjectField value={String(fields.projectId ?? '')} problem={problemOf('projectId')} onChange={(value) => setField('projectId', value)} />}
+      {kind === 'devlog' && <ProjectField value={String(fields.projectId ?? '')} isPlaced={isPlaced} problem={problemOf('projectId')} onChange={(value) => setField('projectId', value)} />}
+      {kind === 'journey' && (
+        <ParentField
+          name="thread" value={String(fields.threadId ?? '')} options={threads} isPlaced={isPlaced} problem={problemOf('threadId')}
+          hint={threads.some(({ id, status }) => id === fields.threadId && status !== 'published') ? 'This thread is not public, so visitors can’t see its stories yet.' : undefined}
+          onChange={(value) => setField('threadId', value)}
+        />
+      )}
       <TextField label="Address" value={snapshot.slug} max={120} hint="The last part of the page’s web address." problem={problemOf('slug')} onChange={(slug) => onChange({ slug })} />
       <FieldFrame label="Summary" problem={problemOf('summary') || problemOf('description')} hint={kind === 'news' ? 'Shown on the home page. The start of the text is used when this is empty.' : undefined}>
         <textarea rows={4} maxLength={1000} value={snapshot.summary} onChange={(event) => onChange({ summary: event.target.value })} />
       </FieldFrame>
       {kind !== 'devlog' && <CoverField cover={snapshot.cover} problem={problemOf('cover')} onChange={(cover) => onChange({ cover })} />}
+      {kind === 'journey' && <>
+        {text('Date', 'publishedOn', { type: 'date' })}
+        <NumberField label="Display order" value={fields.sortOrder} min={-100000} max={100000} hint="Lower numbers come first." problem={problemOf('sortOrder')} onChange={(value) => setField('sortOrder', value)} />
+        <label className="admin-check"><input type="checkbox" checked={fields.commentsEnabled !== false} onChange={(event) => setField('commentsEnabled', event.target.checked)} />Allow comments</label>
+      </>}
       {kind === 'devlog' && <>
         {text('Date', 'entryDate', { type: 'date' })}
         {text('Version', 'version', { max: 80 })}
@@ -41,9 +58,7 @@ export default function ContentDetails({ kind, snapshot, problem, onChange }: Pr
         {text('Version', 'version', { max: 80 })}
         {text('Started', 'startedOn', { type: 'date' })}
         <TagsField value={fields.tags} problem={problemOf('tags')} onChange={(tags) => setField('tags', tags)} />
-        <FieldFrame label="Progress in percent" problem={problemOf('progress')} hint="Leave empty to hide it.">
-          <input type="number" min="0" max="100" value={String(fields.progress ?? '')} onChange={(event) => setField('progress', event.target.value === '' ? null : Number(event.target.value))} />
-        </FieldFrame>
+        <NumberField label="Progress in percent" value={fields.progress} min={0} max={100} hint="Leave empty to hide it." problem={problemOf('progress')} onChange={(value) => setField('progress', value)} />
         {text('Repository', 'repository', { max: 200, hint: 'Written as owner/repository.' })}
         {text('Live site', 'liveUrl', { type: 'url' })}
         {text('License', 'license', { max: 80 })}
@@ -52,26 +67,6 @@ export default function ContentDetails({ kind, snapshot, problem, onChange }: Pr
         <label className="admin-check"><input type="checkbox" checked={fields.featured === true} onChange={(event) => setField('featured', event.target.checked)} />Show before other projects</label>
       </>}
     </div>
-  );
-}
-
-function FieldFrame({ label, problem, hint, children }: { label: string; problem?: string; hint?: string; children: ReactNode }) {
-  return (
-    <label className={`admin-field${problem ? ' has-problem' : ''}`}>
-      <span>{label}</span>
-      {children}
-      {(problem || hint) && <small>{problem || hint}</small>}
-    </label>
-  );
-}
-
-type TextFieldProps = { label: string; value: string; problem?: string; hint?: string; type?: string; max?: number; onChange: (value: string) => void };
-
-function TextField({ label, value, problem, hint, type = 'text', max = 2000, onChange }: TextFieldProps) {
-  return (
-    <FieldFrame label={label} problem={problem} hint={hint}>
-      <input type={type} value={value} maxLength={type === 'date' ? undefined : max} aria-invalid={Boolean(problem)} onChange={(event) => onChange(event.target.value)} />
-    </FieldFrame>
   );
 }
 
@@ -86,7 +81,9 @@ function TagsField({ value, problem, onChange }: { value: unknown; problem: stri
   );
 }
 
-function ProjectField({ value, problem, onChange }: { value: string; problem: string; onChange: (id: string) => void }) {
+type ParentFieldProps = { value: string; problem: string; isPlaced: boolean; onChange: (id: string) => void };
+
+function ProjectField(props: ParentFieldProps) {
   const [projects, setProjects] = useState<ListedItem[] | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -96,13 +93,20 @@ function ProjectField({ value, problem, onChange }: { value: string; problem: st
       .catch((reason) => { if (!request.signal.aborted) setError(errorMessage(reason)); });
     return () => request.abort();
   }, []);
-  const isListed = !value || projects?.some(({ id }) => id === value);
+  return <ParentField {...props} name="project" options={projects} problem={props.problem || error} />;
+}
+
+/** The project or thread that the item belongs to. */
+function ParentField({ name, value, options, problem, hint, isPlaced, onChange }: ParentFieldProps & {
+  name: 'project' | 'thread'; options: Array<{ id: string; title: string }> | null; hint?: string;
+}) {
+  const isListed = !value || options?.some(({ id }) => id === value);
   return (
-    <FieldFrame label={KINDS.project.name} problem={problem || error}>
-      <select value={value} aria-invalid={Boolean(problem)} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Choose a project</option>
-        {!isListed && <option value={value}>{projects ? 'A project in the trash' : 'Loading…'}</option>}
-        {projects?.map(({ id, title }) => <option key={id} value={id}>{title || 'Untitled'}</option>)}
+    <FieldFrame label={name === 'project' ? 'Project' : 'Thread'} problem={problem} hint={hint ?? (isPlaced ? `It can’t move to another ${name} after it was published.` : undefined)}>
+      <select value={value} disabled={isPlaced} aria-invalid={Boolean(problem)} onChange={(event) => onChange(event.target.value)}>
+        <option value="">Choose a {name}</option>
+        {!isListed && <option value={value}>{options ? `A ${name} that is not in the list` : 'Loading…'}</option>}
+        {options?.map(({ id, title }) => <option key={id} value={id}>{title || 'Untitled'}</option>)}
       </select>
     </FieldFrame>
   );

@@ -125,6 +125,27 @@ export function readProjectInput(body: Body) {
   return { id, fields };
 }
 
+/** Converts the form of a journey thread to columns of `threads`. */
+export function readThreadInput(body: Body) {
+  const { id, title, slug } = readIdentity(body, 160);
+  const cover = readOptionalText(body, 'cover', 'Cover image', 2000);
+  if (cover && !safeReference(cover)) throw new InputError('Upload the cover image again.', 'cover');
+  if (typeof body.featured !== 'boolean') throw new InputError('The featured setting is invalid.');
+  const fields = {
+    title,
+    slug,
+    status: readStatus(body, PROJECT_STATUSES),
+    description: readText(body, 'description', 'Description', 10_000),
+    category: readText(body, 'category', 'Category', 60),
+    cover_media_reference: cover,
+    cover_position_x: readInteger(body, 'focalX', 'Cover focal position', 0, 100),
+    cover_position_y: readInteger(body, 'focalY', 'Cover focal position', 0, 100),
+    featured: body.featured,
+    sort_order: readInteger(body, 'sortOrder', 'Display order', -100_000, 100_000),
+  };
+  return { id, fields };
+}
+
 /** Converts a journey story to columns of `thread_subthreads` and its `thread_entries` row. */
 export function readStoryInput(body: Body) {
   const { title, slug } = readIdentity(body, 160);

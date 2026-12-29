@@ -4,7 +4,8 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { errorMessage } from '../admin-request';
 import { MenuItem, ToolbarMenu } from '../rich-text-toolbar';
 import { listItems, type ContentKind, type ListedItem } from './content-api';
-import { formatMoment, isKind, itemPath, KIND_NAMES, KINDS, openNew, openPath, STATES } from './content-kinds';
+import { confirmDiscard } from '../unsaved-changes';
+import { formatMoment, itemPath, KIND_NAMES, KINDS, openNew, openPath, STATES } from './content-kinds';
 
 export type ListView = 'all' | ContentKind | 'trash';
 
@@ -16,10 +17,10 @@ const VIEWS: Array<{ view: ListView; name: string }> = [
 const pathOf = (view: ListView) => (view === 'all' ? '/content' : `/content/${view}`);
 
 /** Follows a link inside the workspace. New tabs and copied addresses keep working. */
-const follow = (event: MouseEvent, path: string) => {
+export const follow = (event: MouseEvent, path: string) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  openPath(path);
+  if (confirmDiscard()) openPath(path);
 };
 
 export default function ContentList({ view }: { view: ListView }) {
@@ -32,7 +33,7 @@ export default function ContentList({ view }: { view: ListView }) {
   useEffect(() => {
     const request = new AbortController();
     listItems(isTrash ? 'state=trashed' : '', request.signal).then(
-      ({ items }) => { setError(''); setLoaded({ isTrash, items: items.filter(({ kind }) => isKind(kind)) }); },
+      ({ items }) => { setError(''); setLoaded({ isTrash, items }); },
       (reason) => { if (!request.signal.aborted) setError(errorMessage(reason)); },
     );
     return () => request.abort();
@@ -70,19 +71,25 @@ export default function ContentList({ view }: { view: ListView }) {
       {!listed && !error && <p className="content-quiet" role="status">Loading…</p>}
       {listed && !listed.length && <p className="content-quiet">{query ? `Nothing with “${search.trim()}” in the title.` : isTrash ? 'The trash is empty.' : 'Nothing here yet.'}</p>}
       {listed && listed.length > 0 && (
-        <ul>
-          {listed.map(({ kind, id, title, state, editedAt }) => (
-            <li key={`${kind}-${id}`}>
-              <a href={itemPath(kind, id)} onClick={(event) => follow(event, itemPath(kind, id))}>
-                <strong>{title || 'Untitled'}</strong>
-                <span>{KINDS[kind].name}</span>
-                <span className={`content-item-state is-${state}`}>{STATES[state]}</span>
-                <time dateTime={editedAt}>{formatMoment(editedAt)}</time>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ItemRows items={listed} />
       )}
     </div>
+  );
+}
+
+export function ItemRows({ items }: { items: ListedItem[] }) {
+  return (
+    <ul className="content-rows">
+      {items.map(({ kind, id, title, state, editedAt }) => (
+        <li key={`${kind}-${id}`}>
+          <a href={itemPath(kind, id)} onClick={(event) => follow(event, itemPath(kind, id))}>
+            <strong>{title || 'Untitled'}</strong>
+            <span>{KINDS[kind].name}</span>
+            <span className={`content-item-state is-${state}`}>{STATES[state]}</span>
+            <time dateTime={editedAt}>{formatMoment(editedAt)}</time>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

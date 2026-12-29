@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { Thread } from '@/lib/content';
 import { randomUuid } from '@/lib/uuid';
 import { AdminRequestError } from '../admin-request';
 import { MenuItem, ToolbarMenu } from '../rich-text-toolbar';
@@ -23,13 +24,14 @@ type Props = {
   stored: Snapshot;
   /** Text on this device that the server does not have. */
   backup: Backup | null;
+  threads: Thread[];
   /** Opens the item again, after something other than the text changed. */
   onReload: () => void;
   /** Gives the last save, which can still run when the editor is gone. */
   onClosing: (saved: Promise<void>) => void;
 };
 
-export default function ContentEditor({ kind, id, api, item, stored, backup, onReload, onClosing }: Props) {
+export default function ContentEditor({ kind, id, api, item, stored, backup, threads, onReload, onClosing }: Props) {
   const isOutdated = Boolean(backup) && backup!.baseVersion !== item.version;
   const [snapshot, setSnapshot] = useState(backup?.snapshot ?? stored);
   const [content, setContent] = useState({ key: 0, body: snapshot.body });
@@ -158,7 +160,8 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, onR
     onReload();
   });
 
-  const isStored = saver.version > 0;
+  // A page from an earlier editor has no version of its own yet.
+  const isStored = saver.version > 0 || Boolean(item.live);
   const isPublic = state === 'live' || state === 'changed';
   const problem = refused ?? (save.status === 'failed' && save.field ? { field: save.field, message: save.message } : null);
 
@@ -229,7 +232,7 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, onR
           <aside className="content-panel" aria-label={panel === 'details' ? 'Details' : 'History'}>
             <h2>{panel === 'details' ? 'Details' : 'History'}</h2>
             {panel === 'details'
-              ? <ContentDetails key={content.key} kind={kind} snapshot={snapshot} problem={problem} onChange={edit} />
+              ? <ContentDetails key={content.key} kind={kind} snapshot={snapshot} problem={problem} threads={threads} isPlaced={wasPublic} onChange={edit} />
               : <ContentHistory key={`${state}-${content.key}`} api={api} previewPath={previewPath} busy={action.busy || save.status === 'conflict'} onRestore={(revision) => void restore(revision)} />}
           </aside>
         )}
