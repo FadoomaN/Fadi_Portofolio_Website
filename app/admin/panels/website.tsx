@@ -4,6 +4,7 @@ import { CheckField, TextField } from '../components/field';
 import ImageField, { type ImageValue } from '../components/image-field';
 import { Screen, Section } from '../components/screen';
 import StoredForm from '../components/stored-form';
+import { fromLocalField, toLocalField } from '../local-time';
 
 type Announcement = { text: string; href: string | null; endsAt: string | null };
 type Website = {
@@ -13,13 +14,6 @@ type Website = {
   announcement: Announcement | null;
   updatedAt: string;
 };
-
-/** The moment as a date field writes it, in the time of this device. */
-function localTime(moment: string | null) {
-  if (!moment) return '';
-  const date = new Date(moment);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
 
 export default function WebsitePanel() {
   return (
@@ -93,9 +87,9 @@ export default function WebsitePanel() {
                     <TextField
                       label="Remove it after"
                       type="datetime-local"
-                      value={localTime(announcement.endsAt)}
+                      value={toLocalField(announcement.endsAt)}
                       hint="Empty means that it stays."
-                      onChange={(typed) => announce({ endsAt: typed ? new Date(typed).toISOString() : null })}
+                      onChange={(typed) => announce({ endsAt: fromLocalField(typed) })}
                     />
                   </>
                 )}

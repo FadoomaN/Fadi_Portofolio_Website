@@ -11,6 +11,7 @@ const SHOWN = 6;
 type Summary = {
   changes: ListedItem[];
   recent: ListedItem[];
+  comments: { unseen: number; latest: { id: string; author: string; body: string; title: string }[] };
   messages: { unread: number; latest: { id: string; name: string; subject: string }[] };
 };
 
@@ -36,7 +37,7 @@ export default function Overview() {
   );
 }
 
-function Waiting({ changes, recent, messages: { unread, latest } }: Summary) {
+function Waiting({ changes, recent, comments, messages: { unread, latest } }: Summary) {
   const unchanged = recent.filter(({ state }) => state === 'live');
   return (
     <>
@@ -72,6 +73,24 @@ function Waiting({ changes, recent, messages: { unread, latest } }: Summary) {
           </a>
         )}
       </Section>
+      {comments.unseen > 0 && (
+        <Section title="New comments">
+          <ul className="admin-plain-list is-wide">
+            {comments.latest.map(({ id, author, body, title }) => (
+              <li key={id}>
+                <a href="/comments" onClick={(event) => follow(event, '/comments')}>
+                  <strong>{author}</strong> on {title}: {body.length > 90 ? `${body.slice(0, 90)}…` : body}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {comments.unseen > comments.latest.length && (
+            <a className="is-wide" href="/comments" onClick={(event) => follow(event, '/comments')}>
+              All {comments.unseen}
+            </a>
+          )}
+        </Section>
+      )}
       {unchanged.length > 0 && (
         <Section title="Edited last">
           <div className="is-wide">
