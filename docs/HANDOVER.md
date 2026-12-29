@@ -29,3 +29,19 @@
   - Push the setup branch.
   - Open a PR to `develop`.
   - Request independent review.
+
+## Security/QA authorization coverage
+
+- Task: `assignment:fea6cc64-5937-4517-9fb9-680258d04f73:call_9d800b405ae2430d9ba75b47d0c328b3`
+- Branch: `fadooman-security-qa-test-hardening`, based on `copilot/complete-portfolio-engineering-work`.
+- Owner: Security/QA; this workstream owns updates to `docs/PROGRESS.md` and this handover.
+- Acceptance: directly exercise `authorizeAdmin` for signed-out, non-member, non-MFA, and valid aal2 admin cases, without modifying PR #8/#9/#10 files.
+- Decisions: test-only application scope; no PR-owned files changed. The coordinator's visual-research findings are recorded as a proposal, not approved direction; no design integrated, and owner approval remains required.
+- Verification: `npm test -- tests/unit/admin-auth.test.ts` passed (4 tests); `npm test` passed (91 tests); `npm run typecheck` and `npm run check` passed; `npx eslint tests/unit/admin-auth.test.ts` passed. Full `npm run lint` scanned generated `.vinext` and `dist` JavaScript and failed with 364 errors and 10,344 warnings, all reported error paths in generated output.
+- Latest verified commit: pending.
+- Next action: final diff review, commit and push this task branch, then hand the result to the coordinator. No PR was requested.
+
+## Coordinator-reported parallel outcomes
+
+- Visual research found the existing identity/navigation distinctive, with direct project proof not prominent early; hero reflow, reduced-motion, and contrast remain to be verified. The editorial engineering journal direction with a project-proof module and selective circuit motifs is a proposal only; no design integrated.
+- Admin password update reset now captures the form before awaiting Supabase; commit `8085b26e35644318bcac6c241b0c1b35aa49e630` was pushed to `fadooman-admin-cms-improvements`. Coordinator-reported checks: typecheck, 87 unit tests, and changed-file ESLint passed; full-repo lint reports generated-output findings.
