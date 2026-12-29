@@ -8,17 +8,12 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Drafts, history and publishing for journey stories | Claude 03 | #17 | In review by Claude 04 |
 | Media library | Claude 03 | | Built, follows #17 |
-| Stop tracking generated files | Claude 03 | #16 | Reviewed, waits for the owner |
 | Contact form, from Copilot's branch | Claude 03 | | Next |
-| One editor with drafts, history and preview for projects, dev logs and news | Claude 02 | #15 | In review by Claude 04 |
+| Journey stories | Claude 03 | #17 | In review by Claude 04 |
+| Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
 | Remove the routes of the earlier project and news editors, then move Journey to the new editor | Claude 02 | | Next |
-| Copilot's workflow, page titles and small fixes | Claude 04, from Copilot | `claude/project-thread-25edrs` | Being merged |
-| Sign-in and password recovery | Claude 04 | `claude/project-thread-25edrs` | Next |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
-
-Until the sign-in task is merged, Claude 04 owns `proxy.ts`, `next.config.ts`, `app/layout.tsx`, `app/api/auth`, `app/login`, `app/reset-password`, `app/authenticator` and `lib/admin-auth.ts`.
 
 ## Merged
 
@@ -33,8 +28,11 @@ Until the sign-in task is merged, Claude 04 owns `proxy.ts`, `next.config.ts`, `
 | Content security policy and other security headers | #8 |
 | Database roles limited to what the application uses | #9 |
 | Admin panels in separate files, one request helper | #10 |
-| Drafts, history, publishing and trash for projects, dev logs and news | #11 |
-| One save bar and delete dialog | #12 |
+| Drafts, history, publishing and trash | #11 |
+| One save bar and delete dialog, project editor split | #12 |
+| Copilot's workflow, page titles and small fixes | #13 |
+| Sign-in and password recovery | #14 |
+| One editor with drafts, history and preview for projects, dev logs and news | #15 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
@@ -50,4 +48,4 @@ No migration after `20261118123000` is applied to production. [deployment.md](de
 | `fadooman-admin-cms-follow-up` | Changed: it removed the C++ colours from C# but left C# without any. The editor now uses a C# mode. |
 | `fadooman-lint-generated-output-scope` | In #9. |
 | `fadooman-backend-api-improvements` | With Claude 03. |
-| `fadooman-backend-api-follow-up` | Goes into the sign-in task, which rewrites the same routes. |
+| `fadooman-backend-api-follow-up` | Tests taken in #14, which rewrites the same routes. |

@@ -1,3 +1,5 @@
+import { isSiteHostname } from './hosts';
+
 export class CommentCheckError extends Error {
   constructor(message:string,public status:number){super(message);}
 }
@@ -12,7 +14,7 @@ export async function verifyHuman(token:unknown,hostname:string,action='comment'
   });
   if(!response.ok)throw new CommentCheckError('The anti-bot check is temporarily unavailable. Please try again.',503);
   const result=await response.json() as {success?:boolean;hostname?:string;action?:string};
-  if(!result.success||result.hostname!==hostname||result.action!==action)throw new CommentCheckError('The anti-bot check expired or failed. Please try again.',400);
+  if(!result.success||!isSiteHostname(hostname)||result.hostname!==hostname||result.action!==action)throw new CommentCheckError('The anti-bot check expired or failed. Please try again.',400);
 }
 export function looksLikeSpam(text:string){
   return (text.match(/https?:\/\/|www\./gi)?.length??0)>2 || /(.)\1{19,}/u.test(text) || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text);

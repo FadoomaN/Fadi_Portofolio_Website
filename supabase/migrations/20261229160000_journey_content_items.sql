@@ -158,7 +158,7 @@ begin
       media_position_x = post.media_position_x,
       media_position_y = post.media_position_y,
       status = post.status,
-      body = plain_text
+      body = left(plain_text, 12000)
     where id = p_id;
     update public.manual_news set document = p_document where id = p_id;
   end if;

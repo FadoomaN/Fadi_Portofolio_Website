@@ -245,6 +245,14 @@ describe('the columns of the earlier editors', () => {
   });
 });
 
+test.each([
+  ['project', ID, project], ['devlog', LOG, log], ['news', NEWS, news], ['journey', STORY, story],
+])('a %s can be longer than the columns of the earlier editors', async (kind, id, fields) => {
+  await db.query("insert into public.threads (id, title, slug, destination, status) values ($1, 'Karate', 'karate', 'journey', 'published')", [THREAD]);
+  if (kind === 'devlog') await publish('project', ID, 0, project);
+  expect(await publish(kind, id, 0, { ...fields, plain_text: 'a'.repeat(50_000) })).toMatchObject({ version: 1 });
+});
+
 describe('unpublishing and trash', () => {
   test('an unpublished item leaves the site and can be published again', async () => {
     await publish('news', NEWS, 0, news);

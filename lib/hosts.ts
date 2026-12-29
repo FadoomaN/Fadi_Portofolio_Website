@@ -16,11 +16,19 @@ export const isAdminHost = (hostname: string) => hostname.startsWith('admin.');
 export const requestOrigin = (request: Request) =>
   `${new URL(request.url).protocol}//${request.headers.get('host') ?? ''}`;
 
-/** Returns a path on this site, or `/` when the value would lead anywhere else. */
-export function localPath(value: string | null) {
-  const base = 'http://this-site.invalid';
-  if (!value?.startsWith('/') || !URL.canParse(value, base)) return '/';
-  const url = new URL(value, base);
-  // The path itself can still start with two slashes, which a browser reads as another host.
-  return url.origin === base ? `/${url.pathname.replace(/^\/+/, '')}${url.search}` : '/';
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', 'admin.localhost']);
+const SITE_HOSTNAMES = new Set(['fadialhazim.com', 'www.fadialhazim.com', 'admin.fadialhazim.com', ...LOCAL_HOSTNAMES]);
+
+/** Whether a host name is ours, however the request reached the server. */
+export const isSiteHostname = (hostname: string) => SITE_HOSTNAMES.has(hostname);
+
+/**
+ * Where links in sign-in mail lead. The Host header picks the address only on a
+ * development computer, so a request cannot place another site in the mail.
+ */
+export function signInOrigin(request: Request) {
+  const hostname = requestHostname(request);
+  const hasPort = /:\d+$/.test(request.headers.get('host') ?? '');
+  const isDevelopment = LOCAL_HOSTNAMES.has(hostname) || (`https://${hostname}` === ADMIN_ORIGIN && hasPort);
+  return isDevelopment ? requestOrigin(request) : ADMIN_ORIGIN;
 }

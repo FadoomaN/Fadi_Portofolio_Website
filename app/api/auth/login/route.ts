@@ -1,66 +1,58 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminLoginEnv, getSupabaseEnv } from '@/lib/supabase/env';
+import { sameOrigin } from '@/lib/admin-auth';
+import { readJsonObject } from '@/lib/http';
+import { clearLimit, withinLimit } from '@/lib/server/request-limit';
+import { atSteadyPace } from '@/lib/server/steady-pace';
+import { getAdminLoginEnv, getSupabaseEnv, isAdminUsername } from '@/lib/supabase/env';
 
-const GENERIC_AUTH_ERROR = 'Incorrect username or password.';
+const refuse = (error: string, status: number) => NextResponse.json({ error }, { status });
+const LIMIT = { action: 'sign_in', limit: 10, seconds: 15 * 60 };
+const GENERIC_ERROR = 'Incorrect username or password.';
 
 export async function POST(request: NextRequest) {
-  let response: NextResponse = NextResponse.json({ ok: true, next: '/authenticator' });
-  const { url, publishableKey } = getSupabaseEnv();
-  const admin = getAdminLoginEnv();
+  const startedAt = Date.now();
+  if (!sameOrigin(request)) return refuse('Invalid request origin.', 403);
 
+  let body: Record<string, unknown>;
+  try { body = await readJsonObject(request); }
+  catch { return refuse(GENERIC_ERROR, 400); }
+
+  try {
+    if (!await withinLimit(request, LIMIT)) {
+      return refuse('Too many attempts. Wait 15 minutes, then try again.', 429);
+    }
+  } catch (reason) {
+    console.error('Sign-in refused.', reason);
+    return refuse('Sign-in is unavailable right now. Check the server log.', 503);
+  }
+
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!password || !isAdminUsername(body.username)) {
+    return atSteadyPace(startedAt, refuse(GENERIC_ERROR, 401));
+  }
+
+  const response = NextResponse.json({ ok: true, next: '/authenticator' });
+  const { url, publishableKey } = getSupabaseEnv();
   const supabase = createServerClient(url, publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll: (cookiesToSet) => {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
-        });
-      },
+      setAll: (cookiesToSet) => cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
     },
   });
 
-  let body: { username?: unknown; password?: unknown };
-
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: GENERIC_AUTH_ERROR }, { status: 400 });
-  }
-
-  const username = typeof body.username === 'string' ? body.username.trim() : '';
-  const password = typeof body.password === 'string' ? body.password : '';
-
-  if (
-    !username ||
-    !password ||
-    username.toLocaleLowerCase('en-US') !== admin.username.toLocaleLowerCase('en-US')
-  ) {
-    return NextResponse.json({ error: GENERIC_AUTH_ERROR }, { status: 401 });
-  }
-
-  // The public username maps to a server-only Auth identity; the email never reaches the browser.
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: admin.email,
-    password,
-  });
-
-  if (error || !data.user) {
-    return NextResponse.json({ error: GENERIC_AUTH_ERROR }, { status: 401 });
-  }
+  // The username stands for an account whose email address never reaches the browser.
+  const { data, error } = await supabase.auth.signInWithPassword({ email: getAdminLoginEnv().email, password });
+  if (error || !data.user) return atSteadyPace(startedAt, refuse(GENERIC_ERROR, 401));
 
   const { data: membership } = await supabase
-    .from('admin_users')
-    .select('user_id')
-    .eq('user_id', data.user.id)
-    .maybeSingle();
-
+    .from('admin_users').select('user_id').eq('user_id', data.user.id).maybeSingle();
   if (!membership) {
-    response = NextResponse.json({ error: GENERIC_AUTH_ERROR }, { status: 403 });
     await supabase.auth.signOut();
-    return response;
+    return atSteadyPace(startedAt, refuse(GENERIC_ERROR, 401));
   }
 
-  // Every successful password login continues through the authenticator gate.
+  await clearLimit(request, LIMIT);
+  // Every correct password continues to the authenticator.
   return response;
 }
