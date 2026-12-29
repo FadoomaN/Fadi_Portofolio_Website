@@ -19,7 +19,7 @@ function load(file, imports = {}, env = {}) {
 const http = { readJsonObject: async request => request.json() };
 const server = { NextResponse: { json: (value, init) => Response.json(value, init) } };
 const content = load('lib/content.ts');
-const about = load('lib/about.ts', { './content': content });
+const about = load('lib/about.ts', { './content': content, './input-error': load('lib/input-error.ts') });
 const id = '11111111-1111-4111-8111-111111111111';
 const request = body => new Request('http://localhost/api/admin/content', {
   method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' }, body: JSON.stringify(body),

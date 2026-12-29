@@ -132,6 +132,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229160000_journey_content_items` | Adds the same for journey stories, and hides home page activity about content that is no longer public. Existing rows are not changed | Yes |
 | `20261229170000_media_library` | Adds a record of every uploaded image and a list of where each is used. Files are not moved or changed | Yes |
 | `20261229180000_content_events` | Records when each item was first published. Existing items get the date they already show, projects the date they were created | Yes. Items published in the old version after this get their date when they are next published |
+| `20261229190000_admin_settings` | Adds homepage and site settings, a stage for projects, and images with a focal point for the profile and career. The portrait keeps its position | Yes |
 
 The new application version needs all of them.
 

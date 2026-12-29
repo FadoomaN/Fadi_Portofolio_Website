@@ -2,6 +2,7 @@ import { InputError } from '@/lib/input-error';
 import { RouteError, type AdminDatabase } from './admin-route';
 import { readImage } from './image-file';
 import { isUuid, readText } from './project-input';
+import { result } from './query';
 
 type Asset = {
   id: string; path: string; name: string; alt: string; type: string;
@@ -12,11 +13,6 @@ type Usage = { path: string; state: 'live' | 'draft' | 'history'; kind: string; 
 const BUCKET = 'media';
 const COLUMNS = 'id,path,name,alt,type,bytes,width,height,created_at';
 const notFound = () => new RouteError(404, { error: 'This image no longer exists. Refresh the library.', code: 'not_found' });
-
-function result<T>({ data, error }: { data: T; error: { message: string } | null }) {
-  if (error) throw new Error(error.message);
-  return data;
-}
 
 function present(db: AdminDatabase, { path, created_at, ...asset }: Asset, usage: Usage[]) {
   return {

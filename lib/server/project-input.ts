@@ -1,6 +1,6 @@
 import { safeReference } from '@/lib/content';
 import { InputError } from '@/lib/input-error';
-import { PROJECT_STATUSES, REPOSITORY } from '@/lib/projects';
+import { PROJECT_STAGES, PROJECT_STATUSES, REPOSITORY } from '@/lib/projects';
 
 export { InputError };
 
@@ -39,6 +39,13 @@ export function readDate(body: Body, key: string, label: string) {
   return text;
 }
 
+/** The moment a form was loaded, as the server sent it. It is compared as it is, so nothing is converted. */
+export function readUpdatedAt(body: Body) {
+  const { updatedAt } = body;
+  if (typeof updatedAt !== 'string' || Number.isNaN(Date.parse(updatedAt))) throw new InputError('The version is missing. Reload the page.');
+  return updatedAt;
+}
+
 export function readInteger(body: Body, key: string, label: string, min: number, max: number) {
   const value = body[key];
   if (value === undefined) return undefined;
@@ -61,6 +68,14 @@ function readStatus<Status extends string>(body: Body, statuses: readonly Status
   if (body.status === undefined) return undefined;
   if (!statuses.includes(body.status as Status)) throw new InputError('Choose a valid status.');
   return body.status as Status;
+}
+
+function readStage(body: Body) {
+  const { stage } = body;
+  if (stage === undefined) return undefined;
+  if (stage === null || stage === '') return null;
+  if (!PROJECT_STAGES.some((known) => known === stage)) throw new InputError('Choose a valid stage.', 'stage');
+  return stage as string;
 }
 
 function readTags(body: Body) {
@@ -121,6 +136,7 @@ export function readProjectInput(body: Body) {
     project_license: readOptionalText(body, 'license', 'License', 120),
     project_milestone: readOptionalText(body, 'milestone', 'Milestone', 180),
     project_team: readOptionalText(body, 'team', 'Team', 300),
+    project_stage: readStage(body),
   };
   return { id, fields };
 }

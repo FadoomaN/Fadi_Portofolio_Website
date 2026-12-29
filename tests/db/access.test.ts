@@ -44,6 +44,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   request_limits: 'serverOnly',
   site_footer_settings: 'open',
   site_profile: 'open',
+  site_settings: 'open',
   thread_entries: { published: "id = '10000000-0000-4000-8000-0000000000c1'" },
   thread_media: { published: "media_reference = '/public.jpg'" },
   thread_subthreads: { published: "id = '10000000-0000-4000-8000-0000000000b1'" },

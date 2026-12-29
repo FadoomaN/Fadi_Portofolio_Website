@@ -1,0 +1,135 @@
+import { randomUUID } from 'node:crypto';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import { SESSION_FILE, serviceClient } from './owner';
+
+const PUBLIC = 'http://127.0.0.1:3111';
+const PAGES = ['settings/home', 'settings/site', 'profile', 'about'];
+
+test.use({ storageState: SESSION_FILE });
+
+/** Calls the API from the page, with the owner's session. */
+const call = (page: Page, method: string, path: string, body?: unknown) =>
+  page.evaluate(async ({ method, path, body }) => {
+    const response = await fetch(`/api/admin/${path}`, { method, body: body ? JSON.stringify(body) : undefined });
+    return { ...(await response.json()), status: response.status };
+  }, { method, path, body });
+
+/** Saves a change, and puts back what was stored when the test ends. */
+async function change(page: Page, path: string, values: object) {
+  const { status, ...before } = await call(page, 'GET', path);
+  expect(status).toBe(200);
+  const saved = await call(page, 'PUT', path, { ...before, ...values });
+  return { before, saved, restore: async () => {
+    const { updatedAt } = await call(page, 'GET', path);
+    expect((await call(page, 'PUT', path, { ...before, updatedAt })).status).toBe(200);
+  } };
+}
+
+test('visitors cannot read or save through the admin routes', async ({ page, browser }) => {
+  await page.goto('/');
+  const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
+  await visitor.goto(new URL('/', page.url()).href);
+  for (const path of [...PAGES, 'overview', 'experiences']) expect((await call(visitor, 'GET', path)).status).toBe(401);
+  for (const path of PAGES) expect((await call(visitor, 'PUT', path, {})).status).toBe(401);
+});
+
+test('a save from an older page is refused with what is stored now', async ({ page }) => {
+  await page.goto('/');
+  for (const path of PAGES) {
+    const { before, saved, restore } = await change(page, path, {});
+    expect(saved, path).toMatchObject({ status: 200 });
+    expect(await call(page, 'PUT', path, before), path)
+      .toMatchObject({ status: 409, code: 'conflict', current: { updatedAt: saved.updatedAt } });
+    await restore();
+  }
+});
+
+test('site title, description and image reach the public pages', async ({ page, browser }) => {
+  await page.goto('/');
+  const image = { src: '/portrait.jpg', alt: 'A portrait', focalX: 50, focalY: 50 };
+  const { saved, restore } = await change(page, 'settings/site', { title: 'My title', description: 'My words', image });
+  expect(saved).toMatchObject({ status: 200, title: 'My title', image });
+  const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
+  try {
+    await visitor.goto(PUBLIC);
+    await expect(visitor).toHaveTitle('My title');
+    await expect(visitor.locator('meta[name=description]')).toHaveAttribute('content', 'My words');
+    await expect(visitor.locator('meta[property="og:image"]')).toHaveAttribute('content', /portrait\.jpg$/);
+  } finally {
+    await restore();
+  }
+  await visitor.goto(PUBLIC);
+  await expect(visitor).toHaveTitle('Fadi Al Hazim — Portfolio');
+  await expect(visitor.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png$/);
+});
+
+test('the profile and its focal point reach the homepage', async ({ page, browser }) => {
+  await page.goto('/');
+  const portrait = { src: '/portrait.jpg', alt: 'Test portrait', focalX: 30, focalY: 80 };
+  const { saved, restore } = await change(page, 'profile', {
+    firstName: 'Ada', lastName: 'Test', role: 'Engineer', kicker: 'Hello', portrait,
+  });
+  expect(saved).toMatchObject({ status: 200, firstName: 'Ada', portrait });
+  const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
+  try {
+    await visitor.goto(PUBLIC);
+    await expect(visitor.getByAltText('Test portrait').first()).toHaveCSS('object-position', '30% 80%');
+  } finally {
+    await restore();
+  }
+});
+
+test('About saves its sections, and refuses an incomplete one', async ({ page }) => {
+  await page.goto('/');
+  const section = {
+    id: randomUUID(), label: 'Test', heading: 'A section', body: 'Words', meta: '',
+    image: { src: '/portrait.jpg', alt: 'Me', focalX: 10, focalY: 20 }, imageSide: 'left', imageShape: 'square',
+  };
+  const { before, saved, restore } = await change(page, 'about', { intro: 'Intro', sections: [section] });
+  try {
+    expect(saved).toMatchObject({ status: 200, intro: 'Intro', sections: [section] });
+    const bad = { ...before, sections: [{ ...section, heading: '' }], updatedAt: saved.updatedAt };
+    expect((await call(page, 'PUT', 'about', bad)).status).toBe(400);
+    expect(await call(page, 'GET', 'about')).toMatchObject({ intro: 'Intro', sections: [section] });
+  } finally {
+    await restore();
+  }
+});
+
+test('only published content can be pinned', async ({ page }) => {
+  await page.goto('/');
+  const { saved } = await change(page, 'settings/home', { pinned: [{ kind: 'project', id: randomUUID() }] });
+  expect(saved).toMatchObject({ status: 400, field: 'pinned' });
+});
+
+test('the overview shows new messages, new comments and unpublished changes', async ({ page }) => {
+  await page.goto('/');
+  const db = serviceClient();
+  const [thread, story, entry, draft] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  const name = `Reader ${thread.slice(0, 8)}`;
+  const slug = `e2e-overview-${thread.slice(0, 8)}`;
+  const must = async (query: PromiseLike<{ error: unknown }>) => { const { error } = await query; if (error) throw error; };
+  try {
+    await must(db.from('threads').insert({ id: thread, title: 'Thread', slug, destination: 'journey', status: 'published' }));
+    await must(db.from('thread_subthreads').insert({ id: story, thread_id: thread, title: 'Story', slug: 'story', status: 'published' }));
+    await must(db.from('thread_entries').insert({ id: entry, thread_id: thread, subthread_id: story, title: 'Story', published_on: '2026-01-01', status: 'published' }));
+    await must(db.from('entry_comments').insert({ entry_id: entry, visitor_hash: 'e2e', request_id: randomUUID(), author_name: name, body: 'Nice', status: 'published' }));
+    await must(db.from('contact_messages').insert({ name, email: 'reader@example.test', subject: 'Hello', message: 'A message long enough to store.' }));
+    await call(page, 'PUT', `items/news/${draft}/draft`, {
+      baseVersion: 0,
+      snapshot: { title: 'Unfinished', slug, summary: '', cover: null, fields: {}, body: { type: 'doc', content: [{ type: 'paragraph' }] } },
+    });
+    const overview = await call(page, 'GET', 'overview');
+    expect(overview.status).toBe(200);
+    expect(overview.comments.latest).toContainEqual(expect.objectContaining({ author: name, title: 'Story', path: `/journey/${slug}/story` }));
+    expect(overview.comments.unseen).toBeGreaterThan(0);
+    expect(overview.messages.latest).toContainEqual(expect.objectContaining({ name, subject: 'Hello' }));
+    expect(overview.messages.latest[0]).not.toHaveProperty('email');
+    expect(overview.changes).toContainEqual(expect.objectContaining({ id: draft, title: 'Unfinished' }));
+  } finally {
+    await must(db.from('threads').delete().eq('id', thread));
+    await must(db.from('contact_messages').delete().eq('name', name));
+    await must(db.from('content_items').delete().eq('id', draft));
+  }
+});

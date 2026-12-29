@@ -47,6 +47,8 @@ The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` con
 
 ## Media library
 
+`site_settings` has one row per screen of settings: `home` and `site`. `lib/server/settings.ts` checks the content of `value`. Everyone can read these rows, so nothing private belongs there. Empty text means that the site uses its own words.
+
 `media_assets` has one row per file in the `media` bucket. Content names an image by its address, so nothing breaks for an image without a row, such as one on another site. `media_usage()` searches whole rows of every table that can name a file and says whether it is live, in a draft or only in the history. A file that is live or in a draft cannot be deleted through `app/api/admin/media/[id]`.
 
 `lib/server/image-file.ts` checks an upload by its content, removes hidden photo details such as the location, and reduces images above 3,840 pixels.

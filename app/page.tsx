@@ -11,7 +11,7 @@ type News = { id:string; slug:string; title:string; summary:string; body:string;
 export default async function Home() {
   const supabase = await createServerSupabaseClient();
   const [{ data: storedProfile }, { data: activityRows }, { data: newsRows }] = await Promise.all([
-    supabase.from('site_profile').select('first_name, last_name, role, kicker, portrait_media_reference, portrait_alt, portrait_object_position').eq('id', 1).maybeSingle(),
+    supabase.from('site_profile').select('first_name, last_name, role, kicker, portrait_media_reference, portrait_alt, portrait_focal_x, portrait_focal_y').eq('id', 1).maybeSingle(),
     supabase.from('journey_activity').select('id,event_type,thread_title,thread_slug,subthread_title,subthread_slug,media_reference,media_position_x,media_position_y,created_at').order('created_at',{ascending:false}).limit(12),
     supabase.from('manual_news').select('id,slug,title,summary,body,document,media_reference,media_alt,published_at').eq('status','published').order('published_at',{ascending:false}).limit(12),
   ]);
@@ -22,7 +22,7 @@ export default async function Home() {
     kicker: storedProfile?.kicker ?? siteContent.profile.kicker,
     portrait: storedProfile?.portrait_media_reference || '/fadi-gray-suit.jpg',
     portraitAlt: storedProfile?.portrait_alt || `${storedProfile?.first_name ?? siteContent.profile.firstName} ${storedProfile?.last_name ?? siteContent.profile.lastName} portrait`,
-    portraitObjectPosition: storedProfile?.portrait_object_position ?? 'center',
+    portraitObjectPosition: `${storedProfile?.portrait_focal_x ?? 50}% ${storedProfile?.portrait_focal_y ?? 50}%`,
   };
   const updates = [
     ...((activityRows ?? []) as Activity[]).map((item) => ({

@@ -34,6 +34,8 @@ export const PROJECT_CODE_LANGUAGES = [
 ] as const;
 
 export type ProjectBlockType = (typeof PROJECT_BLOCK_TYPES)[number];
+export const PROJECT_STAGES = ['idea', 'building', 'released', 'paused', 'finished'] as const;
+export type ProjectStage = (typeof PROJECT_STAGES)[number];
 export const PROJECT_STATUSES = ['draft', 'published', 'archived'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
@@ -70,6 +72,7 @@ export type Project = {
   project_license: string | null;
   project_milestone: string | null;
   project_team: string | null;
+  project_stage?: ProjectStage | null;
   github_url: string | null;
   live_url: string | null;
 };
