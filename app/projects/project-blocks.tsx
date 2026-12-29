@@ -14,7 +14,7 @@ type Props = {
 
 /** Asks GitHub about a repository. Returns null when it cannot answer. */
 async function github(repository: string, path: string) {
-  if (!REPOSITORY.test(repository) || path.split('/').includes('..')) return null;
+  if (!REPOSITORY.test(repository) || /(^|\/)\.{1,2}(\/|$)/.test(path)) return null;
   try {
     const headers = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : undefined;
     const response = await fetch(`https://api.github.com/repos/${repository}/${path}`, { next: { revalidate: 900 }, headers });

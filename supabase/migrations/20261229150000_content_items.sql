@@ -79,21 +79,21 @@ create policy "Anyone can read published news" on public.manual_news for select 
 create function public.clear_project_document() returns trigger
 language plpgsql security invoker set search_path = '' as $$
 begin
-  update public.threads set document = null where id = new.project_id and document is not null;
+  update public.threads set document = null where id = coalesce(new.project_id, old.project_id) and document is not null;
   return null;
 end;
 $$;
-create trigger project_blocks_clear_document after insert on public.project_blocks
+create trigger project_blocks_clear_document after insert or delete on public.project_blocks
   for each row execute function public.clear_project_document();
 
 create function public.clear_dev_log_document() returns trigger
 language plpgsql security invoker set search_path = '' as $$
 begin
-  update public.project_dev_logs set document = null where id = new.devlog_id and document is not null;
+  update public.project_dev_logs set document = null where id = coalesce(new.devlog_id, old.devlog_id) and document is not null;
   return null;
 end;
 $$;
-create trigger project_devlog_blocks_clear_document after insert on public.project_devlog_blocks
+create trigger project_devlog_blocks_clear_document after insert or delete on public.project_devlog_blocks
   for each row execute function public.clear_dev_log_document();
 
 create function public.clear_news_document() returns trigger

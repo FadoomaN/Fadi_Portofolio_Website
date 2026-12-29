@@ -28,6 +28,8 @@ const SAFE_ALIGNMENTS = new Set(['left', 'center', 'right', 'justify']);
 const SAFE_CODE_LANGUAGE = /^[a-z0-9+#-]{1,30}$/i;
 export const HEADING_LEVELS = [2, 3, 4] as const;
 
+export const isSafeAlignment = (value: unknown) => typeof value === 'string' && SAFE_ALIGNMENTS.has(value);
+export const isSafeCodeLanguage = (value: unknown) => typeof value === 'string' && SAFE_CODE_LANGUAGE.test(value);
 export const isSafeLink = (value: unknown): value is string => typeof value === 'string' && /^(https?:|mailto:)/i.test(value);
 
 export function normalizeFontFamily(value: unknown) {

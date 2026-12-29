@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const publicUrl = (path: string) => `http://127.0.0.1:3111${path}`;

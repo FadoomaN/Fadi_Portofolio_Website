@@ -51,7 +51,21 @@ test('a formatted heading keeps its formatting', () => {
   expect(documentToBlocks(doc(heading))).toEqual([{ type: 'text', data: { richText: doc(heading) } }]);
 });
 
+const marked = (mark: object) => doc({ type: 'paragraph', content: [{ type: 'text', text: 'a', marks: [mark] }] });
+
 describe('checking a document', () => {
+  test('keeps what the editor writes, in the form that the page shows', () => {
+    const style = (attrs: object) => marked({ type: 'textStyle', attrs });
+    expect(readDocument(style({ color: 'rgb(1, 2, 3)', fontFamily: '"Georgia", serif', fontSize: '12pt' })))
+      .toEqual(style({ color: '#010203', fontFamily: 'Georgia', fontSize: '16px' }));
+    expect(readDocument(marked({ type: 'link', attrs: { href: 'https://a.example', target: '_blank', rel: 'nofollow', class: null } })))
+      .toEqual(marked({ type: 'link', attrs: { href: 'https://a.example' } }));
+    const list = doc({ type: 'orderedList', attrs: { start: 3 }, content: [{ type: 'listItem', content: [paragraph('a')] }] });
+    expect(readDocument(list)).toEqual(list);
+    expect(readDocument(doc({ type: 'heading', attrs: { level: 1, textAlign: null }, content: [{ type: 'text', text: 'A' }] })).content[0].attrs)
+      .toEqual({ level: 2 });
+  });
+
   test.each([
     ['an unknown node', doc({ type: 'iframe' }), 'unsupported content: iframe'],
     ['an unknown node inside text', doc({ type: 'blockquote', content: [{ type: 'image' }] }), 'unsupported content: image'],
@@ -60,6 +74,17 @@ describe('checking a document', () => {
     ['an image without an address', doc({ type: 'image' }), 'https:// address'],
     ['a position outside the image', doc({ type: 'image', attrs: { src: '/a.png', focalX: 101 } }), 'between 0 and 100'],
     ['a bad repository', doc({ type: 'githubCode', attrs: { repo: '../secret' } }), 'owner/repository'],
+    ['a link without a full address', marked({ type: 'link', attrs: { href: '/about' } }), 'must start with https://'],
+    ['a font the site does not have', marked({ type: 'textStyle', attrs: { fontFamily: 'Verdana' } }), 'formatting: Verdana'],
+    ['a style the site does not have', marked({ type: 'textStyle', attrs: { backgroundColor: 'red' } }), 'formatting: backgroundColor'],
+    ['marks that are not a list', doc({ type: 'paragraph', marks: {} }), 'invalid content'],
+    ['an unknown alignment', doc({ type: 'paragraph', attrs: { textAlign: 'start' } }), 'formatting: start'],
+    ['a file name on a code block in a list', doc({ type: 'blockquote', content: [{ type: 'codeBlock', attrs: { filename: 'a.c' } }] }), 'formatting: filename'],
+    ['text outside a paragraph', doc({ type: 'text', text: 'a' }), 'unsupported content: text'],
+    ['a list without items', doc({ type: 'bulletList', content: [paragraph('a')] }), 'unsupported content: paragraph'],
+    ['an unknown image setting', doc({ type: 'image', attrs: { src: '/a.png', width: 100 } }), 'setting: width'],
+    ['a path out of the repository', doc({ type: 'githubCode', attrs: { repo: 'owner/robot', path: 'src/../../x' } }), 'file path'],
+    ['a path with backslashes', doc({ type: 'githubCode', attrs: { repo: 'owner/robot', path: '..\\x' } }), 'file path'],
     ['content that is not a node', doc(null as unknown as object), 'invalid content'],
     ['something that is not a document', 'text', 'not a valid document'],
   ])('refuses %s', (_, value, message) => {

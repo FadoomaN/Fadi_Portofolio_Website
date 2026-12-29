@@ -1,6 +1,9 @@
 import { safeReference } from './content';
 import { InputError } from './input-error';
-import { parseRichText, legacyParagraphs, type RichTextDocument, type RichTextNode } from './rich-text';
+import {
+  isSafeAlignment, isSafeCodeLanguage, isSafeLink, legacyParagraphs, normalizeColor, normalizeFontFamily, normalizeFontSize,
+  parseRichText, type RichTextDocument, type RichTextMark, type RichTextNode,
+} from './rich-text';
 import { REPOSITORY, type ProjectBlock } from './projects';
 
 /**
@@ -57,17 +60,22 @@ function blockToNodes({ type, data }: Block): RichTextNode[] {
         },
       }];
     case 'milestone':
-      return [{ type: 'milestone', attrs: { ...data } }];
+      return [{ type: 'milestone', attrs: known('milestone', data) }];
     case 'divider':
       return [{ type: 'horizontalRule', attrs: { label: text(data.label) } }];
     case 'github_code':
       return [{
         type: 'githubCode',
-        attrs: { ...data, startLine: Number(data.startLine) || undefined, endLine: Number(data.endLine) || undefined },
+        attrs: { ...known('githubCode', data), startLine: Number(data.startLine) || undefined, endLine: Number(data.endLine) || undefined },
       }];
     case 'github_activity':
-      return [{ type: 'githubActivity', attrs: { ...data } }];
+      return [{ type: 'githubActivity', attrs: known('githubActivity', data) }];
   }
+}
+
+/** Leaves out settings that no page has ever shown. */
+function known(type: string, data: Attributes) {
+  return Object.fromEntries(Object.keys(BLOCK_NODES[type]).map((name) => [name, data[name]]));
 }
 
 function percentage(value: unknown) {
@@ -147,12 +155,25 @@ const line: Reader = (value, name) => {
   if (!Number.isInteger(value) || Number(value) < 1) throw new InputError(`${name} must be a whole number from 1.`);
   return value;
 };
-const flag: Reader = (value) => value === true;
+const flag: Reader = (value, name) => {
+  if (isSet(value) && value !== true) throw new InputError(`${name} must be on or off.`);
+  return value === true;
+};
 const image: Reader = (value) => {
   if (typeof value !== 'string' || !safeReference(value)) throw new InputError('An image needs an https:// address or a local path.');
   return value;
 };
-const fit: Reader = (value) => (value === 'cover' ? 'cover' : 'contain');
+const fit: Reader = (value) => {
+  if (isSet(value) && value !== 'cover' && value !== 'contain') throw new InputError('An image must either fill its frame or fit inside it.');
+  return value === 'cover' ? 'cover' : 'contain';
+};
+const filePath: Reader = (value, name) => {
+  const path = optional(500)(value, name) as string;
+  if (path.includes('\\') || path.split('/').some((part) => part === '.' || part === '..')) {
+    throw new InputError('A file path must lead from the root of the repository, without . or .. parts.');
+  }
+  return path;
+};
 
 const repository: Reader = (value, name) => {
   const address = optional(200)(value, name) as string;
@@ -167,30 +188,78 @@ const BLOCK_NODES: Record<string, Record<string, Reader>> = {
   horizontalRule: { label: optional(120) },
   milestone: { title: optional(180), description: optional(2000), status: optional(40), targetDate: optional(40) },
   githubCode: {
-    repo: repository, path: optional(500), ref: optional(200), startLine: line, endLine: line,
+    repo: repository, path: filePath, ref: optional(200), startLine: line, endLine: line,
     language: optional(30), lineNumbers: flag,
   },
   githubActivity: { repo: repository },
 };
 
-const TEXT_NODES = new Set([
-  'paragraph', 'heading', 'hardBreak', 'text', 'bulletList', 'orderedList', 'listItem', 'blockquote', 'codeBlock',
-  'horizontalRule',
-]);
-const TEXT_MARKS = new Set(['bold', 'italic', 'underline', 'strike', 'code', 'link', 'textStyle']);
+/** Which nodes each text node may hold. Anything else would not show on the page. */
+const INLINE = ['text', 'hardBreak'];
+const TEXT_BLOCKS = ['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'horizontalRule'];
+const TEXT_CHILDREN: Record<string, readonly string[]> = {
+  paragraph: INLINE, heading: INLINE, codeBlock: ['text'], bulletList: ['listItem'], orderedList: ['listItem'],
+  listItem: TEXT_BLOCKS, blockquote: TEXT_BLOCKS, horizontalRule: [], text: [], hardBreak: [],
+};
 const MAX_DEPTH = 20;
 
-/** Fails on anything the site cannot show, instead of removing it from the owner's text. */
-function assertText(node: unknown, depth = 0): asserts node is RichTextNode {
-  if (!node || typeof node !== 'object' || Array.isArray(node)) throw new InputError('The text contains invalid content.');
-  const { type, content, marks } = node as RichTextNode;
-  if (typeof type !== 'string' || !TEXT_NODES.has(type)) throw new InputError(`The text contains unsupported content: ${String(type).slice(0, 40)}.`);
-  if (depth > MAX_DEPTH) throw new InputError('The text is nested too deeply.');
-  for (const mark of marks ?? []) {
-    if (!TEXT_MARKS.has(String(mark?.type))) throw new InputError(`The text contains unsupported formatting: ${String(mark?.type).slice(0, 40)}.`);
+const isObject = (value: unknown): value is Attributes => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const isSet = (value: unknown) => value !== undefined && value !== null && value !== '' && value !== false;
+const quote = (value: unknown) => String(value).slice(0, 40);
+const unsupported = (what: string, value: unknown) => new InputError(`The text contains unsupported ${what}: ${quote(value)}.`);
+
+/** Converts a value to the form that the page shows, or returns null when it cannot. */
+const TEXT_ATTRIBUTES: Record<string, Record<string, (value: unknown) => unknown>> = {
+  paragraph: { textAlign: (value) => (isSafeAlignment(value) ? value : null) },
+  heading: { textAlign: (value) => (isSafeAlignment(value) ? value : null), level: (value) => (Number.isInteger(value) ? value : null) },
+  orderedList: { start: (value) => (Number.isSafeInteger(value) && Number(value) > 0 ? value : null) },
+  codeBlock: { language: (value) => (isSafeCodeLanguage(value) ? value : null) },
+  textStyle: { fontFamily: normalizeFontFamily, fontSize: normalizeFontSize, color: normalizeColor },
+};
+
+function readAttributes(type: string, value: unknown) {
+  const attrs: Attributes = {};
+  for (const [name, attribute] of Object.entries(isObject(value) ? value : {})) {
+    if (!isSet(attribute)) continue;
+    const readers = TEXT_ATTRIBUTES[type] ?? {};
+    if (!Object.hasOwn(readers, name)) throw unsupported('formatting', name);
+    const accepted = readers[name](attribute);
+    if (accepted === null) throw unsupported('formatting', attribute);
+    attrs[name] = accepted;
   }
-  if (content !== undefined && !Array.isArray(content)) throw new InputError('The text contains invalid content.');
-  for (const child of content ?? []) assertText(child, depth + 1);
+  return attrs;
+}
+
+function readMark(mark: unknown): RichTextMark {
+  const { type, attrs } = isObject(mark) ? mark : {};
+  if (type === 'link') {
+    // The page sets the target and rel of a link itself.
+    const href = isObject(attrs) ? attrs.href : null;
+    if (!isSafeLink(href)) throw new InputError('A link must start with https://, http:// or mailto:.');
+    return { type, attrs: { href } };
+  }
+  if (type === 'textStyle') return { type, attrs: readAttributes(type, attrs) };
+  if (typeof type !== 'string' || !['bold', 'italic', 'underline', 'strike', 'code'].includes(type)) throw unsupported('formatting', type);
+  return { type };
+}
+
+/** Fails on anything the site cannot show, instead of removing it from the owner's text. */
+function readTextNode(node: unknown, allowed: readonly string[], depth = 0): RichTextNode {
+  if (!isObject(node)) throw new InputError('The text contains invalid content.');
+  const { type, text: value, content = [], marks = [] } = node;
+  if (typeof type !== 'string' || !allowed.includes(type)) throw unsupported('content', type);
+  if (depth > MAX_DEPTH) throw new InputError('The text is nested too deeply.');
+  if (!Array.isArray(content) || !Array.isArray(marks) || (type === 'text' && typeof value !== 'string')) {
+    throw new InputError('The text contains invalid content.');
+  }
+  const attrs = readAttributes(type, node.attrs);
+  return {
+    type,
+    ...(type === 'text' && { text: value as string }),
+    ...(Object.keys(attrs).length > 0 && { attrs }),
+    ...(marks.length > 0 && { marks: marks.map(readMark) }),
+    ...(content.length > 0 && { content: content.map((child) => readTextNode(child, TEXT_CHILDREN[type], depth + 1)) }),
+  };
 }
 
 export function readDocument(value: unknown): RichTextDocument {
@@ -201,9 +270,10 @@ export function readDocument(value: unknown): RichTextDocument {
 
 function readNode(node: RichTextNode): RichTextNode {
   const readers = Object.hasOwn(BLOCK_NODES, String(node?.type)) ? BLOCK_NODES[String(node.type)] : undefined;
-  if (!readers) {
-    assertText(node);
-    return parseRichText({ type: 'doc', content: [node] })!.content[0];
+  // The last step sets the heading level that the page uses, because level 1 belongs to the page title.
+  if (!readers) return parseRichText({ type: 'doc', content: [readTextNode(node, TEXT_BLOCKS)] })!.content[0];
+  for (const [name, attribute] of Object.entries(node.attrs ?? {})) {
+    if (isSet(attribute) && !Object.hasOwn(readers, name)) throw unsupported('setting', name);
   }
   const attrs = Object.fromEntries(
     Object.entries(readers)

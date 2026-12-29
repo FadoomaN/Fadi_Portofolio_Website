@@ -175,6 +175,16 @@ describe('the earlier editors', () => {
     }
   });
 
+  test('removing the last block empties the page', async () => {
+    await publish('project', ID, 0, project);
+    await db.query("insert into public.project_blocks (project_id, type) values ($1, 'text')", [ID]);
+    await publish('project', ID, 1, project);
+    expect((await one('select document from public.threads where id = $1', [ID])).document).toEqual(document('Hello'));
+    await db.query("select public.save_project($1, '{}', '[]')", [ID]);
+    expect((await one('select document from public.threads where id = $1', [ID])).document).toBeNull();
+    await db.query('delete from public.threads where id = $1', [ID]);
+  });
+
   test('saving other fields keeps the document', async () => {
     await publish('news', NEWS, 0, news);
     await db.query("update public.manual_news set title = 'Renamed' where id = $1", [NEWS]);
