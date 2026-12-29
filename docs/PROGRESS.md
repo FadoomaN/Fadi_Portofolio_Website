@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Item editor and security page divided into smaller files | Claude 02 | #33 | In review by Claude 04 |
+| Quick posts, headings for dev logs, several items at once, and the page texts screen | Claude 02 | #35 | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -46,6 +46,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Public forms and shared readers divided by purpose, earlier admin routes removed | #30 |
 | Comments, private notes, categories, system status and scheduled publishing in the admin | #31 |
 | Texts on the public pages that the owner can change | #32 |
+| Item editor and security page divided into smaller files | #33 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

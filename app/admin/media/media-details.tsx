@@ -5,7 +5,7 @@ import { AdminRequestError } from '../admin-request';
 import DeleteButton from '../components/delete-button';
 import { TextField } from '../components/field';
 import { formatMoment } from '../content/content-kinds';
-import { follow } from '../content/content-list';
+import { follow } from '../content/item-rows';
 import { useUnsavedChanges } from '../unsaved-changes';
 import { useAction } from '../use-action';
 import { deleteMedia, describeMedia, formatSize, placeOf, type MediaItem, type MediaUse } from './media-api';

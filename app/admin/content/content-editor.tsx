@@ -9,6 +9,7 @@ import { KINDS } from './content-kinds';
 import ContentNotices, { Confirmation } from './content-notices';
 import DocumentEditor from './document-editor';
 import ScheduleDialog from './schedule-dialog';
+import { isBlank, LOG_OUTLINES } from './log-outlines';
 import { useItemEditor, type OpenedItem } from './use-item-editor';
 
 export default function ContentEditor({ threads, ...opened }: OpenedItem & { threads: Thread[] }) {
@@ -49,6 +50,21 @@ export default function ContentEditor({ threads, ...opened }: OpenedItem & { thr
               value={snapshot.title}
               onChange={(event) => editTitle(event.target.value.replace(/\s*\n\s*/g, ' '))}
             />
+            {kind === 'devlog' && isBlank(snapshot.body) && (
+              <div className="content-outlines" role="group" aria-label="Start with headings for">
+                <span>Start with headings for</span>
+                {LOG_OUTLINES.map((outline) => (
+                  <button
+                    key={outline.tag}
+                    type="button"
+                    className="admin-button"
+                    onClick={() => editor.startFrom(outline)}
+                  >
+                    {outline.name}
+                  </button>
+                ))}
+              </div>
+            )}
           </DocumentEditor>
         </div>
         {panel && (
