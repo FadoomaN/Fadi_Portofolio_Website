@@ -17,7 +17,15 @@ const adminPages = [
 ];
 const adminReads = ['/api/admin/contact-messages', '/api/admin/items?kind=project', '/api/admin/media'];
 const adminPosts = ['categories', 'experiences', 'footer', 'items/project/x/publish', 'media', 'threads'];
-const adminPuts = ['about', 'contact-details', 'notes/x', 'profile', 'settings/home', 'settings/site'];
+const adminPuts = [
+  'about',
+  'contact-details',
+  'notes/x',
+  'profile',
+  'settings/home',
+  'settings/pages',
+  'settings/site',
+];
 
 /**
  * Sends the request from inside the page. Playwright's own request client ignores the

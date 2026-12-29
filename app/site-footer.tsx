@@ -2,10 +2,17 @@
 
 import { usePathname } from 'next/navigation';
 import type { FooterSettings } from '@/lib/footer';
+import type { PageTexts } from '@/lib/page-texts';
 
 const hiddenPrefixes = ['/admin', '/login', '/authenticator', '/reset-password', '/api'];
 
-export default function SiteFooter({ settings }: { settings: FooterSettings | null }) {
+export default function SiteFooter({
+  settings,
+  texts,
+}: {
+  settings: FooterSettings | null;
+  texts: PageTexts['footer'];
+}) {
   const pathname = usePathname();
   if (hiddenPrefixes.some((prefix) => pathname.startsWith(prefix))) return null;
   const links = (settings?.links ?? []).filter((link) => link.enabled);
@@ -14,7 +21,7 @@ export default function SiteFooter({ settings }: { settings: FooterSettings | nu
       <div className="site-footer-inner">
         <div className="site-footer-identity">
           <strong>Fadi Al Hazim</strong>
-          <small>Computer Engineer / Creative Developer</small>
+          <small>{texts.tagline}</small>
         </div>
         {links.length > 0 && (
           <nav aria-label="Social and profile links">
@@ -34,7 +41,7 @@ export default function SiteFooter({ settings }: { settings: FooterSettings | nu
         )}
         <div className="site-footer-legal">
           <span>© {new Date().getFullYear()} Fadi Al Hazim. All rights reserved.</span>
-          <span>Built with care.</span>
+          <span>{texts.closing}</span>
         </div>
       </div>
     </footer>

@@ -1,9 +1,11 @@
 import { safeReference } from '@/lib/content';
 import { InputError } from '@/lib/input-error';
+import { writtenTexts } from '@/lib/page-texts';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, type ContentKind } from './content-snapshot';
 import { readImageInput } from './image-input';
 import { readText, readUpdatedAt, requireFields } from './form-fields';
+import { readPageTexts } from './page-text-input';
 import { result } from './query';
 import type { SiteDetails } from '@/lib/site-settings';
 import { isUuid } from '@/lib/uuid';
@@ -69,7 +71,7 @@ function readAnnouncement(value: unknown): SiteDetails['announcement'] {
   return { text, href, endsAt: endsAt && new Date(endsAt).toISOString() };
 }
 
-const READERS = { home: readHome, site: readSite };
+const READERS = { home: readHome, site: readSite, pages: readPageTexts };
 type Name = keyof typeof READERS;
 
 export function readSettingsName(name: string): Name {
@@ -78,10 +80,14 @@ export function readSettingsName(name: string): Name {
 }
 
 type Row = { value: Body; updated_at: string };
-const present = ({ value, updated_at }: Row) => ({ ...value, updatedAt: updated_at });
+const present = (name: Name, { value, updated_at }: Row) => ({
+  ...(name === 'pages' ? writtenTexts(value) : value),
+  updatedAt: updated_at,
+});
 
 export async function loadSettings(db: AdminDatabase, name: Name) {
-  return present(result(await db.from('site_settings').select('value,updated_at').eq('name', name).single()) as Row);
+  const row = result(await db.from('site_settings').select('value,updated_at').eq('name', name).single()) as Row;
+  return present(name, row);
 }
 
 const LIVE = {
@@ -121,5 +127,5 @@ export async function saveSettings(db: AdminDatabase, name: Name, body: Body) {
       .maybeSingle(),
   ) as Row | null;
   if (!saved) throw conflict(await loadSettings(db, name));
-  return present(saved);
+  return present(name, saved);
 }

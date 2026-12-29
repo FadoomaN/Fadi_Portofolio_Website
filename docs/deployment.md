@@ -136,6 +136,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229190000_admin_settings` | Adds homepage and site settings, a stage for projects, and images with a focal point for the profile and career. The portrait keeps its position | Yes |
 | `20261229200000_admin_content_care` | Adds deleting from the trash, renaming and sorting categories, earlier addresses of journey threads, and private notes | Yes |
 | `20261229210000_scheduled_publishing` | Turns on the `pg_cron` extension with three jobs: publish what is due, every minute; delete what has been in the trash for 30 days, every night; shorten the job history. To stop them: `select cron.unschedule(jobname) from cron.job;` | Yes |
+| `20261229220000_page_texts` | Adds a place for the owner's own texts on the public pages. It starts empty, so every page keeps its present text | Yes |
 
 The new application version needs all of them.
 
