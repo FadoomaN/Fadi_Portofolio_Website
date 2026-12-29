@@ -2,8 +2,8 @@ import { expect, test, type Page } from './fixtures';
 import { enterCode, enterPassword, signIn, workspace } from './owner';
 
 const adminPages = ['/', '/profile', '/content', '/preview/news/x', '/threads', '/career', '/contact', '/security'];
-const adminReads = ['/api/admin/contact-messages', '/api/admin/editor', '/api/admin/items?kind=project'];
-const adminWrites = ['categories', 'content', 'editor', 'experiences', 'footer', 'items/project/x/publish', 'media', 'profile']
+const adminReads = ['/api/admin/contact-messages', '/api/admin/items?kind=project'];
+const adminWrites = ['categories', 'content', 'experiences', 'footer', 'items/project/x/publish', 'media', 'profile', 'threads']
   .map((name) => `/api/admin/${name}`);
 
 /**

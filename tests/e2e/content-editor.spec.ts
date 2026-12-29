@@ -13,6 +13,7 @@ async function clean() {
     await db.from('manual_news').delete().like('slug', 'e2e-%'),
     await db.from('project_dev_logs').delete().like('slug', 'e2e-%'),
     await db.from('threads').delete().like('slug', 'e2e-%'),
+    await db.from('journey_categories').delete().like('slug', 'e2e-%'),
     await db.from('content_items').delete().like('draft->>title', 'E2E%'),
     await db.from('content_items').delete().is('draft', null),
   ]) if (error) throw error;
@@ -139,6 +140,83 @@ test('a project and its dev log reach visitors with every part of the article', 
   await expect(visitor.getByText('Balanced for ten seconds.')).toBeVisible();
 });
 
+test('a journey thread and its story reach visitors', async ({ page, browser }) => {
+  const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
+  const visit = async (path: string) => (await visitor.goto(publicUrl(path)))?.status();
+  const save = async (name: string, notice: string) => {
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: notice })).toBeVisible();
+  };
+  await page.goto('/threads');
+  await page.getByRole('button', { name: 'New thread' }).click();
+  await title(page).fill('E2E travels');
+  await expect(page.getByLabel(/^Address/)).toHaveValue('e2e-travels');
+  await page.getByLabel(/^Description/).fill('Places and people.');
+  await page.getByRole('button', { name: 'New category' }).click();
+  await page.getByLabel('Name of the new category').fill('E2E trips');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Category')).toHaveValue('E2E trips');
+  await save('Create thread', 'Only you can see this thread.');
+  await expect(page).toHaveURL(/\/threads\/[0-9a-f-]{36}$/);
+  expect(await visit('/journey/e2e-travels')).toBe(404);
+
+  await page.getByRole('button', { name: 'New story' }).click();
+  await expect(title(page)).toHaveValue('');
+  await title(page).fill('E2E first day');
+  await expect(page.getByLabel(/^Thread/)).toHaveValue(/[0-9a-f-]{36}/);
+  await expect(page.getByText('This thread is not public')).toBeVisible();
+  await page.getByLabel('Image to insert').setInputFiles({ name: 'day.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('.document-section', { hasText: 'Image' }).getByLabel('Description for screen readers').fill('The harbour');
+  await saved(page);
+  const [preview] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Preview' }).click()]);
+  await expect(preview.getByRole('heading', { name: 'E2E first day' })).toBeVisible();
+  await expect(preview.locator('.journey-entry-media').getByAltText('The harbour')).toBeVisible();
+  await preview.close();
+  await publish(page);
+  await expect(page.getByLabel(/^Thread/)).toBeDisabled();
+  expect(await visit('/journey/e2e-travels/e2e-first-day')).toBe(404);
+
+  await page.goBack();
+  await expect(page.getByRole('link', { name: /E2E first day/ })).toContainText('Public');
+  await expect(page.getByText('move its stories to the trash first')).toBeVisible();
+  await page.getByLabel(/^Visibility/).selectOption('published');
+  await save('Save thread', 'Visitors see this version.');
+  expect(await visit('/journey/e2e-travels/e2e-first-day')).toBe(200);
+  await expect(visitor.locator('.journey-entry-media').getByAltText('The harbour')).toBeVisible();
+  await visit('/journey/e2e-travels');
+  await expect(visitor.getByText('Places and people.')).toBeVisible();
+
+  await page.getByRole('link', { name: /E2E first day/ }).click();
+  await more(page, 'Move to trash');
+  await page.getByRole('button', { name: 'Move to trash' }).click();
+  await expect(page.getByRole('heading', { name: /is in the trash/ })).toBeVisible();
+  await page.goBack();
+  await page.getByRole('button', { name: 'Delete thread' }).click();
+  await page.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(page.getByRole('heading', { name: 'Journey threads' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /E2E travels/ })).toHaveCount(0);
+  expect(await visit('/journey/e2e-travels')).toBe(404);
+});
+
+test('a thread that was changed in another tab is not overwritten', async ({ page, context }) => {
+  const db = serviceClient();
+  const { data, error } = await db.from('threads').insert({ title: 'E2E thread', slug: 'e2e-thread', destination: 'journey' }).select('id').single();
+  if (error) throw error;
+  await page.goto(`/threads/${data.id}`);
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.getByLabel(/^Description/).fill('From the other tab.');
+  await other.getByRole('button', { name: 'Save thread' }).click();
+  await expect(other.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
+
+  await page.getByLabel(/^Description/).fill('From this tab.');
+  await page.getByRole('button', { name: 'Save thread' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'changed somewhere else' })).toBeVisible();
+  await expect(page.getByLabel(/^Description/)).toHaveValue('From this tab.');
+  const stored = await db.from('threads').select('description').eq('id', data.id).single();
+  expect(stored.data?.description).toBe('From the other tab.');
+});
+
 test('details that the project page already had survive an edit, and an archived project stays archived', async ({ page }) => {
   const db = serviceClient();
   const kept = {
@@ -154,6 +232,18 @@ test('details that the project page already had survive an edit, and an archived
   expect(row.data).toEqual({ ...kept, title: 'E2E old robot' });
   const item = await db.from('content_items').select('draft').eq('id', data.id).single();
   expect(item.data?.draft.fields).toMatchObject({ license: 'MIT', team: 'Two people', milestone: 'First walk', liveUrl: 'https://example.test/', featured: true, sortOrder: 7 });
+});
+
+test('a page from the earlier editors can go to the trash without an edit first', async ({ page }) => {
+  const db = serviceClient();
+  const { data, error } = await db.from('manual_news').insert({ title: 'E2E old post', slug: 'e2e-old-post' }).select('id').single();
+  if (error) throw error;
+  await page.goto(`/content/news/${data.id}`);
+  await expect(page.getByText('Nothing written yet')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Preview' })).toBeEnabled();
+  await more(page, 'Move to trash');
+  await page.getByRole('button', { name: 'Move to trash' }).click();
+  await expect(page.getByRole('heading', { name: /is in the trash/ })).toBeVisible();
 });
 
 test('text typed without a connection is kept and saved later', async ({ page, context }) => {

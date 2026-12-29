@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import './admin-ui.css';
 import AboutBasicsEditor from './about-editor';
 import ContactInbox from './contact-inbox';
-import ContentManager from './content-manager';
 import ContentSection from './content/content-section';
 import FooterEditor from './footer-editor';
 import ExperienceEditor, { type ExperienceRecord } from './panels/career';
@@ -13,6 +12,7 @@ import ContactEditor, { type PublicContactRecord } from './panels/contact';
 import Overview from './panels/overview';
 import ProfileEditor, { type ProfileRecord } from './panels/profile';
 import SecurityCenter from './security-center';
+import ThreadsSection from './threads/threads-section';
 import { confirmDiscard, useNavigationGuard } from './unsaved-changes';
 import type { AboutRecord, AboutSectionRecord } from '@/lib/about';
 import type { FooterSettings } from '@/lib/footer';
@@ -164,7 +164,7 @@ export default function AdminWorkspace({
             )}
 
             {activePanel === 'threads' && (
-              <div className="admin-module-window admin-journey-window"><ContentManager initialThreads={threads} initialCategories={categories} /></div>
+              <ThreadsSection path={pathSegments.slice(1)} initialThreads={threads} initialCategories={categories} />
             )}
 
             {activePanel === 'career' && (
@@ -182,7 +182,7 @@ export default function AdminWorkspace({
             )}
           </LoadedPanel>
 
-          {activePanel === 'content' && <ContentSection path={pathSegments.slice(1)} />}
+          {activePanel === 'content' && <ContentSection path={pathSegments.slice(1)} threads={threads} />}
 
           {activePanel === 'security' && (
             <div className="admin-module-window admin-security-window"><div className="admin-module-heading"><div><span>Security module / 08</span><h2>Security</h2></div><strong>08</strong></div><SecurityCenter /></div>
