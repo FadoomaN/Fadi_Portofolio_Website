@@ -21,3 +21,8 @@ export function getAdminLoginEnv() {
     email: requiredEnv('ADMIN_AUTH_EMAIL'),
   };
 }
+
+export function isAdminUsername(value: unknown) {
+  const normalize = (name: string) => name.trim().toLocaleLowerCase('en-US');
+  return typeof value === 'string' && normalize(value) === normalize(getAdminLoginEnv().username);
+}
