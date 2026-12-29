@@ -48,6 +48,14 @@ test('an invalid section leaves everything unchanged', async () => {
   expect(rows).toEqual([{ intro: 'Kept', body: 'Saved body' }]);
 });
 
+test('a save from an older version of the page is refused', async () => {
+  const VERSIONED = 'select public.save_about_version($1, $2::jsonb, $3) as saved';
+  const { updated_at: version } = (await save('Newest', [first])).record;
+  const old = [ 'Older', '[]', '2020-01-01T00:00:00Z' ];
+  expect(await errorCode(client, VERSIONED, old)).toBe('CV409');
+  expect((await client.query(VERSIONED, ['Edited', '[]', version])).rows[0].saved).toMatchObject({ record: { intro: 'Edited' }, sections: [] });
+});
+
 test.each([['a visitor', VISITOR], ['an admin without MFA', ADMIN_WITHOUT_MFA]])('%s cannot save', async (_, caller) => {
   await actAs(client, caller);
   expect(await errorCode(client, SAVE, ['Intro', null])).toBe('42501');

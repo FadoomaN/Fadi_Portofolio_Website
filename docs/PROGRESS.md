@@ -38,6 +38,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Contact form, counting per address, roadmap and decisions | #22 |
 | Dates for a public list of what is new | #24 |
 | Media library screen, and images from it in every editor | #23 |
+| Server side for overview, profile, About, career and settings in the admin | #25 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

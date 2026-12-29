@@ -27,6 +27,10 @@ export class RouteError extends Error {
   }
 }
 
+/** Somebody else saved since the form was loaded. Nothing was changed, and `current` is what is stored now. */
+export const conflict = (current: unknown) =>
+  new RouteError(409, { error: 'This was changed somewhere else since you opened it.', code: 'conflict', current });
+
 const json = (data: unknown, status = 200) =>
   NextResponse.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
 

@@ -34,6 +34,7 @@ const OTHER_PLACES: Record<string, { name: string; path?: string }> = {
   about: { name: 'About', path: '/about' },
   footer: { name: 'Footer', path: '/contact' },
   contact: { name: 'Contact', path: '/contact' },
+  settings: { name: 'Settings' },
   archive: { name: 'Content from the earliest version of the site' },
 };
 
@@ -42,7 +43,8 @@ export function placeOf({ kind, id, title }: MediaUse): { name: string; path?: s
   if (isKind(kind)) return { name: `${KINDS[kind].name}: ${title || 'Untitled'}`, path: id ? itemPath(kind, id) : undefined };
   const place = OTHER_PLACES[kind] ?? { name: kind };
   if (kind === 'thread' && id) return { name: `${place.name}: ${title}`, path: `/threads/${id}` };
-  return place;
+  // The homepage and the site have their own settings, named by the title.
+  return kind === 'settings' ? { name: title } : place;
 }
 
 export function formatSize(bytes: number) {

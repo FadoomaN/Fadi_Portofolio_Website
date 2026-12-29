@@ -45,6 +45,10 @@ The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` con
 
 `content_events` has one `published` event per item, with the date it first went public. Publishing again never moves it. An edit gets an `updated` event only when the owner shares it, which the publish route accepts as `announce: true`. Order a list of news by `happened_at`, not by `updated_at`, and read titles and addresses from the item. The home page still uses `journey_activity` and `manual_news`.
 
+## Settings
+
+`site_settings` has one row per screen of settings: `home` and `site`. `lib/server/settings.ts` checks the content of `value`. Everyone can read these rows, so nothing private belongs there. Empty text means that the site uses its own words.
+
 ## Media library
 
 `media_assets` has one row per file in the `media` bucket. Content names an image by its address, so nothing breaks for an image without a row, such as one on another site. `media_usage()` searches whole rows of every table that can name a file and says whether it is live, in a draft or only in the history. A file that is live or in a draft cannot be deleted through `app/api/admin/media/[id]`.
