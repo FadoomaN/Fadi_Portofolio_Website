@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useReducer, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { aboutEditorReducer, aboutIsDirty, type AboutRecord, type AboutSectionRecord } from '@/lib/about';
-import { adminRequest, errorMessage, uploadMedia } from './admin-request';
+import { adminRequest, uploadMedia } from './admin-request';
+import SaveBar from './components/save-bar';
 import RichTextEditor from './rich-text-editor';
 import { serializeRichText } from '@/lib/rich-text';
 import MediaPositionEditor from './media-position-editor';
 import { useUnsavedChanges } from './unsaved-changes';
+import { useAction } from './use-action';
 
 export default function AboutBasicsEditor({ about, sections }: { about: AboutRecord | null; sections: AboutSectionRecord[] }) {
   const router = useRouter();
@@ -15,10 +17,7 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
   const [state, dispatch] = useReducer(aboutEditorReducer, { current: initial, saved: initial });
   const { intro, sections: records } = state.current;
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [notice, setNotice] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const lock = useRef(false);
+  const action = useAction();
   const dirty = aboutIsDirty(state);
 
   useEffect(() => {
@@ -28,10 +27,9 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
   useUnsavedChanges(dirty);
 
   const edit = (current: typeof state.current) => {
-    if (lock.current) return;
+    if (action.busy) return;
     dispatch({ type: 'edit', current });
-    setNotice('');
-    setError('');
+    action.clear();
   };
   const setRecords = (change: (current: AboutSectionRecord[]) => AboutSectionRecord[]) => {
     edit({ ...state.current, sections: change(records) });
@@ -40,34 +38,25 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
     setRecords((current) => current.map((section) => section.id === id ? { ...section, ...changes } : section));
   };
 
-  const saveAbout = async (event: FormEvent<HTMLFormElement>) => {
+  const saveAbout = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (lock.current || !dirty) return;
+    if (!dirty) return;
     if (records.some((section) => !section.label.trim() || !section.heading.trim())) {
-      setError('Every section needs a label and heading.');
+      action.fail('Every section needs a label and heading.');
       return;
     }
-    lock.current = true;
-    setBusy(true);
-    setError('');
-    setNotice('');
-    try {
+    void action.run(async () => {
       const result = await adminRequest<{ record: AboutRecord; sections: AboutSectionRecord[] }>(
         '/api/admin/content', 'About was not saved. Your edits are still here.', { body: { kind: 'about', intro, sections: records }, expects: 'sections' },
       );
       dispatch({ type: 'saved', snapshot: { intro: result.record.intro, sections: result.sections, updatedAt: result.record.updated_at } });
       setExpandedId((current) => current?.startsWith('new-') ? current.slice(4) : current);
-      setNotice('About saved. Public page updated.');
       router.refresh();
-    } catch (reason) {
-      setError(errorMessage(reason));
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
+      return 'About saved. Public page updated.';
+    });
   };
 
-  const createSection = async () => {
+  const createSection = () => {
     const section: AboutSectionRecord = {
       id: `new-${crypto.randomUUID()}`, about_id: 1, label: '', heading: '', body: '',
       media_reference: null, media_alt: '', media_position: 'left', media_shape: 'portrait',
@@ -76,7 +65,6 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
     };
     setRecords((current) => [...current, section]);
     setExpandedId(section.id);
-    setError('');
   };
 
   const moveSection = (id: string, direction: -1 | 1) => {
@@ -91,32 +79,21 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
   };
 
   const removeSection = (id: string) => {
-    const section = records.find((item) => item.id === id);
-    if (section && !section.id.startsWith('new-') && !window.confirm('Delete this About section permanently?')) return;
     setRecords((current) => current.filter((item) => item.id !== id).map((item, order) => ({ ...item, sort_order: order })));
     setExpandedId(null);
   };
 
   const uploadSectionImage = async (id: string, file: File) => {
-    if (lock.current) return;
-    lock.current = true;
-    setBusy(true);
-    setError('');
-    setNotice('');
-    try {
+    await action.run(async () => {
       const reference = await uploadMedia(file);
-      dispatch({ type: 'edit', current: { ...state.current, sections: records.map(section => section.id === id ? { ...section, media_reference: reference } : section) } });
-      setNotice('Image uploaded. Save About to publish it.');
-    } catch (uploadError) {
-      setError(errorMessage(uploadError));
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
+      // The fields are locked during the upload, so `state` is still current.
+      dispatch({ type: 'edit', current: { ...state.current, sections: records.map((section) => section.id === id ? { ...section, media_reference: reference } : section) } });
+      return 'Image uploaded. Save About to publish it.';
+    });
   };
 
   return (
-    <fieldset className="about-basics-editor admin-editor-fieldset" disabled={busy} inert={busy} aria-busy={busy}>
+    <fieldset className="about-basics-editor admin-editor-fieldset" disabled={action.busy} inert={action.busy} aria-busy={action.busy}>
       <header className="about-admin-header">
         <div><span>Content management / 03</span><h2>About editor</h2><p>Manage the About Me page and its introduction.</p></div>
         <a href="https://fadialhazim.com/about" target="_blank" rel="noreferrer">Preview page ↗</a>
@@ -149,18 +126,14 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
               <div className="about-basic-expanded-actions">
                 <button type="button" onClick={() => moveSection(section.id, -1)} disabled={index === 0}>↑ Move up</button>
                 <button type="button" onClick={() => moveSection(section.id, 1)} disabled={index === records.length - 1}>↓ Move down</button>
-                <button type="button" className="admin-experience-delete" onClick={() => removeSection(section.id)}>Delete section</button>
+                <button type="button" onClick={() => removeSection(section.id)}>Remove section</button>
               </div>
             </div>}
           </article>) : <div className="about-basic-empty"><strong>No About sections yet</strong><p>Create sections to build the public About page.</p></div>}
           <button className="about-basic-add" type="button" onClick={createSection}>+ Add new section</button>
         </section>
       </div>
-      <div className="admin-profile-actions about-settings-actions">
-        <div><p className="admin-profile-error" role="alert">{error}</p><p className="admin-profile-notice" role="status">{notice}</p><small>{dirty ? 'Unsaved changes' : 'No unsaved changes'}</small></div>
-        <button className="admin-profile-reset" type="button" onClick={() => { dispatch({ type: 'reset' }); setExpandedId(null); setError(''); setNotice(''); }} disabled={!dirty}>Reset changes</button>
-        <button className="admin-profile-save" form="about-settings-form" type="submit" disabled={!dirty}><span>{busy ? 'Saving…' : 'Save About'}</span><span aria-hidden="true">→</span></button>
-      </div>
+      <SaveBar action={action} dirty={dirty} label="Save About" form="about-settings-form" onReset={() => { dispatch({ type: 'reset' }); setExpandedId(null); action.clear(); }} />
     </fieldset>
   );
 }

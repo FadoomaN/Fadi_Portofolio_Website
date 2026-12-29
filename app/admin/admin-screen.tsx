@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import AdminWorkspace from './admin-workspace';
+import AdminWorkspace, { type PanelId } from './admin-workspace';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,6 +68,16 @@ export default async function AdminPage() {
     supabase.from('site_footer_settings').select('id, links, updated_at').eq('id', 1).maybeSingle(),
   ]);
 
+  // An editor opened without its content would save empty fields over the real ones.
+  const unavailable: PanelId[] = [
+    ...(newsResult.error ? ['news' as const] : []),
+    ...(profileResult.error || footerResult.error ? ['profile' as const] : []),
+    ...(aboutResult.error || aboutSectionResult.error ? ['about' as const] : []),
+    ...(threadResult.error || categoryResult.error || projectsResult.error ? ['threads' as const] : []),
+    ...(experienceResult.error ? ['career' as const] : []),
+    ...(contactResult.error ? ['contact' as const] : []),
+  ];
+
   return (
       <main className="admin-canvas">
         <AdminWorkspace
@@ -76,7 +86,7 @@ export default async function AdminPage() {
           threads={threadResult.data ?? []}
           categories={categoryResult.data ?? []}
           threadCount={threadResult.count ?? 0}
-          loadError={[experienceResult,profileResult,aboutResult,aboutSectionResult,contactResult,threadResult,categoryResult,newsResult,projectsResult].some(result => result.error) ? 'Some admin content could not be loaded. Refresh before editing missing records.' : undefined}
+          unavailable={unavailable}
           about={aboutResult.data}
           aboutSections={aboutSectionResult.data ?? []}
           publicContact={contactResult.data}

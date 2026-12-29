@@ -5,24 +5,6 @@
   border: 0;
 }
 
-.project-admin-danger {
-  display: grid;
-  gap: 0.85rem;
-  margin-top: 1.5rem;
-  padding: 1rem;
-  border: 1px solid var(--panel-border);
-  overflow-wrap: anywhere;
-}
-
-.project-admin-danger h3,
-.project-admin-danger p {
-  margin: 0;
-}
-
-.project-admin-danger p { line-height: 1.6; }
-.project-admin-danger-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.project-admin-danger button { justify-self: start; }
-
 .blank-canvas {
   min-height: 100svh;
   background: var(--paper);
