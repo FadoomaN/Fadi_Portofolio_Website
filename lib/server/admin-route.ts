@@ -13,6 +13,7 @@ type Failure = {
 type Context<Params> = {
   request: NextRequest;
   db: AdminDatabase;
+  userId: string;
   params: Params;
   readBody: () => Promise<Record<string, unknown>>;
 };
@@ -36,7 +37,7 @@ export function adminRoute<Params = Record<string, never>>(handle: (context: Con
     try {
       const auth = await authorizeAdmin();
       if ('error' in auth) return json({ error: auth.error, code: 'session' }, auth.status);
-      const context = { request, db: auth.supabase, params: await params, readBody: () => readBody(request) };
+      const context = { request, db: auth.supabase, userId: auth.user.id, params: await params, readBody: () => readBody(request) };
       return json(await handle(context));
     } catch (reason) {
       if (reason instanceof RouteError) return json(reason.failure, reason.status);
