@@ -44,8 +44,6 @@ export default async function AdminPage() {
     contactResult,
     threadResult,
     categoryResult,
-    newsResult,
-    projectsResult,
     footerResult,
   ] = await Promise.all([
     supabase
@@ -63,17 +61,14 @@ export default async function AdminPage() {
     supabase.from('public_contact_settings').select('id, email, phone_number, show_email, show_phone, github_url, linkedin_url, cv_url, updated_at').eq('id', 1).maybeSingle(),
     supabase.from('threads').select('id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, updated_at', { count: 'exact' }).eq('destination','journey').order('sort_order').order('created_at'),
     supabase.from('journey_categories').select('id,name').order('sort_order').order('name'),
-    supabase.from('manual_news').select('id,slug,title,body,media_reference,media_alt,published_at,created_at,updated_at').order('updated_at',{ascending:false}),
-    supabase.from('threads').select('id,title,slug,category,description,cover_media_reference,cover_position_x,cover_position_y,tags,status,featured,sort_order,updated_at,created_at,project_version,project_started_on,project_progress,project_repository,project_license,project_milestone,project_team,github_url,live_url').eq('destination','projects').order('updated_at',{ascending:false}),
     supabase.from('site_footer_settings').select('id, links, updated_at').eq('id', 1).maybeSingle(),
   ]);
 
   // An editor opened without its content would save empty fields over the real ones.
   const unavailable: PanelId[] = [
-    ...(newsResult.error ? ['news' as const] : []),
     ...(profileResult.error || footerResult.error ? ['profile' as const] : []),
     ...(aboutResult.error || aboutSectionResult.error ? ['about' as const] : []),
-    ...(threadResult.error || categoryResult.error || projectsResult.error ? ['threads' as const] : []),
+    ...(threadResult.error || categoryResult.error ? ['threads' as const] : []),
     ...(experienceResult.error ? ['career' as const] : []),
     ...(contactResult.error ? ['contact' as const] : []),
   ];
@@ -91,8 +86,6 @@ export default async function AdminPage() {
           aboutSections={aboutSectionResult.data ?? []}
           publicContact={contactResult.data}
           profile={profileResult.data}
-          news={newsResult.data ?? []}
-          projects={projectsResult.data ?? []}
           footer={footerResult.data}
         />
       </main>

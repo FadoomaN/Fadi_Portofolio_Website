@@ -94,3 +94,32 @@
   .admin-save-state { flex-basis: 100%; }
   .admin-save-bar .admin-button { flex: 1 1 auto; padding-inline: 0.6rem; font-size: 0.8125rem; }
 }
+
+/* Fields */
+.admin-workspace .admin-field { display: grid; align-content: start; gap: 0.35rem; min-width: 0; margin: 0; color: var(--ink); font: 400 0.9375rem/1.45 Arial, Helvetica, sans-serif; letter-spacing: 0; text-transform: none; }
+.admin-field > span { font-size: 0.875rem; font-weight: 600; }
+.admin-field > small { color: var(--admin-quiet); font: 400 0.8125rem/1.4 Arial, Helvetica, sans-serif; letter-spacing: 0; }
+.admin-field.has-problem > small { color: var(--admin-danger); font-weight: 600; }
+
+.admin-workspace .admin-field > input,
+.admin-workspace .admin-field > select,
+.admin-workspace .admin-field > textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  padding: 0.5rem 0.7rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.admin-workspace .admin-field > textarea { resize: vertical; }
+.admin-workspace .admin-field.has-problem > :is(input, select, textarea) { border-color: var(--admin-danger); }
+.admin-workspace .admin-field > :is(input, select, textarea):focus-visible { outline: 2px solid var(--current); outline-offset: 1px; }
+.admin-workspace .admin-check { display: flex; align-items: center; gap: 0.55rem; min-height: 2.5rem; font: 400 0.9375rem/1.4 Arial, Helvetica, sans-serif; }
+.admin-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--current); }
+.admin-file-button { display: inline-flex; align-items: center; }
+.admin-file-button input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.admin-workspace .admin-file-button:focus-within { outline: 2px solid var(--current); outline-offset: 2px; }
