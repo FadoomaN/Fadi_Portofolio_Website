@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
-    "check": "node scripts/check-admin-polish.mjs && node scripts/check-comment-policy.mjs && node scripts/check-journey-search.mjs"
+    "check": "node scripts/check-admin-polish.mjs && node scripts/check-comment-policy.mjs && node scripts/check-journey-search.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@codemirror/commands": "^6.8.1",
@@ -49,6 +50,7 @@
     "@cloudflare/vite-plugin": "1.37.1",
     "@cloudflare/workers-types": "4.20260515.1",
     "@openai/sites-vite-plugin": "^0.1.0 || ^0.2.0",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/pg": "^8.23.1",
@@ -60,6 +62,7 @@
     "eslint-config-next": "16.2.6",
     "pg": "^8.23.1",
     "react-server-dom-webpack": "19.2.6",
+    "supabase": "3.8.0",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vinext": "1.0.0-beta.3",

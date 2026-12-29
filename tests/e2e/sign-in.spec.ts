@@ -1,0 +1,59 @@
+import { expect, test, type Page } from '@playwright/test';
+import { enterCode, enterPassword, signIn, workspace } from './owner';
+
+const adminPages = ['/', '/profile', '/news', '/threads', '/career', '/contact', '/security'];
+const adminReads = ['/api/admin/contact-messages', '/api/admin/editor', '/api/admin/projects', '/api/admin/project-devlogs'];
+const adminWrites = ['categories', 'content', 'editor', 'experiences', 'footer', 'media', 'news', 'profile', 'project-devlogs', 'projects']
+  .map((name) => `/api/admin/${name}`);
+
+/**
+ * Sends the request from inside the page. Playwright's own request client ignores the
+ * browser's host mapping and would contact the real admin address instead.
+ */
+const apiStatus = (page: Page, path: string, method: 'GET' | 'POST') => page.evaluate(
+  async ([url, verb]) => (await fetch(url, { method: verb, body: verb === 'POST' ? '{}' : undefined })).status,
+  [path, method],
+);
+
+async function expectApiRefusal(page: Page, status: number) {
+  for (const path of adminReads) expect(await apiStatus(page, path, 'GET'), `GET ${path}`).toBe(status);
+  for (const path of adminWrites) expect(await apiStatus(page, path, 'POST'), `POST ${path}`).toBe(status);
+}
+
+test('a visitor is sent to sign in from every admin page', async ({ page }) => {
+  for (const path of adminPages) {
+    await page.goto(path);
+    await expect(page, path).toHaveURL(/\/login$/);
+  }
+});
+
+test('a visitor cannot use the admin API', async ({ page }) => {
+  await page.goto('/login');
+  await expectApiRefusal(page, 401);
+});
+
+test('a wrong password is refused without saying what was wrong', async ({ page }) => {
+  await enterPassword(page, 'not-the-password');
+  await expect(page.getByRole('alert').filter({ hasText: 'Incorrect username or password.' })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('a password alone does not open the workspace or its API', async ({ page }) => {
+  await enterPassword(page);
+  await expect(page).toHaveURL(/\/authenticator$/);
+  await page.goto('/profile');
+  await expect(page).toHaveURL(/\/authenticator$/);
+  await expectApiRefusal(page, 403);
+  await enterCode(page, '000000');
+  await expect(page.getByRole('alert').filter({ hasText: 'not accepted' })).toBeVisible();
+  await expect(workspace(page)).toHaveCount(0);
+});
+
+test('signing out ends the session', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/security');
+  await page.getByRole('button', { name: 'Sign out this session' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/login$/);
+});
