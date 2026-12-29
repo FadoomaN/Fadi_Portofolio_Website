@@ -97,7 +97,7 @@ The database commands run on any computer with this repository, Docker, and `npm
    ```
 
    Run a single process, because each one keeps its own page cache. The site is down for the few seconds between the two commands.
-7. **Verify.** Open the public pages, sign in to the admin panel, save a project without changing it, open the contact page, and check `pm2 logs <name>` for errors.
+7. **Verify.** Open the public pages, sign in to the admin panel, open a project under Content and its preview, open the contact page, and check `pm2 logs <name>` for errors.
 8. **Move the keep-alive job** to the new folder by running the cron command in [supabase-keepalive.md](supabase-keepalive.md#cron) there.
 9. **Record.** Run `scripts/db/schema-fingerprint.sql` in the Supabase SQL editor and update `supabase/production-schema.json`.
 

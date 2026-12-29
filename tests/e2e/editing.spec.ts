@@ -1,17 +1,10 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const publicUrl = (path: string) => `http://127.0.0.1:3111${path}`;
 const text = (value: string) => JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: value }] }] });
 
 test.use({ storageState: SESSION_FILE });
-
-function answerDialogs(page: Page, accept: boolean) {
-  const messages: string[] = [];
-  page.removeAllListeners('dialog');
-  page.on('dialog', (dialog) => { messages.push(dialog.message()); return accept ? dialog.accept() : dialog.dismiss(); });
-  return messages;
-}
 
 test('About keeps text typed mid-sentence and a code block, in the editor and in public', async ({ page, browser }) => {
   const { error } = await serviceClient().from('about_content').update({ intro: text('Hello world') }).eq('id', 1);
@@ -41,42 +34,6 @@ test('About keeps text typed mid-sentence and a code block, in the editor and in
   await visitor.goto(publicUrl('/about'));
   await expect(visitor.getByText('Hello, brave new world')).toBeVisible();
   await expect(visitor.locator('pre.rich-text-code')).toHaveText('int main() {}');
-});
-
-test('unsaved News text survives another panel, Back and closing', async ({ page }) => {
-  await page.goto('/profile');
-  await page.getByRole('button', { name: /news/i }).first().click();
-  await expect(page).toHaveURL(/\/news$/);
-  await page.getByRole('button', { name: '+ New post' }).click();
-  const title = page.getByLabel('Title');
-  await title.fill('Not saved yet');
-
-  const messages = answerDialogs(page, false);
-  await page.getByRole('button', { name: /career/i }).first().click();
-  await expect.poll(() => messages.length).toBe(1);
-  await page.evaluate(() => history.back());
-  await expect.poll(() => messages.length).toBe(2);
-  await expect(page).toHaveURL(/\/news$/);
-  await expect(title).toHaveValue('Not saved yet');
-
-  answerDialogs(page, true);
-  await page.getByRole('button', { name: /career/i }).first().click();
-  await expect(page).toHaveURL(/\/career$/);
-});
-
-test('an archived project stays archived after an edit', async ({ page }) => {
-  const service = serviceClient();
-  await service.from('threads').delete().eq('slug', 'e2e-archived');
-  const { error } = await service.from('threads')
-    .insert({ title: 'Archived robot', slug: 'e2e-archived', destination: 'projects', status: 'archived' });
-  if (error) throw error;
-  await page.goto('/threads/projects');
-  await page.getByText('Archived robot').click();
-  await page.locator('.project-admin-essentials').getByLabel('Title', { exact: true }).fill('Archived robot 2');
-  await page.getByRole('button', { name: 'Save project' }).click();
-  await expect(page.getByRole('status').filter({ hasText: /^Saved/ })).toBeVisible();
-  const { data } = await service.from('threads').select('title,status').eq('slug', 'e2e-archived').single();
-  expect(data).toEqual({ title: 'Archived robot 2', status: 'archived' });
 });
 
 test('a Career summary can be edited and saved', async ({ page }) => {

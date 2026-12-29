@@ -9,8 +9,8 @@ test('every section opens from its own address', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   for (const [path, title] of [
-    ['/', 'Overview'], ['/news', 'Post News'], ['/profile', 'Profile'], ['/about', 'About'], ['/threads', 'Threads'],
-    ['/threads/projects', 'Threads'], ['/career', 'Career'], ['/contact', 'Contact'], ['/security', 'Security'],
+    ['/', 'Overview'], ['/content', 'Content'], ['/profile', 'Profile'], ['/about', 'About'], ['/threads', 'Threads'],
+    ['/career', 'Career'], ['/contact', 'Contact'], ['/security', 'Security'],
   ]) {
     expect((await page.goto(path))?.status(), path).toBe(200);
     await expect(windowTitle(page), path).toContainText(title, { ignoreCase: true });
@@ -26,17 +26,17 @@ test('the internal admin path leads to the overview', async ({ page }) => {
 
 test('Back asks before unsaved changes are lost', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open Post News window' }).click();
-  await expect(page).toHaveURL(/\/news$/);
-  await page.getByRole('button', { name: '+ New post' }).click();
-  await page.getByLabel('Title').fill('Unsaved title');
+  await page.getByRole('button', { name: 'Open Contact window' }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+  const email = page.locator('.admin-contact-window input[type=email]').first();
+  await email.fill('unsaved@example.test');
 
   let questions = 0;
   page.once('dialog', async (dialog) => { questions += 1; await dialog.dismiss(); });
   await page.evaluate(() => history.back());
   await expect.poll(() => questions).toBe(1);
-  await expect(page).toHaveURL(/\/news$/);
-  await expect(page.getByLabel('Title')).toHaveValue('Unsaved title');
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(email).toHaveValue('unsaved@example.test');
 
   page.once('dialog', (dialog) => dialog.accept());
   await page.evaluate(() => history.back());

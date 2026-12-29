@@ -26,9 +26,13 @@ export type Entry = {
 export type PublicComment = { id: string; author_name: string; body: string; created_at: string };
 export type Feedback = { likes: number; dislikes: number; vote: number; commentCount: number; commentsEnabled: boolean; comments: PublicComment[]; commentChecksReady: boolean; turnstileSiteKey?: string };
 
+// Uploaded files. The address only differs from other https:// addresses in local development, where it is http.
+const STORAGE = process.env.NEXT_PUBLIC_SUPABASE_URL && `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
+
 export function safeReference(value: string | null | undefined): string | undefined {
   if (!value || /[\u0000-\u0020\u007f\\]/.test(value)) return undefined;
   if (value.startsWith('/') && !value.startsWith('//')) return value;
+  if (STORAGE && value.startsWith(STORAGE)) return value;
   try { return new URL(value).protocol === 'https:' ? value : undefined; } catch { return undefined; }
 }
 export function threadPath(thread: Pick<Thread, 'destination' | 'slug'>, subthread?: Pick<Subthread, 'slug'>) {

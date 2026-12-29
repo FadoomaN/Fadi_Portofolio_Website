@@ -170,9 +170,11 @@ const fit: Reader = (value) => {
   if (isSet(value) && value !== 'cover' && value !== 'contain') throw new InputError('An image must either fill its frame or fit inside it.');
   return value === 'cover' ? 'cover' : 'contain';
 };
+/** A path from the root of a repository. `.` and `..` would change the GitHub address. */
+export const isFilePath = (path: string) => !path.includes('\\') && !path.split('/').some((part) => part === '.' || part === '..');
 const filePath: Reader = (value, name) => {
   const path = optional(500)(value, name) as string;
-  if (path.includes('\\') || path.split('/').some((part) => part === '.' || part === '..')) {
+  if (!isFilePath(path)) {
     throw new InputError('A file path must lead from the root of the repository, without . or .. parts.');
   }
   return path;

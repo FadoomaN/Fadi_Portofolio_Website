@@ -85,6 +85,15 @@ export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string)
   return { draft, live, version, state, trashedAt };
 }
 
+export async function loadRevision(db: AdminDatabase, itemId: string, revisionId: string) {
+  const missing = new RouteError(404, { error: 'This version is no longer kept.', code: 'not_found' });
+  if (!isUuid(revisionId)) throw missing;
+  const revision = await db.from('content_revisions')
+    .select('id,state,snapshot,createdAt:created_at').eq('item_id', itemId).eq('id', revisionId).maybeSingle().then(result);
+  if (!revision) throw missing;
+  return revision as { id: string; state: string; snapshot: Snapshot; createdAt: string };
+}
+
 /** Calls a database function and turns its errors into answers the editor understands. */
 export async function callForItem<T>(
   db: AdminDatabase, kind: ContentKind, id: string, name: string, values: Record<string, unknown>,
