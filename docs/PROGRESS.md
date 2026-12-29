@@ -8,8 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
-| One design for every admin screen | Claude 02 | #26 | In review by Claude 04 |
+| Home page and Website settings, quick search, and one way to load and save in the admin | Claude 02 | #28 | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -39,6 +38,8 @@ Unfixed security problems are not listed here, because this repository is public
 | Dates for a public list of what is new | #24 |
 | Media library screen, and images from it in every editor | #23 |
 | Server side for overview, profile, About, career and settings in the admin | #25 |
+| One design for every admin screen | #26 |
+| Generated files are no longer tracked | #16 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

@@ -102,12 +102,12 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, thr
     }
   });
 
-  const publish = () => run(async () => {
+  const publish = (announce = false) => run(async () => {
     let published = newest.current;
-    await saver.run((baseVersion) => { published = newest.current; return api.publish(baseVersion); });
+    await saver.run((baseVersion) => { published = newest.current; return api.publish(baseVersion, announce); });
     setState(newest.current === published ? 'live' : 'changed');
     setWasPublic(true);
-    return 'Published.';
+    return announce ? 'Published, and shared as an update.' : 'Published.';
   });
   const unpublish = () => run(async () => {
     await saver.run(api.unpublish);
@@ -176,6 +176,7 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, thr
           <button type="button" className="admin-button" disabled={action.busy || !isStored} onClick={preview}>Preview</button>
           <ToolbarMenu label="More" title="More actions" className="is-right">
             {(close) => <>
+              {state === 'changed' && <MenuItem disabled={action.busy || save.status === 'conflict'} onSelect={() => { close(); void publish(true); }}>Publish and share as an update</MenuItem>}
               {isPublic && <MenuItem onSelect={() => { close(); void unpublish(); }}>Unpublish</MenuItem>}
               {state === 'changed' && <MenuItem onSelect={() => { close(); setConfirming('discard'); }}>Discard changes</MenuItem>}
               <MenuItem onSelect={() => { close(); void duplicate(); }}>Duplicate</MenuItem>

@@ -121,6 +121,7 @@ body:has(.admin-canvas) .site-footer { display: none; }
 .admin-stack:empty { display: none; }
 .admin-stack > li + li { border-top: 1px solid var(--panel-border); }
 .admin-stack-row { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.6rem 0.4rem 0; }
+.admin-stack-row > span { flex: 1; min-width: 0; padding-left: 0.9rem; }
 .admin-stack-row > button:first-child { flex: 1; min-width: 0; min-height: 2.5rem; border: 0; padding: 0 1rem; background: none; color: var(--ink); font: 500 0.9375rem/1.4 var(--admin-font); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .admin-stack-row > button:first-child::before { display: inline-block; width: 1.1rem; color: var(--admin-quiet); content: '›' / ''; }
 .admin-stack-row > button[aria-expanded='true']::before { transform: rotate(90deg) translateY(0.35rem); }
@@ -206,3 +207,17 @@ body:has(.admin-canvas) .site-footer { display: none; }
   .admin-save-bar .admin-button { flex: 1 1 auto; }
   .admin-enrollment { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Quick search */
+.admin-search-button { display: flex; align-items: center; justify-content: space-between; min-height: 2.25rem; margin-bottom: 0.9rem; border: 1px solid var(--admin-control-border); border-radius: var(--admin-radius); padding: 0 0.65rem; background: var(--paper); color: var(--admin-quiet); font: inherit; cursor: pointer; }
+.admin-search-button kbd { font: 400 0.8125rem/1 var(--admin-font); }
+.admin-search { width: min(38rem, calc(100vw - 2rem)); margin-top: 12vh; overflow: hidden; padding: 0; }
+.admin-search input { width: 100%; min-height: 3.25rem; border: 0; border-bottom: 1px solid var(--panel-border); padding: 0 1.1rem; background: none; color: var(--ink); font: 400 1.0625rem/1.4 var(--admin-font); }
+.admin-workspace .admin-search input:focus-visible { outline: 0; }
+.admin-search ul { max-height: 24rem; margin: 0; overflow: auto; padding: 0.4rem; list-style: none; }
+.admin-search li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-radius: var(--admin-radius); padding: 0.55rem 0.7rem; cursor: pointer; }
+.admin-search li[aria-selected='true'] { background: var(--menu-hover); box-shadow: inset 3px 0 var(--current); }
+.admin-search li strong { overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
+.admin-search li span { flex: none; color: var(--admin-quiet); font-size: 0.8125rem; }
+.admin-search p { margin: 0; padding: 0.4rem 1.1rem 0.9rem; color: var(--admin-quiet); font-size: 0.875rem; }
+.admin-search p:empty { display: none; }

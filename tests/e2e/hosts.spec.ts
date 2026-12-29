@@ -20,7 +20,7 @@ function throughNginx(path: string, { host, method = 'GET', headers = {} }: Opti
 const ADMIN = 'admin.fadialhazim.com';
 const PUBLIC = 'fadialhazim.com';
 
-for (const path of ['/', '/content/news', '/preview/news/x', '/profile', '/about', '/threads', '/career', '/contact', '/messages', '/security']) {
+for (const path of ['/', '/content/news', '/preview/news/x', '/home', '/website', '/profile', '/about', '/threads', '/career', '/contact', '/messages', '/security']) {
   test(`${path} on the admin host asks a visitor to sign in`, async () => {
     expect(await throughNginx(path, { host: ADMIN })).toEqual({ status: 307, location: '/login' });
   });

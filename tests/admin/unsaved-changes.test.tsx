@@ -23,14 +23,17 @@ afterEach(() => {
 
 const experience = {
   id: 'e1', organization: 'Lab', role: 'Engineer', employment_type: '', location: '', summary: '', start_date: '2025-01-01',
-  end_date: null, is_current: true, status: 'draft', sort_order: 0, updated_at: '',
+  end_date: null, is_current: true, status: 'draft', sort_order: 0, image: null, updated_at: '',
+};
+const STORED: Record<string, unknown> = {
+  '/api/admin/experiences': { experiences: [experience, { ...experience, id: 'e2', organization: 'Factory' }] },
+  '/api/admin/about': { intro: '', sections: [], updatedAt: '2026-01-01T00:00:00Z' },
 };
 function openPanel(path: string, changes: Partial<Parameters<typeof AdminWorkspace>[0]> = {}) {
   pathname = path;
   const props = {
-    experiences: [experience, { ...experience, id: 'e2', organization: 'Factory' }], threads: [], categories: [],
-    about: null, aboutSections: [], publicContact: { id: 1, email: 'old@example.com' }, profile: null,
-    footer: null,
+    threads: [], categories: [],
+    publicContact: { id: 1, email: 'old@example.com' }, footer: null,
   } as unknown as Parameters<typeof AdminWorkspace>[0];
   return render(<AdminWorkspace {...props} {...changes} />);
 }
@@ -56,8 +59,10 @@ test('another panel does not open until unsaved contact details are dealt with',
   expect(router.push).toHaveBeenCalledWith('/content');
 });
 
-test('choosing another career entry keeps unsaved text', () => {
+test('choosing another career entry keeps unsaved text', async () => {
+  request.mockImplementation((path) => respond(STORED[String(path)]));
   openPanel('/career');
+  await screen.findByDisplayValue('Lab');
   retype('Lab', 'Laboratory');
   fireEvent.click(screen.getByText('Factory'));
   expect(confirm).toHaveBeenCalledOnce();
@@ -93,13 +98,13 @@ test.each([
   expect(screen.getByDisplayValue('new@example.com')).toBeTruthy();
 });
 
-test.each(['/about', '/career'])('clicking inside the text on %s does not press a toolbar button', (path) => {
+test.each(['/about', '/career'])('clicking inside the text on %s does not press a toolbar button', async (path) => {
+  request.mockImplementation((address) => respond(STORED[String(address)]));
   const { container } = openPanel(path);
+  await vi.waitFor(() => expect(container.querySelector('.tiptap')).not.toBeNull());
   const pressed = vi.fn();
   for (const button of container.querySelectorAll('.rich-text-toolbar button')) button.addEventListener('click', pressed);
-  const text = container.querySelector('.tiptap');
-  expect(text).not.toBeNull();
-  fireEvent.click(text!);
+  fireEvent.click(container.querySelector('.tiptap')!);
   expect(pressed).not.toHaveBeenCalled();
 });
 

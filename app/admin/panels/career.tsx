@@ -1,18 +1,19 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
 import { serializeRichText } from '@/lib/rich-text';
 import { AdminRequestError, adminRequest } from '../admin-request';
 import DeleteButton from '../components/delete-button';
 import { CheckField, NumberField, RichField, SelectField, TextField } from '../components/field';
+import ImageField, { type ImageValue } from '../components/image-field';
 import SaveBar from '../components/save-bar';
 import { Screen, Section, Split, SplitEntry } from '../components/screen';
 import RichTextEditor from '../rich-text-editor';
 import { confirmDiscard, useUnsavedChanges } from '../unsaved-changes';
 import { useAction } from '../use-action';
+import { Loading, useLoaded } from '../use-loaded';
 
-export type ExperienceRecord = {
+type ExperienceRecord = {
   id: string;
   organization: string;
   role: string;
@@ -24,6 +25,7 @@ export type ExperienceRecord = {
   is_current: boolean;
   status: string;
   sort_order: number;
+  image: ImageValue | null;
   updated_at: string;
 };
 
@@ -50,6 +52,7 @@ const formOf = (record: ExperienceRecord | null) => ({
   isCurrent: record?.is_current ?? false,
   status: record?.status ?? 'draft',
   sortOrder: (record?.sort_order ?? 0) as number | null,
+  image: record?.image ?? null,
 });
 type Form = ReturnType<typeof formOf>;
 
@@ -57,8 +60,14 @@ function periodOf({ start_date: start, end_date: end, is_current: isCurrent }: E
   return `${start.slice(0, 4)} – ${isCurrent ? 'now' : end?.slice(0, 4) ?? '?'}`;
 }
 
-export default function CareerPanel({ experiences }: { experiences: ExperienceRecord[] }) {
-  const router = useRouter();
+const TEXTS = { title: 'Career', description: 'Jobs, education and other experience, as listed on the Experience page.' };
+
+export default function CareerPanel() {
+  const { result, error, retry } = useLoaded<{ experiences: ExperienceRecord[] }>('/api/admin/experiences');
+  return result ? <Career experiences={result.experiences} /> : <Screen {...TEXTS}><Loading error={error} retry={retry} /></Screen>;
+}
+
+function Career({ experiences }: { experiences: ExperienceRecord[] }) {
   const [records, setRecords] = useState(experiences);
   const [selectedId, setSelectedId] = useState<string | null>(experiences[0]?.id ?? null);
   const [saved, setSaved] = useState(() => formOf(experiences[0] ?? null));
@@ -95,7 +104,6 @@ export default function CareerPanel({ experiences }: { experiences: ExperienceRe
         );
         setRecords((current) => (selectedId ? current.map((record) => (record.id === experience.id ? experience : record)) : [experience, ...current]));
         show(experience);
-        router.refresh();
         return NOTICES[experience.status];
       } catch (reason) {
         if (reason instanceof AdminRequestError && reason.field) setRefused({ field: reason.field, message: reason.message });
@@ -108,13 +116,12 @@ export default function CareerPanel({ experiences }: { experiences: ExperienceRe
     const remaining = records.filter(({ id }) => id !== selectedId);
     setRecords(remaining);
     show(remaining[0] ?? null);
-    router.refresh();
     return 'Deleted.';
   });
 
   return (
     <Screen
-      title="Career" description="Jobs, education and other experience, as listed on the Experience page."
+      {...TEXTS}
       actions={<button type="button" className="admin-button is-primary" disabled={action.busy} onClick={() => open(null)}>New entry</button>}
     >
       <Split
@@ -145,6 +152,9 @@ export default function CareerPanel({ experiences }: { experiences: ExperienceRe
             <RichField label="Summary" problem={problemOf('summary')} hint={form.summary.length > SUMMARY_MAX * 0.8 ? `${form.summary.length} of ${SUMMARY_MAX} characters, formatting included.` : undefined}>
               <RichTextEditor value={form.summary} onChange={(value) => change({ summary: serializeRichText(value) })} />
             </RichField>
+          </Section>
+          <Section title="Image" description="A logo or a photo from the place. Visitors can’t see it yet: it appears together with the new design.">
+            <div className="is-wide"><ImageField label="Image" shapes={['landscape', 'square']} value={form.image} problem={problemOf('image')} onChange={(image) => change({ image })} /></div>
           </Section>
           <Section title="On the website">
             <SelectField label="Visibility" value={form.status} options={STATES} problem={problemOf('status')} onChange={(status) => change({ status })} />

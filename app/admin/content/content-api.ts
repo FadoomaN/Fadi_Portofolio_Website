@@ -31,8 +31,9 @@ export function itemApi(kind: ContentKind, id: string) {
       adminRequest<{ version: number }>(`${path}/draft`, 'Your draft is not saved yet.', { method: 'PUT', body: { snapshot, baseVersion }, keepalive: keepalive && canOutlivePage(snapshot), expects: 'version' }),
     discardDraft: (baseVersion: number) =>
       adminRequest<{ version: number }>(`${path}/draft`, 'The draft was not discarded.', { method: 'DELETE', body: { baseVersion }, expects: 'version' }),
-    publish: (baseVersion: number) =>
-      adminRequest<{ version: number; slug: string }>(`${path}/publish`, 'Nothing was published.', { body: { baseVersion }, expects: 'version' }),
+    /** `announce` lists a change to a public page as an update. A first publication is listed anyway. */
+    publish: (baseVersion: number, announce: boolean) =>
+      adminRequest<{ version: number; slug: string }>(`${path}/publish`, 'Nothing was published.', { body: { baseVersion, announce }, expects: 'version' }),
     unpublish: (baseVersion: number) =>
       adminRequest<{ version: number }>(`${path}/unpublish`, 'The page is still public.', { body: { baseVersion }, expects: 'version' }),
     trash: (baseVersion: number) =>
