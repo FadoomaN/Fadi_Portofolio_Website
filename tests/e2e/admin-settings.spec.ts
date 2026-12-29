@@ -97,8 +97,26 @@ test('About saves its sections, and refuses an incomplete one', async ({ page })
   }
 });
 
-test('only published content can be pinned', async ({ page }) => {
+test('an incomplete form is refused and clears nothing', async ({ page }) => {
   await page.goto('/');
+  for (const path of PAGES) {
+    const { status, updatedAt, ...before } = await call(page, 'GET', path);
+    expect(status).toBe(200);
+    for (const field of Object.keys(before)) {
+      expect((await call(page, 'PUT', path, { ...before, [field]: undefined, updatedAt })).status, `${path} without ${field}`).toBe(400);
+    }
+    expect(await call(page, 'GET', path)).toMatchObject({ ...before, updatedAt });
+  }
+});
+
+test('only published content of the right kind can be pinned', async ({ page }) => {
+  await page.goto('/');
+  const id = randomUUID();
+  const threads = serviceClient().from('threads');
+  await threads.insert({ id, title: 'Thread', slug: `e2e-pin-${id.slice(0, 8)}`, destination: 'journey', status: 'published' }).throwOnError();
+  const { saved: thread } = await change(page, 'settings/home', { pinned: [{ kind: 'project', id }] });
+  await serviceClient().from('threads').delete().eq('id', id).throwOnError();
+  expect(thread).toMatchObject({ status: 400, field: 'pinned' });
   const { saved } = await change(page, 'settings/home', { pinned: [{ kind: 'project', id: randomUUID() }] });
   expect(saved).toMatchObject({ status: 400, field: 'pinned' });
 });

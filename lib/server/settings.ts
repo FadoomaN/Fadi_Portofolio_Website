@@ -3,7 +3,7 @@ import { InputError } from '@/lib/input-error';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, type ContentKind } from './content-snapshot';
 import { readImageInput } from './image-input';
-import { isUuid, readText, readUpdatedAt } from './project-input';
+import { isUuid, readText, readUpdatedAt, requireFields } from './project-input';
 import { result } from './query';
 import type { SiteDetails } from '@/lib/site-settings';
 
@@ -23,6 +23,7 @@ function readList(body: Body, name: string, max: number, message: string) {
 }
 
 export function readHome(body: Body): HomeSettings {
+  requireFields(body, ['now', 'pinned', 'sections']);
   const pinned = readList(body, 'pinned', 12, 'Pin up to 12 items.').map(({ kind, id }) => {
     const known = CONTENT_KINDS.find((candidate) => candidate === kind);
     if (!known || !isUuid(id)) throw new InputError('A pinned item is invalid.', 'pinned');
@@ -40,6 +41,7 @@ export function readHome(body: Body): HomeSettings {
 }
 
 export function readSite(body: Body): SiteDetails {
+  requireFields(body, ['title', 'description', 'image', 'announcement']);
   return {
     title: readText(body, 'title', 'Title', 70) ?? '',
     description: readText(body, 'description', 'Description', 200) ?? '',
@@ -49,7 +51,7 @@ export function readSite(body: Body): SiteDetails {
 }
 
 function readAnnouncement(value: unknown): SiteDetails['announcement'] {
-  if (value === null || value === undefined) return null;
+  if (value === null) return null;
   if (!isObject(value)) throw new InputError('The announcement is invalid.', 'announcement');
   const text = readText(value, 'text', 'The announcement', 200);
   if (!text) throw new InputError('Write the announcement, or remove it.', 'announcement');
@@ -81,9 +83,12 @@ const LIVE = { journey: 'thread_subthreads', project: 'threads', devlog: 'projec
 
 async function requirePublished(db: AdminDatabase, pinned: HomeSettings['pinned'], known: HomeSettings['pinned']) {
   // An item that left the site stays pinned until the owner removes it.
-  const added = pinned.filter(({ id }) => !known.some((pin) => pin.id === id));
-  const found = await Promise.all(added.map(({ kind, id }) =>
-    db.from(LIVE[kind]).select('id').eq('id', id).eq('status', 'published').maybeSingle().then(result)));
+  const added = pinned.filter(({ kind, id }) => !known.some((pin) => pin.kind === kind && pin.id === id));
+  const found = await Promise.all(added.map(({ kind, id }) => {
+    const published = db.from(LIVE[kind]).select('id').eq('id', id).eq('status', 'published');
+    // Journey threads are in the same table as projects.
+    return (kind === 'project' ? published.eq('destination', 'projects') : published).maybeSingle().then(result);
+  }));
   if (found.some((row) => !row)) throw new InputError('Publish an item before pinning it.', 'pinned');
 }
 

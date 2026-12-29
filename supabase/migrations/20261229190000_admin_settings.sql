@@ -38,6 +38,11 @@ alter table public.threads add column project_stage text
 -- Empty until the owner has seen the comment in the admin panel.
 alter table public.entry_comments add column seen_at timestamptz;
 create index entry_comments_unseen_idx on public.entry_comments (created_at desc) where seen_at is null;
+-- Visitors can read updated_at. It must not tell them when the owner read their comment.
+drop trigger entry_comments_set_updated_at on public.entry_comments;
+create trigger entry_comments_set_updated_at before update on public.entry_comments
+  for each row when ((new.author_name, new.body, new.status) is distinct from (old.author_name, old.body, old.status))
+  execute function public.set_updated_at();
 grant select (seen_at), update (seen_at) on public.entry_comments to authenticated;
 
 -- The same as before, with the stage.

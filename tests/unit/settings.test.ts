@@ -3,6 +3,7 @@ import { readHome, readSite } from '@/lib/server/settings';
 
 const id = '11111111-1111-4111-8111-111111111111';
 const home = { now: '', pinned: [], sections: [] };
+const without = (form: object, field: string) => ({ ...form, [field]: undefined });
 const site = { title: '', description: '', image: null, announcement: null };
 
 describe('homepage settings', () => {
@@ -23,12 +24,19 @@ describe('homepage settings', () => {
     ['an unknown kind', { pinned: [{ kind: 'secret', id }] }, 'A pinned item is invalid.'],
     ['the same item twice', { pinned: [{ kind: 'project', id }, { kind: 'project', id }] }, 'An item can be pinned once.'],
     ['too many items', { pinned: Array(13).fill({ kind: 'project', id }) }, 'Pin up to 12 items.'],
-    ['a missing list', { sections: undefined }, 'Use up to 20 sections.'],
+    ['a list that is not one', { sections: 'all' }, 'Use up to 20 sections.'],
     ['a bad section name', { sections: [{ name: 'A b', visible: true }] }, 'A section is invalid.'],
     ['the same section twice', { sections: [{ name: 'a', visible: true }, { name: 'a', visible: false }] }, 'A section can be listed once.'],
   ])('refuse %s', (_, change, message) => {
     expect(() => readHome({ ...home, ...change })).toThrow(message);
   });
+});
+
+test.each(['now', 'pinned', 'sections'])('homepage settings without %s are refused', (field) => {
+  expect(() => readHome(without(home, field))).toThrow('The form is incomplete');
+});
+test.each(['title', 'description', 'image', 'announcement'])('site settings without %s are refused', (field) => {
+  expect(() => readSite(without(site, field))).toThrow('The form is incomplete');
 });
 
 describe('site settings', () => {

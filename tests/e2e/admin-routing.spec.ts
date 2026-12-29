@@ -9,7 +9,7 @@ test('every section opens from its own address', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   for (const [path, title] of [
-    ['/', 'Overview'], ['/content', 'Content'], ['/profile', 'Profile'], ['/about', 'About'], ['/threads', 'Threads'],
+    ['/', 'Overview'], ['/content', 'Content'], ['/media', 'Media'], ['/profile', 'Profile'], ['/about', 'About'], ['/threads', 'Threads'],
     ['/career', 'Career'], ['/contact', 'Contact'], ['/security', 'Security'],
   ]) {
     expect((await page.goto(path))?.status(), path).toBe(200);

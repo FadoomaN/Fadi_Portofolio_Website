@@ -197,3 +197,14 @@ describe('owner', () => {
     expect(changed).toBe(await count(table));
   });
 });
+
+it('does not tell visitors when the owner read a comment', async () => {
+  await db.query("update public.entry_comments set updated_at = '2020-01-01'");
+  const changed = () => count('entry_comments', "updated_at <> '2020-01-01'");
+  await actingAs(db, ADMIN, async () => {
+    expect(await affected(db, 'update public.entry_comments set seen_at = now()')).toBeGreaterThan(0);
+    expect(await changed()).toBe(0);
+    await db.query("update public.entry_comments set status = 'rejected' where status = 'published'");
+    expect(await changed()).toBeGreaterThan(0);
+  });
+});

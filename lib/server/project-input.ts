@@ -39,6 +39,12 @@ export function readDate(body: Body, key: string, label: string) {
   return text;
 }
 
+/** A form that saves everything at once must name every field, so an incomplete one never clears what is stored. */
+export function requireFields(body: Body, names: readonly string[]) {
+  const missing = names.find((name) => body[name] === undefined);
+  if (missing) throw new InputError('The form is incomplete. Reload the page.', missing);
+}
+
 /** The moment a form was loaded, as the server sent it. It is compared as it is, so nothing is converted. */
 export function readUpdatedAt(body: Body) {
   const { updatedAt } = body;

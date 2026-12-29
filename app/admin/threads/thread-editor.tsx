@@ -112,7 +112,7 @@ export default function ThreadEditor({ thread, nextOrder, categories, onCategory
             <div className="admin-field">
               <MediaPositionEditor
                 src={form.cover} x={form.focalX} y={form.focalY} label="Cover image"
-                onChange={(focalX, focalY) => change({ focalX, focalY })} onUpload={upload} onRemove={() => change({ cover: '' })}
+                onChange={(focalX, focalY) => change({ focalX, focalY })} onUpload={upload} onChoose={({ src }) => change({ cover: src, focalX: 50, focalY: 50 })} onRemove={() => change({ cover: '' })}
               />
               {problemOf('cover') && <p className="admin-save-error">{problemOf('cover')}</p>}
             </div>

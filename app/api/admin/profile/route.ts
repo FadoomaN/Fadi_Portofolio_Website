@@ -4,7 +4,7 @@ import { authorizeAdmin, sameOrigin } from '@/lib/admin-auth';
 import { InputError } from '@/lib/input-error';
 import { adminRoute, conflict, type AdminDatabase } from '@/lib/server/admin-route';
 import { readImageInput, storedImage } from '@/lib/server/image-input';
-import { readText, readUpdatedAt } from '@/lib/server/project-input';
+import { readText, readUpdatedAt, requireFields } from '@/lib/server/project-input';
 import { result } from '@/lib/server/query';
 
 const COLUMNS = 'first_name,last_name,role,kicker,portrait_media_reference,portrait_alt,portrait_focal_x,portrait_focal_y,updated_at';
@@ -24,6 +24,7 @@ export const GET = adminRoute(({ db }) => load(db));
 
 export const PUT = adminRoute(async ({ db, readBody }) => {
   const body = await readBody();
+  requireFields(body, ['firstName', 'lastName', 'role', 'kicker', 'portrait']);
   const required = (name: string, label: string, max: number) => {
     const text = readText(body, name, label, max);
     if (!text) throw new InputError(`${label} is required.`, name);
