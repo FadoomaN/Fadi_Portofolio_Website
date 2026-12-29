@@ -20,8 +20,8 @@ const STAGES: ReadonlyArray<readonly [ProjectStage | '', string]> = [
 type Props = {
   kind: ContentKind;
   snapshot: Snapshot;
-  /** The field that the server refused, with the reason. */
-  problem: { field: string; message: string } | null;
+  /** What the server said about a field that it refused. */
+  problemOf: (field: string) => string;
   /** The journey threads that a story can belong to. */
   threads: Thread[];
   /** A dev log or story stays where it was published first. */
@@ -29,10 +29,9 @@ type Props = {
   onChange: (changes: Partial<Snapshot>) => void;
 };
 
-export default function ContentDetails({ kind, snapshot, problem, threads, isPlaced, onChange }: Props) {
+export default function ContentDetails({ kind, snapshot, problemOf, threads, isPlaced, onChange }: Props) {
   const { fields } = snapshot;
   const setField = (name: string, value: unknown) => onChange({ fields: { ...fields, [name]: value } });
-  const problemOf = (name: string) => (problem?.field === name ? problem.message : '');
   const text = (label: string, name: string, options: { type?: string; max?: number; hint?: string } = {}) => (
     <TextField
       label={label}

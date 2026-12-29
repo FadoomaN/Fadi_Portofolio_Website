@@ -32,7 +32,6 @@ function Form<Value extends Stored>({ path, label, loaded, children }: Props<Val
   const [value, setValue] = useState(loaded);
   // What is stored now, when it was changed in another tab or on another device.
   const [newer, setNewer] = useState<Value | null>(null);
-  const [refused, setRefused] = useState<{ field: string; message: string } | null>(null);
   const action = useAction();
   const dirty = JSON.stringify(value) !== JSON.stringify(saved);
   useUnsavedChanges(dirty);
@@ -41,11 +40,9 @@ function Form<Value extends Stored>({ path, label, loaded, children }: Props<Val
     setSaved(next);
     setValue(next);
     setNewer(null);
-    setRefused(null);
   };
   const change = (changes: Partial<Value>) => {
     setValue((current) => ({ ...current, ...changes }));
-    setRefused(null);
     action.clear();
   };
   const save = ({ updatedAt }: Stored) =>
@@ -60,13 +57,8 @@ function Form<Value extends Stored>({ path, label, loaded, children }: Props<Val
         );
         return 'Saved.';
       } catch (reason) {
-        if (reason instanceof AdminRequestError && reason.code === 'conflict' && reason.current) {
-          setNewer(reason.current as Value);
-          return;
-        }
-        if (reason instanceof AdminRequestError && reason.field)
-          setRefused({ field: reason.field, message: reason.message });
-        throw reason;
+        if (!(reason instanceof AdminRequestError) || reason.code !== 'conflict' || !reason.current) throw reason;
+        setNewer(reason.current as Value);
       }
     });
   const submit = (event: FormEvent) => {
@@ -76,7 +68,7 @@ function Form<Value extends Stored>({ path, label, loaded, children }: Props<Val
 
   return (
     <form onSubmit={submit} inert={action.busy} noValidate>
-      {children({ value, change, problemOf: (field) => (refused?.field === field ? refused.message : '') })}
+      {children({ value, change, problemOf: action.problemOf })}
       {newer && <ConflictChoice onKeep={() => void save(newer)} onUseOther={() => show(newer)} />}
       <SaveBar
         action={action}

@@ -6,7 +6,8 @@ import type { Thread } from '@/lib/content';
 import '../content/content.css';
 import { openPath } from '../content/content-kinds';
 import Categories from './categories';
-import ThreadEditor, { type Category } from './thread-editor';
+import type { Category } from './category-field';
+import ThreadEditor from './thread-editor';
 import ThreadList from './thread-list';
 
 type Props = { path: string[]; initialThreads: Thread[]; initialCategories: Category[] };

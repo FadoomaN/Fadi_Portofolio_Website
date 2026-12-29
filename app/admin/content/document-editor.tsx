@@ -7,7 +7,8 @@ import { useRef, useState, type ReactNode } from 'react';
 import type { RichTextDocument, RichTextNode } from '@/lib/rich-text';
 import { errorMessage, uploadMedia } from '../admin-request';
 import { LibraryDialog } from '../media/library-button';
-import RichTextToolbar, { MenuItem, ToolbarMenu } from '../rich-text-toolbar';
+import { MenuItem, ToolbarMenu } from '../components/menu';
+import RichTextToolbar from '../rich-text-toolbar';
 import { documentExtensions } from './document-nodes';
 
 /** Adds a part after the paragraph, list or quote with the cursor. An empty paragraph is replaced. */

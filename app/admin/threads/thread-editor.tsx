@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import type { Thread } from '@/lib/content';
-import { AdminRequestError, adminRequest } from '../admin-request';
+import { adminRequest } from '../admin-request';
 import DeleteButton from '../components/delete-button';
 import { CheckField, FieldFrame, NumberField, TextField } from '../components/field';
 import ImageField from '../components/image-field';
@@ -10,9 +10,8 @@ import SaveBar from '../components/save-bar';
 import { openPath, slugFrom } from '../content/content-kinds';
 import { confirmDiscard, useUnsavedChanges } from '../unsaved-changes';
 import { useAction } from '../use-action';
+import CategoryField, { type Category } from './category-field';
 import ThreadStories from './thread-stories';
-
-export type Category = { id: string; name: string };
 
 type Props = {
   /** Absent for a new thread. */
@@ -47,14 +46,12 @@ const NOTICES = {
 export default function ThreadEditor({ thread, nextOrder, categories, onCategory, onSaved, onDeleted }: Props) {
   const [form, setForm] = useState(() => formOf(thread, nextOrder));
   const [dirty, setDirty] = useState(false);
-  const [refused, setRefused] = useState<{ field: string; message: string } | null>(null);
   const action = useAction();
   useUnsavedChanges(dirty);
 
   const change = (changes: Partial<Form>) => {
     setForm((current) => ({ ...current, ...changes }));
     setDirty(true);
-    setRefused(null);
     action.clear();
   };
   const changeTitle = (title: string) => {
@@ -62,29 +59,23 @@ export default function ThreadEditor({ thread, nextOrder, categories, onCategory
     const followsTitle = (!thread || thread.status === 'draft') && form.slug === slugFrom(form.title);
     change(followsTitle ? { title, slug: slugFrom(title) } : { title });
   };
-  const problemOf = (field: string) => (refused?.field === field ? refused.message : '');
+  const { problemOf } = action;
 
   const save = (event: FormEvent) => {
     event.preventDefault();
     void action.run(async () => {
-      try {
-        const { thread: saved } = await adminRequest<{ thread: Thread }>(
-          '/api/admin/threads',
-          'Your changes were not saved. They are still here.',
-          {
-            body: { ...form, id: thread?.id, updatedAt: thread?.updated_at },
-            expects: 'thread',
-          },
-        );
-        setForm(formOf(saved, nextOrder));
-        setDirty(false);
-        onSaved(saved);
-        return NOTICES[saved.status];
-      } catch (reason) {
-        if (reason instanceof AdminRequestError && reason.field)
-          setRefused({ field: reason.field, message: reason.message });
-        throw reason;
-      }
+      const { thread: saved } = await adminRequest<{ thread: Thread }>(
+        '/api/admin/threads',
+        'Your changes were not saved. They are still here.',
+        {
+          body: { ...form, id: thread?.id, updatedAt: thread?.updated_at },
+          expects: 'thread',
+        },
+      );
+      setForm(formOf(saved, nextOrder));
+      setDirty(false);
+      onSaved(saved);
+      return NOTICES[saved.status];
     });
   };
   const remove = () =>
@@ -213,71 +204,6 @@ export default function ThreadEditor({ thread, nextOrder, categories, onCategory
           )}
         </ThreadStories>
       )}
-    </div>
-  );
-}
-
-type CategoryFieldProps = {
-  value: string;
-  categories: Category[];
-  problem: string;
-  onChange: (name: string) => void;
-  onAdded: (category: Category) => void;
-};
-
-function CategoryField({ value, categories, problem, onChange, onAdded }: CategoryFieldProps) {
-  const [name, setName] = useState<string | null>(null);
-  const action = useAction();
-  const add = () =>
-    void action.run(async () => {
-      const { category } = await adminRequest<{ category: Category }>(
-        '/api/admin/categories',
-        'The category was not added.',
-        { body: { name }, expects: 'category' },
-      );
-      onAdded(category);
-      onChange(category.name);
-      setName(null);
-    });
-  if (name === null) {
-    return (
-      <div className="admin-field">
-        <FieldFrame label="Category" problem={problem}>
-          <select value={value} onChange={(event) => onChange(event.target.value)}>
-            <option value="">No category</option>
-            {value && !categories.some((category) => category.name === value) && <option value={value}>{value}</option>}
-            {categories.map((category) => (
-              <option key={category.id} value={category.name}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </FieldFrame>
-        <button type="button" className="admin-button" onClick={() => setName('')}>
-          New category
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div
-      className="admin-field"
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
-          event.preventDefault();
-          add();
-        }
-      }}
-    >
-      <TextField label="Name of the new category" value={name} max={60} problem={action.error} onChange={setName} />
-      <div className="content-choices">
-        <button type="button" className="admin-button" disabled={action.busy || name.trim().length < 2} onClick={add}>
-          Add category
-        </button>
-        <button type="button" className="admin-button" onClick={() => setName(null)}>
-          Cancel
-        </button>
-      </div>
     </div>
   );
 }
