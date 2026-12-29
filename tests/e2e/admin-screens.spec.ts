@@ -16,6 +16,11 @@ test.describe('signed in', () => {
     await page.getByRole('button', { name: 'News post' }).click();
     await page.getByLabel('Title', { exact: true }).fill('E2E unfinished');
     await expect(page.getByText('All changes saved')).toBeVisible();
+    const duplicate = page.getByRole('button', { name: 'Duplicate' });
+    await page.getByRole('button', { name: 'More ▾' }).click();
+    await expect(duplicate).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(duplicate).toHaveCount(0);
 
     await page.getByRole('link', { name: 'Overview' }).click();
     await expect(page.getByRole('region', { name: 'Unfinished' }).getByRole('link', { name: /E2E unfinished/ })).toBeVisible();
@@ -70,7 +75,15 @@ test('a second authenticator can be added, and a wrong code is refused', async (
   await signIn(page);
   await page.goto('/security');
   const section = page.getByRole('region', { name: 'Authenticator apps' });
-  await section.getByRole('button', { name: 'Add an authenticator' }).click();
+  const add = section.getByRole('button', { name: 'Add an authenticator' });
+  const qr = section.getByRole('img', { name: 'QR code' });
+  // Neither one that was cancelled nor one that a reload cut off is in the way of the next.
+  await add.click();
+  await section.getByRole('button', { name: 'Cancel' }).click();
+  await add.click();
+  await expect(qr).toBeVisible();
+  await page.reload();
+  await add.click();
   const secret = (await section.locator('code').textContent())!;
   const code = section.getByLabel('Code from the app');
   try {

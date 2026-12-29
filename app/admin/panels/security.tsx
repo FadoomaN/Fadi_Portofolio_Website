@@ -4,11 +4,11 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { useRouter } from 'next/navigation';
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser';
 import { Screen, Section } from '../components/screen';
-import { TextField } from '../components/field';
+import { FieldFrame } from '../components/field';
 import { formatMoment } from '../content/content-kinds';
 import { useAction } from '../use-action';
 
-type Factor = { id: string; friendly_name?: string; status: string; created_at: string };
+type Factor = { id: string; friendly_name?: string; created_at: string };
 type Account = { email: string; isVerified: boolean; factors: Factor[] };
 type Supabase = ReturnType<typeof createBrowserSupabaseClient>;
 
@@ -99,15 +99,16 @@ function Authenticators({ supabase, factors, onChanged }: { supabase: Supabase; 
   const [pending, setPending] = useState<{ id: string; qr: string; secret: string } | null>(null);
   const [code, setCode] = useState('');
   const action = useAction();
-  const verified = factors.filter(({ status }) => status === 'verified');
 
   const add = () => void action.run(async () => {
-    // One that was never confirmed would keep its name taken.
-    for (const { id } of factors.filter(({ status }) => status !== 'verified')) {
+    // One that was never confirmed keeps its name taken. Only "all" lists those.
+    const { data: current, error: listError } = await supabase.auth.mfa.listFactors();
+    if (listError) throw listError;
+    for (const { id } of current.all.filter((factor) => factor.factor_type === 'totp' && factor.status !== 'verified')) {
       const { error } = await supabase.auth.mfa.unenroll({ factorId: id });
       if (error) throw error;
     }
-    const names = verified.map(({ friendly_name: name }) => name);
+    const names = current.totp.map(({ friendly_name: name }) => name);
     let number = 1;
     const nameOf = () => (number === 1 ? 'Portfolio admin' : `Portfolio admin ${number}`);
     while (names.includes(nameOf())) number += 1;
@@ -142,10 +143,10 @@ function Authenticators({ supabase, factors, onChanged }: { supabase: Supabase; 
       actions={!pending && <button type="button" className="admin-button" disabled={action.busy} onClick={add}>Add an authenticator</button>}
     >
       <ul className="admin-plain-list is-wide">
-        {verified.map(({ id, friendly_name: name, created_at: createdAt }) => (
+        {factors.map(({ id, friendly_name: name, created_at: createdAt }) => (
           <li key={id}>
             <span><strong>{name || 'Authenticator'}</strong> added {formatMoment(createdAt)}</span>
-            <button type="button" className="admin-button" disabled={action.busy || verified.length <= 1} onClick={() => remove(id)}>Remove</button>
+            <button type="button" className="admin-button" disabled={action.busy || factors.length <= 1} onClick={() => remove(id)}>Remove</button>
           </li>
         ))}
       </ul>
@@ -155,7 +156,9 @@ function Authenticators({ supabase, factors, onChanged }: { supabase: Supabase; 
           <img src={pending.qr} alt="QR code for the authenticator app" />
           <div className="admin-fields">
             <p className="is-wide">Scan the code with your authenticator app, or type this key: <code>{pending.secret}</code></p>
-            <TextField label="Code from the app" value={code} max={6} onChange={(value) => setCode(value.replace(/\D/g, ''))} />
+            <FieldFrame label="Code from the app">
+              <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} />
+            </FieldFrame>
             <div className="admin-actions is-wide">
               <button type="submit" className="admin-button is-primary" disabled={action.busy || code.length !== 6}>Confirm</button>
               <button type="button" className="admin-button" disabled={action.busy} onClick={() => { setPending(null); setCode(''); action.clear(); }}>Cancel</button>

@@ -9,7 +9,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
-| One design for every admin screen | Claude 02 | `claude/project-thread-zs9dzs` | In review by Claude 04 |
+| One design for every admin screen | Claude 02 | #26 | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged

@@ -35,6 +35,7 @@ test('a new message is marked as read when opened, and can be archived', async (
   await page.getByRole('button', { name: /E2E second/ }).click();
   await expect(page.locator('.admin-message-text')).toHaveText('Hello from the test.');
   await expect.poll(status).toBe('read');
+  await expect(page.getByRole('link', { name: 'Reply by email' })).toHaveAttribute('href', /^mailto:[^@?&]+%40example\.test\?subject=Re%3A%20E2E%20second$/);
   await page.getByRole('button', { name: 'Archive' }).click();
   await expect(page.getByRole('button', { name: /E2E second/ })).toHaveCount(0);
   await expect.poll(status).toBe('archived');

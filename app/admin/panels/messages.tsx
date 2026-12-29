@@ -85,10 +85,10 @@ export default function MessagesPanel() {
           {selected && (
             <article className="admin-message" aria-label={selected.subject}>
               <h2>{selected.subject}</h2>
-              <p className="content-quiet">{selected.name}, <a href={`mailto:${selected.email}`}>{selected.email}</a>, {formatMoment(selected.created_at)}</p>
+              <p className="content-quiet">{selected.name}, <a href={`mailto:${encodeURIComponent(selected.email)}`}>{selected.email}</a>, {formatMoment(selected.created_at)}</p>
               <p className="admin-message-text">{selected.message}</p>
               <div className="admin-actions">
-                <a className="admin-button is-primary" href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.subject}`)}`}>Reply by email</a>
+                <a className="admin-button is-primary" href={`mailto:${encodeURIComponent(selected.email)}?subject=${encodeURIComponent(`Re: ${selected.subject}`)}`}>Reply by email</a>
                 <button type="button" className="admin-button" disabled={busy} onClick={() => void setStatus(selected.id, 'archived')}>Archive</button>
                 <DeleteButton kind="message" title={selected.subject} consequence={`from ${selected.name} is deleted. This can’t be undone.`} disabled={busy} onDelete={() => void remove(selected.id)} />
               </div>
