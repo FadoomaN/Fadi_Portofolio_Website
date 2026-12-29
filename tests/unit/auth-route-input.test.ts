@@ -6,11 +6,16 @@ import { POST as recover } from '@/app/api/auth/recover/route';
 const { createServerClient } = vi.hoisted(() => ({ createServerClient: vi.fn() }));
 vi.mock('@supabase/ssr', () => ({ createServerClient }));
 
-const requestWithNullBody = () => new NextRequest('https://admin.test/api/auth', {
-  method: 'POST',
-  headers: { host: 'admin.fadialhazim.com', origin: 'https://admin.fadialhazim.com', 'content-type': 'application/json' },
-  body: 'null',
-});
+const requestWithNullBody = () =>
+  new NextRequest('https://admin.test/api/auth', {
+    method: 'POST',
+    headers: {
+      host: 'admin.fadialhazim.com',
+      origin: 'https://admin.fadialhazim.com',
+      'content-type': 'application/json',
+    },
+    body: 'null',
+  });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -23,10 +28,7 @@ beforeEach(() => {
 
 test('login rejects a JSON null body instead of throwing', async () => {
   const response = await login(requestWithNullBody());
-  expect([response.status, await response.json()]).toEqual([
-    400,
-    { error: 'Incorrect username or password.' },
-  ]);
+  expect([response.status, await response.json()]).toEqual([400, { error: 'Incorrect username or password.' }]);
 });
 
 test('recovery rejects a JSON null body instead of throwing', async () => {
@@ -35,9 +37,12 @@ test('recovery rejects a JSON null body instead of throwing', async () => {
 });
 
 test('a request from another site is refused before anything else', async () => {
-  const fromElsewhere = () => new NextRequest('https://admin.test/api/auth', {
-    method: 'POST', headers: { host: 'admin.fadialhazim.com', origin: 'https://other.test' }, body: '{}',
-  });
+  const fromElsewhere = () =>
+    new NextRequest('https://admin.test/api/auth', {
+      method: 'POST',
+      headers: { host: 'admin.fadialhazim.com', origin: 'https://other.test' },
+      body: '{}',
+    });
   expect((await login(fromElsewhere())).status).toBe(403);
   expect((await recover(fromElsewhere())).status).toBe(403);
 });

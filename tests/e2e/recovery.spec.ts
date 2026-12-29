@@ -30,8 +30,8 @@ async function resetLink(page: Page) {
   await fetch(`${MAIL}/messages`, { method: 'DELETE' });
   await requestReset(page);
   await expect(page.getByText('a reset link has been sent')).toBeVisible();
-  const { messages } = await (await fetch(`${MAIL}/messages`)).json() as { messages: { ID: string }[] };
-  const { Text } = await (await fetch(`${MAIL}/message/${messages[0].ID}`)).json() as { Text: string };
+  const { messages } = (await (await fetch(`${MAIL}/messages`)).json()) as { messages: { ID: string }[] };
+  const { Text } = (await (await fetch(`${MAIL}/message/${messages[0].ID}`)).json()) as { Text: string };
   return Text.match(/https?:\/\/\S+verify\?[^\s)]+/)![0];
 }
 
@@ -68,7 +68,9 @@ test('the session from a reset link cannot change the password without the authe
   const cookies = await page.context().cookies();
   const session = createServerClient(url, publishableKey, { cookies: { getAll: () => cookies, setAll: () => {} } });
 
-  const { data: { user } } = await session.auth.getUser();
+  const {
+    data: { user },
+  } = await session.auth.getUser();
   expect(user?.email).toBe(OWNER.email);
   const { error } = await session.auth.updateUser({ password: NEW_PASSWORD });
   expect(error?.code).toBe('insufficient_aal');
@@ -84,12 +86,15 @@ test('a reset link does not work in another browser', async ({ page, browser }) 
 
 test('recovery answers the same for a wrong username, and three times an hour', async ({ page }) => {
   const answer = async (username: string) => {
-    const [response] = await Promise.all([
-      page.waitForResponse(/api\/auth\/recover/),
-      requestReset(page, username),
-    ]);
+    const [response] = await Promise.all([page.waitForResponse(/api\/auth\/recover/), requestReset(page, username)]);
     const cookies = (await response.allHeaders())['set-cookie'] ?? '';
-    return { status: response.status(), cookies: cookies.split('\n').map((line) => line.split('=')[0].replace(/-flow-.+/, '-flow-(id)')).sort() };
+    return {
+      status: response.status(),
+      cookies: cookies
+        .split('\n')
+        .map((line) => line.split('=')[0].replace(/-flow-.+/, '-flow-(id)'))
+        .sort(),
+    };
   };
   const wrong = await answer('someone-else');
   expect(wrong.status).toBe(200);
@@ -105,9 +110,17 @@ test('recovery answers the same for a wrong username, and three times an hour', 
 
 test('sign-in stops after ten attempts from one address', async ({ page }) => {
   await page.goto('/login');
-  const attempt = () => page.evaluate(async () => (await fetch('/api/auth/login', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'x', password: 'x' }),
-  })).status);
+  const attempt = () =>
+    page.evaluate(
+      async () =>
+        (
+          await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: 'x', password: 'x' }),
+          })
+        ).status,
+    );
   const statuses = await Promise.all(Array.from({ length: 11 }, attempt));
   expect(statuses.sort()).toEqual([...Array(10).fill(401), 429]);
   await enterPassword(page);

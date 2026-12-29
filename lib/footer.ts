@@ -14,7 +14,19 @@ export type FooterSettings = {
 };
 
 const URL_PATTERN = /^https:\/\/.+/i;
-const ICONS = new Set(['link', 'github', 'linkedin', 'youtube', 'instagram', 'x', 'discord', 'facebook', 'tiktok', 'website', 'email']);
+const ICONS = new Set([
+  'link',
+  'github',
+  'linkedin',
+  'youtube',
+  'instagram',
+  'x',
+  'discord',
+  'facebook',
+  'tiktok',
+  'website',
+  'email',
+]);
 
 export function normalizeFooterLinks(value: unknown): FooterLink[] {
   if (!Array.isArray(value)) return [];
@@ -24,15 +36,29 @@ export function normalizeFooterLinks(value: unknown): FooterLink[] {
     const label = typeof link.label === 'string' ? link.label.trim() : '';
     const url = typeof link.url === 'string' ? link.url.trim() : '';
     if (!label || label.length > 80 || !URL_PATTERN.test(url) || url.length > 500) return [];
-    return [{
-      id: typeof link.id === 'string' && link.id ? link.id : crypto.randomUUID(),
-      label,
-      url,
-      icon: typeof link.icon === 'string' && ICONS.has(link.icon) ? link.icon : 'link',
-      newTab: link.newTab === true,
-      enabled: link.enabled !== false,
-    }];
+    return [
+      {
+        id: typeof link.id === 'string' && link.id ? link.id : crypto.randomUUID(),
+        label,
+        url,
+        icon: typeof link.icon === 'string' && ICONS.has(link.icon) ? link.icon : 'link',
+        newTab: link.newTab === true,
+        enabled: link.enabled !== false,
+      },
+    ];
   });
 }
 
-export const footerIconOptions = ['link', 'github', 'linkedin', 'youtube', 'instagram', 'x', 'discord', 'facebook', 'tiktok', 'website', 'email'] as const;
+export const footerIconOptions = [
+  'link',
+  'github',
+  'linkedin',
+  'youtube',
+  'instagram',
+  'x',
+  'discord',
+  'facebook',
+  'tiktok',
+  'website',
+  'email',
+] as const;

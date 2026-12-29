@@ -7,7 +7,8 @@ const answer = (result: object) => siteverify.mockResolvedValue(Response.json(re
 beforeEach(() => {
   siteverify.mockReset();
   vi.stubGlobal('fetch', siteverify);
-  for (const name of ['TURNSTILE_SECRET_KEY', 'NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'SUPABASE_SERVICE_ROLE_KEY']) vi.stubEnv(name, 'test-only');
+  for (const name of ['TURNSTILE_SECRET_KEY', 'NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'SUPABASE_SERVICE_ROLE_KEY'])
+    vi.stubEnv(name, 'test-only');
 });
 
 test('comments need every key', () => {

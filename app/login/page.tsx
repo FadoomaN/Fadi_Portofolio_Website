@@ -7,7 +7,9 @@ type SearchParams = Promise<{ password?: string; recovery?: string }>;
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   const { password, recovery } = await searchParams;
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (user) {
     const { data: membership } = await supabase
@@ -28,9 +30,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
             <g className="auth-plot auth-plot-wave">
               <rect x="36" y="108" width="330" height="178" rx="2" />
               <path d="M58 197H344M201 126V267" />
-              <path className="auth-plot-signal" d="M58 197C82 143 106 143 130 197S178 251 202 197S250 143 274 197S322 251 344 197" />
-              <path className="auth-ticks" d="M89 191V203M130 191V203M166 191V203M237 191V203M274 191V203M315 191V203" />
-              <text x="56" y="98">SIGNAL / y = sin(ωt)</text>
+              <path
+                className="auth-plot-signal"
+                d="M58 197C82 143 106 143 130 197S178 251 202 197S250 143 274 197S322 251 344 197"
+              />
+              <path
+                className="auth-ticks"
+                d="M89 191V203M130 191V203M166 191V203M237 191V203M274 191V203M315 191V203"
+              />
+              <text x="56" y="98">
+                SIGNAL / y = sin(ωt)
+              </text>
             </g>
 
             <g className="auth-plot auth-plot-vector">
@@ -39,23 +49,39 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
               <path className="auth-plot-signal" d="M1290 282L1458 151M1458 151L1439 158M1458 151L1451 171" />
               <path d="M1290 282L1374 222L1458 282" />
               <circle cx="1374" cy="222" r="5" />
-              <text x="1263" y="92">VECTOR SPACE / R³</text>
+              <text x="1263" y="92">
+                VECTOR SPACE / R³
+              </text>
             </g>
 
             <g className="auth-plot auth-plot-parabola">
               <rect x="44" y="596" width="356" height="220" rx="2" />
               <path d="M70 780H374M222 620V798" />
               <path className="auth-plot-signal" d="M92 760Q222 635 352 760" />
-              <path className="auth-ticks" d="M118 774V786M170 774V786M274 774V786M326 774V786M216 680H228M216 720H228" />
-              <text x="64" y="585">TRANSFER / f(x) = ax² + bx + c</text>
+              <path
+                className="auth-ticks"
+                d="M118 774V786M170 774V786M274 774V786M326 774V786M216 680H228M216 720H228"
+              />
+              <text x="64" y="585">
+                TRANSFER / f(x) = ax² + bx + c
+              </text>
             </g>
 
             <g className="auth-plot auth-plot-phase">
               <rect x="1216" y="604" width="340" height="212" rx="2" />
               <path d="M1242 710H1532M1386 626V794" />
-              <ellipse className="auth-plot-signal" cx="1386" cy="710" rx="104" ry="54" transform="rotate(-13 1386 710)" />
+              <ellipse
+                className="auth-plot-signal"
+                cx="1386"
+                cy="710"
+                rx="104"
+                ry="54"
+                transform="rotate(-13 1386 710)"
+              />
               <circle cx="1478" cy="681" r="5" />
-              <text x="1236" y="593">PHASE / ẋ = Ax</text>
+              <text x="1236" y="593">
+                PHASE / ẋ = Ax
+              </text>
             </g>
 
             <g className="auth-vector-chain">
@@ -95,7 +121,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
 
             <div className="login-kicker">
               <span>Private node</span>
-              <span className="login-status"><i /> Encrypted</span>
+              <span className="login-status">
+                <i /> Encrypted
+              </span>
             </div>
 
             <div className="login-title-lockup" aria-hidden="true">
@@ -122,7 +150,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
             <h1>Welcome back.</h1>
             <LoginForm
               initialNotice={password === 'updated' ? 'Password updated. Sign in with the new one.' : ''}
-              initialError={recovery === 'invalid' ? 'That reset link has expired or was opened in another browser. Request a new one here and open it in this browser.' : ''}
+              initialError={
+                recovery === 'invalid'
+                  ? 'That reset link has expired or was opened in another browser. Request a new one here and open it in this browser.'
+                  : ''
+              }
             />
             <p className="login-footnote">No public registration. Authorized access only.</p>
           </div>

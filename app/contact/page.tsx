@@ -12,9 +12,7 @@ export const metadata: Metadata = {
 type PublicContact = Record<'email' | 'phone_number' | 'github_url' | 'linkedin_url' | 'cv_url', string | null>;
 
 export default async function ContactPage() {
-  const { data } = await (await createServerSupabaseClient())
-    .rpc('get_public_contact')
-    .maybeSingle<PublicContact>();
+  const { data } = await (await createServerSupabaseClient()).rpc('get_public_contact').maybeSingle<PublicContact>();
   const hasContactLinks = Boolean(data && Object.values(data).some(Boolean));
   return (
     <>
@@ -25,14 +23,19 @@ export default async function ContactPage() {
           <div className="contact-intro">
             <p className="placeholder-kicker">06 / Open channel</p>
             <h1 id="contact-title">CONTACT</h1>
-            <p className="placeholder-copy">Have a project, technical question, or professional opportunity in mind? Send a message and I will get back to you.</p>
-            {hasContactLinks && <div className="placeholder-links" aria-label="Contact links">
-              {data?.email && <a href={`mailto:${data.email}`}>{data.email}</a>}
-              {data?.phone_number && <a href={`tel:${data.phone_number}`}>{data.phone_number}</a>}
-              {data?.github_url && <a href={data.github_url}>GitHub</a>}
-              {data?.linkedin_url && <a href={data.linkedin_url}>LinkedIn</a>}
-              {data?.cv_url && <a href={data.cv_url}>CV / Resume</a>}
-            </div>}
+            <p className="placeholder-copy">
+              Have a project, technical question, or professional opportunity in mind? Send a message and I will get
+              back to you.
+            </p>
+            {hasContactLinks && (
+              <div className="placeholder-links" aria-label="Contact links">
+                {data?.email && <a href={`mailto:${data.email}`}>{data.email}</a>}
+                {data?.phone_number && <a href={`tel:${data.phone_number}`}>{data.phone_number}</a>}
+                {data?.github_url && <a href={data.github_url}>GitHub</a>}
+                {data?.linkedin_url && <a href={data.linkedin_url}>LinkedIn</a>}
+                {data?.cv_url && <a href={data.cv_url}>CV / Resume</a>}
+              </div>
+            )}
           </div>
           <ContactForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
         </section>

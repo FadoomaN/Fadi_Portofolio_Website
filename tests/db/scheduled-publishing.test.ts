@@ -1,6 +1,16 @@
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
-import { ADMIN, ADMIN_ID, ADMIN_WITHOUT_MFA, VISITOR, actAs, actAsOwner, connect, createAdmin, errorCode } from './support';
+import {
+  ADMIN,
+  ADMIN_ID,
+  ADMIN_WITHOUT_MFA,
+  VISITOR,
+  actAs,
+  actAsOwner,
+  connect,
+  createAdmin,
+  errorCode,
+} from './support';
 
 const NEWS = '50000000-0000-4000-8000-000000000001';
 const OTHER = '50000000-0000-4000-8000-000000000002';
@@ -8,11 +18,18 @@ const PROJECT = '50000000-0000-4000-8000-000000000003';
 const LOG = '50000000-0000-4000-8000-000000000004';
 const DOCUMENT = { type: 'doc', content: [{ type: 'paragraph' }] };
 const SCHEDULE = "select public.schedule_content('news', $1, $2, $3, $4, $5, null, now() + interval '1 hour', false)";
-const argumentsFor = (id: string, slug: string, version = 1) =>
-  [id, version, { title: slug }, { title: slug, slug, summary: '' }, DOCUMENT];
+const argumentsFor = (id: string, slug: string, version = 1) => [
+  id,
+  version,
+  { title: slug },
+  { title: slug, slug, summary: '' },
+  DOCUMENT,
+];
 
 let db: pg.Client;
-beforeAll(async () => { db = await connect(); });
+beforeAll(async () => {
+  db = await connect();
+});
 afterAll(() => db.end());
 beforeEach(async () => {
   await db.query('begin');
@@ -21,9 +38,12 @@ beforeEach(async () => {
 });
 afterEach(() => db.query('rollback'));
 
-const draft = (id: string, slug: string) => db.query("select public.save_content_draft('news', $1, 0, $2)", [id, { title: slug }]);
-const live = async (id: string) => (await db.query('select title, status from public.manual_news where id = $1', [id])).rows[0];
-const schedules = async () => (await db.query('select item_id, failure from public.content_schedule order by item_id')).rows;
+const draft = (id: string, slug: string) =>
+  db.query("select public.save_content_draft('news', $1, 0, $2)", [id, { title: slug }]);
+const live = async (id: string) =>
+  (await db.query('select title, status from public.manual_news where id = $1', [id])).rows[0];
+const schedules = async () =>
+  (await db.query('select item_id, failure from public.content_schedule order by item_id')).rows;
 
 /** Moves the time of everything that is scheduled into the past, and does what the job does every minute. */
 async function runJob() {
@@ -45,7 +65,9 @@ describe('publishing at a chosen time', () => {
     expect(await live(NEWS)).toEqual({ title: 'later', status: 'published' });
     expect(await schedules()).toEqual([]);
     expect((await db.query("select current_setting('request.jwt.claims') as claims")).rows).toEqual([{ claims: '' }]);
-    expect((await db.query('select version, draft from public.content_items where id = $1', [NEWS])).rows).toEqual([{ version: 2, draft: null }]);
+    expect((await db.query('select version, draft from public.content_items where id = $1', [NEWS])).rows).toEqual([
+      { version: 2, draft: null },
+    ]);
   });
 
   test('an item cannot change while it waits, and can after cancelling', async () => {
@@ -98,15 +120,30 @@ describe('publishing at a chosen time', () => {
       expect(await errorCode(db, SCHEDULE, argumentsFor(NEWS, 'later'))).toBe('42501');
     }
     await actAs(db, ADMIN);
-    for (const job of ['publish_due_content', 'purge_trash']) expect(await errorCode(db, `select public.${job}()`)).toBe('42501');
+    for (const job of ['publish_due_content', 'purge_trash'])
+      expect(await errorCode(db, `select public.${job}()`)).toBe('42501');
   });
 });
 
 test('the trash is emptied after 30 days, except a project with dev logs outside it', async () => {
-  await db.query("insert into public.manual_news (id, title, slug) values ($1, 'Old', 'old'), ($2, 'Recent', 'recent')", [NEWS, OTHER]);
-  await db.query("insert into public.threads (id, title, slug, destination) values ($1, 'Robot', 'robot', 'projects')", [PROJECT]);
-  await db.query("insert into public.project_dev_logs (id, project_id, title, slug) values ($1, $2, 'Log', 'log')", [LOG, PROJECT]);
-  for (const [kind, id] of [['news', NEWS], ['news', OTHER], ['project', PROJECT]]) await db.query('select public.trash_content($1, $2, 0)', [kind, id]);
+  await db.query(
+    "insert into public.manual_news (id, title, slug) values ($1, 'Old', 'old'), ($2, 'Recent', 'recent')",
+    [NEWS, OTHER],
+  );
+  await db.query(
+    "insert into public.threads (id, title, slug, destination) values ($1, 'Robot', 'robot', 'projects')",
+    [PROJECT],
+  );
+  await db.query("insert into public.project_dev_logs (id, project_id, title, slug) values ($1, $2, 'Log', 'log')", [
+    LOG,
+    PROJECT,
+  ]);
+  for (const [kind, id] of [
+    ['news', NEWS],
+    ['news', OTHER],
+    ['project', PROJECT],
+  ])
+    await db.query('select public.trash_content($1, $2, 0)', [kind, id]);
   await actAsOwner(db);
   await db.query("update public.content_items set trashed_at = now() - interval '31 days' where id <> $1", [OTHER]);
   await db.query("update public.content_items set trashed_at = now() - interval '29 days' where id = $1", [OTHER]);
@@ -126,11 +163,20 @@ describe('an item that is recovered while the trash is emptied', () => {
   beforeEach(async () => {
     await db.query('rollback');
     owner = await connect();
-    await db.query("insert into public.threads (id, title, slug, destination) values ($1, 'Robot', 'purge-robot', 'projects')", [PROJECT]);
-    await db.query("insert into public.project_dev_logs (id, project_id, title, slug) values ($1, $2, 'Log', 'purge-log')", [LOG, PROJECT]);
+    await db.query(
+      "insert into public.threads (id, title, slug, destination) values ($1, 'Robot', 'purge-robot', 'projects')",
+      [PROJECT],
+    );
+    await db.query(
+      "insert into public.project_dev_logs (id, project_id, title, slug) values ($1, $2, 'Log', 'purge-log')",
+      [LOG, PROJECT],
+    );
     await db.query("insert into public.manual_news (id, title, slug) values ($1, 'Old', 'purge-old')", [NEWS]);
-    await db.query(`insert into public.content_items (id, kind, trashed_at) values
-      ($1, 'project', now() - interval '31 days'), ($2, 'devlog', now() - interval '31 days'), ($3, 'news', now() - interval '31 days')`, [PROJECT, LOG, NEWS]);
+    await db.query(
+      `insert into public.content_items (id, kind, trashed_at) values
+      ($1, 'project', now() - interval '31 days'), ($2, 'devlog', now() - interval '31 days'), ($3, 'news', now() - interval '31 days')`,
+      [PROJECT, LOG, NEWS],
+    );
   });
   afterEach(async () => {
     await owner.end();
@@ -139,11 +185,16 @@ describe('an item that is recovered while the trash is emptied', () => {
     await db.query('delete from public.content_items where id = any ($1)', [[PROJECT, LOG, NEWS]]);
   });
 
-  test.each([['news', NEWS, 'manual_news', NEWS], ['a dev log', LOG, 'threads', PROJECT]])('stays: %s', async (_, recovered, table, kept) => {
+  test.each([
+    ['news', NEWS, 'manual_news', NEWS],
+    ['a dev log', LOG, 'threads', PROJECT],
+  ])('stays: %s', async (_, recovered, table, kept) => {
     await owner.query('begin');
     await owner.query('update public.content_items set trashed_at = null where id = $1', [recovered]);
     const purge = db.query('select public.purge_trash()');
-    await new Promise((resolve) => { setTimeout(resolve, 200); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
     await owner.query('commit');
     await purge;
     expect((await db.query(`select id from public.${table} where id = $1`, [kept])).rowCount).toBe(1);

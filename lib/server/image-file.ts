@@ -33,8 +33,16 @@ export async function readImage(file: File): Promise<ImageFile> {
   if (!format) throw new InputError('Upload a JPEG, PNG, WebP or GIF image. Video is not enabled yet.', 'file');
 
   try {
-    const { exif, xmp, iptc, orientation = 1, pages = 1, width, height, pageHeight } =
-      await sharp(original, { limitInputPixels: MAX_PIXELS }).metadata();
+    const {
+      exif,
+      xmp,
+      iptc,
+      orientation = 1,
+      pages = 1,
+      width,
+      height,
+      pageHeight,
+    } = await sharp(original, { limitInputPixels: MAX_PIXELS }).metadata();
     const isAnimated = pages > 1;
     const isTooLarge = !isAnimated && Math.max(width, height) > MAX_SIDE;
     const image = sharp(original, { limitInputPixels: MAX_PIXELS, animated: isAnimated });
@@ -42,12 +50,16 @@ export async function readImage(file: File): Promise<ImageFile> {
       await image.stats(); // Reads the whole image, so that a damaged file is refused.
       return { data: original, ...FORMATS[format], width, height: pageHeight ?? height };
     }
-    if (!isAnimated) image.autoOrient().resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true });
+    if (!isAnimated)
+      image.autoOrient().resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true });
     if (format === 'jpeg') image.jpeg({ quality: 90 });
     if (format === 'webp') image.webp({ quality: 90 });
     const { data, info } = await image.toBuffer({ resolveWithObject: true });
     return { data, ...FORMATS[format], width: info.width, height: info.pageHeight ?? info.height };
   } catch {
-    throw new InputError('This image is damaged or too large to read. Save it again in an image program, then retry.', 'file');
+    throw new InputError(
+      'This image is damaged or too large to read. Save it again in an image program, then retry.',
+      'file',
+    );
   }
 }

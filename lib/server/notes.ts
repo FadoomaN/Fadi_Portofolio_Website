@@ -14,8 +14,13 @@ function readId(id: string) {
 }
 
 export async function listNotes(db: AdminDatabase) {
-  return (result(await db.from('admin_notes').select(COLUMNS)
-    .order('pinned', { ascending: false }).order('updated_at', { ascending: false })) ?? []) as Note[];
+  return (result(
+    await db
+      .from('admin_notes')
+      .select(COLUMNS)
+      .order('pinned', { ascending: false })
+      .order('updated_at', { ascending: false }),
+  ) ?? []) as Note[];
 }
 
 const find = async (db: AdminDatabase, id: string) =>
@@ -29,10 +34,13 @@ export async function saveNote(db: AdminDatabase, noteId: string, body: Record<s
   const { pinned = false } = body;
   if (typeof pinned !== 'boolean') throw new InputError('Choose if the note is pinned.', 'pinned');
   const notes = db.from('admin_notes');
-  const { data, error } = await (body.updatedAt === null
-    ? notes.insert({ id, text, pinned })
-    : notes.update({ text, pinned }).eq('id', id).eq('updated_at', readUpdatedAt(body))
-  ).select(COLUMNS).maybeSingle();
+  const { data, error } = await (
+    body.updatedAt === null
+      ? notes.insert({ id, text, pinned })
+      : notes.update({ text, pinned }).eq('id', id).eq('updated_at', readUpdatedAt(body))
+  )
+    .select(COLUMNS)
+    .maybeSingle();
   if (error && error.code !== '23505') throw new Error(error.message);
   if (data) return data as Note;
   const current = await find(db, id);

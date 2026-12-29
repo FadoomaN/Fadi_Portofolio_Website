@@ -8,7 +8,8 @@ type Body = Record<string, unknown>;
 
 const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'internship', 'contract', 'freelance', 'education', 'other'];
 const STATUSES = ['draft', 'published', 'archived'];
-const COLUMNS = 'id, organization, role, employment_type, location, summary, start_date, end_date, is_current, status, sort_order, updated_at, image_reference, image_alt, image_focal_x, image_focal_y';
+const COLUMNS =
+  'id, organization, role, employment_type, location, summary, start_date, end_date, is_current, status, sort_order, updated_at, image_reference, image_alt, image_focal_x, image_focal_y';
 
 function readRecord(body: Body) {
   const required = (key: string, label: string) => {
@@ -24,7 +25,7 @@ function readRecord(body: Body) {
   const isCurrent = body.isCurrent === true;
   const startDate = readDate(body, 'startDate', 'Start date');
   if (!startDate) throw new InputError('Start date is required.', 'startDate');
-  const endDate = isCurrent ? null : readDate(body, 'endDate', 'End date') ?? null;
+  const endDate = isCurrent ? null : (readDate(body, 'endDate', 'End date') ?? null);
   if (endDate && endDate < startDate) throw new InputError('The end date cannot be before the start date.', 'endDate');
 
   // The present form has no image, so a save without the field keeps the stored one.
@@ -40,10 +41,12 @@ function readRecord(body: Body) {
     end_date: endDate,
     is_current: isCurrent,
     status: oneOf('status', 'status', STATUSES),
-    sort_order: body.sortOrder === '' ? 0 : readInteger(body, 'sortOrder', 'Sort order', -9999, 9999) ?? 0,
+    sort_order: body.sortOrder === '' ? 0 : (readInteger(body, 'sortOrder', 'Sort order', -9999, 9999) ?? 0),
     ...(image !== undefined && {
-      image_reference: image?.src ?? null, image_alt: image?.alt ?? '',
-      image_focal_x: image?.focalX ?? 50, image_focal_y: image?.focalY ?? 50,
+      image_reference: image?.src ?? null,
+      image_alt: image?.alt ?? '',
+      image_focal_x: image?.focalX ?? 50,
+      image_focal_y: image?.focalY ?? 50,
     }),
   };
 }
@@ -54,13 +57,23 @@ function readId(value: unknown) {
 }
 
 type Row = { image_reference: string | null; image_alt: string; image_focal_x: number; image_focal_y: number };
-const present = <Stored extends Row>({ image_reference, image_alt, image_focal_x, image_focal_y, ...experience }: Stored) =>
-  ({ ...experience, image: storedImage(image_reference, image_alt, image_focal_x, image_focal_y) });
+const present = <Stored extends Row>({
+  image_reference,
+  image_alt,
+  image_focal_x,
+  image_focal_y,
+  ...experience
+}: Stored) => ({ ...experience, image: storedImage(image_reference, image_alt, image_focal_x, image_focal_y) });
 
-const missing = () => new RouteError(404, { error: 'This experience no longer exists. Refresh the page.', code: 'not_found' });
+const missing = () =>
+  new RouteError(404, { error: 'This experience no longer exists. Refresh the page.', code: 'not_found' });
 
 export const GET = adminRoute(async ({ db }) => {
-  const { data, error } = await db.from('experiences').select(COLUMNS).order('sort_order').order('start_date', { ascending: false });
+  const { data, error } = await db
+    .from('experiences')
+    .select(COLUMNS)
+    .order('sort_order')
+    .order('start_date', { ascending: false });
   if (error) throw new Error(error.message);
   return { experiences: data.map(present) };
 });
@@ -69,10 +82,13 @@ export const POST = adminRoute(async ({ db, userId, readBody }) => {
   const body = await readBody();
   const record = readRecord(body);
   const experiences = db.from('experiences');
-  const { data, error } = await (body.id
-    ? experiences.update(record).eq('id', readId(body.id))
-    : experiences.insert({ ...record, created_by: userId })
-  ).select(COLUMNS).maybeSingle();
+  const { data, error } = await (
+    body.id
+      ? experiences.update(record).eq('id', readId(body.id))
+      : experiences.insert({ ...record, created_by: userId })
+  )
+    .select(COLUMNS)
+    .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw missing();
   revalidatePath('/experiences');

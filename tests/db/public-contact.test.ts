@@ -5,7 +5,9 @@ import { ADMIN, ADMIN_WITHOUT_MFA, VISITOR, actAs, connect, createAdmin, errorCo
 const settings = { email: 'owner@example.test', phone: '+46700000000', github: 'https://github.com/example' };
 
 let client: pg.Client;
-beforeAll(async () => { client = await connect(); });
+beforeAll(async () => {
+  client = await connect();
+});
 afterAll(() => client.end());
 beforeEach(async () => {
   await client.query('begin');
@@ -15,12 +17,16 @@ beforeEach(async () => {
 afterEach(() => client.query('rollback'));
 
 /** Saves the settings the way the admin panel does. */
-const save = (showEmail: boolean, showPhone: boolean) => client.query(`
+const save = (showEmail: boolean, showPhone: boolean) =>
+  client.query(
+    `
   insert into public_contact_settings (id, email, phone_number, github_url, show_email, show_phone)
   values (1, $1, $2, $3, $4, $5)
   on conflict (id) do update set email = excluded.email, phone_number = excluded.phone_number,
     github_url = excluded.github_url, show_email = excluded.show_email, show_phone = excluded.show_phone
-  returning id`, [settings.email, settings.phone, settings.github, showEmail, showPhone]);
+  returning id`,
+    [settings.email, settings.phone, settings.github, showEmail, showPhone],
+  );
 
 test.each([
   [false, false, null, null],

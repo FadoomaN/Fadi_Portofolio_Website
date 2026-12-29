@@ -19,7 +19,8 @@ export default function QuickSearch(props: Props) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== 'k') return;
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== 'k')
+        return;
       event.preventDefault();
       // Another dialog, such as a question about deletion, needs its answer first.
       if (!document.querySelector('dialog[open]')) setOpen(true);
@@ -29,7 +30,14 @@ export default function QuickSearch(props: Props) {
   }, []);
   return (
     <>
-      <button type="button" className="admin-search-button" aria-keyshortcuts="Control+K Meta+K" onClick={() => setOpen(true)}>Search <kbd>Ctrl K</kbd></button>
+      <button
+        type="button"
+        className="admin-search-button"
+        aria-keyshortcuts="Control+K Meta+K"
+        onClick={() => setOpen(true)}
+      >
+        Search <kbd>Ctrl K</kbd>
+      </button>
       {open && <SearchDialog {...props} onClose={() => setOpen(false)} />}
     </>
   );
@@ -37,13 +45,31 @@ export default function QuickSearch(props: Props) {
 
 function entriesOf({ pages, threads }: Props, items: ListedItem[]): Entry[] {
   return [
-    ...pages.map(({ id, label }) => ({ key: id, name: label, note: 'Page', open: () => openPath(id === 'overview' ? '/' : `/${id}`) })),
-    ...KIND_NAMES.map((kind) => ({ key: `new-${kind}`, name: `New ${KINDS[kind].name.toLowerCase()}`, note: 'Start writing', open: () => openNew(kind) })),
+    ...pages.map(({ id, label }) => ({
+      key: id,
+      name: label,
+      note: 'Page',
+      open: () => openPath(id === 'overview' ? '/' : `/${id}`),
+    })),
+    ...KIND_NAMES.map((kind) => ({
+      key: `new-${kind}`,
+      name: `New ${KINDS[kind].name.toLowerCase()}`,
+      note: 'Start writing',
+      open: () => openNew(kind),
+    })),
     { key: 'new-thread', name: 'New journey thread', note: 'Start writing', open: () => openPath('/threads/new') },
     ...items.map(({ kind, id, title, state }) => ({
-      key: id, name: title || 'Untitled', note: `${KINDS[kind].name}, ${STATES[state].toLowerCase()}`, open: () => openPath(itemPath(kind, id)),
+      key: id,
+      name: title || 'Untitled',
+      note: `${KINDS[kind].name}, ${STATES[state].toLowerCase()}`,
+      open: () => openPath(itemPath(kind, id)),
     })),
-    ...threads.map(({ id, title }) => ({ key: id, name: title, note: 'Journey thread', open: () => openPath(`/threads/${id}`) })),
+    ...threads.map(({ id, title }) => ({
+      key: id,
+      name: title,
+      note: 'Journey thread',
+      open: () => openPath(`/threads/${id}`),
+    })),
   ];
 }
 
@@ -65,12 +91,16 @@ function SearchDialog({ onClose, ...props }: Props & { onClose: () => void }) {
   const [items, setItems] = useState<ListedItem[] | null>(null);
   const [error, setError] = useState('');
 
-  useEffect(() => { dialog.current?.showModal(); }, []);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
   useEffect(() => {
     const request = new AbortController();
     listItems('', request.signal).then(
       (result) => setItems(result.items),
-      (reason) => { if (!request.signal.aborted) setError(errorMessage(reason)); },
+      (reason) => {
+        if (!request.signal.aborted) setError(errorMessage(reason));
+      },
     );
     return () => request.abort();
   }, []);
@@ -84,22 +114,50 @@ function SearchDialog({ onClose, ...props }: Props & { onClose: () => void }) {
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (step && found.length) { event.preventDefault(); setChosen((index + step + found.length) % found.length); }
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); go(found[index]); }
+    if (step && found.length) {
+      event.preventDefault();
+      setChosen((index + step + found.length) % found.length);
+    }
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      go(found[index]);
+    }
   };
 
   return createPortal(
-    <dialog ref={dialog} className="admin-dialog admin-search" aria-label="Search" onClose={onClose} onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+    <dialog
+      ref={dialog}
+      className="admin-dialog admin-search"
+      aria-label="Search"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === dialog.current) dialog.current.close();
+      }}
+    >
       <input
-        type="search" role="combobox" aria-expanded aria-controls={listId} aria-activedescendant={found.length ? `${listId}-${index}` : undefined}
-        aria-label="Search pages and content" placeholder="Go to a page, find content or start something new"
-        value={text} onChange={(event) => { setText(event.target.value); setChosen(0); }} onKeyDown={onKeyDown}
+        type="search"
+        role="combobox"
+        aria-expanded
+        aria-controls={listId}
+        aria-activedescendant={found.length ? `${listId}-${index}` : undefined}
+        aria-label="Search pages and content"
+        placeholder="Go to a page, find content or start something new"
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+          setChosen(0);
+        }}
+        onKeyDown={onKeyDown}
       />
       <ul id={listId} role="listbox" aria-label="Results">
         {found.map((entry, position) => (
           <li
-            key={entry.key} id={`${listId}-${position}`} role="option" aria-selected={position === index}
-            onPointerMove={() => setChosen(position)} onClick={() => go(entry)}
+            key={entry.key}
+            id={`${listId}-${position}`}
+            role="option"
+            aria-selected={position === index}
+            onPointerMove={() => setChosen(position)}
+            onClick={() => go(entry)}
           >
             <strong>{entry.name}</strong> <span>{entry.note}</span>
           </li>

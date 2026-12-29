@@ -19,13 +19,24 @@ export default function ContentHistory({ api, previewPath, busy, onRestore }: Pr
   useEffect(() => {
     let isOpen = true;
     api.revisions().then(
-      (answer) => { if (isOpen) setRevisions(answer.revisions); },
-      (reason) => { if (isOpen) setError(errorMessage(reason)); },
+      (answer) => {
+        if (isOpen) setRevisions(answer.revisions);
+      },
+      (reason) => {
+        if (isOpen) setError(errorMessage(reason));
+      },
     );
-    return () => { isOpen = false; };
+    return () => {
+      isOpen = false;
+    };
   }, [api]);
 
-  if (error) return <p className="admin-save-error" role="alert">{error}</p>;
+  if (error)
+    return (
+      <p className="admin-save-error" role="alert">
+        {error}
+      </p>
+    );
   if (!revisions) return <p className="content-quiet">Loading…</p>;
   if (!revisions.length) return <p className="content-quiet">Each time you publish, that version is kept here.</p>;
   return (
@@ -33,10 +44,17 @@ export default function ContentHistory({ api, previewPath, busy, onRestore }: Pr
       {revisions.map((revision) => (
         <li key={revision.id}>
           <strong>{formatMoment(revision.createdAt)}</strong>
-          <span>{revision.state === 'published' ? 'Published' : 'Set aside'}{revision.title ? `: ${revision.title}` : ''}</span>
+          <span>
+            {revision.state === 'published' ? 'Published' : 'Set aside'}
+            {revision.title ? `: ${revision.title}` : ''}
+          </span>
           <div>
-            <a href={`${previewPath}?version=${revision.id}`} target="_blank" rel="noreferrer">View</a>
-            <button type="button" disabled={busy} onClick={() => onRestore(revision)}>Restore as draft</button>
+            <a href={`${previewPath}?version=${revision.id}`} target="_blank" rel="noreferrer">
+              View
+            </a>
+            <button type="button" disabled={busy} onClick={() => onRestore(revision)}>
+              Restore as draft
+            </button>
           </div>
         </li>
       ))}

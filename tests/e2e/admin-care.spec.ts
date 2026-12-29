@@ -5,24 +5,54 @@ import { SESSION_FILE, serviceClient } from './owner';
 
 const PUBLIC = 'http://127.0.0.1:3111';
 const mark = randomUUID().slice(0, 8);
-const ids = { thread: randomUUID(), story: randomUUID(), entry: randomUUID(), note: randomUUID(), project: randomUUID(), log: randomUUID() };
+const ids = {
+  thread: randomUUID(),
+  story: randomUUID(),
+  entry: randomUUID(),
+  note: randomUUID(),
+  project: randomUUID(),
+  log: randomUUID(),
+};
 
 test.use({ storageState: SESSION_FILE });
 
 /** Calls the API from the page, with the owner's session. */
 const call = (page: Page, method: string, path: string, body?: unknown) =>
-  page.evaluate(async ({ method, path, body }) => {
-    const response = await fetch(`/api/admin/${path}`, { method, body: body ? JSON.stringify(body) : undefined });
-    return { ...(await response.json()), status: response.status };
-  }, { method, path, body });
+  page.evaluate(
+    async ({ method, path, body }) => {
+      const response = await fetch(`/api/admin/${path}`, { method, body: body ? JSON.stringify(body) : undefined });
+      return { ...(await response.json()), status: response.status };
+    },
+    { method, path, body },
+  );
 
-const must = async (query: PromiseLike<{ error: unknown }>) => { const { error } = await query; if (error) throw error; };
+const must = async (query: PromiseLike<{ error: unknown }>) => {
+  const { error } = await query;
+  if (error) throw error;
+};
 
 test.beforeAll(async () => {
   const db = serviceClient();
-  await must(db.from('threads').insert({ id: ids.thread, title: 'Thread', slug: `care-${mark}`, destination: 'journey', status: 'published' }));
-  await must(db.from('thread_subthreads').insert({ id: ids.story, thread_id: ids.thread, title: 'Story', slug: 'story', status: 'published' }));
-  await must(db.from('thread_entries').insert({ id: ids.entry, thread_id: ids.thread, subthread_id: ids.story, title: 'Story', published_on: '2026-01-01', status: 'published' }));
+  await must(
+    db
+      .from('threads')
+      .insert({ id: ids.thread, title: 'Thread', slug: `care-${mark}`, destination: 'journey', status: 'published' }),
+  );
+  await must(
+    db
+      .from('thread_subthreads')
+      .insert({ id: ids.story, thread_id: ids.thread, title: 'Story', slug: 'story', status: 'published' }),
+  );
+  await must(
+    db.from('thread_entries').insert({
+      id: ids.entry,
+      thread_id: ids.thread,
+      subthread_id: ids.story,
+      title: 'Story',
+      published_on: '2026-01-01',
+      status: 'published',
+    }),
+  );
 });
 
 test.afterAll(async () => {
@@ -36,14 +66,30 @@ test.afterAll(async () => {
 test.beforeEach(({ page }) => page.goto('/'));
 
 test('comments are listed in pages, hidden, marked and deleted', async ({ page }) => {
-  await must(serviceClient().from('entry_comments').insert(Array.from({ length: 52 }, (_, index) => ({
-    entry_id: ids.entry, visitor_hash: mark, request_id: randomUUID(), author_name: `Reader ${mark}`, body: `Comment ${index}`,
-    // Several share one moment, so the pages also depend on the ID.
-    status: 'published', created_at: new Date(Date.UTC(2030, 0, 1, 0, Math.floor(index / 10))).toISOString(),
-  }))));
+  await must(
+    serviceClient()
+      .from('entry_comments')
+      .insert(
+        Array.from({ length: 52 }, (_, index) => ({
+          entry_id: ids.entry,
+          visitor_hash: mark,
+          request_id: randomUUID(),
+          author_name: `Reader ${mark}`,
+          body: `Comment ${index}`,
+          // Several share one moment, so the pages also depend on the ID.
+          status: 'published',
+          created_at: new Date(Date.UTC(2030, 0, 1, 0, Math.floor(index / 10))).toISOString(),
+        })),
+      ),
+  );
   const first = await call(page, 'GET', 'comments');
   expect(first.comments).toHaveLength(50);
-  expect(first.comments[0]).toMatchObject({ state: 'published', seen: false, title: 'Story', path: `/journey/care-${mark}/story` });
+  expect(first.comments[0]).toMatchObject({
+    state: 'published',
+    seen: false,
+    title: 'Story',
+    path: `/journey/care-${mark}/story`,
+  });
   expect(first.comments[0]).not.toHaveProperty('visitor_hash');
   const second = await call(page, 'GET', `comments?before=${encodeURIComponent(first.next)}`);
   const all = [...first.comments, ...second.comments].filter(({ author }) => author === `Reader ${mark}`);
@@ -52,35 +98,58 @@ test('comments are listed in pages, hidden, marked and deleted', async ({ page }
   expect((await call(page, 'GET', `comments?before=2026-99-01T00:00:00Z_${ids.entry}`)).status).toBe(400);
 
   const { id } = first.comments[0];
-  expect(await call(page, 'PATCH', 'comments', { ids: [id], state: 'hidden', seen: true })).toMatchObject({ status: 200, comments: [{ id, state: 'hidden', seen: true }] });
+  expect(await call(page, 'PATCH', 'comments', { ids: [id], state: 'hidden', seen: true })).toMatchObject({
+    status: 200,
+    comments: [{ id, state: 'hidden', seen: true }],
+  });
   const hidden = await call(page, 'GET', 'comments?state=hidden');
   expect(hidden.comments.map((comment: { id: string }) => comment.id)).toContain(id);
   expect((await call(page, 'DELETE', 'comments', { ids: [id] })).status).toBe(200);
   expect((await call(page, 'GET', 'comments')).comments.map((comment: { id: string }) => comment.id)).not.toContain(id);
-  for (const body of [{ ids: [] }, { ids: ['x'], seen: true }, { ids: [id] }]) expect((await call(page, 'PATCH', 'comments', body)).status).toBe(400);
+  for (const body of [{ ids: [] }, { ids: ['x'], seen: true }, { ids: [id] }])
+    expect((await call(page, 'PATCH', 'comments', body)).status).toBe(400);
 });
 
 test('messages can be searched, archived, brought back and marked as new', async ({ page }) => {
   const message = { name: 'Reader', email: 'reader@example.test', message: 'It says 100% "sure", (really)' };
-  await must(serviceClient().from('contact_messages').insert([{ ...message, subject: `First ${mark}` }, { ...message, subject: `Second ${mark}`, message: 'Nothing special here' }]));
+  await must(
+    serviceClient()
+      .from('contact_messages')
+      .insert([
+        { ...message, subject: `First ${mark}` },
+        { ...message, subject: `Second ${mark}`, message: 'Nothing special here' },
+      ]),
+  );
   const search = async (query: string, state = 'inbox') =>
-    (await call(page, 'GET', `contact-messages?state=${state}&q=${encodeURIComponent(query)}`)).messages.map(({ subject }: { subject: string }) => subject);
+    (await call(page, 'GET', `contact-messages?state=${state}&q=${encodeURIComponent(query)}`)).messages.map(
+      ({ subject }: { subject: string }) => subject,
+    );
   expect((await search(mark)).sort()).toEqual([`First ${mark}`, `Second ${mark}`]);
   expect(await search('100% "sure", (')).toEqual([`First ${mark}`]);
   for (const wildcard of ['1%sure', '1.*sure', '*']) expect(await search(wildcard)).toEqual([]);
 
-  const { messages: [{ id }] } = await call(page, 'GET', `contact-messages?q=First%20${mark}`);
+  const {
+    messages: [{ id }],
+  } = await call(page, 'GET', `contact-messages?q=First%20${mark}`);
   await call(page, 'PATCH', 'contact-messages', { id, status: 'archived' });
   expect(await search(mark)).toEqual([`Second ${mark}`]);
   expect(await search(mark, 'archived')).toEqual([`First ${mark}`]);
-  expect((await call(page, 'PATCH', 'contact-messages', { id, status: 'new' })).message).toMatchObject({ status: 'new', read_at: null });
+  expect((await call(page, 'PATCH', 'contact-messages', { id, status: 'new' })).message).toMatchObject({
+    status: 'new',
+    read_at: null,
+  });
   expect((await call(page, 'PATCH', 'contact-messages', { id: randomUUID(), status: 'read' })).status).toBe(404);
 });
 
 test('categories are renamed, sorted and deleted when unused', async ({ page }) => {
   const add = async (name: string) => (await call(page, 'POST', 'categories', { name })).category.id as string;
   const [used, unused] = [await add(`Used ${mark}`), await add(`Unused ${mark}`)];
-  await must(serviceClient().from('threads').update({ category: `Used ${mark}` }).eq('id', ids.thread));
+  await must(
+    serviceClient()
+      .from('threads')
+      .update({ category: `Used ${mark}` })
+      .eq('id', ids.thread),
+  );
 
   const { categories } = await call(page, 'PATCH', 'categories', { id: used, name: `Renamed ${mark}` });
   expect(categories).toContainEqual({ id: used, name: `Renamed ${mark}`, threads: 1 });
@@ -92,13 +161,22 @@ test('categories are renamed, sorted and deleted when unused', async ({ page }) 
   await call(page, 'PUT', 'categories', { ids: before });
   expect(await call(page, 'PUT', 'categories', { ids: [used] })).toMatchObject({ status: 409, code: 'conflict' });
 
-  expect(await call(page, 'DELETE', 'categories', { id: used })).toMatchObject({ status: 409, code: 'in_use', current: { threads: 1 } });
+  expect(await call(page, 'DELETE', 'categories', { id: used })).toMatchObject({
+    status: 409,
+    code: 'in_use',
+    current: { threads: 1 },
+  });
   expect((await call(page, 'DELETE', 'categories', { id: unused })).status).toBe(200);
   expect((await call(page, 'DELETE', 'categories', { id: unused })).status).toBe(404);
 });
 
 test('the earlier address of a thread leads to the new one, also for its stories', async ({ browser }) => {
-  await must(serviceClient().from('threads').update({ slug: `care-${mark}-moved` }).eq('id', ids.thread));
+  await must(
+    serviceClient()
+      .from('threads')
+      .update({ slug: `care-${mark}-moved` })
+      .eq('id', ids.thread),
+  );
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   for (const rest of ['', '/story']) {
     await visitor.goto(`${PUBLIC}/journey/care-${mark}${rest}`);
@@ -114,9 +192,14 @@ test('notes are saved, protected from an older tab, and deleted', async ({ page 
   const saved = await call(page, 'PUT', path, { text: 'Buy flux', pinned: false, updatedAt: created.updatedAt });
   expect(saved).toMatchObject({ status: 200, text: 'Buy flux' });
   for (const updatedAt of [created.updatedAt, null]) {
-    expect(await call(page, 'PUT', path, { text: 'Old tab', pinned: false, updatedAt })).toMatchObject({ status: 409, current: { text: 'Buy flux' } });
+    expect(await call(page, 'PUT', path, { text: 'Old tab', pinned: false, updatedAt })).toMatchObject({
+      status: 409,
+      current: { text: 'Buy flux' },
+    });
   }
-  expect((await call(page, 'GET', 'notes')).notes).toContainEqual(expect.objectContaining({ id: ids.note, text: 'Buy flux' }));
+  expect((await call(page, 'GET', 'notes')).notes).toContainEqual(
+    expect.objectContaining({ id: ids.note, text: 'Buy flux' }),
+  );
   expect((await call(page, 'DELETE', path)).status).toBe(200);
   expect((await call(page, 'PUT', path, { text: 'Gone', pinned: false, updatedAt: saved.updatedAt })).status).toBe(404);
 });
@@ -124,13 +207,26 @@ test('notes are saved, protected from an older tab, and deleted', async ({ page 
 test('a project is deleted for good only from the trash, and after its dev logs', async ({ page }) => {
   const { project, log } = ids;
   const body = { type: 'doc', content: [{ type: 'paragraph' }] };
-  const snapshot = (title: string, fields = {}) => ({ title, slug: `${title.toLowerCase()}-${mark}`, summary: '', cover: null, body, fields });
+  const snapshot = (title: string, fields = {}) => ({
+    title,
+    slug: `${title.toLowerCase()}-${mark}`,
+    summary: '',
+    cover: null,
+    body,
+    fields,
+  });
   await call(page, 'PUT', `items/project/${project}/draft`, { baseVersion: 0, snapshot: snapshot('Robot') });
-  await call(page, 'PUT', `items/devlog/${log}/draft`, { baseVersion: 0, snapshot: snapshot('Log', { projectId: project }) });
+  await call(page, 'PUT', `items/devlog/${log}/draft`, {
+    baseVersion: 0,
+    snapshot: snapshot('Log', { projectId: project }),
+  });
   expect(await call(page, 'DELETE', `items/project/${project}`, { baseVersion: 1 })).toMatchObject({ status: 400 });
   await call(page, 'POST', `items/project/${project}/trash`, { baseVersion: 1 });
-  expect(await call(page, 'DELETE', `items/project/${project}`, { baseVersion: 2 }))
-    .toMatchObject({ status: 409, code: 'in_use', current: [{ id: log, title: 'Log' }] });
+  expect(await call(page, 'DELETE', `items/project/${project}`, { baseVersion: 2 })).toMatchObject({
+    status: 409,
+    code: 'in_use',
+    current: [{ id: log, title: 'Log' }],
+  });
   await call(page, 'POST', `items/devlog/${log}/trash`, { baseVersion: 1 });
   expect((await call(page, 'DELETE', `items/project/${project}`, { baseVersion: 2 })).status).toBe(200);
   expect((await call(page, 'GET', `items/project/${project}`)).status).toBe(404);
@@ -140,8 +236,15 @@ test('a project is deleted for good only from the trash, and after its dev logs'
 test('visitors cannot use these routes', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   await visitor.goto(new URL('/', page.url()).href);
-  for (const path of ['comments', 'contact-messages', 'categories', 'notes']) expect((await call(visitor, 'GET', path)).status).toBe(401);
-  for (const [method, path] of [['PATCH', 'comments'], ['DELETE', 'comments'], ['PUT', 'categories'], ['PUT', `notes/${ids.note}`], ['DELETE', `items/project/${ids.project}`]]) {
+  for (const path of ['comments', 'contact-messages', 'categories', 'notes'])
+    expect((await call(visitor, 'GET', path)).status).toBe(401);
+  for (const [method, path] of [
+    ['PATCH', 'comments'],
+    ['DELETE', 'comments'],
+    ['PUT', 'categories'],
+    ['PUT', `notes/${ids.note}`],
+    ['DELETE', `items/project/${ids.project}`],
+  ]) {
     expect((await call(visitor, method, path, {})).status, `${method} ${path}`).toBe(401);
   }
 });

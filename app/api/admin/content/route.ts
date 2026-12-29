@@ -35,7 +35,8 @@ export async function POST(request: NextRequest) {
   const status = text(body.status) || 'draft';
   if (!STATUSES.has(status)) return NextResponse.json({ error: 'Choose a valid status.' }, { status: 400 });
   const sortOrder = Number(body.sortOrder ?? 0);
-  if (!Number.isInteger(sortOrder)) return NextResponse.json({ error: 'Sort order must be a whole number.' }, { status: 400 });
+  if (!Number.isInteger(sortOrder))
+    return NextResponse.json({ error: 'Sort order must be a whole number.' }, { status: 400 });
 
   if (kind === 'about') {
     const intro = text(body.intro);
@@ -46,7 +47,10 @@ export async function POST(request: NextRequest) {
     try {
       sections = body.sections === undefined ? null : prepareAboutSections(body.sections);
     } catch (reason) {
-      return NextResponse.json({ error: reason instanceof Error ? reason.message : 'Invalid About sections.' }, { status: 400 });
+      return NextResponse.json(
+        { error: reason instanceof Error ? reason.message : 'Invalid About sections.' },
+        { status: 400 },
+      );
     }
     const { data, error } = await auth.supabase.rpc('save_about', { p_intro: intro, p_sections: sections });
     if (error || !data?.record || !Array.isArray(data.sections)) {
@@ -54,7 +58,10 @@ export async function POST(request: NextRequest) {
     }
     revalidatePath('/about');
     revalidatePath('/admin');
-    return NextResponse.json({ ok: true, record: data.record, sections: data.sections }, { headers: { 'Cache-Control': 'private, no-store' } });
+    return NextResponse.json(
+      { ok: true, record: data.record, sections: data.sections },
+      { headers: { 'Cache-Control': 'private, no-store' } },
+    );
   }
 
   if (kind === 'contact') {
@@ -63,7 +70,13 @@ export async function POST(request: NextRequest) {
     const githubUrl = text(body.githubUrl);
     const linkedinUrl = text(body.linkedinUrl);
     const cvUrl = text(body.cvUrl);
-    if ((email && (!EMAIL.test(email) || email.length > 254)) || (phoneNumber && !PHONE.test(phoneNumber)) || [githubUrl, linkedinUrl, cvUrl].some((url) => url && !URL.test(url)) || typeof body.showEmail !== 'boolean' || typeof body.showPhone !== 'boolean') {
+    if (
+      (email && (!EMAIL.test(email) || email.length > 254)) ||
+      (phoneNumber && !PHONE.test(phoneNumber)) ||
+      [githubUrl, linkedinUrl, cvUrl].some((url) => url && !URL.test(url)) ||
+      typeof body.showEmail !== 'boolean' ||
+      typeof body.showPhone !== 'boolean'
+    ) {
       return NextResponse.json({ error: 'Check the public contact details and visibility settings.' }, { status: 400 });
     }
     const record = {
@@ -123,7 +136,8 @@ export async function POST(request: NextRequest) {
     const slug = text(body.slug);
     const destination = text(body.destination);
     if (!SLUG.test(slug)) return NextResponse.json({ error: 'Use a lowercase URL slug.' }, { status: 400 });
-    if (!DESTINATIONS.has(destination)) return NextResponse.json({ error: 'Choose Journey or Projects as the destination.' }, { status: 400 });
+    if (!DESTINATIONS.has(destination))
+      return NextResponse.json({ error: 'Choose Journey or Projects as the destination.' }, { status: 400 });
     table = 'threads';
     record = {
       title,
@@ -144,7 +158,8 @@ export async function POST(request: NextRequest) {
   } else if (kind === 'thread-entry') {
     const parentId = text(body.parentId);
     const date = text(body.date);
-    if (!UUID.test(parentId) || !DATE.test(date)) return NextResponse.json({ error: 'A valid thread and date are required.' }, { status: 400 });
+    if (!UUID.test(parentId) || !DATE.test(date))
+      return NextResponse.json({ error: 'A valid thread and date are required.' }, { status: 400 });
     table = 'thread_entries';
     record = {
       thread_id: parentId,
@@ -160,34 +175,53 @@ export async function POST(request: NextRequest) {
     if (!SLUG.test(slug)) return NextResponse.json({ error: 'Use a lowercase URL slug.' }, { status: 400 });
     table = 'journey_threads';
     record = {
-      title, slug, description: text(body.description), cover_media_reference: text(body.coverMediaReference) || null,
-      status, featured: body.featured === true, sort_order: sortOrder, ...(id ? {} : { created_by: auth.user.id }),
+      title,
+      slug,
+      description: text(body.description),
+      cover_media_reference: text(body.coverMediaReference) || null,
+      status,
+      featured: body.featured === true,
+      sort_order: sortOrder,
+      ...(id ? {} : { created_by: auth.user.id }),
     };
   } else if (kind === 'project') {
     const slug = text(body.slug);
     if (!SLUG.test(slug)) return NextResponse.json({ error: 'Use a lowercase URL slug.' }, { status: 400 });
     table = 'projects';
     record = {
-      title, slug, summary: text(body.summary), technical_description: text(body.technicalDescription),
-      content: {}, cover_image_url: text(body.coverImage) || null, tags: Array.isArray(body.tags) ? body.tags.filter((tag): tag is string => typeof tag === 'string') : [],
-      github_url: text(body.githubUrl) || null, live_url: text(body.liveUrl) || null,
-      status, featured: body.featured === true, sort_order: sortOrder, ...(id ? {} : { created_by: auth.user.id }),
+      title,
+      slug,
+      summary: text(body.summary),
+      technical_description: text(body.technicalDescription),
+      content: {},
+      cover_image_url: text(body.coverImage) || null,
+      tags: Array.isArray(body.tags) ? body.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+      github_url: text(body.githubUrl) || null,
+      live_url: text(body.liveUrl) || null,
+      status,
+      featured: body.featured === true,
+      sort_order: sortOrder,
+      ...(id ? {} : { created_by: auth.user.id }),
     };
   } else {
     const parentId = text(body.parentId);
     const date = text(body.date);
-    if (!UUID.test(parentId) || !DATE.test(date)) return NextResponse.json({ error: 'A valid parent and date are required.' }, { status: 400 });
+    if (!UUID.test(parentId) || !DATE.test(date))
+      return NextResponse.json({ error: 'A valid parent and date are required.' }, { status: 400 });
     table = kind === 'journey-update' ? 'journey_updates' : 'project_updates';
     record = {
-      title, published_on: date, content: text(body.content), media_reference: text(body.mediaReference) || null,
-      status, sort_order: sortOrder, [kind === 'journey-update' ? 'thread_id' : 'project_id']: parentId,
+      title,
+      published_on: date,
+      content: text(body.content),
+      media_reference: text(body.mediaReference) || null,
+      status,
+      sort_order: sortOrder,
+      [kind === 'journey-update' ? 'thread_id' : 'project_id']: parentId,
       ...(id ? {} : { created_by: auth.user.id }),
     };
   }
 
-  const query = id
-    ? auth.supabase.from(table).update(record).eq('id', id)
-    : auth.supabase.from(table).insert(record);
+  const query = id ? auth.supabase.from(table).update(record).eq('id', id) : auth.supabase.from(table).insert(record);
   const { data, error } = await query.select().single();
   if (error) return NextResponse.json({ error: 'The content could not be saved.' }, { status: 500 });
   return NextResponse.json({ ok: true, record: data });
@@ -198,14 +232,32 @@ export async function DELETE(request: NextRequest) {
   const auth = await authorizeAdmin();
   if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
   let body: { kind?: unknown; id?: unknown };
-  try { body = await readJsonObject(request); } catch { return NextResponse.json({ error: 'The delete request is invalid.' }, { status: 400 }); }
+  try {
+    body = await readJsonObject(request);
+  } catch {
+    return NextResponse.json({ error: 'The delete request is invalid.' }, { status: 400 });
+  }
   const kind = text(body.kind);
   const id = text(body.id);
-  if (kind === 'thread') return NextResponse.json({ error: 'Delete Threads in the Threads editor after confirming the title.' }, { status: 400 });
-  const table = { 'thread-entry': 'thread_entries', 'about-section': 'about_sections', 'journey-thread': 'journey_threads', 'journey-update': 'journey_updates', project: 'projects', 'project-update': 'project_updates' }[kind as string];
+  if (kind === 'thread')
+    return NextResponse.json(
+      { error: 'Delete Threads in the Threads editor after confirming the title.' },
+      { status: 400 },
+    );
+  const table = {
+    'thread-entry': 'thread_entries',
+    'about-section': 'about_sections',
+    'journey-thread': 'journey_threads',
+    'journey-update': 'journey_updates',
+    project: 'projects',
+    'project-update': 'project_updates',
+  }[kind as string];
   if (!table || !UUID.test(id)) return NextResponse.json({ error: 'The selected record is invalid.' }, { status: 400 });
   const { error } = await auth.supabase.from(table).delete().eq('id', id);
   if (error) return NextResponse.json({ error: 'The content could not be deleted.' }, { status: 500 });
-  if (kind === 'about-section') { revalidatePath('/about'); revalidatePath('/admin'); }
+  if (kind === 'about-section') {
+    revalidatePath('/about');
+    revalidatePath('/admin');
+  }
   return NextResponse.json({ ok: true });
 }

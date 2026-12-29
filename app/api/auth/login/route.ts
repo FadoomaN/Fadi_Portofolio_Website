@@ -15,11 +15,14 @@ export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return refuse('Invalid request origin.', 403);
 
   let body: Record<string, unknown>;
-  try { body = await readJsonObject(request); }
-  catch { return refuse(GENERIC_ERROR, 400); }
+  try {
+    body = await readJsonObject(request);
+  } catch {
+    return refuse(GENERIC_ERROR, 400);
+  }
 
   try {
-    if (!await withinLimit(request, LIMIT)) {
+    if (!(await withinLimit(request, LIMIT))) {
       return refuse('Too many attempts. Wait 15 minutes, then try again.', 429);
     }
   } catch (reason) {
@@ -37,7 +40,8 @@ export async function POST(request: NextRequest) {
   const supabase = createServerClient(url, publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll: (cookiesToSet) => cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
+      setAll: (cookiesToSet) =>
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
     },
   });
 
@@ -46,7 +50,10 @@ export async function POST(request: NextRequest) {
   if (error || !data.user) return atSteadyPace(startedAt, refuse(GENERIC_ERROR, 401));
 
   const { data: membership } = await supabase
-    .from('admin_users').select('user_id').eq('user_id', data.user.id).maybeSingle();
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', data.user.id)
+    .maybeSingle();
   if (!membership) {
     await supabase.auth.signOut();
     return atSteadyPace(startedAt, refuse(GENERIC_ERROR, 401));

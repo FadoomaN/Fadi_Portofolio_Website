@@ -24,14 +24,20 @@
 .journey-thread-meta,
 .journey-thread-action {
   color: var(--muted-ink);
-  font: 900 0.62rem/1.2 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.62rem/1.2 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .journey-intro h1 {
   margin: 0.8rem 0 1rem;
-  font: 900 clamp(2.8rem, 6vw, 5.5rem)/0.9 'Arial Black', Arial, sans-serif;
+  font:
+    900 clamp(2.8rem, 6vw, 5.5rem)/0.9 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: -0.08em;
 }
 
@@ -56,7 +62,10 @@
 
 .journey-section-heading h2 {
   margin: 0.45rem 0 0;
-  font: 900 clamp(1.45rem, 2.5vw, 2.25rem)/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 clamp(1.45rem, 2.5vw, 2.25rem)/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: -0.05em;
 }
 
@@ -73,7 +82,9 @@
   border: 1px solid var(--panel-border);
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 180ms ease, background-color 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
 .journey-thread:hover,
@@ -93,12 +104,17 @@
   bottom: 1rem;
   z-index: 2;
   color: var(--current);
-  font: 900 0.58rem/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.58rem/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
   opacity: 0;
   text-transform: uppercase;
   transform: translateY(0.25rem);
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .journey-thread:hover .journey-thread-view,
@@ -120,9 +136,16 @@
   background:
     linear-gradient(135deg, transparent 49%, color-mix(in srgb, var(--current) 35%, transparent) 50%, transparent 51%),
     linear-gradient(0deg, color-mix(in srgb, var(--current) 11%, transparent), transparent 62%),
-    repeating-linear-gradient(90deg, transparent 0 2.1rem, color-mix(in srgb, var(--panel-border) 65%, transparent) 2.1rem 2.16rem),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 2.1rem,
+      color-mix(in srgb, var(--panel-border) 65%, transparent) 2.1rem 2.16rem
+    ),
     var(--hero-surface-alt);
-  background-size: auto, auto, auto 100%;
+  background-size:
+    auto,
+    auto,
+    auto 100%;
 }
 
 .journey-thread-thumbnail .journey-cover-image,
@@ -146,13 +169,19 @@
 
 .journey-media-placeholder span {
   color: var(--current);
-  font: 900 0.55rem/1.2 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.55rem/1.2 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.12em;
 }
 
 .journey-media-placeholder strong,
 .journey-thread-thumbnail .journey-media-placeholder strong {
-  font: 900 clamp(0.85rem, 1.2vw, 1rem)/1.1 'Arial Black', Arial, sans-serif;
+  font:
+    900 clamp(0.85rem, 1.2vw, 1rem)/1.1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.02em;
 }
 
@@ -162,7 +191,10 @@
   width: min(100%, 25rem);
   margin-top: 1.25rem;
   color: var(--current);
-  font: 900 0.58rem/1.2 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.58rem/1.2 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
 }
 
@@ -175,7 +207,9 @@
   padding: 0.8rem 0.9rem;
   background: var(--hero-surface-alt);
   color: var(--ink);
-  font: 400 0.95rem/1.4 Arial, sans-serif;
+  font:
+    400 0.95rem/1.4 Arial,
+    sans-serif;
   letter-spacing: normal;
 }
 
@@ -210,7 +244,10 @@
 .journey-thread-label,
 .journey-thread-copy small {
   color: var(--muted-ink);
-  font: 900 0.58rem/1.2 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.58rem/1.2 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -222,7 +259,10 @@
 .journey-thread-thumbnail strong {
   position: relative;
   z-index: 1;
-  font: 900 clamp(1.3rem, 2.8vw, 2.3rem)/0.9 'Arial Black', Arial, sans-serif;
+  font:
+    900 clamp(1.3rem, 2.8vw, 2.3rem)/0.9 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: -0.05em;
 }
 
@@ -266,7 +306,10 @@
   border-bottom: 1px solid var(--current);
   padding-bottom: 0.4rem;
   color: var(--current);
-  font: 900 0.62rem/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.62rem/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
   text-decoration: none;
   text-transform: uppercase;
@@ -279,7 +322,10 @@
   gap: 0.55rem;
   margin-bottom: 2rem;
   color: var(--muted-ink);
-  font: 900 0.62rem/1.2 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.62rem/1.2 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -287,7 +333,9 @@
 .journey-breadcrumb a {
   color: var(--current);
   text-decoration: none;
-  transition: color 180ms ease, opacity 180ms ease;
+  transition:
+    color 180ms ease,
+    opacity 180ms ease;
 }
 
 .journey-breadcrumb a:hover,
@@ -302,7 +350,10 @@
 
 .journey-thread-intro h1 {
   margin: 1rem 0;
-  font: 900 clamp(2.8rem, 6vw, 5.5rem)/0.9 'Arial Black', Arial, sans-serif;
+  font:
+    900 clamp(2.8rem, 6vw, 5.5rem)/0.9 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: -0.08em;
 }
 
@@ -316,7 +367,10 @@
 
 .journey-thread-intro > span {
   color: var(--current);
-  font: 900 0.62rem/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.62rem/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
 }
 
@@ -327,14 +381,20 @@
 .journey-subthreads > p {
   margin: 0;
   color: var(--muted-ink);
-  font: 900 0.62rem/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.62rem/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .journey-subthreads h2 {
   margin: 0.65rem 0 1.5rem;
-  font: 900 clamp(1.45rem, 2.5vw, 2.25rem)/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 clamp(1.45rem, 2.5vw, 2.25rem)/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: -0.05em;
 }
 
@@ -367,7 +427,9 @@
   border: 1px solid var(--panel-border);
   color: inherit;
   text-decoration: none;
-  transition: border-color 180ms ease, background-color 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
 .journey-subthread:hover,
@@ -387,7 +449,11 @@
   padding: 0.8rem;
   background:
     linear-gradient(135deg, transparent 49%, color-mix(in srgb, var(--current) 30%, transparent) 50%, transparent 51%),
-    repeating-linear-gradient(90deg, transparent 0 1.7rem, color-mix(in srgb, var(--panel-border) 65%, transparent) 1.7rem 1.74rem),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 1.7rem,
+      color-mix(in srgb, var(--panel-border) 65%, transparent) 1.7rem 1.74rem
+    ),
     var(--hero-surface-alt);
   transition: filter 180ms ease;
 }
@@ -422,7 +488,10 @@
 .journey-subthread-thumbnail span,
 .journey-subthread-copy small {
   color: var(--current);
-  font: 900 0.55rem/1.2 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.55rem/1.2 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -454,7 +523,10 @@
 
 .journey-subthread-copy h3 {
   margin: 0;
-  font: 900 clamp(1rem, 1.8vw, 1.35rem)/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 clamp(1rem, 1.8vw, 1.35rem)/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: -0.04em;
 }
 
@@ -471,11 +543,16 @@
   right: 0.9rem;
   bottom: 0.9rem;
   color: var(--current);
-  font: 900 0.52rem/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 0.52rem/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: 0.08em;
   opacity: 0;
   transform: translateY(0.2rem);
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .journey-subthread:hover .journey-subthread-view,
@@ -486,7 +563,10 @@
 
 .journey-thread-copy h3 {
   margin: 0;
-  font: 900 clamp(1.2rem, 2vw, 1.7rem)/1 'Arial Black', Arial, sans-serif;
+  font:
+    900 clamp(1.2rem, 2vw, 1.7rem)/1 'Arial Black',
+    Arial,
+    sans-serif;
   letter-spacing: -0.04em;
 }
 
@@ -503,233 +583,261 @@
 }
 
 .journey-subthread-intro {
-    margin: clamp(2rem, 5vw, 5rem) auto clamp(2rem, 4vw, 3.5rem);
-    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  margin: clamp(2rem, 5vw, 5rem) auto clamp(2rem, 4vw, 3.5rem);
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-  .journey-subthread-intro h1 {
-    margin: 1rem 0 0.8rem;
-    font: 900 clamp(2.5rem, 6vw, 5rem)/0.9 'Arial Black', Arial, sans-serif;
-    letter-spacing: -0.08em;
-  }
+.journey-subthread-intro h1 {
+  margin: 1rem 0 0.8rem;
+  font:
+    900 clamp(2.5rem, 6vw, 5rem)/0.9 'Arial Black',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.08em;
+}
 
-  .journey-subthread-intro > p {
-    max-width: 38rem;
-    margin: 0;
-    color: color-mix(in srgb, var(--ink) 78%, transparent);
-    font-size: clamp(1rem, 1.4vw, 1.2rem);
-    line-height: 1.6;
-  }
+.journey-subthread-intro > p {
+  max-width: 38rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.6;
+}
 
-  .journey-subthread-content {
-    width: min(100%, 68rem);
-    margin-inline: auto;
-    padding: clamp(1.25rem, 2vw, 2rem) clamp(1.25rem, 4vw, 3.5rem) clamp(3rem, 6vw, 6rem);
-  }
+.journey-subthread-content {
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 2vw, 2rem) clamp(1.25rem, 4vw, 3.5rem) clamp(3rem, 6vw, 6rem);
+}
 
-  .journey-post-media {
-    position: relative;
-    display: grid;
-    aspect-ratio: 16 / 9;
-    max-width: 62rem;
-    margin-inline: auto;
-    place-items: center;
-    overflow: hidden;
-    border: 1px solid var(--panel-border);
-    background:
-      linear-gradient(135deg, transparent 49%, color-mix(in srgb, var(--current) 35%, transparent) 50%, transparent 51%),
-      repeating-linear-gradient(90deg, transparent 0 2.5rem, color-mix(in srgb, var(--panel-border) 65%, transparent) 2.5rem 2.56rem),
-      var(--hero-surface-alt);
-  }
+.journey-post-media {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  max-width: 62rem;
+  margin-inline: auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  background:
+    linear-gradient(135deg, transparent 49%, color-mix(in srgb, var(--current) 35%, transparent) 50%, transparent 51%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 2.5rem,
+      color-mix(in srgb, var(--panel-border) 65%, transparent) 2.5rem 2.56rem
+    ),
+    var(--hero-surface-alt);
+}
 
-  .journey-post-media::before,
-  .journey-post-media::after {
-    position: absolute;
-    background: var(--current);
-    content: '';
-    opacity: 0.7;
-  }
+.journey-post-media::before,
+.journey-post-media::after {
+  position: absolute;
+  background: var(--current);
+  content: '';
+  opacity: 0.7;
+}
 
-  .journey-post-media::before {
-    top: 1rem;
-    right: 1rem;
-    width: 4rem;
-    height: 1px;
-  }
+.journey-post-media::before {
+  top: 1rem;
+  right: 1rem;
+  width: 4rem;
+  height: 1px;
+}
 
-  .journey-post-media::after {
-    top: 0.85rem;
-    right: 1rem;
-    width: 1px;
-    height: 4rem;
-  }
+.journey-post-media::after {
+  top: 0.85rem;
+  right: 1rem;
+  width: 1px;
+  height: 4rem;
+}
 
-  .journey-post-media span {
-    position: relative;
-    z-index: 1;
-    color: var(--current);
-    font: 900 0.62rem/1 'Arial Black', Arial, sans-serif;
-    letter-spacing: 0.12em;
-  }
+.journey-post-media span {
+  position: relative;
+  z-index: 1;
+  color: var(--current);
+  font:
+    900 0.62rem/1 'Arial Black',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.12em;
+}
 
-  .journey-post-media i {
-    position: absolute;
-    width: 4.5rem;
-    height: 4.5rem;
-    border: 1px solid color-mix(in srgb, var(--current) 75%, transparent);
-    border-radius: 50%;
-  }
+.journey-post-media i {
+  position: absolute;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid color-mix(in srgb, var(--current) 75%, transparent);
+  border-radius: 50%;
+}
 
-  .journey-post-media i::after {
-    position: absolute;
-    inset: 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--current) 45%, transparent);
-    border-radius: 50%;
-    content: '';
-  }
+.journey-post-media i::after {
+  position: absolute;
+  inset: 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--current) 45%, transparent);
+  border-radius: 50%;
+  content: '';
+}
 
-  .journey-post {
-    max-width: 62rem;
-    margin: 0 auto;
-    border-bottom: 1px solid var(--panel-border);
-    padding: clamp(1.5rem, 3vw, 2.5rem) 0;
-  }
+.journey-post {
+  max-width: 62rem;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--panel-border);
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0;
+}
 
-  .journey-content-label {
-    margin: 0;
-    color: var(--current);
-    font: 900 0.6rem/1.2 'Arial Black', Arial, sans-serif;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
+.journey-content-label {
+  margin: 0;
+  color: var(--current);
+  font:
+    900 0.6rem/1.2 'Arial Black',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 
-  .journey-post h2 {
-    margin: 0.7rem 0 1rem;
-    font: 900 clamp(1.5rem, 3vw, 2.4rem)/1 'Arial Black', Arial, sans-serif;
-    letter-spacing: -0.05em;
-  }
+.journey-post h2 {
+  margin: 0.7rem 0 1rem;
+  font:
+    900 clamp(1.5rem, 3vw, 2.4rem)/1 'Arial Black',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
 
-  .journey-post-description {
-    max-width: 48rem;
-    margin: 0;
-    color: color-mix(in srgb, var(--ink) 82%, transparent);
-    font-size: clamp(1rem, 1.4vw, 1.15rem);
-    line-height: 1.7;
-  }
+.journey-post-description {
+  max-width: 48rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.7;
+}
 
-  .journey-reaction-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 1.5rem;
-  }
+.journey-reaction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
 
-  .journey-reaction-bar button,
-  .journey-comment-form button,
-  .journey-comment button {
-    border: 1px solid var(--panel-border);
-    background: transparent;
-    padding: 0.7rem 0.85rem;
-    color: var(--muted-ink);
-    cursor: pointer;
-    font: 900 0.58rem/1 'Arial Black', Arial, sans-serif;
-    letter-spacing: 0.08em;
-  }
+.journey-reaction-bar button,
+.journey-comment-form button,
+.journey-comment button {
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  padding: 0.7rem 0.85rem;
+  color: var(--muted-ink);
+  cursor: pointer;
+  font:
+    900 0.58rem/1 'Arial Black',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.08em;
+}
 
-  .journey-reaction-bar button:hover,
-  .journey-reaction-bar button:focus-visible,
-  .journey-comment-form button:hover,
-  .journey-comment-form button:focus-visible,
-  .journey-comment button:hover,
-  .journey-comment button:focus-visible {
-    border-color: var(--current);
-    color: var(--current);
-  }
+.journey-reaction-bar button:hover,
+.journey-reaction-bar button:focus-visible,
+.journey-comment-form button:hover,
+.journey-comment-form button:focus-visible,
+.journey-comment button:hover,
+.journey-comment button:focus-visible {
+  border-color: var(--current);
+  color: var(--current);
+}
 
-  .journey-reaction-bar span {
-    color: var(--current);
-  }
+.journey-reaction-bar span {
+  color: var(--current);
+}
 
-  .journey-comments {
-    max-width: 62rem;
-    margin: 0 auto;
-    padding-top: clamp(2rem, 4vw, 3.5rem);
-  }
+.journey-comments {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+}
 
-  .journey-content-label h2 {
-    margin: 0.6rem 0 1.5rem;
-    color: var(--ink);
-    font: 900 clamp(1.4rem, 2.5vw, 2rem)/1 'Arial Black', Arial, sans-serif;
-    letter-spacing: -0.05em;
-  }
+.journey-content-label h2 {
+  margin: 0.6rem 0 1.5rem;
+  color: var(--ink);
+  font:
+    900 clamp(1.4rem, 2.5vw, 2rem)/1 'Arial Black',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
 
-  .journey-comment-form {
-    border-bottom: 1px solid var(--panel-border);
-    padding-bottom: 1.5rem;
-  }
+.journey-comment-form {
+  border-bottom: 1px solid var(--panel-border);
+  padding-bottom: 1.5rem;
+}
 
-  .journey-comment-form label {
-    display: block;
-    margin-bottom: 0.6rem;
-    color: var(--muted-ink);
-    font: 900 0.58rem/1 'Arial Black', Arial, sans-serif;
-    letter-spacing: 0.1em;
-  }
+.journey-comment-form label {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--muted-ink);
+  font:
+    900 0.58rem/1 'Arial Black',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.1em;
+}
 
-  .journey-comment-form div {
-    display: flex;
-    gap: 0.6rem;
-  }
+.journey-comment-form div {
+  display: flex;
+  gap: 0.6rem;
+}
 
-  .journey-comment-form input {
-    min-width: 0;
-    flex: 1;
-    border: 1px solid var(--panel-border);
-    background: var(--hero-surface-alt);
-    padding: 0.8rem;
-    color: var(--ink);
-    font: inherit;
-  }
+.journey-comment-form input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--panel-border);
+  background: var(--hero-surface-alt);
+  padding: 0.8rem;
+  color: var(--ink);
+  font: inherit;
+}
 
-  .journey-comment-form input:focus {
-    border-color: var(--current);
-    outline: none;
-  }
+.journey-comment-form input:focus {
+  border-color: var(--current);
+  outline: none;
+}
 
-  .journey-comment-list {
-    display: grid;
-  }
+.journey-comment-list {
+  display: grid;
+}
 
-  .journey-comment {
-    border-bottom: 1px solid var(--panel-border);
-    padding: 1.2rem 0;
-  }
+.journey-comment {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 1.2rem 0;
+}
 
-  .journey-comment header {
-    display: flex;
-    gap: 0.8rem;
-    align-items: baseline;
-  }
+.journey-comment header {
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+}
 
-  .journey-comment strong,
-  .journey-comment time {
-    font: 900 0.58rem/1.2 'Arial Black', Arial, sans-serif;
-    letter-spacing: 0.08em;
-  }
+.journey-comment strong,
+.journey-comment time {
+  font:
+    900 0.58rem/1.2 'Arial Black',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.08em;
+}
 
-  .journey-comment strong {
-    color: var(--current);
-  }
+.journey-comment strong {
+  color: var(--current);
+}
 
-  .journey-comment time {
-    color: var(--muted-ink);
-  }
+.journey-comment time {
+  color: var(--muted-ink);
+}
 
-  .journey-comment p {
-    margin: 0.8rem 0;
-    color: color-mix(in srgb, var(--ink) 82%, transparent);
-    line-height: 1.6;
-  }
+.journey-comment p {
+  margin: 0.8rem 0;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+  line-height: 1.6;
+}
 
 @media (min-width: 38rem) {
   .journey-subthread-list {
@@ -777,8 +885,6 @@
   .journey-thread-list {
     grid-template-columns: 1fr;
   }
-
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -905,4 +1011,3 @@
     transform: translate(-50%, -50%);
   }
 }
-

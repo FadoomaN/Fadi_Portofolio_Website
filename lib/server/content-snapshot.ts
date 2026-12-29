@@ -26,8 +26,19 @@ type Block = Pick<ProjectBlock, 'type' | 'data'>;
 const FIELDS: Record<ContentKind, readonly string[]> = {
   journey: ['threadId', 'publishedOn', 'commentsEnabled', 'sortOrder'],
   project: [
-    'domain', 'version', 'startedOn', 'tags', 'progress', 'repository', 'liveUrl', 'license', 'milestone', 'team',
-    'featured', 'sortOrder', 'stage',
+    'domain',
+    'version',
+    'startedOn',
+    'tags',
+    'progress',
+    'repository',
+    'liveUrl',
+    'license',
+    'milestone',
+    'team',
+    'featured',
+    'sortOrder',
+    'stage',
   ],
   devlog: ['projectId', 'entryDate', 'version', 'tag', 'githubUrl'],
   news: [],
@@ -72,13 +83,20 @@ export function toLiveFields(kind: ContentKind, id: string, snapshot: Snapshot):
 
 function toStory(id: string, { title, slug, summary, cover, fields }: Snapshot) {
   const input = readStoryInput({
-    ...fields, commentsEnabled: fields.commentsEnabled ?? true, sortOrder: fields.sortOrder ?? 0, id, title, slug,
+    ...fields,
+    commentsEnabled: fields.commentsEnabled ?? true,
+    sortOrder: fields.sortOrder ?? 0,
+    id,
+    title,
+    slug,
   });
   return {
     ...input,
     description: summary,
-    cover_media_reference: cover?.src ?? null, cover_alt: cover?.alt ?? '',
-    cover_position_x: cover?.focalX ?? 50, cover_position_y: cover?.focalY ?? 50,
+    cover_media_reference: cover?.src ?? null,
+    cover_alt: cover?.alt ?? '',
+    cover_position_x: cover?.focalX ?? 50,
+    cover_position_y: cover?.focalY ?? 50,
   };
 }
 
@@ -88,7 +106,11 @@ function toProject(id: string, { title, slug, summary, cover, fields }: Snapshot
     ['domain', fields.domain, 'Add a domain before publishing.'],
     ['version', fields.version, 'Add a version before publishing.'],
     ['startedOn', fields.startedOn, 'Add the date the project started before publishing.'],
-    ['tags', Array.isArray(fields.tags) && fields.tags.some((tag) => tag.trim()), 'Add at least one technology before publishing.'],
+    [
+      'tags',
+      Array.isArray(fields.tags) && fields.tags.some((tag) => tag.trim()),
+      'Add at least one technology before publishing.',
+    ],
   ];
   for (const [name, value, message] of required) if (!value) throw new InputError(message, name);
 
@@ -96,8 +118,13 @@ function toProject(id: string, { title, slug, summary, cover, fields }: Snapshot
     ...Object.fromEntries(FIELDS.project.map((name) => [name, fields[name] ?? null])),
     featured: fields.featured ?? false,
     sortOrder: fields.sortOrder ?? 0,
-    id, title, slug, description: summary,
-    coverMediaReference: cover?.src ?? null, coverPositionX: cover?.focalX ?? 50, coverPositionY: cover?.focalY ?? 50,
+    id,
+    title,
+    slug,
+    description: summary,
+    coverMediaReference: cover?.src ?? null,
+    coverPositionX: cover?.focalX ?? 50,
+    coverPositionY: cover?.focalY ?? 50,
   });
   return { ...input.fields, cover_alt: cover?.alt ?? '' };
 }
@@ -106,7 +133,10 @@ function toDevLog(id: string, { title, slug, summary, fields }: Snapshot) {
   if (!isUuid(fields.projectId)) throw new InputError('Choose the project this log belongs to.', 'projectId');
   const input = readDevLogInput({
     ...Object.fromEntries(FIELDS.devlog.map((name) => [name, fields[name] ?? null])),
-    id, title, slug, summary,
+    id,
+    title,
+    slug,
+    summary,
   });
   return { ...input.fields, project_id: input.projectId };
 }
@@ -115,9 +145,13 @@ function toNews({ title, slug, summary, cover }: Snapshot) {
   if (title.length < 2) throw new InputError('Title needs at least 2 characters.', 'title');
   if (!SLUG.test(slug)) throw new InputError('A valid URL slug is required.', 'slug');
   return {
-    title, slug, summary,
-    media_reference: cover?.src ?? null, media_alt: cover?.alt || null,
-    media_position_x: cover?.focalX ?? 50, media_position_y: cover?.focalY ?? 50,
+    title,
+    slug,
+    summary,
+    media_reference: cover?.src ?? null,
+    media_alt: cover?.alt || null,
+    media_position_x: cover?.focalX ?? 50,
+    media_position_y: cover?.focalY ?? 50,
   };
 }
 
@@ -135,8 +169,10 @@ export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snaps
       cover: storedImage(row.cover_media_reference, row.cover_alt, row.cover_position_x, row.cover_position_y),
       body: entry.document ? body : { type: 'doc', content: [...storyImages(entry), ...body.content] },
       fields: {
-        threadId: row.thread_id, publishedOn: entry.published_on ?? null,
-        commentsEnabled: entry.comments_enabled ?? true, sortOrder: row.sort_order,
+        threadId: row.thread_id,
+        publishedOn: entry.published_on ?? null,
+        commentsEnabled: entry.comments_enabled ?? true,
+        sortOrder: row.sort_order,
       },
     };
   }
@@ -147,10 +183,19 @@ export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snaps
       cover: storedImage(row.cover_media_reference, row.cover_alt, row.cover_position_x, row.cover_position_y),
       body: liveDocument(row, blocks, ''),
       fields: {
-        domain: row.category, version: row.project_version, startedOn: row.project_started_on, tags: row.tags,
-        progress: row.project_progress, repository: row.project_repository, liveUrl: row.live_url,
-        license: row.project_license, milestone: row.project_milestone, team: row.project_team,
-        featured: row.featured, sortOrder: row.sort_order, stage: row.project_stage ?? null,
+        domain: row.category,
+        version: row.project_version,
+        startedOn: row.project_started_on,
+        tags: row.tags,
+        progress: row.project_progress,
+        repository: row.project_repository,
+        liveUrl: row.live_url,
+        license: row.project_license,
+        milestone: row.project_milestone,
+        team: row.project_team,
+        featured: row.featured,
+        sortOrder: row.sort_order,
+        stage: row.project_stage ?? null,
       },
     };
   }
@@ -161,7 +206,11 @@ export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snaps
       cover: null,
       body: liveDocument(row, blocks, text(row.content)),
       fields: {
-        projectId: row.project_id, entryDate: row.entry_date, version: row.version, tag: row.tag, githubUrl: row.github_url,
+        projectId: row.project_id,
+        entryDate: row.entry_date,
+        version: row.version,
+        tag: row.tag,
+        githubUrl: row.github_url,
       },
     };
   }
@@ -181,15 +230,24 @@ function storyImages(entry: Row): RichTextNode[] {
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((media) => ({
       type: 'image',
-      attrs: { src: media.media_reference, alt: media.media_alt, caption: media.caption, fit: 'contain', focalX: 50, focalY: 50 },
+      attrs: {
+        src: media.media_reference,
+        alt: media.media_alt,
+        caption: media.caption,
+        fit: 'contain',
+        focalX: 50,
+        focalY: 50,
+      },
     }));
 }
 
 function liveDocument(row: Row, blocks: Block[], body: string): RichTextDocument {
   if (row.document) return row.document as RichTextDocument;
   if (blocks.length) return blocksToDocument(blocks);
-  return parseRichText(body) ?? {
-    type: 'doc',
-    content: legacyParagraphs(body).map((line) => ({ type: 'paragraph', content: [{ type: 'text', text: line }] })),
-  };
+  return (
+    parseRichText(body) ?? {
+      type: 'doc',
+      content: legacyParagraphs(body).map((line) => ({ type: 'paragraph', content: [{ type: 'text', text: line }] })),
+    }
+  );
 }

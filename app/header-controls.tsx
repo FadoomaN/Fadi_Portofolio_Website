@@ -98,33 +98,31 @@ export default function HeaderControls({
           aria-hidden={!navigationOpen}
           data-open={navigationOpen}
         >
-          {navigationItems.map((item) => item.disabled ? (
-            <span
-              className="mobile-nav-link mobile-nav-link-disabled"
-              aria-disabled="true"
-              key={item.href}
-            >
-              <span className="nav-index">{item.index}</span>
-              <span>{item.label}</span>
-              <small>Soon</small>
-            </span>
-          ) : (
-            <a
-              className="mobile-nav-link"
-              href={item.href}
-              aria-current={(homeIsCurrent && item.current) || activeHref === item.href ? 'page' : undefined}
-              tabIndex={navigationOpen ? 0 : -1}
-              key={item.href}
-              onClick={() => setOpenMenu(null)}
-            >
-              {item.current ? (
-                <span className="home-icon" aria-hidden="true" />
-              ) : (
+          {navigationItems.map((item) =>
+            item.disabled ? (
+              <span className="mobile-nav-link mobile-nav-link-disabled" aria-disabled="true" key={item.href}>
                 <span className="nav-index">{item.index}</span>
-              )}
-              <span>{item.label}</span>
-            </a>
-          ))}
+                <span>{item.label}</span>
+                <small>Soon</small>
+              </span>
+            ) : (
+              <a
+                className="mobile-nav-link"
+                href={item.href}
+                aria-current={(homeIsCurrent && item.current) || activeHref === item.href ? 'page' : undefined}
+                tabIndex={navigationOpen ? 0 : -1}
+                key={item.href}
+                onClick={() => setOpenMenu(null)}
+              >
+                {item.current ? (
+                  <span className="home-icon" aria-hidden="true" />
+                ) : (
+                  <span className="nav-index">{item.index}</span>
+                )}
+                <span>{item.label}</span>
+              </a>
+            ),
+          )}
         </nav>
       </div>
 
@@ -145,13 +143,7 @@ export default function HeaderControls({
         </button>
 
         {/* This menu also stays mounted so closing is as smooth as opening. */}
-        <div
-          className="theme-menu"
-          id="theme-menu"
-          role="menu"
-          aria-hidden={!themeOpen}
-          data-open={themeOpen}
-        >
+        <div className="theme-menu" id="theme-menu" role="menu" aria-hidden={!themeOpen} data-open={themeOpen}>
           {THEMES.map((option) => (
             <button
               className="theme-option"

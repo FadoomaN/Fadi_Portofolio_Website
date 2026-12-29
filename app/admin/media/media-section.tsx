@@ -11,11 +11,30 @@ export default function MediaSection() {
   const [selectedId, setSelectedId] = useState('');
   return (
     <div className="media-section">
-      <MediaBrowser heading={<h1>Media</h1>} selectedId={selectedId} onSelect={({ id }) => { if (id !== selectedId && confirmDiscard()) setSelectedId(id); }}>
+      <MediaBrowser
+        heading={<h1>Media</h1>}
+        selectedId={selectedId}
+        onSelect={({ id }) => {
+          if (id !== selectedId && confirmDiscard()) setSelectedId(id);
+        }}
+      >
         {({ items, onChanged, onRemoved }) => {
           const item = items.find(({ id }) => id === selectedId);
-          return item && (
-            <MediaDetails key={item.id} item={item} onChanged={onChanged} onRemoved={() => { onRemoved(item.id); setSelectedId(''); }} onClose={() => { if (confirmDiscard()) setSelectedId(''); }} />
+          return (
+            item && (
+              <MediaDetails
+                key={item.id}
+                item={item}
+                onChanged={onChanged}
+                onRemoved={() => {
+                  onRemoved(item.id);
+                  setSelectedId('');
+                }}
+                onClose={() => {
+                  if (confirmDiscard()) setSelectedId('');
+                }}
+              />
+            )
           );
         }}
       </MediaBrowser>

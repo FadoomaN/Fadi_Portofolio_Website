@@ -11,19 +11,38 @@ const STATE_OF = { draft: 'draft', published: 'live', archived: 'archived' } as 
 /** Lists the threads in the order of the Journey page. */
 export default function ThreadList({ threads }: { threads: Thread[] }) {
   const [search, setSearch] = useState('');
-  const listed = filterContent(threads, search, ({ title, description, category }) => [title, description, category])
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.sort_order - b.sort_order || a.title.localeCompare(b.title));
+  const listed = filterContent(threads, search, ({ title, description, category }) => [
+    title,
+    description,
+    category,
+  ]).sort(
+    (a, b) => Number(b.featured) - Number(a.featured) || a.sort_order - b.sort_order || a.title.localeCompare(b.title),
+  );
   return (
     <div className="content-list">
       <header>
         <h1>Journey threads</h1>
-        <button type="button" className="admin-button is-primary" onClick={() => openPath('/threads/new')}>New thread</button>
+        <button type="button" className="admin-button is-primary" onClick={() => openPath('/threads/new')}>
+          New thread
+        </button>
       </header>
       <div className="content-filters">
         <p className="content-quiet">A thread groups stories on the Journey page.</p>
-        <input type="search" value={search} placeholder="Search threads" aria-label="Search threads" onChange={(event) => setSearch(event.target.value)} />
+        <input
+          type="search"
+          value={search}
+          placeholder="Search threads"
+          aria-label="Search threads"
+          onChange={(event) => setSearch(event.target.value)}
+        />
       </div>
-      {!listed.length && <p className="content-quiet">{threads.length ? `Nothing found for “${search.trim()}”.` : 'Nothing here yet. Create a thread, then write its first story.'}</p>}
+      {!listed.length && (
+        <p className="content-quiet">
+          {threads.length
+            ? `Nothing found for “${search.trim()}”.`
+            : 'Nothing here yet. Create a thread, then write its first story.'}
+        </p>
+      )}
       <ul className="content-rows">
         {listed.map(({ id, title, category, status, updated_at: updatedAt }) => (
           <li key={id}>

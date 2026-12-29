@@ -4,7 +4,9 @@ import { createServerSupabaseClient } from './supabase/server';
 
 /** Empty text means that the site keeps its own words. */
 export type SiteDetails = {
-  title: string; description: string; image: Image | null;
+  title: string;
+  description: string;
+  image: Image | null;
   announcement: { text: string; href: string | null; endsAt: string | null } | null;
 };
 

@@ -5,7 +5,10 @@ export type LocalSupabase = { url: string; publishableKey: string; secretKey: st
 /** Reads the running local stack's generated keys, so none are stored in the repository. */
 export function localSupabase(): LocalSupabase {
   const status = JSON.parse(
-    execFileSync('npx', ['supabase', 'status', '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }),
+    execFileSync('npx', ['supabase', 'status', '-o', 'json'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'inherit'],
+    }),
   );
   return assertLocal({ url: status.API_URL, publishableKey: status.PUBLISHABLE_KEY, secretKey: status.SECRET_KEY });
 }

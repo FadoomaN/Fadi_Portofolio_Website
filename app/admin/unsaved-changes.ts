@@ -17,7 +17,9 @@ export function useUnsavedChanges(isDirty: boolean) {
   useEffect(() => {
     if (!isDirty) return;
     dirtyEditors.add(id);
-    return () => { dirtyEditors.delete(id); };
+    return () => {
+      dirtyEditors.delete(id);
+    };
   }, [id, isDirty]);
 }
 

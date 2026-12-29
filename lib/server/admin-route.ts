@@ -22,7 +22,10 @@ const MAX_BODY = 500_000;
 
 /** An answer other than success. Everything in it is shown to or used by the editor. */
 export class RouteError extends Error {
-  constructor(readonly status: number, readonly failure: Failure) {
+  constructor(
+    readonly status: number,
+    readonly failure: Failure,
+  ) {
     super(failure.error);
   }
 }
@@ -41,12 +44,19 @@ export function adminRoute<Params = Record<string, never>>(handle: (context: Con
     try {
       const auth = await authorizeAdmin();
       if ('error' in auth) return json({ error: auth.error, code: 'session' }, auth.status);
-      const context = { request, db: auth.supabase, userId: auth.user.id, params: await params, readBody: () => readBody(request) };
+      const context = {
+        request,
+        db: auth.supabase,
+        userId: auth.user.id,
+        params: await params,
+        readBody: () => readBody(request),
+      };
       const answer = await handle(context);
       return answer instanceof Response ? answer : json(answer);
     } catch (reason) {
       if (reason instanceof RouteError) return json(reason.failure, reason.status);
-      if (reason instanceof InputError) return json({ error: reason.message, field: reason.field, code: 'invalid' }, 400);
+      if (reason instanceof InputError)
+        return json({ error: reason.message, field: reason.field, code: 'invalid' }, 400);
       console.error('Admin request failed', reason);
       return json({ error: 'Something went wrong. Nothing was changed.' }, 503);
     }
@@ -57,7 +67,11 @@ async function readBody(request: NextRequest) {
   const text = await request.text();
   if (text.length > MAX_BODY) throw new RouteError(413, { error: 'The text is too large to save.', code: 'invalid' });
   let body: unknown;
-  try { body = JSON.parse(text); } catch { throw new InputError('The request is invalid.'); }
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new InputError('The request is invalid.');
+  }
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new InputError('The request is invalid.');
   return body as Record<string, unknown>;
 }

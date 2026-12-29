@@ -48,7 +48,11 @@
 .about-section-label,
 .about-meta {
   color: var(--muted-ink);
-  font: 900 0.72rem/1.2 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.72rem/1.2 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
@@ -68,7 +72,11 @@
 .about-intro h1 {
   margin: 1.5rem 0 1.25rem;
   color: var(--ink);
-  font: 900 clamp(3.8rem, 7vw, 6rem)/0.88 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(3.8rem, 7vw, 6rem)/0.88 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: -0.08em;
 }
 
@@ -130,10 +138,16 @@
     linear-gradient(var(--panel-border) 1px, transparent 1px),
     linear-gradient(90deg, var(--panel-border) 1px, transparent 1px),
     color-mix(in srgb, var(--hero-surface-alt) 88%, transparent);
-  background-size: auto, 1.5rem 1.5rem, 1.5rem 1.5rem, auto;
+  background-size:
+    auto,
+    1.5rem 1.5rem,
+    1.5rem 1.5rem,
+    auto;
   color: var(--muted-ink);
   overflow: hidden;
-  transition: border-color 180ms ease, transform 180ms ease;
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
 }
 
 .about-visual::after {
@@ -156,13 +170,21 @@
   position: absolute;
   top: 1.15rem;
   left: 1.15rem;
-  font: 900 0.65rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.65rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.1em;
 }
 
 .about-visual > strong {
   color: color-mix(in srgb, var(--muted-ink) 78%, var(--current));
-  font: 900 clamp(1rem, 2vw, 1.5rem)/1.05 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(1rem, 2vw, 1.5rem)/1.05 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.08em;
   text-align: center;
 }
@@ -215,7 +237,10 @@
 
 .about-section-index {
   color: var(--current);
-  font: 800 0.68rem/1.2 Consolas, 'Courier New', monospace;
+  font:
+    800 0.68rem/1.2 Consolas,
+    'Courier New',
+    monospace;
   letter-spacing: 0.12em;
 }
 
@@ -223,7 +248,11 @@
   max-width: 14ch;
   margin: 0;
   color: var(--ink);
-  font: 900 clamp(2rem, 3.5vw, 3.4rem)/0.95 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(2rem, 3.5vw, 3.4rem)/0.95 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: -0.045em;
   text-transform: uppercase;
 }
@@ -440,4 +469,3 @@
     opacity: 0.45;
   }
 }
-

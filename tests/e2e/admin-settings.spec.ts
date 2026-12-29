@@ -10,20 +10,27 @@ test.use({ storageState: SESSION_FILE });
 
 /** Calls the API from the page, with the owner's session. */
 const call = (page: Page, method: string, path: string, body?: unknown) =>
-  page.evaluate(async ({ method, path, body }) => {
-    const response = await fetch(`/api/admin/${path}`, { method, body: body ? JSON.stringify(body) : undefined });
-    return { ...(await response.json()), status: response.status };
-  }, { method, path, body });
+  page.evaluate(
+    async ({ method, path, body }) => {
+      const response = await fetch(`/api/admin/${path}`, { method, body: body ? JSON.stringify(body) : undefined });
+      return { ...(await response.json()), status: response.status };
+    },
+    { method, path, body },
+  );
 
 /** Saves a change, and puts back what was stored when the test ends. */
 async function change(page: Page, path: string, values: object) {
   const { status, ...before } = await call(page, 'GET', path);
   expect(status).toBe(200);
   const saved = await call(page, 'PUT', path, { ...before, ...values });
-  return { before, saved, restore: async () => {
-    const { updatedAt } = await call(page, 'GET', path);
-    expect((await call(page, 'PUT', path, { ...before, updatedAt })).status).toBe(200);
-  } };
+  return {
+    before,
+    saved,
+    restore: async () => {
+      const { updatedAt } = await call(page, 'GET', path);
+      expect((await call(page, 'PUT', path, { ...before, updatedAt })).status).toBe(200);
+    },
+  };
 }
 
 test('visitors cannot read or save through the admin routes', async ({ page, browser }) => {
@@ -39,8 +46,11 @@ test('a save from an older page is refused with what is stored now', async ({ pa
   for (const path of PAGES) {
     const { before, saved, restore } = await change(page, path, {});
     expect(saved, path).toMatchObject({ status: 200 });
-    expect(await call(page, 'PUT', path, before), path)
-      .toMatchObject({ status: 409, code: 'conflict', current: { updatedAt: saved.updatedAt } });
+    expect(await call(page, 'PUT', path, before), path).toMatchObject({
+      status: 409,
+      code: 'conflict',
+      current: { updatedAt: saved.updatedAt },
+    });
     await restore();
   }
 });
@@ -68,7 +78,11 @@ test('the profile and its focal point reach the homepage', async ({ page, browse
   await page.goto('/');
   const portrait = { src: '/portrait.jpg', alt: 'Test portrait', focalX: 30, focalY: 80 };
   const { saved, restore } = await change(page, 'profile', {
-    firstName: 'Ada', lastName: 'Test', role: 'Engineer', kicker: 'Hello', portrait,
+    firstName: 'Ada',
+    lastName: 'Test',
+    role: 'Engineer',
+    kicker: 'Hello',
+    portrait,
   });
   expect(saved).toMatchObject({ status: 200, firstName: 'Ada', portrait });
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
@@ -83,8 +97,14 @@ test('the profile and its focal point reach the homepage', async ({ page, browse
 test('About saves its sections, and refuses an incomplete one', async ({ page }) => {
   await page.goto('/');
   const section = {
-    id: randomUUID(), label: 'Test', heading: 'A section', body: 'Words', meta: '',
-    image: { src: '/portrait.jpg', alt: 'Me', focalX: 10, focalY: 20 }, imageSide: 'left', imageShape: 'square',
+    id: randomUUID(),
+    label: 'Test',
+    heading: 'A section',
+    body: 'Words',
+    meta: '',
+    image: { src: '/portrait.jpg', alt: 'Me', focalX: 10, focalY: 20 },
+    imageSide: 'left',
+    imageShape: 'square',
   };
   const { before, saved, restore } = await change(page, 'about', { intro: 'Intro', sections: [section] });
   try {
@@ -103,7 +123,10 @@ test('an incomplete form is refused and clears nothing', async ({ page }) => {
     const { status, updatedAt, ...before } = await call(page, 'GET', path);
     expect(status).toBe(200);
     for (const field of Object.keys(before)) {
-      expect((await call(page, 'PUT', path, { ...before, [field]: undefined, updatedAt })).status, `${path} without ${field}`).toBe(400);
+      expect(
+        (await call(page, 'PUT', path, { ...before, [field]: undefined, updatedAt })).status,
+        `${path} without ${field}`,
+      ).toBe(400);
     }
     expect(await call(page, 'GET', path)).toMatchObject({ ...before, updatedAt });
   }
@@ -113,7 +136,9 @@ test('only published content of the right kind can be pinned', async ({ page }) 
   await page.goto('/');
   const id = randomUUID();
   const threads = serviceClient().from('threads');
-  await threads.insert({ id, title: 'Thread', slug: `e2e-pin-${id.slice(0, 8)}`, destination: 'journey', status: 'published' }).throwOnError();
+  await threads
+    .insert({ id, title: 'Thread', slug: `e2e-pin-${id.slice(0, 8)}`, destination: 'journey', status: 'published' })
+    .throwOnError();
   const { saved: thread } = await change(page, 'settings/home', { pinned: [{ kind: 'project', id }] });
   await serviceClient().from('threads').delete().eq('id', id).throwOnError();
   expect(thread).toMatchObject({ status: 400, field: 'pinned' });
@@ -127,20 +152,60 @@ test('the overview shows new messages, new comments and unpublished changes', as
   const [thread, story, entry, draft] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
   const name = `Reader ${thread.slice(0, 8)}`;
   const slug = `e2e-overview-${thread.slice(0, 8)}`;
-  const must = async (query: PromiseLike<{ error: unknown }>) => { const { error } = await query; if (error) throw error; };
+  const must = async (query: PromiseLike<{ error: unknown }>) => {
+    const { error } = await query;
+    if (error) throw error;
+  };
   try {
-    await must(db.from('threads').insert({ id: thread, title: 'Thread', slug, destination: 'journey', status: 'published' }));
-    await must(db.from('thread_subthreads').insert({ id: story, thread_id: thread, title: 'Story', slug: 'story', status: 'published' }));
-    await must(db.from('thread_entries').insert({ id: entry, thread_id: thread, subthread_id: story, title: 'Story', published_on: '2026-01-01', status: 'published' }));
-    await must(db.from('entry_comments').insert({ entry_id: entry, visitor_hash: 'e2e', request_id: randomUUID(), author_name: name, body: 'Nice', status: 'published' }));
-    await must(db.from('contact_messages').insert({ name, email: 'reader@example.test', subject: 'Hello', message: 'A message long enough to store.' }));
+    await must(
+      db.from('threads').insert({ id: thread, title: 'Thread', slug, destination: 'journey', status: 'published' }),
+    );
+    await must(
+      db
+        .from('thread_subthreads')
+        .insert({ id: story, thread_id: thread, title: 'Story', slug: 'story', status: 'published' }),
+    );
+    await must(
+      db.from('thread_entries').insert({
+        id: entry,
+        thread_id: thread,
+        subthread_id: story,
+        title: 'Story',
+        published_on: '2026-01-01',
+        status: 'published',
+      }),
+    );
+    await must(
+      db.from('entry_comments').insert({
+        entry_id: entry,
+        visitor_hash: 'e2e',
+        request_id: randomUUID(),
+        author_name: name,
+        body: 'Nice',
+        status: 'published',
+      }),
+    );
+    await must(
+      db
+        .from('contact_messages')
+        .insert({ name, email: 'reader@example.test', subject: 'Hello', message: 'A message long enough to store.' }),
+    );
     await call(page, 'PUT', `items/news/${draft}/draft`, {
       baseVersion: 0,
-      snapshot: { title: 'Unfinished', slug, summary: '', cover: null, fields: {}, body: { type: 'doc', content: [{ type: 'paragraph' }] } },
+      snapshot: {
+        title: 'Unfinished',
+        slug,
+        summary: '',
+        cover: null,
+        fields: {},
+        body: { type: 'doc', content: [{ type: 'paragraph' }] },
+      },
     });
     const overview = await call(page, 'GET', 'overview');
     expect(overview.status).toBe(200);
-    expect(overview.comments.latest).toContainEqual(expect.objectContaining({ author: name, title: 'Story', path: `/journey/${slug}/story` }));
+    expect(overview.comments.latest).toContainEqual(
+      expect.objectContaining({ author: name, title: 'Story', path: `/journey/${slug}/story` }),
+    );
     expect(overview.comments.unseen).toBeGreaterThan(0);
     expect(overview.messages.latest).toContainEqual(expect.objectContaining({ name, subject: 'Hello' }));
     expect(overview.messages.latest[0]).not.toHaveProperty('email');

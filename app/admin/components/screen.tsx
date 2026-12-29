@@ -40,17 +40,31 @@ type SplitProps = { listLabel: string; list: ReactNode; children: ReactNode };
 export function Split({ listLabel, list, children }: SplitProps) {
   return (
     <div className="admin-split">
-      <nav className="admin-split-list" aria-label={listLabel}>{list}</nav>
+      <nav className="admin-split-list" aria-label={listLabel}>
+        {list}
+      </nav>
       <div className="admin-split-detail">{children}</div>
     </div>
   );
 }
 
-type EntryProps = { title: string; detail: string; note?: string; isCurrent: boolean; isNew?: boolean; onOpen: () => void };
+type EntryProps = {
+  title: string;
+  detail: string;
+  note?: string;
+  isCurrent: boolean;
+  isNew?: boolean;
+  onOpen: () => void;
+};
 
 export function SplitEntry({ title, detail, note, isCurrent, isNew, onOpen }: EntryProps) {
   return (
-    <button type="button" className={`admin-entry${isNew ? ' is-new' : ''}`} aria-current={isCurrent || undefined} onClick={onOpen}>
+    <button
+      type="button"
+      className={`admin-entry${isNew ? ' is-new' : ''}`}
+      aria-current={isCurrent || undefined}
+      onClick={onOpen}
+    >
       <strong>{title || 'Untitled'}</strong>
       <span>{detail}</span>
       {note && <small>{note}</small>}

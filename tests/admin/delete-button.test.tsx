@@ -5,8 +5,13 @@ import DeleteButton from '@/app/admin/components/delete-button';
 
 beforeAll(() => {
   // jsdom has no modal dialogs.
-  HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
-  HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); };
+  HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
 });
 afterEach(cleanup);
 
@@ -27,7 +32,11 @@ test('nothing is deleted before the owner confirms', () => {
 test('an item with other content needs its title, and Enter does not submit the editor around it', () => {
   const onDelete = vi.fn();
   const onSubmit = vi.fn();
-  render(<form onSubmit={onSubmit}><DeleteButton kind="project" title="Rover" consequence="goes away." typeTitle onDelete={onDelete} /></form>);
+  render(
+    <form onSubmit={onSubmit}>
+      <DeleteButton kind="project" title="Rover" consequence="goes away." typeTitle onDelete={onDelete} />
+    </form>,
+  );
   fireEvent.click(screen.getByText('Delete project'));
   const input = screen.getByLabelText('Type the title to confirm');
   fireEvent.change(input, { target: { value: 'Rove' } });

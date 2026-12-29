@@ -28,7 +28,11 @@
   gap: 0.8rem;
   margin: 0 0 1rem;
   color: var(--muted-ink);
-  font: 900 0.8rem/1.2 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.8rem/1.2 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -41,7 +45,11 @@
 .experience-index-heading h1 {
   margin: 0;
   white-space: nowrap;
-  font: 900 clamp(1.9rem, 2.8vw, 3.1rem)/0.9 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(1.9rem, 2.8vw, 3.1rem)/0.9 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: -0.055em;
 }
 
@@ -105,7 +113,10 @@
   color: var(--ink);
   font-size: 1rem;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .experience-timeline-controls button + button {
@@ -137,7 +148,10 @@
     radial-gradient(circle at 72% 22%, color-mix(in srgb, var(--current) 7%, transparent), transparent 22rem),
     linear-gradient(color-mix(in srgb, var(--panel-border) 16%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in srgb, var(--panel-border) 16%, transparent) 1px, transparent 1px);
-  background-size: auto, 2.4rem 2.4rem, 2.4rem 2.4rem;
+  background-size:
+    auto,
+    2.4rem 2.4rem,
+    2.4rem 2.4rem;
 }
 
 .experience-component-grid {
@@ -171,7 +185,10 @@
   color: var(--ink);
   text-align: left;
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .experience-component-grid button::before,
@@ -201,7 +218,9 @@
 }
 
 .experience-component-grid button.is-active {
-  box-shadow: inset 3px 0 0 var(--current), 0 0 1.2rem color-mix(in srgb, var(--current) 9%, transparent);
+  box-shadow:
+    inset 3px 0 0 var(--current),
+    0 0 1.2rem color-mix(in srgb, var(--current) 9%, transparent);
 }
 
 .experience-block-number {
@@ -210,7 +229,11 @@
   left: 50%;
   transform: translateX(-50%);
   color: color-mix(in srgb, var(--muted-ink) 72%, transparent);
-  font: 900 0.76rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.76rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.08em;
 }
 
@@ -219,7 +242,11 @@
   position: absolute;
   top: 0.85rem;
   color: var(--conductor);
-  font: 900 0.95rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.95rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   pointer-events: none;
 }
 
@@ -263,7 +290,11 @@
   position: absolute;
   top: calc(100% + 0.25rem);
   right: 0.35rem;
-  font: 900 0.6rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.6rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.08em;
 }
 
@@ -282,7 +313,8 @@
   position: absolute;
   inset: -2px;
   border: 1px solid var(--current);
-  box-shadow: 0 0 1.6rem color-mix(in srgb, var(--current) 20%, transparent),
+  box-shadow:
+    0 0 1.6rem color-mix(in srgb, var(--current) 20%, transparent),
     inset 0 0 1.25rem color-mix(in srgb, var(--current) 8%, transparent);
   pointer-events: none;
   animation: experience-current-glow 3.6s ease-in-out infinite alternate;
@@ -296,7 +328,11 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--current);
-  font: 900 0.72rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.72rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -310,8 +346,12 @@
 }
 
 @keyframes experience-current-glow {
-  from { opacity: 0.3; }
-  to { opacity: 0.8; }
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0.8;
+  }
 }
 
 .experience-circuit-copy {
@@ -322,7 +362,11 @@
 
 .experience-tab-date {
   color: var(--muted-ink);
-  font: 900 0.8rem/1.15 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.8rem/1.15 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -333,7 +377,11 @@
 }
 
 .experience-circuit-copy strong {
-  font: 900 clamp(1.08rem, 1.1vw, 1.25rem)/1.18 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(1.08rem, 1.1vw, 1.25rem)/1.18 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   overflow-wrap: anywhere;
   letter-spacing: -0.025em;
   text-transform: uppercase;
@@ -459,7 +507,11 @@
   border-left: 1px solid var(--panel-border);
   padding-left: 0.45rem;
   color: var(--muted-ink);
-  font: 900 0.8rem/1.2 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.8rem/1.2 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -481,7 +533,11 @@
 .experience-popout h2,
 .experience-mobile-details h2 {
   margin: 0;
-  font: 900 clamp(1.2rem, 1.55vw, 1.7rem)/1.05 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(1.2rem, 1.55vw, 1.7rem)/1.05 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: -0.04em;
   text-transform: uppercase;
 }
@@ -503,7 +559,11 @@
   padding-top: 0.8rem;
   border-top: 1px solid var(--panel-border);
   color: var(--muted-ink);
-  font: 900 0.8rem/1.4 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.8rem/1.4 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.055em;
   text-transform: uppercase;
 }
@@ -522,7 +582,11 @@
 
 .experience-index-empty strong {
   color: color-mix(in srgb, var(--ink) 12%, transparent);
-  font: 900 7rem/0.8 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 7rem/0.8 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
 }
 
 .experience-index-empty p {
@@ -629,7 +693,11 @@
   gap: 0.8rem;
   margin: 0 0 clamp(2rem, 4vw, 3.5rem);
   color: var(--muted-ink);
-  font: 900 0.58rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.58rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
@@ -641,7 +709,11 @@
 
 .experiences-hero h1 {
   margin: 0;
-  font: 900 clamp(4.5rem, 9.4vw, 11rem)/0.72 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(4.5rem, 9.4vw, 11rem)/0.72 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: -0.085em;
 }
 
@@ -676,7 +748,11 @@
 .experiences-signal-label {
   margin-bottom: 1.25rem;
   color: var(--muted-ink);
-  font: 900 0.55rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.55rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
@@ -744,7 +820,11 @@
   border-bottom: 1px solid var(--panel-border);
   background: var(--header-surface);
   color: var(--muted-ink);
-  font: 900 0.52rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.52rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -782,7 +862,11 @@
   border: 1px solid var(--current);
   padding: 0.38rem 0.5rem;
   color: var(--current);
-  font: 900 0.5rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.5rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -833,7 +917,11 @@
 
 .experience-sequence > span {
   color: color-mix(in srgb, var(--ink) 14%, transparent);
-  font: 900 clamp(3.8rem, 5.2vw, 6rem)/0.72 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(3.8rem, 5.2vw, 6rem)/0.72 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: -0.08em;
 }
 
@@ -843,7 +931,10 @@
   align-items: center;
   gap: 0.55rem;
   color: var(--muted-ink);
-  font: 800 0.58rem/1 Arial, Helvetica, sans-serif;
+  font:
+    800 0.58rem/1 Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -876,7 +967,11 @@
   border-left: 1px solid var(--panel-border);
   padding-left: 0.45rem;
   color: var(--muted-ink);
-  font: 900 0.49rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.49rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -897,7 +992,11 @@
 
 .experience-identity h2 {
   margin: 0;
-  font: 900 clamp(1.65rem, 2.8vw, 3.25rem)/0.92 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(1.65rem, 2.8vw, 3.25rem)/0.92 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: -0.06em;
   text-transform: uppercase;
 }
@@ -905,7 +1004,11 @@
 .experience-identity > p {
   margin: 0.85rem 0 0;
   color: var(--current);
-  font: 900 0.68rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.68rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -927,7 +1030,11 @@
 
 .experience-detail span {
   color: var(--muted-ink);
-  font: 900 0.54rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.54rem/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -941,7 +1048,11 @@
 
 .experiences-empty strong {
   color: color-mix(in srgb, var(--ink) 12%, transparent);
-  font: 900 7rem/0.8 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 7rem/0.8 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
 }
 
 .experiences-empty p {
@@ -952,7 +1063,9 @@
 }
 
 @keyframes experiences-signal-in {
-  to { transform: scaleX(1); }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @keyframes experience-entry-in {
@@ -1070,7 +1183,7 @@
 
 @keyframes life-cpu-current {
   0% {
-    stroke-dashoffset:  1;
+    stroke-dashoffset: 1;
     opacity: 0;
   }
   12%,
@@ -1508,7 +1621,11 @@
     align-items: center;
     gap: 0.45rem;
     color: var(--muted-ink);
-    font: 900 0.75rem/1 'Arial Black', Arial, Helvetica, sans-serif;
+    font:
+      900 0.75rem/1 'Arial Black',
+      Arial,
+      Helvetica,
+      sans-serif;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -1642,11 +1759,16 @@
 }
 
 @media (max-width: 36rem) {
-
   .login-canvas {
     place-items: start center;
     padding: 6.2rem 0.65rem 1.5rem;
-    background-size: 2rem 2rem, 2rem 2rem, 0.5rem 0.5rem, 0.5rem 0.5rem, auto, auto;
+    background-size:
+      2rem 2rem,
+      2rem 2rem,
+      0.5rem 0.5rem,
+      0.5rem 0.5rem,
+      auto,
+      auto;
   }
 
   .login-panel {
@@ -1814,7 +1936,10 @@
 
   .experience-logic-board {
     gap: 2.25rem;
-    background-size: auto, 1.8rem 1.8rem, 1.8rem 1.8rem;
+    background-size:
+      auto,
+      1.8rem 1.8rem,
+      1.8rem 1.8rem;
   }
 
   .experience-component-grid {
@@ -2027,4 +2152,3 @@
     transform: translate(32%, 24%) scale(0.82);
   }
 }
-

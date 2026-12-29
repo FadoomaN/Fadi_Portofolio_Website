@@ -65,6 +65,8 @@ test('a heading saved earlier without a level is still shown', () => {
 
 test('unsafe links are removed and their text is kept', () => {
   const link = { type: 'text', text: 'click', marks: [{ type: 'link', attrs: { href: 'javascript:alert(1)' } }] };
-  expect(publicHtml({ type: 'doc', content: [{ type: 'paragraph', content: [link] }] })).toBe('<p><span>click</span></p>');
+  expect(publicHtml({ type: 'doc', content: [{ type: 'paragraph', content: [link] }] })).toBe(
+    '<p><span>click</span></p>',
+  );
   expect(JSON.stringify(fromHtml('<p><a href="javascript:alert(1)">click</a></p>'))).not.toContain('javascript');
 });

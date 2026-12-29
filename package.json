@@ -10,6 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
@@ -65,6 +67,7 @@
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
     "pg": "^8.23.1",
+    "prettier": "3.10.3",
     "supabase": "3.8.0",
     "typescript": "5.9.3",
     "vitest": "^5.1.2"

@@ -29,7 +29,9 @@ export async function createOwner() {
 
   const password = randomBytes(18).toString('base64url');
   const { data: created, error: createError } = await service.auth.admin.createUser({
-    email: OWNER.email, password, email_confirm: true,
+    email: OWNER.email,
+    password,
+    email_confirm: true,
   });
   if (createError) throw createError;
   const { error: membershipError } = await service.from('admin_users').insert({ user_id: created.user.id });
@@ -42,7 +44,8 @@ export async function createOwner() {
   const { data: factor, error: enrollError } = await browserClient.auth.mfa.enroll({ factorType: 'totp' });
   if (enrollError) throw enrollError;
   const { error: verifyError } = await browserClient.auth.mfa.challengeAndVerify({
-    factorId: factor.id, code: totp(factor.totp.secret),
+    factorId: factor.id,
+    code: totp(factor.totp.secret),
   });
   if (verifyError) throw verifyError;
 

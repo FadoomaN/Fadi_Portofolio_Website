@@ -101,9 +101,7 @@ export default function AuthenticatorGate({ factorId, destination }: { factorId:
           <span>{isSetup ? 'New security factor' : 'Identity confirmation'}</span>
           <span>AUTHENTICATOR</span>
         </div>
-        <h1 id="security-title">
-          {isSetup ? 'Secure this account.' : 'Enter your code.'}
-        </h1>
+        <h1 id="security-title">{isSetup ? 'Secure this account.' : 'Enter your code.'}</h1>
 
         {isSetup && !enrollment && (
           <>
@@ -155,7 +153,9 @@ export default function AuthenticatorGate({ factorId, destination }: { factorId:
           </form>
         )}
 
-        <p className="security-error" role="alert" aria-live="polite">{error}</p>
+        <p className="security-error" role="alert" aria-live="polite">
+          {error}
+        </p>
 
         <form className="security-signout" action="/api/auth/logout" method="post">
           <button type="submit">Cancel and sign out</button>

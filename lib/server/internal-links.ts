@@ -9,12 +9,18 @@ const SECTIONS = ['/', '/about', '/contact', '/experiences', '/journey', '/proje
 /** The public address, or null when the thread or project it belongs to is not published. */
 export function addressOf(kind: Kind, slug: string, parent?: string) {
   switch (kind) {
-    case 'project': return `/projects/${slug}`;
-    case 'thread': return `/journey/${slug}`;
-    case 'news': return `/news/${slug}`;
-    case 'about': return '/about';
-    case 'devlog': return parent ? `/projects/${parent}/devlog/${slug}` : null;
-    case 'journey': return parent ? `/journey/${parent}/${slug}` : null;
+    case 'project':
+      return `/projects/${slug}`;
+    case 'thread':
+      return `/journey/${slug}`;
+    case 'news':
+      return `/news/${slug}`;
+    case 'about':
+      return '/about';
+    case 'devlog':
+      return parent ? `/projects/${parent}/devlog/${slug}` : null;
+    case 'journey':
+      return parent ? `/journey/${parent}/${slug}` : null;
   }
 }
 
@@ -35,8 +41,15 @@ function* textsIn(value: unknown): Generator<string> {
     // The earlier editors stored formatted text as JSON in a string.
     if (value.startsWith('{')) {
       let parsed: unknown;
-      try { parsed = JSON.parse(value); } catch { /* It is ordinary text. */ }
-      if (parsed) { yield* textsIn(parsed); return; }
+      try {
+        parsed = JSON.parse(value);
+      } catch {
+        /* It is ordinary text. */
+      }
+      if (parsed) {
+        yield* textsIn(parsed);
+        return;
+      }
     }
     yield value;
   } else if (value && typeof value === 'object') {
@@ -48,11 +61,15 @@ function* textsIn(value: unknown): Generator<string> {
 export function findBrokenLinks(pages: Page[], earlier: (string | null)[]) {
   const known = new Set([...SECTIONS, ...earlier, ...pages.map(({ address }) => address)]);
   for (const { kind, address } of pages) if (kind === 'project') known.add(`${address}/devlog`);
-  return pages.filter(({ address }) => address).flatMap(({ kind, id, title, content }) => {
-    const links = new Set([...textsIn(content)].filter((text) => {
-      const path = internalPath(text);
-      return path !== null && !/\.\w+$/.test(path) && !known.has(path);
-    }));
-    return [...links].map((href) => ({ kind, id, title, href }));
-  });
+  return pages
+    .filter(({ address }) => address)
+    .flatMap(({ kind, id, title, content }) => {
+      const links = new Set(
+        [...textsIn(content)].filter((text) => {
+          const path = internalPath(text);
+          return path !== null && !/\.\w+$/.test(path) && !known.has(path);
+        }),
+      );
+      return [...links].map((href) => ({ kind, id, title, href }));
+    });
 }

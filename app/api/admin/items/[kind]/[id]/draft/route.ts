@@ -8,7 +8,8 @@ export const PUT = adminRoute<{ kind: string; id: string }>(async ({ db, params,
   const { kind, id } = readTarget(params);
   const body = await readBody();
   const item = await callForItem<Saved>(db, kind, id, 'save_content_draft', {
-    p_base_version: readBaseVersion(body), p_snapshot: readSnapshot(kind, body.snapshot),
+    p_base_version: readBaseVersion(body),
+    p_snapshot: readSnapshot(kind, body.snapshot),
   });
   return { version: item.version, savedAt: item.updated_at };
 });

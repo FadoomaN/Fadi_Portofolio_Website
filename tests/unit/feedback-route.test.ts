@@ -7,9 +7,14 @@ vi.mock('@/lib/supabase/service', () => ({ createServiceSupabaseClient: () => ({
 
 const { POST } = await import('@/app/api/feedback/route');
 const entry = '11111111-1111-4111-8111-111111111111';
-const send = (body: object) => POST(new NextRequest('https://example.test/api/feedback', {
-  method: 'POST', headers: { Origin: 'https://example.test', Host: 'example.test' }, body: JSON.stringify({ entry, ...body }),
-}));
+const send = (body: object) =>
+  POST(
+    new NextRequest('https://example.test/api/feedback', {
+      method: 'POST',
+      headers: { Origin: 'https://example.test', Host: 'example.test' },
+      body: JSON.stringify({ entry, ...body }),
+    }),
+  );
 
 beforeEach(() => {
   withinLimit.mockResolvedValue(true);

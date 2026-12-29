@@ -48,7 +48,8 @@ export function requireFields(body: Body, names: readonly string[]) {
 /** The moment a form was loaded, as the server sent it. It is compared as it is, so nothing is converted. */
 export function readUpdatedAt(body: Body) {
   const { updatedAt } = body;
-  if (typeof updatedAt !== 'string' || Number.isNaN(Date.parse(updatedAt))) throw new InputError('The version is missing. Reload the page.');
+  if (typeof updatedAt !== 'string' || Number.isNaN(Date.parse(updatedAt)))
+    throw new InputError('The version is missing. Reload the page.');
   return updatedAt;
 }
 
@@ -133,9 +134,8 @@ export function readProjectInput(body: Body) {
     sort_order: readInteger(body, 'sortOrder', 'Sort order', -100_000, 100_000),
     project_version: readOptionalText(body, 'version', 'Version', 80),
     project_started_on: readDate(body, 'startedOn', 'Started date'),
-    project_progress: body.progress === '' || body.progress === null
-      ? null
-      : readInteger(body, 'progress', 'Progress', 0, 100),
+    project_progress:
+      body.progress === '' || body.progress === null ? null : readInteger(body, 'progress', 'Progress', 0, 100),
     project_repository: repository,
     github_url: repository === undefined ? undefined : repository && `https://github.com/${repository}`,
     live_url: readHttpsUrl(body, 'liveUrl', 'Live site'),
@@ -174,7 +174,8 @@ export function readStoryInput(body: Body) {
   if (!isUuid(body.threadId)) throw new InputError('Choose the thread this story belongs to.', 'threadId');
   const publishedOn = readDate(body, 'publishedOn', 'Date');
   if (!publishedOn) throw new InputError('Add a date before publishing.', 'publishedOn');
-  if (typeof body.commentsEnabled !== 'boolean') throw new InputError('The comment setting is invalid.', 'commentsEnabled');
+  if (typeof body.commentsEnabled !== 'boolean')
+    throw new InputError('The comment setting is invalid.', 'commentsEnabled');
   return {
     title,
     slug,

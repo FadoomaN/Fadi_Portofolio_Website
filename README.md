@@ -82,6 +82,7 @@ npm run dev
 ```sh
 npm run typecheck
 npm run lint
+npm run format    # lays out the code; CI runs format:check
 npm test          # unit tests
 npm run check     # behavior checks with a mocked Supabase
 npm run test:db   # database tests, see docs/testing.md

@@ -15,17 +15,64 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const db = await createServerSupabaseClient();
-  const { data } = await db.from('manual_news').select('title,summary,body,document').eq('slug', slug).eq('status', 'published').maybeSingle();
+  const { data } = await db
+    .from('manual_news')
+    .select('title,summary,body,document')
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
   return {
     title: data ? `${data.title} — News — Fadi Al Hazim` : 'News — Fadi Al Hazim',
-    description: data ? newsExcerpt(newsText(data), 157) || 'News and updates from Fadi Al Hazim.' : 'News and updates from Fadi Al Hazim.',
+    description: data
+      ? newsExcerpt(newsText(data), 157) || 'News and updates from Fadi Al Hazim.'
+      : 'News and updates from Fadi Al Hazim.',
   };
 }
 
-export default async function NewsPage({params}:{params:Promise<{slug:string}>}){
-  const {slug}=await params; const db=await createServerSupabaseClient();
-  const {data:post}=await db.from('manual_news').select('title,body,document,media_reference,media_alt,media_position_x,media_position_y,published_at').eq('slug',slug).eq('status','published').maybeSingle();
-  if(!post){await followRedirect(db,'news',slug,(current)=>`/news/${current}`);notFound();}
-  const cover=post.media_reference?{src:post.media_reference,alt:post.media_alt??'',focalX:post.media_position_x,focalY:post.media_position_y}:null;
-  return <><SiteHeader /><div className="engineering-surface"><main className="news-detail"><article><Link href="/" className="news-back">← BACK TO HOME</Link><NewsArticle title={post.title} publishedAt={post.published_at} cover={cover}>{post.document?<ProjectBlocks blocks={documentToBlocks(post.document,{headingBlocks:false})} repository={null} plain />:<RichTextRenderer value={post.body} fallback={post.body} />}</NewsArticle></article></main></div></>;
+export default async function NewsPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const db = await createServerSupabaseClient();
+  const { data: post } = await db
+    .from('manual_news')
+    .select('title,body,document,media_reference,media_alt,media_position_x,media_position_y,published_at')
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+  if (!post) {
+    await followRedirect(db, 'news', slug, (current) => `/news/${current}`);
+    notFound();
+  }
+  const cover = post.media_reference
+    ? {
+        src: post.media_reference,
+        alt: post.media_alt ?? '',
+        focalX: post.media_position_x,
+        focalY: post.media_position_y,
+      }
+    : null;
+  return (
+    <>
+      <SiteHeader />
+      <div className="engineering-surface">
+        <main className="news-detail">
+          <article>
+            <Link href="/" className="news-back">
+              ← BACK TO HOME
+            </Link>
+            <NewsArticle title={post.title} publishedAt={post.published_at} cover={cover}>
+              {post.document ? (
+                <ProjectBlocks
+                  blocks={documentToBlocks(post.document, { headingBlocks: false })}
+                  repository={null}
+                  plain
+                />
+              ) : (
+                <RichTextRenderer value={post.body} fallback={post.body} />
+              )}
+            </NewsArticle>
+          </article>
+        </main>
+      </div>
+    </>
+  );
 }

@@ -17,14 +17,17 @@ export function insertSection(editor: Editor, content: JSONContent) {
   const isEmpty = top?.type.name === 'paragraph' && !top.content.size;
   const end = $from.depth ? $from.after(1) : editor.state.selection.to;
   const from = isEmpty ? $from.before(1) : end;
-  return editor.chain()
+  return editor
+    .chain()
     .insertContentAt({ from, to: end }, [content, { type: 'paragraph' }], { updateSelection: false })
     .command(({ tr }) => {
       const next = from + (tr.doc.nodeAt(from)?.nodeSize ?? 0) + 1;
       tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(next, tr.doc.content.size))));
       return true;
     })
-    .scrollIntoView().focus().run();
+    .scrollIntoView()
+    .focus()
+    .run();
 }
 
 /** Leaves out settings that code and dividers only have at the top level, such as a file name. */
@@ -42,12 +45,14 @@ function readContent(doc: Editor['state']['doc']) {
   const isEmptyEnd = content.length > 1 && last?.type === 'paragraph' && !last.content?.length;
   return {
     type: 'doc',
-    content: (isEmptyEnd ? content.slice(0, -1) : content)
-      .map((node) => (['bulletList', 'orderedList', 'blockquote'].includes(node.type ?? '') ? withoutNestedSettings(node) : node)),
+    content: (isEmptyEnd ? content.slice(0, -1) : content).map((node) =>
+      ['bulletList', 'orderedList', 'blockquote'].includes(node.type ?? '') ? withoutNestedSettings(node) : node,
+    ),
   } satisfies RichTextDocument;
 }
 
-const imagesIn = (data: DataTransfer | null) => Array.from(data?.files ?? []).filter((file) => file.type.startsWith('image/'));
+const imagesIn = (data: DataTransfer | null) =>
+  Array.from(data?.files ?? []).filter((file) => file.type.startsWith('image/'));
 
 type Props = {
   /** Only read when the editor opens. Give the component a new key to show another document. */
@@ -109,14 +114,19 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
   });
   if (!editor) return null;
 
-  const insert = (type: string, close: () => void) => { insertSection(editor, { type }); close(); };
+  const insert = (type: string, close: () => void) => {
+    insertSection(editor, { type });
+    close();
+  };
 
   // Tiptap leaves out what it can't read. Editing the rest would save the text without it.
   if (unreadable) {
     return (
       <div className="document-page">
         {children}
-        <p className="admin-save-error" role="alert">Part of this text can’t be shown here, so the text stays closed. It is stored unchanged. ({unreadable})</p>
+        <p className="admin-save-error" role="alert">
+          Part of this text can’t be shown here, so the text stays closed. It is stored unchanged. ({unreadable})
+        </p>
       </div>
     );
   }
@@ -125,25 +135,59 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
     <>
       <RichTextToolbar editor={editor}>
         <ToolbarMenu label={uploading ? 'Uploading…' : 'Insert'} title="Insert">
-          {(close) => <>
-            <MenuItem onSelect={() => { picker.current?.click(); close(); }}>Image</MenuItem>
-            <MenuItem onSelect={() => { setChoosing(true); close(); }}>Image from the library</MenuItem>
-            <MenuItem onSelect={() => insert('codeBlock', close)}>Code</MenuItem>
-            <MenuItem onSelect={() => insert('githubCode', close)}>Code from GitHub</MenuItem>
-            <MenuItem onSelect={() => insert('githubActivity', close)}>Latest GitHub commits</MenuItem>
-            <MenuItem onSelect={() => insert('milestone', close)}>Milestone</MenuItem>
-            <MenuItem onSelect={() => insert('horizontalRule', close)}>Divider</MenuItem>
-          </>}
+          {(close) => (
+            <>
+              <MenuItem
+                onSelect={() => {
+                  picker.current?.click();
+                  close();
+                }}
+              >
+                Image
+              </MenuItem>
+              <MenuItem
+                onSelect={() => {
+                  setChoosing(true);
+                  close();
+                }}
+              >
+                Image from the library
+              </MenuItem>
+              <MenuItem onSelect={() => insert('codeBlock', close)}>Code</MenuItem>
+              <MenuItem onSelect={() => insert('githubCode', close)}>Code from GitHub</MenuItem>
+              <MenuItem onSelect={() => insert('githubActivity', close)}>Latest GitHub commits</MenuItem>
+              <MenuItem onSelect={() => insert('milestone', close)}>Milestone</MenuItem>
+              <MenuItem onSelect={() => insert('horizontalRule', close)}>Divider</MenuItem>
+            </>
+          )}
         </ToolbarMenu>
         <input
-          ref={picker} type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Image to insert"
-          onChange={(event) => { const files = Array.from(event.target.files ?? []); event.target.value = ''; if (files.length) void addImages(editor, files); }}
+          ref={picker}
+          type="file"
+          hidden
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          aria-label="Image to insert"
+          onChange={(event) => {
+            const files = Array.from(event.target.files ?? []);
+            event.target.value = '';
+            if (files.length) void addImages(editor, files);
+          }}
         />
       </RichTextToolbar>
-      {choosing && <LibraryDialog onClose={() => setChoosing(false)} onChoose={({ src, alt }) => insertSection(editor, { type: 'image', attrs: { src, alt } })} />}
+      {choosing && (
+        <LibraryDialog
+          onClose={() => setChoosing(false)}
+          onChoose={({ src, alt }) => insertSection(editor, { type: 'image', attrs: { src, alt } })}
+        />
+      )}
       <div className="document-page">
         {children}
-        {error && <p className="admin-save-error" role="alert">{error}</p>}
+        {error && (
+          <p className="admin-save-error" role="alert">
+            {error}
+          </p>
+        )}
         <EditorContent editor={editor} className="document-text" />
       </div>
     </>

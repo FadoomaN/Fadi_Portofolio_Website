@@ -44,21 +44,49 @@ const doc = (...content: object[]) => ({ type: 'doc' as const, content });
 
 const blocks: Block[] = [
   { type: 'title', data: { title: 'Wiring', subtitle: '', size: 'medium' } },
-  { type: 'text', data: { richText: doc({ type: 'paragraph', content: [{ type: 'text', text: 'Bold', marks: [{ type: 'bold' }] }] }) } },
-  { type: 'code', data: { language: 'cpp', filename: 'main.cpp', caption: 'Setup', lineNumbers: true, code: 'int a;\n\n  int b;' } },
-  { type: 'image', data: { mediaReference: '/board.png', alt: 'Board', caption: 'Rev A', fit: 'cover', positionX: 0, positionY: 100 } },
+  {
+    type: 'text',
+    data: {
+      richText: doc({ type: 'paragraph', content: [{ type: 'text', text: 'Bold', marks: [{ type: 'bold' }] }] }),
+    },
+  },
+  {
+    type: 'code',
+    data: { language: 'cpp', filename: 'main.cpp', caption: 'Setup', lineNumbers: true, code: 'int a;\n\n  int b;' },
+  },
+  {
+    type: 'image',
+    data: { mediaReference: '/board.png', alt: 'Board', caption: 'Rev A', fit: 'cover', positionX: 0, positionY: 100 },
+  },
   { type: 'divider', data: { label: 'PART TWO' } },
-  { type: 'milestone', data: { title: 'First run', description: 'It moves', status: 'DONE', targetDate: '2026-03-01' } },
-  { type: 'github_code', data: { repo: 'owner/robot', path: 'src/main.c', ref: 'main', startLine: 1, endLine: 20, language: 'c', lineNumbers: false } },
+  {
+    type: 'milestone',
+    data: { title: 'First run', description: 'It moves', status: 'DONE', targetDate: '2026-03-01' },
+  },
+  {
+    type: 'github_code',
+    data: {
+      repo: 'owner/robot',
+      path: 'src/main.c',
+      ref: 'main',
+      startLine: 1,
+      endLine: 20,
+      language: 'c',
+      lineNumbers: false,
+    },
+  },
   { type: 'github_activity', data: { repo: 'owner/robot' } },
 ];
 
 describe('existing blocks', () => {
   test('come back unchanged after conversion, checking and drawing', () => {
     const drawn = documentToBlocks(readDocument(blocksToDocument(blocks)));
-    drawn.forEach((block, index) => expect(block).toMatchObject({
-      type: blocks[index].type, data: index === 0 ? { title: 'Wiring', size: 'medium' } : blocks[index].data,
-    }));
+    drawn.forEach((block, index) =>
+      expect(block).toMatchObject({
+        type: blocks[index].type,
+        data: index === 0 ? { title: 'Wiring', size: 'medium' } : blocks[index].data,
+      }),
+    );
     expect(drawn).toHaveLength(blocks.length);
   });
 
@@ -87,7 +115,11 @@ test('News keeps headings and rules inside the text', () => {
 });
 
 test('a formatted heading keeps its formatting', () => {
-  const heading = { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'T', marks: [{ type: 'italic' }] }] };
+  const heading = {
+    type: 'heading',
+    attrs: { level: 2 },
+    content: [{ type: 'text', text: 'T', marks: [{ type: 'italic' }] }],
+  };
   expect(documentToBlocks(doc(heading))).toEqual([{ type: 'text', data: { richText: doc(heading) } }]);
 });
 
@@ -96,36 +128,83 @@ const marked = (mark: object) => doc({ type: 'paragraph', content: [{ type: 'tex
 describe('checking a document', () => {
   test('keeps what the editor writes, in the form that the page shows', () => {
     const style = (attrs: object) => marked({ type: 'textStyle', attrs });
-    expect(readDocument(style({ color: 'rgb(1, 2, 3)', fontFamily: '"Georgia", serif', fontSize: '12pt' })))
-      .toEqual(style({ color: '#010203', fontFamily: 'Georgia', fontSize: '16px' }));
-    expect(readDocument(marked({ type: 'link', attrs: { href: 'https://a.example', target: '_blank', rel: 'nofollow', class: null } })))
-      .toEqual(marked({ type: 'link', attrs: { href: 'https://a.example' } }));
-    const list = doc({ type: 'orderedList', attrs: { start: 3 }, content: [{ type: 'listItem', content: [paragraph('a')] }] });
+    expect(readDocument(style({ color: 'rgb(1, 2, 3)', fontFamily: '"Georgia", serif', fontSize: '12pt' }))).toEqual(
+      style({ color: '#010203', fontFamily: 'Georgia', fontSize: '16px' }),
+    );
+    expect(
+      readDocument(
+        marked({ type: 'link', attrs: { href: 'https://a.example', target: '_blank', rel: 'nofollow', class: null } }),
+      ),
+    ).toEqual(marked({ type: 'link', attrs: { href: 'https://a.example' } }));
+    const list = doc({
+      type: 'orderedList',
+      attrs: { start: 3 },
+      content: [{ type: 'listItem', content: [paragraph('a')] }],
+    });
     expect(readDocument(list)).toEqual(list);
-    expect(readDocument(doc({ type: 'heading', attrs: { level: 1, textAlign: null }, content: [{ type: 'text', text: 'A' }] })).content[0].attrs)
-      .toEqual({ level: 2 });
+    expect(
+      readDocument(
+        doc({ type: 'heading', attrs: { level: 1, textAlign: null }, content: [{ type: 'text', text: 'A' }] }),
+      ).content[0].attrs,
+    ).toEqual({ level: 2 });
   });
 
   test.each([
     ['an unknown node', doc({ type: 'iframe' }), 'unsupported content: iframe'],
-    ['an unknown node inside text', doc({ type: 'blockquote', content: [{ type: 'image' }] }), 'unsupported content: image'],
-    ['unknown formatting', doc({ type: 'paragraph', content: [{ type: 'text', text: 'a', marks: [{ type: 'glow' }] }] }), 'unsupported formatting: glow'],
+    [
+      'an unknown node inside text',
+      doc({ type: 'blockquote', content: [{ type: 'image' }] }),
+      'unsupported content: image',
+    ],
+    [
+      'unknown formatting',
+      doc({ type: 'paragraph', content: [{ type: 'text', text: 'a', marks: [{ type: 'glow' }] }] }),
+      'unsupported formatting: glow',
+    ],
     ['a script address', doc({ type: 'image', attrs: { src: 'javascript:alert(1)' } }), 'https:// address'],
     ['an image without an address', doc({ type: 'image' }), 'https:// address'],
-    ['an image description that is too long', doc({ type: 'image', attrs: { src: '/a.png', alt: 'a'.repeat(301) } }), '300 characters'],
-    ['a position outside the image', doc({ type: 'image', attrs: { src: '/a.png', focalX: 101 } }), 'between 0 and 100'],
+    [
+      'an image description that is too long',
+      doc({ type: 'image', attrs: { src: '/a.png', alt: 'a'.repeat(301) } }),
+      '300 characters',
+    ],
+    [
+      'a position outside the image',
+      doc({ type: 'image', attrs: { src: '/a.png', focalX: 101 } }),
+      'between 0 and 100',
+    ],
     ['a bad repository', doc({ type: 'githubCode', attrs: { repo: '../secret' } }), 'owner/repository'],
     ['a link without a full address', marked({ type: 'link', attrs: { href: '/about' } }), 'must start with https://'],
-    ['a font the site does not have', marked({ type: 'textStyle', attrs: { fontFamily: 'Verdana' } }), 'formatting: Verdana'],
-    ['a style the site does not have', marked({ type: 'textStyle', attrs: { backgroundColor: 'red' } }), 'formatting: backgroundColor'],
+    [
+      'a font the site does not have',
+      marked({ type: 'textStyle', attrs: { fontFamily: 'Verdana' } }),
+      'formatting: Verdana',
+    ],
+    [
+      'a style the site does not have',
+      marked({ type: 'textStyle', attrs: { backgroundColor: 'red' } }),
+      'formatting: backgroundColor',
+    ],
     ['marks that are not a list', doc({ type: 'paragraph', marks: {} }), 'invalid content'],
     ['an unknown alignment', doc({ type: 'paragraph', attrs: { textAlign: 'start' } }), 'formatting: start'],
-    ['a file name on a code block in a list', doc({ type: 'blockquote', content: [{ type: 'codeBlock', attrs: { filename: 'a.c' } }] }), 'formatting: filename'],
+    [
+      'a file name on a code block in a list',
+      doc({ type: 'blockquote', content: [{ type: 'codeBlock', attrs: { filename: 'a.c' } }] }),
+      'formatting: filename',
+    ],
     ['text outside a paragraph', doc({ type: 'text', text: 'a' }), 'unsupported content: text'],
     ['a list without items', doc({ type: 'bulletList', content: [paragraph('a')] }), 'unsupported content: paragraph'],
     ['an unknown image setting', doc({ type: 'image', attrs: { src: '/a.png', width: 100 } }), 'setting: width'],
-    ['a path out of the repository', doc({ type: 'githubCode', attrs: { repo: 'owner/robot', path: 'src/../../x' } }), 'file path'],
-    ['a path with backslashes', doc({ type: 'githubCode', attrs: { repo: 'owner/robot', path: '..\\x' } }), 'file path'],
+    [
+      'a path out of the repository',
+      doc({ type: 'githubCode', attrs: { repo: 'owner/robot', path: 'src/../../x' } }),
+      'file path',
+    ],
+    [
+      'a path with backslashes',
+      doc({ type: 'githubCode', attrs: { repo: 'owner/robot', path: '..\\x' } }),
+      'file path',
+    ],
     ['content that is not a node', doc(null as unknown as object), 'invalid content'],
     ['something that is not a document', 'text', 'not a valid document'],
   ])('refuses %s', (_, value, message) => {

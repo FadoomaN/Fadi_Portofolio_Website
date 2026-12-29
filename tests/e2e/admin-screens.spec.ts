@@ -10,7 +10,12 @@ test.describe('signed in', () => {
   test('the overview shows a draft and an unread message, and leads to both', async ({ page }) => {
     const db = serviceClient();
     await db.from('contact_messages').delete().like('subject', 'E2E %');
-    const { error } = await db.from('contact_messages').insert({ name: 'Visitor', email: 'visitor@example.test', subject: 'E2E overview', message: 'Hello from the overview test.' });
+    const { error } = await db.from('contact_messages').insert({
+      name: 'Visitor',
+      email: 'visitor@example.test',
+      subject: 'E2E overview',
+      message: 'Hello from the overview test.',
+    });
     if (error) throw error;
     await page.goto('/');
     await page.getByRole('button', { name: 'News post' }).click();
@@ -23,7 +28,9 @@ test.describe('signed in', () => {
     await expect(duplicate).toHaveCount(0);
 
     await page.getByRole('link', { name: 'Overview' }).click();
-    await expect(page.getByRole('region', { name: 'Unfinished' }).getByRole('link', { name: /E2E unfinished/ })).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Unfinished' }).getByRole('link', { name: /E2E unfinished/ }),
+    ).toBeVisible();
     await page.getByRole('link', { name: 'E2E overview from Visitor' }).click();
     await expect(page).toHaveURL(/\/messages$/);
     await expect(page.getByRole('button', { name: /E2E overview/ })).toBeVisible();
@@ -31,12 +38,26 @@ test.describe('signed in', () => {
     await db.from('content_items').delete().like('draft->>title', 'E2E%');
   });
 
-  test('the focus point of an About image is set with a click or the keyboard, and reaches visitors', async ({ page, browser }) => {
+  test('the focus point of an About image is set with a click or the keyboard, and reaches visitors', async ({
+    page,
+    browser,
+  }) => {
     const db = serviceClient();
-    const { data, error } = await db.from('about_sections').insert({
-      about_id: 1, label: 'E2E', heading: 'E2E picture', body: '', media_reference: '/fadi-gray-suit.jpg', media_alt: 'E2E portrait',
-      media_position: 'left', media_shape: 'landscape', sort_order: 99,
-    }).select('id').single();
+    const { data, error } = await db
+      .from('about_sections')
+      .insert({
+        about_id: 1,
+        label: 'E2E',
+        heading: 'E2E picture',
+        body: '',
+        media_reference: '/fadi-gray-suit.jpg',
+        media_alt: 'E2E portrait',
+        media_position: 'left',
+        media_shape: 'landscape',
+        sort_order: 99,
+      })
+      .select('id')
+      .single();
     if (error) throw error;
     try {
       await page.goto('/about');
@@ -89,11 +110,15 @@ test.describe('signed in', () => {
     await db.from('content_items').delete().like('draft->>title', 'E2E%');
   });
 
-  test('settings changed in another tab lead to a choice, and nothing is overwritten before it', async ({ page, context }) => {
+  test('settings changed in another tab lead to a choice, and nothing is overwritten before it', async ({
+    page,
+    context,
+  }) => {
     const db = serviceClient();
     const { data: before } = await db.from('site_settings').select('value').eq('name', 'site').single();
     const title = page.getByLabel('Title', { exact: true });
-    const storedTitle = async () => (await db.from('site_settings').select('value').eq('name', 'site').single()).data?.value.title;
+    const storedTitle = async () =>
+      (await db.from('site_settings').select('value').eq('name', 'site').single()).data?.value.title;
     try {
       await page.goto('/website');
       await title.fill('E2E mine');
@@ -116,11 +141,15 @@ test.describe('signed in', () => {
     }
   });
 
-  test('an announcement and a pinned page are kept, and the server’s reason for a refusal is shown', async ({ page }) => {
+  test('an announcement and a pinned page are kept, and the server’s reason for a refusal is shown', async ({
+    page,
+  }) => {
     const db = serviceClient();
     const { data: before } = await db.from('site_settings').select('name,value');
     await db.from('manual_news').delete().eq('slug', 'e2e-pinned');
-    const { error } = await db.from('manual_news').insert({ title: 'E2E pinned', slug: 'e2e-pinned', status: 'published' });
+    const { error } = await db
+      .from('manual_news')
+      .insert({ title: 'E2E pinned', slug: 'e2e-pinned', status: 'published' });
     if (error) throw error;
     const saved = expect(page.getByRole('status').filter({ hasText: 'Saved.' }));
     try {
@@ -190,6 +219,7 @@ test('a second authenticator can be added, and a wrong code is refused', async (
     const { auth } = serviceClient();
     const owner = (await auth.admin.listUsers()).data.users.find(({ email }) => email === OWNER.email)!;
     const { data } = await auth.admin.mfa.listFactors({ userId: owner.id });
-    for (const { id } of data?.factors.filter(({ friendly_name: name }) => name?.startsWith('Portfolio admin')) ?? []) await auth.admin.mfa.deleteFactor({ id, userId: owner.id });
+    for (const { id } of data?.factors.filter(({ friendly_name: name }) => name?.startsWith('Portfolio admin')) ?? [])
+      await auth.admin.mfa.deleteFactor({ id, userId: owner.id });
   }
 });

@@ -44,22 +44,35 @@ async function readSchedule(db: AdminDatabase) {
 
 async function readLinks(db: AdminDatabase) {
   const published = (table: string, columns: string) =>
-    db.from(table).select<string, Record<string, unknown>>(columns).eq('status', 'published').then(result).then((rows) => rows ?? []);
+    db
+      .from(table)
+      .select<string, Record<string, unknown>>(columns)
+      .eq('status', 'published')
+      .then(result)
+      .then((rows) => rows ?? []);
   const [threads, stories, entries, logs, news, about, redirects, moved] = await Promise.all([
-    published('threads', '*'), published('thread_subthreads', '*'), published('thread_entries', '*'),
-    published('project_dev_logs', '*'), published('manual_news', '*'),
+    published('threads', '*'),
+    published('thread_subthreads', '*'),
+    published('thread_entries', '*'),
+    published('project_dev_logs', '*'),
+    published('manual_news', '*'),
     db.from('about_sections').select('heading,body').then(result),
     db.from('content_redirects').select('kind,scope,slug').then(result),
     db.from('thread_redirects').select('slug,thread_id').then(result),
   ]);
   const slugs = new Map(threads.map(({ id, slug }) => [id, String(slug)]));
   const page = (kind: Page['kind'], row: Record<string, unknown>, parent?: unknown): Page => ({
-    kind, id: String(row.id), title: String(row.title), content: row,
+    kind,
+    id: String(row.id),
+    title: String(row.title),
+    content: row,
     address: addressOf(kind, String(row.slug), parent ? slugs.get(parent) : undefined),
   });
   const pages = [
     ...threads.map((row) => page(row.destination === 'projects' ? 'project' : 'thread', row)),
-    ...stories.map((row) => page('journey', { ...row, entry: entries.find((entry) => entry.subthread_id === row.id) }, row.thread_id)),
+    ...stories.map((row) =>
+      page('journey', { ...row, entry: entries.find((entry) => entry.subthread_id === row.id) }, row.thread_id),
+    ),
     ...logs.map((row) => page('devlog', row, row.project_id)),
     ...news.map((row) => page('news', row)),
     { kind: 'about' as const, id: null, title: 'About', content: about, address: '/about' },
@@ -73,8 +86,19 @@ async function readLinks(db: AdminDatabase) {
 
 export async function runDiagnostics(db: AdminDatabase) {
   const [database, storage, media, links, schedule] = await Promise.all([
-    check(() => readDatabase(db)), check(() => readStorage(db)), check(() => readMedia(db)),
-    check(() => readLinks(db)), check(() => readSchedule(db)),
+    check(() => readDatabase(db)),
+    check(() => readStorage(db)),
+    check(() => readMedia(db)),
+    check(() => readLinks(db)),
+    check(() => readSchedule(db)),
   ]);
-  return { version: process.env.BUILD_COMMIT || null, checkedAt: new Date().toISOString(), database, storage, media, links, schedule };
+  return {
+    version: process.env.BUILD_COMMIT || null,
+    checkedAt: new Date().toISOString(),
+    database,
+    storage,
+    media,
+    links,
+    schedule,
+  };
 }

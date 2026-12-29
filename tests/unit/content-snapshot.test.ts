@@ -5,18 +5,32 @@ import { fromLiveRow, readSnapshot, toLiveFields, type Snapshot } from '@/lib/se
 const id = '11111111-1111-4111-8111-111111111111';
 const body = { type: 'doc' as const, content: [] };
 const project: Snapshot = {
-  title: 'Robot', slug: 'robot', summary: 'A robot',
-  cover: { src: '/robot.png', alt: 'Robot arm', focalX: 0, focalY: 100 }, body,
+  title: 'Robot',
+  slug: 'robot',
+  summary: 'A robot',
+  cover: { src: '/robot.png', alt: 'Robot arm', focalX: 0, focalY: 100 },
+  body,
   fields: { domain: 'Embedded', version: '1.0', startedOn: '2026-01-31', tags: ['C'], repository: 'owner/robot' },
 };
 const fieldOf = (run: () => unknown) => {
-  try { run(); } catch (reason) { return reason instanceof InputError ? reason.field : reason; }
+  try {
+    run();
+  } catch (reason) {
+    return reason instanceof InputError ? reason.field : reason;
+  }
   return 'nothing thrown';
 };
 
 describe('drafts', () => {
   test('may be empty', () => {
-    expect(readSnapshot('project', { body })).toEqual({ title: '', slug: '', summary: '', cover: null, body, fields: {} });
+    expect(readSnapshot('project', { body })).toEqual({
+      title: '',
+      slug: '',
+      summary: '',
+      cover: null,
+      body,
+      fields: {},
+    });
   });
 
   test.each([
@@ -33,21 +47,35 @@ describe('drafts', () => {
 describe('publishing', () => {
   test('converts a project to its columns', () => {
     expect(toLiveFields('project', id, project)).toMatchObject({
-      title: 'Robot', slug: 'robot', description: 'A robot', category: 'Embedded', cover_media_reference: '/robot.png',
-      cover_alt: 'Robot arm', cover_position_x: 0, cover_position_y: 100, github_url: 'https://github.com/owner/robot',
-      project_license: null, project_progress: null, featured: false, sort_order: 0,
+      title: 'Robot',
+      slug: 'robot',
+      description: 'A robot',
+      category: 'Embedded',
+      cover_media_reference: '/robot.png',
+      cover_alt: 'Robot arm',
+      cover_position_x: 0,
+      cover_position_y: 100,
+      github_url: 'https://github.com/owner/robot',
+      project_license: null,
+      project_progress: null,
+      featured: false,
+      sort_order: 0,
     });
   });
 
   test.each(['domain', 'version', 'startedOn', 'tags'])('names the missing field: %s', (name) => {
-    expect(fieldOf(() => toLiveFields('project', id, { ...project, fields: { ...project.fields, [name]: null } }))).toBe(name);
+    expect(
+      fieldOf(() => toLiveFields('project', id, { ...project, fields: { ...project.fields, [name]: null } })),
+    ).toBe(name);
   });
 
   test('names the field with a bad value', () => {
     expect(fieldOf(() => toLiveFields('project', id, { ...project, slug: 'Bad slug' }))).toBe('slug');
     expect(fieldOf(() => toLiveFields('project', id, { ...project, title: '' }))).toBe('title');
     expect(fieldOf(() => toLiveFields('devlog', id, { ...project, cover: null, fields: {} }))).toBe('projectId');
-    expect(fieldOf(() => toLiveFields('devlog', id, { ...project, cover: null, fields: { projectId: id } }))).toBe('entryDate');
+    expect(fieldOf(() => toLiveFields('devlog', id, { ...project, cover: null, fields: { projectId: id } }))).toBe(
+      'entryDate',
+    );
     expect(fieldOf(() => toLiveFields('news', id, { ...project, title: 'A', fields: {} }))).toBe('title');
   });
 });
@@ -62,23 +90,36 @@ test('a published project opens in the editor as it was', () => {
 
 test('a published story opens in the editor as it was', () => {
   const story: Snapshot = {
-    ...project, fields: { threadId: id, publishedOn: '2026-03-01', commentsEnabled: false, sortOrder: 2 },
+    ...project,
+    fields: { threadId: id, publishedOn: '2026-03-01', commentsEnabled: false, sortOrder: 2 },
   };
   const { published_on, comments_enabled, ...row } = toLiveFields('journey', id, story);
-  expect(fromLiveRow('journey', { ...row, thread_entries: [{ published_on, comments_enabled, document: body }] }, [])).toEqual(story);
+  expect(
+    fromLiveRow('journey', { ...row, thread_entries: [{ published_on, comments_enabled, document: body }] }, []),
+  ).toEqual(story);
   expect(fieldOf(() => toLiveFields('journey', id, { ...story, fields: { threadId: id } }))).toBe('publishedOn');
   expect(fieldOf(() => toLiveFields('journey', id, { ...story, fields: {} }))).toBe('threadId');
 });
 
 test('a story from the earlier editor opens with its image before the text', () => {
   const media = { media_type: 'image', media_reference: '/a.jpg', media_alt: 'A', caption: '', sort_order: 0 };
-  const opened = fromLiveRow('journey', { title: 'A', thread_id: id, sort_order: 0, thread_entries: [{ content: 'one', thread_media: [media] }] }, []);
-  expect(opened.body.content).toMatchObject([{ type: 'image', attrs: { src: '/a.jpg', alt: 'A' } }, { type: 'paragraph' }]);
+  const opened = fromLiveRow(
+    'journey',
+    { title: 'A', thread_id: id, sort_order: 0, thread_entries: [{ content: 'one', thread_media: [media] }] },
+    [],
+  );
+  expect(opened.body.content).toMatchObject([
+    { type: 'image', attrs: { src: '/a.jpg', alt: 'A' } },
+    { type: 'paragraph' },
+  ]);
   expect(readSnapshot('journey', opened).body.content).toHaveLength(2);
 });
 
 test('News written in the earlier editor opens with its text', () => {
-  const rich = JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Rich' }] }] });
+  const rich = JSON.stringify({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Rich' }] }],
+  });
   expect(fromLiveRow('news', { title: 'A', body: rich }, []).body.content).toHaveLength(1);
   expect(fromLiveRow('news', { title: 'A', body: 'one\n\ntwo' }, []).body.content).toHaveLength(2);
 });

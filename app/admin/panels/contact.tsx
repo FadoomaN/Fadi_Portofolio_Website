@@ -34,7 +34,13 @@ const formOf = (contact: PublicContactRecord | null) => ({
 });
 type Form = ReturnType<typeof formOf>;
 
-export default function ContactPanel({ contact, footer }: { contact: PublicContactRecord | null; footer: FooterSettings | null }) {
+export default function ContactPanel({
+  contact,
+  footer,
+}: {
+  contact: PublicContactRecord | null;
+  footer: FooterSettings | null;
+}) {
   return (
     <Screen title="Contact" description="How visitors can reach you, and the links at the bottom of every page.">
       <ContactEditor contact={contact} />
@@ -51,7 +57,10 @@ function ContactEditor({ contact }: { contact: PublicContactRecord | null }) {
   const dirty = (Object.keys(form) as Array<keyof Form>).some((key) => form[key] !== saved[key]);
   useUnsavedChanges(dirty);
 
-  const change = (changes: Partial<Form>) => { setForm((current) => ({ ...current, ...changes })); action.clear(); };
+  const change = (changes: Partial<Form>) => {
+    setForm((current) => ({ ...current, ...changes }));
+    action.clear();
+  };
   const save = (event: FormEvent) => {
     event.preventDefault();
     void action.run(async () => {
@@ -64,22 +73,59 @@ function ContactEditor({ contact }: { contact: PublicContactRecord | null }) {
 
   return (
     <form aria-label="Contact details" onSubmit={save} inert={action.busy} noValidate>
-      <Section title="Email and phone" description="Visitors only see what you switch on. The contact form works either way.">
+      <Section
+        title="Email and phone"
+        description="Visitors only see what you switch on. The contact form works either way."
+      >
         <div className="admin-field-group">
           <TextField label="Email" type="email" value={form.email} max={254} onChange={(email) => change({ email })} />
-          <CheckField label="Show the email address" checked={form.showEmail} onChange={(showEmail) => change({ showEmail })} />
+          <CheckField
+            label="Show the email address"
+            checked={form.showEmail}
+            onChange={(showEmail) => change({ showEmail })}
+          />
         </div>
         <div className="admin-field-group">
-          <TextField label="Phone number" type="tel" value={form.phoneNumber} max={30} hint="With the country code, such as +46." onChange={(phoneNumber) => change({ phoneNumber })} />
-          <CheckField label="Show the phone number" checked={form.showPhone} onChange={(showPhone) => change({ showPhone })} />
+          <TextField
+            label="Phone number"
+            type="tel"
+            value={form.phoneNumber}
+            max={30}
+            hint="With the country code, such as +46."
+            onChange={(phoneNumber) => change({ phoneNumber })}
+          />
+          <CheckField
+            label="Show the phone number"
+            checked={form.showPhone}
+            onChange={(showPhone) => change({ showPhone })}
+          />
         </div>
       </Section>
       <Section title="Profiles" description="Leave a field empty to hide its link.">
         <TextField label="GitHub" type="url" value={form.githubUrl} onChange={(githubUrl) => change({ githubUrl })} />
-        <TextField label="LinkedIn" type="url" value={form.linkedinUrl} onChange={(linkedinUrl) => change({ linkedinUrl })} />
-        <TextField label="CV" type="url" value={form.cvUrl} hint="A link to the file." onChange={(cvUrl) => change({ cvUrl })} />
+        <TextField
+          label="LinkedIn"
+          type="url"
+          value={form.linkedinUrl}
+          onChange={(linkedinUrl) => change({ linkedinUrl })}
+        />
+        <TextField
+          label="CV"
+          type="url"
+          value={form.cvUrl}
+          hint="A link to the file."
+          onChange={(cvUrl) => change({ cvUrl })}
+        />
       </Section>
-      <SaveBar action={action} dirty={dirty} label="Save contact details" onReset={() => { setForm(saved); action.clear(); }} />
+      <SaveBar
+        action={action}
+        dirty={dirty}
+        label="Save contact details"
+        onReset={() => {
+          setForm(saved);
+          action.clear();
+        }}
+      />
     </form>
   );
 }

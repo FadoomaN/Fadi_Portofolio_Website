@@ -25,16 +25,21 @@ function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (typeof value === 'string') return value.trim();
   if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value)
-    .map(([key, entry]) => [key, canonical(entry)] as const)
-    .filter(([, entry]) => !isEmpty(entry))
-    .sort(([a], [b]) => a.localeCompare(b)));
+  return Object.fromEntries(
+    Object.entries(value)
+      .map(([key, entry]) => [key, canonical(entry)] as const)
+      .filter(([, entry]) => !isEmpty(entry))
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
 }
-const isEmpty = (value: unknown) => !value && value !== 0 || (typeof value === 'object' && !Object.keys(value!).length);
+const isEmpty = (value: unknown) =>
+  (!value && value !== 0) || (typeof value === 'object' && !Object.keys(value!).length);
 export const sameSnapshot = (a: Snapshot, b: Snapshot) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 
-const conflictIn = (reason: unknown) => (reason instanceof AdminRequestError && reason.code === 'conflict'
-  ? reason.current as { version: number; snapshot: Snapshot } | undefined : undefined);
+const conflictIn = (reason: unknown) =>
+  reason instanceof AdminRequestError && reason.code === 'conflict'
+    ? (reason.current as { version: number; snapshot: Snapshot } | undefined)
+    : undefined;
 
 /**
  * Saves the newest text shortly after the owner pauses. One request runs at a time, a failed one is
@@ -78,23 +83,33 @@ export class DraftSaver {
 
   /** Saves until nothing is waiting, also what is typed meanwhile. Returns false when a save fails or a version must be chosen. */
   async saveAll() {
-    while (!await this.flush()) if (this.isStopped || this.state.status === 'failed') return false;
+    while (!(await this.flush())) if (this.isStopped || this.state.status === 'failed') return false;
     return !this.isStopped;
   }
 
   /** Runs another write on the item, such as publishing, once everything is saved. Later text waits for it. */
   async run<Answer extends { version: number }>(write: (baseVersion: number) => Promise<Answer>) {
-    if (!await this.saveAll()) throw new Error(this.state.status === 'failed' ? this.state.message : 'Choose a version first.');
-    const work = write(this.version).then((answer) => {
-      this.version = answer.version;
-      if (this.unsaved) this.options.backup.keep({ snapshot: this.unsaved, baseVersion: answer.version });
-      return answer;
-    }).catch((reason) => {
-      const current = conflictIn(reason);
-      if (current) this.stop(current);
-      throw reason;
-    });
-    this.running = work.then(() => {}, () => {}).finally(() => { this.running = null; });
+    if (!(await this.saveAll()))
+      throw new Error(this.state.status === 'failed' ? this.state.message : 'Choose a version first.');
+    const work = write(this.version)
+      .then((answer) => {
+        this.version = answer.version;
+        if (this.unsaved) this.options.backup.keep({ snapshot: this.unsaved, baseVersion: answer.version });
+        return answer;
+      })
+      .catch((reason) => {
+        const current = conflictIn(reason);
+        if (current) this.stop(current);
+        throw reason;
+      });
+    this.running = work
+      .then(
+        () => {},
+        () => {},
+      )
+      .finally(() => {
+        this.running = null;
+      });
     const answer = await work;
     await this.running;
     return answer;
@@ -150,7 +165,9 @@ export class DraftSaver {
   }
 
   private send(keepalive: boolean) {
-    this.running = this.write(keepalive).finally(() => { this.running = null; });
+    this.running = this.write(keepalive).finally(() => {
+      this.running = null;
+    });
     return this.running;
   }
 

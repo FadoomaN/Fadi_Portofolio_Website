@@ -13,20 +13,35 @@ export function useLoaded<Result>(path: string) {
     const request = new AbortController();
     adminRequest<Result>(path, 'The page could not be loaded.', { method: 'GET', signal: request.signal }).then(
       (result) => setState({ result, error: '' }),
-      (reason) => { if (!request.signal.aborted) setState({ result: null, error: errorMessage(reason) }); },
+      (reason) => {
+        if (!request.signal.aborted) setState({ result: null, error: errorMessage(reason) });
+      },
     );
     return () => request.abort();
   }, [path, attempt]);
-  return { ...state, retry: () => { setState({ result: null, error: '' }); setAttempt((count) => count + 1); } };
+  return {
+    ...state,
+    retry: () => {
+      setState({ result: null, error: '' });
+      setAttempt((count) => count + 1);
+    },
+  };
 }
 
 /** What stands in for a value that is on its way, or that could not be read. */
 export function Loading({ error, retry }: { error: string; retry: () => void }) {
-  if (!error) return <p className="content-quiet" role="status">Loading…</p>;
+  if (!error)
+    return (
+      <p className="content-quiet" role="status">
+        Loading…
+      </p>
+    );
   return (
     <div className="content-message is-problem" role="alert">
       <p>{error}</p>
-      <button type="button" className="admin-button" onClick={retry}>Try again</button>
+      <button type="button" className="admin-button" onClick={retry}>
+        Try again
+      </button>
     </div>
   );
 }

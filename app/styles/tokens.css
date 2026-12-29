@@ -44,10 +44,11 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  transition: background-color 260ms ease, color 260ms ease;
+  transition:
+    background-color 260ms ease,
+    color 260ms ease;
 }
 
 body {
   font-family: Arial, Helvetica, sans-serif;
 }
-

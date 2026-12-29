@@ -20,10 +20,31 @@ const everything: RichTextDocument = {
   content: [
     { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Start' }] },
     paragraph('Text'),
-    { type: 'codeBlock', attrs: { language: 'c', filename: 'main.c', caption: 'Entry', lineNumbers: true }, content: [{ type: 'text', text: 'int main(void) {\n  return 0;\n}' }] },
-    { type: 'image', attrs: { src: '/images/a.png', alt: 'Board', caption: 'The board', fit: 'cover', focalX: 20, focalY: 80 } },
-    { type: 'milestone', attrs: { title: 'First run', description: 'It blinks', status: 'DONE', targetDate: '2026-12-01' } },
-    { type: 'githubCode', attrs: { repo: 'owner/repo', path: 'src/a.c', ref: 'main', startLine: 3, endLine: 9, language: 'c', lineNumbers: true } },
+    {
+      type: 'codeBlock',
+      attrs: { language: 'c', filename: 'main.c', caption: 'Entry', lineNumbers: true },
+      content: [{ type: 'text', text: 'int main(void) {\n  return 0;\n}' }],
+    },
+    {
+      type: 'image',
+      attrs: { src: '/images/a.png', alt: 'Board', caption: 'The board', fit: 'cover', focalX: 20, focalY: 80 },
+    },
+    {
+      type: 'milestone',
+      attrs: { title: 'First run', description: 'It blinks', status: 'DONE', targetDate: '2026-12-01' },
+    },
+    {
+      type: 'githubCode',
+      attrs: {
+        repo: 'owner/repo',
+        path: 'src/a.c',
+        ref: 'main',
+        startLine: 3,
+        endLine: 9,
+        language: 'c',
+        lineNumbers: true,
+      },
+    },
     { type: 'githubActivity', attrs: { repo: '' } },
     { type: 'horizontalRule', attrs: { label: 'Next' } },
     paragraph('End'),
@@ -47,7 +68,9 @@ test('every kind of content survives opening and saving', () => {
 test('content survives being copied and pasted', () => {
   const { editor, stored } = open(everything);
   const html = editor.getHTML();
-  act(() => { editor.commands.setContent(html); });
+  act(() => {
+    editor.commands.setContent(html);
+  });
   expect(stored()).toEqual(readDocument(everything));
 });
 
@@ -61,40 +84,67 @@ test('code is edited in its own editor', async () => {
 
 test('a part is added after the text with the cursor, and an empty paragraph is replaced', () => {
   const { editor, types } = open({ type: 'doc', content: [paragraph('One'), paragraph('Two')] });
-  act(() => { editor.commands.setTextSelection(2); insertSection(editor, { type: 'milestone' }); });
+  act(() => {
+    editor.commands.setTextSelection(2);
+    insertSection(editor, { type: 'milestone' });
+  });
   expect(types()).toEqual(['paragraph', 'milestone', 'paragraph', 'paragraph']);
-  act(() => { insertSection(editor, { type: 'horizontalRule' }); });
+  act(() => {
+    insertSection(editor, { type: 'horizontalRule' });
+  });
   expect(types()).toEqual(['paragraph', 'milestone', 'horizontalRule', 'paragraph', 'paragraph']);
 });
 
 test('a part moves past its neighbours and stops at the ends', () => {
-  const { editor, types } = open({ type: 'doc', content: [paragraph('One'), { type: 'horizontalRule' }, paragraph('Two')] });
-  act(() => { moveSection(editor, 5, 1); });
+  const { editor, types } = open({
+    type: 'doc',
+    content: [paragraph('One'), { type: 'horizontalRule' }, paragraph('Two')],
+  });
+  act(() => {
+    moveSection(editor, 5, 1);
+  });
   // The editor adds an empty paragraph after a part at the end.
   expect(types()).toEqual(['paragraph', 'paragraph', 'horizontalRule', 'paragraph']);
-  act(() => { expect(moveSection(editor, 0, -1)).toBe(false); });
-  act(() => { moveSection(editor, 10, -1); });
+  act(() => {
+    expect(moveSection(editor, 0, -1)).toBe(false);
+  });
+  act(() => {
+    moveSection(editor, 10, -1);
+  });
   expect(types()).toEqual(['paragraph', 'horizontalRule', 'paragraph', 'paragraph']);
 });
 
 test('clicking into an article that ends with an image does not count as a change', () => {
-  const { editor, types, onChange } = open({ type: 'doc', content: [paragraph('One'), { type: 'image', attrs: { src: '/images/a.png' } }] });
-  act(() => { editor.commands.setTextSelection(2); });
+  const { editor, types, onChange } = open({
+    type: 'doc',
+    content: [paragraph('One'), { type: 'image', attrs: { src: '/images/a.png' } }],
+  });
+  act(() => {
+    editor.commands.setTextSelection(2);
+  });
   expect(types()).toEqual(['paragraph', 'image', 'paragraph']);
   expect(onChange).not.toHaveBeenCalled();
-  act(() => { editor.commands.insertContent('!'); });
+  act(() => {
+    editor.commands.insertContent('!');
+  });
   expect(onChange.mock.lastCall?.[0].content.map(({ type }) => type)).toEqual(['paragraph', 'image']);
 });
 
 test('a list item can start with a heading or a quote', () => {
   const item = (node: object) => ({ type: 'listItem', content: [node] });
-  const document = { type: 'doc', content: [
-    { type: 'bulletList', content: [
-      item({ type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: 'Part' }] }),
-      item({ type: 'blockquote', content: [paragraph('Said')] }),
-    ] },
-    paragraph('End'),
-  ] } as RichTextDocument;
+  const document = {
+    type: 'doc',
+    content: [
+      {
+        type: 'bulletList',
+        content: [
+          item({ type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: 'Part' }] }),
+          item({ type: 'blockquote', content: [paragraph('Said')] }),
+        ],
+      },
+      paragraph('End'),
+    ],
+  } as RichTextDocument;
   const { stored } = open(document);
   expect(stored()).toEqual(readDocument(document));
   expect(screen.queryByRole('alert')).toBeNull();
@@ -102,7 +152,9 @@ test('a list item can start with a heading or a quote', () => {
 
 test('text that the editor cannot show stays as it is and cannot be edited', async () => {
   const onChange = vi.fn();
-  render(<DocumentEditor initial={{ type: 'doc', content: [paragraph('One'), { type: 'unknown' }] }} onChange={onChange} />);
+  render(
+    <DocumentEditor initial={{ type: 'doc', content: [paragraph('One'), { type: 'unknown' }] }} onChange={onChange} />,
+  );
   expect((await screen.findByRole('alert')).textContent).toContain('It is stored unchanged.');
   expect(screen.queryByRole('group', { name: 'Text formatting' })).toBeNull();
   expect(screen.queryByRole('textbox')).toBeNull();
@@ -112,10 +164,15 @@ test('text that the editor cannot show stays as it is and cannot be edited', asy
 test('pasted lists and quoted code only keep what the page can show', () => {
   const { editor, onChange } = open({ type: 'doc', content: [paragraph('One')] });
   act(() => {
-    editor.commands.setContent('<ol type="a"><li><p>First</p></li></ol><blockquote><pre data-filename="&quot;a.c&quot;"><code class="language-c">int x;</code></pre></blockquote><p>End</p>', { emitUpdate: true });
+    editor.commands.setContent(
+      '<ol type="a"><li><p>First</p></li></ol><blockquote><pre data-filename="&quot;a.c&quot;"><code class="language-c">int x;</code></pre></blockquote><p>End</p>',
+      { emitUpdate: true },
+    );
   });
   expect(readDocument(onChange.mock.lastCall?.[0]).content).toMatchObject([
-    { type: 'orderedList' }, { type: 'blockquote', content: [{ type: 'codeBlock', attrs: { language: 'c' } }] }, { type: 'paragraph' },
+    { type: 'orderedList' },
+    { type: 'blockquote', content: [{ type: 'codeBlock', attrs: { language: 'c' } }] },
+    { type: 'paragraph' },
   ]);
 });
 

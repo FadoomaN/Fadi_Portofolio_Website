@@ -12,15 +12,37 @@ const EMPTY_DOCUMENT: RichTextDocument = { type: 'doc', content: [{ type: 'parag
 
 function initialContent(value: unknown, legacyText = ''): JSONContent {
   const legacy = legacyText || (typeof value === 'string' ? value : '');
-  return (parseRichText(value) ?? (legacy ? { type: 'doc', content: legacy.split(/\r?\n\s*\r?\n|\r?\n/).filter(Boolean).map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] })) } : EMPTY_DOCUMENT)) as unknown as JSONContent;
+  return (parseRichText(value) ??
+    (legacy
+      ? {
+          type: 'doc',
+          content: legacy
+            .split(/\r?\n\s*\r?\n|\r?\n/)
+            .filter(Boolean)
+            .map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] })),
+        }
+      : EMPTY_DOCUMENT)) as unknown as JSONContent;
 }
 
-const contentKey = (value: unknown, legacyText = '') => value === undefined || value === null
-  ? `legacy:${legacyText}`
-  : typeof value === 'string' ? value : JSON.stringify(value);
+const contentKey = (value: unknown, legacyText = '') =>
+  value === undefined || value === null
+    ? `legacy:${legacyText}`
+    : typeof value === 'string'
+      ? value
+      : JSON.stringify(value);
 
 /** Never place this inside a <label>: clicking the text would then press the first toolbar button, Undo. */
-export default function RichTextEditor({ value, legacyText, onChange, compact = false }: { value?: unknown; legacyText?: string; onChange: (value: RichTextDocument) => void; compact?: boolean }) {
+export default function RichTextEditor({
+  value,
+  legacyText,
+  onChange,
+  compact = false,
+}: {
+  value?: unknown;
+  legacyText?: string;
+  onChange: (value: RichTextDocument) => void;
+  compact?: boolean;
+}) {
   const key = contentKey(value, legacyText);
   // The content this editor already holds, either loaded from the parent or typed here.
   const heldKey = useRef(key);
@@ -40,7 +62,11 @@ export default function RichTextEditor({ value, legacyText, onChange, compact = 
     if (!editor || key === heldKey.current) return;
     heldKey.current = key;
     // Keep the replacement out of undo history, so undo cannot bring back another record's text.
-    editor.chain().setMeta('addToHistory', false).setContent(initialContent(value, legacyText), { emitUpdate: false }).run();
+    editor
+      .chain()
+      .setMeta('addToHistory', false)
+      .setContent(initialContent(value, legacyText), { emitUpdate: false })
+      .run();
   }, [editor, key, value, legacyText]);
 
   if (!editor) return null;

@@ -2,7 +2,10 @@ import { expect, test, type Page, type Request } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const publicUrl = (path: string) => `http://127.0.0.1:3111${path}`;
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 test.use({ storageState: SESSION_FILE });
 
@@ -16,7 +19,8 @@ async function clean() {
     await db.from('journey_categories').delete().like('slug', 'e2e-%'),
     await db.from('content_items').delete().like('draft->>title', 'E2E%'),
     await db.from('content_items').delete().is('draft', null),
-  ]) if (error) throw error;
+  ])
+    if (error) throw error;
 }
 test.beforeEach(clean);
 test.afterAll(clean);
@@ -58,7 +62,10 @@ test('a post is written, reloaded, previewed, published, changed and moved to th
   await expect(title(page)).toHaveValue('E2E first title');
   await expect(text(page)).toContainText('First body.');
 
-  const [preview] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Preview' }).click()]);
+  const [preview] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.getByRole('button', { name: 'Preview' }).click(),
+  ]);
   await expect(preview.getByRole('heading', { name: 'E2E first title' })).toBeVisible();
   await expect(preview.getByText('Only you can see this page.')).toBeVisible();
   await expect(preview.locator('.news-detail-body')).toContainText('First body.');
@@ -94,7 +101,10 @@ test('a post is written, reloaded, previewed, published, changed and moved to th
 test('only a change that is shared is listed as an update', async ({ page }) => {
   await startNews(page, 'E2E shared', 'First body.');
   const id = page.url().split('/').pop();
-  const events = async () => (await serviceClient().from('content_events').select('event').eq('item_id', id).order('happened_at')).data?.map(({ event }) => event);
+  const events = async () =>
+    (await serviceClient().from('content_events').select('event').eq('item_id', id).order('happened_at')).data?.map(
+      ({ event }) => event,
+    );
   const share = page.getByRole('button', { name: 'Publish and share as an update' });
 
   await page.getByRole('button', { name: /^More/ }).click();
@@ -204,9 +214,15 @@ test('a journey thread and its story reach visitors', async ({ page, browser }) 
   await expect(page.getByLabel(/^Thread/)).toHaveValue(/[0-9a-f-]{36}/);
   await expect(page.getByText('This thread is not public')).toBeVisible();
   await page.getByLabel('Image to insert').setInputFiles({ name: 'day.png', mimeType: 'image/png', buffer: PNG });
-  await page.locator('.document-section', { hasText: 'Image' }).getByLabel('Description for screen readers').fill('The harbour');
+  await page
+    .locator('.document-section', { hasText: 'Image' })
+    .getByLabel('Description for screen readers')
+    .fill('The harbour');
   await saved(page);
-  const [preview] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Preview' }).click()]);
+  const [preview] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.getByRole('button', { name: 'Preview' }).click(),
+  ]);
   await expect(preview.getByRole('heading', { name: 'E2E first day' })).toBeVisible();
   await expect(preview.locator('.journey-entry-media').getByAltText('The harbour')).toBeVisible();
   await preview.close();
@@ -238,7 +254,11 @@ test('a journey thread and its story reach visitors', async ({ page, browser }) 
 
 test('a thread that was changed in another tab is not overwritten', async ({ page, context }) => {
   const db = serviceClient();
-  const { data, error } = await db.from('threads').insert({ title: 'E2E thread', slug: 'e2e-thread', destination: 'journey' }).select('id').single();
+  const { data, error } = await db
+    .from('threads')
+    .insert({ title: 'E2E thread', slug: 'e2e-thread', destination: 'journey' })
+    .select('id')
+    .single();
   if (error) throw error;
   await page.goto(`/threads/${data.id}`);
   const other = await context.newPage();
@@ -255,26 +275,53 @@ test('a thread that was changed in another tab is not overwritten', async ({ pag
   expect(stored.data?.description).toBe('From the other tab.');
 });
 
-test('details that the project page already had survive an edit, and an archived project stays archived', async ({ page }) => {
+test('details that the project page already had survive an edit, and an archived project stays archived', async ({
+  page,
+}) => {
   const db = serviceClient();
   const kept = {
-    status: 'archived', category: 'Robotics', project_license: 'MIT', project_team: 'Two people', project_milestone: 'First walk',
-    live_url: 'https://example.test/', featured: true, sort_order: 7,
+    status: 'archived',
+    category: 'Robotics',
+    project_license: 'MIT',
+    project_team: 'Two people',
+    project_milestone: 'First walk',
+    live_url: 'https://example.test/',
+    featured: true,
+    sort_order: 7,
   };
-  const { data, error } = await db.from('threads').insert({ ...kept, title: 'E2E old robot', slug: 'e2e-old', destination: 'projects' }).select('id').single();
+  const { data, error } = await db
+    .from('threads')
+    .insert({ ...kept, title: 'E2E old robot', slug: 'e2e-old', destination: 'projects' })
+    .select('id')
+    .single();
   if (error) throw error;
   await page.goto(`/content/project/${data.id}`);
   await title(page).fill('E2E old robot 2');
   await saved(page);
-  const row = await db.from('threads').select(['title', ...Object.keys(kept)].join(',')).eq('id', data.id).single();
+  const row = await db
+    .from('threads')
+    .select(['title', ...Object.keys(kept)].join(','))
+    .eq('id', data.id)
+    .single();
   expect(row.data).toEqual({ ...kept, title: 'E2E old robot' });
   const item = await db.from('content_items').select('draft').eq('id', data.id).single();
-  expect(item.data?.draft.fields).toMatchObject({ license: 'MIT', team: 'Two people', milestone: 'First walk', liveUrl: 'https://example.test/', featured: true, sortOrder: 7 });
+  expect(item.data?.draft.fields).toMatchObject({
+    license: 'MIT',
+    team: 'Two people',
+    milestone: 'First walk',
+    liveUrl: 'https://example.test/',
+    featured: true,
+    sortOrder: 7,
+  });
 });
 
 test('a page from the earlier editors can go to the trash without an edit first', async ({ page }) => {
   const db = serviceClient();
-  const { data, error } = await db.from('manual_news').insert({ title: 'E2E old post', slug: 'e2e-old-post' }).select('id').single();
+  const { data, error } = await db
+    .from('manual_news')
+    .insert({ title: 'E2E old post', slug: 'e2e-old-post' })
+    .select('id')
+    .single();
   if (error) throw error;
   await page.goto(`/content/news/${data.id}`);
   await expect(page.getByText('Nothing written yet')).toHaveCount(0);

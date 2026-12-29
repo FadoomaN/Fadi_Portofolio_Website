@@ -20,17 +20,34 @@ type Props = {
 /** An image at the start of the text is the story's lead image. */
 function storyContent(post: Post | null): { media: EntryMedia[]; style?: CSSProperties; text: ReactNode } {
   if (!post?.document) {
-    return { media: post?.thread_media ?? [], text: post?.content ? <RichTextRenderer value={post.content} fallback={post.content} /> : null };
+    return {
+      media: post?.thread_media ?? [],
+      text: post?.content ? <RichTextRenderer value={post.content} fallback={post.content} /> : null,
+    };
   }
   const [first, ...rest] = documentToBlocks(post.document, { headingBlocks: false });
   const lead = first?.type === 'image' ? first.data : null;
   const blocks = lead ? rest : [first, ...rest].filter(Boolean);
   return {
-    media: lead ? [{
-      media_type: 'image', media_reference: String(lead.mediaReference), media_alt: String(lead.alt ?? ''),
-      caption: String(lead.caption ?? ''), media_shape: 'landscape', media_position: 'right', sort_order: 0,
-    }] : [],
-    style: lead ? { objectFit: lead.fit === 'cover' ? 'cover' : 'contain', objectPosition: `${Number(lead.positionX)}% ${Number(lead.positionY)}%` } : undefined,
+    media: lead
+      ? [
+          {
+            media_type: 'image',
+            media_reference: String(lead.mediaReference),
+            media_alt: String(lead.alt ?? ''),
+            caption: String(lead.caption ?? ''),
+            media_shape: 'landscape',
+            media_position: 'right',
+            sort_order: 0,
+          },
+        ]
+      : [],
+    style: lead
+      ? {
+          objectFit: lead.fit === 'cover' ? 'cover' : 'contain',
+          objectPosition: `${Number(lead.positionX)}% ${Number(lead.positionY)}%`,
+        }
+      : undefined,
     text: blocks.length ? <ProjectBlocks blocks={blocks} repository={null} plain /> : null,
   };
 }
@@ -41,13 +58,21 @@ export default function Story({ thread, title, description, post, children }: Pr
   return (
     <section className="journey-frame" aria-labelledby="subthread-title">
       <header className="journey-subthread-intro">
-        <nav className="journey-breadcrumb" aria-label="Journey path"><Link href="/journey">JOURNEY</Link><span aria-hidden="true">/</span><Link href={`/journey/${thread.slug}`}>{thread.title}</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>
+        <nav className="journey-breadcrumb" aria-label="Journey path">
+          <Link href="/journey">JOURNEY</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/journey/${thread.slug}`}>{thread.title}</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </nav>
         <h1 id="subthread-title">{title}</h1>
         {description && <p>{description}</p>}
       </header>
       <CircuitDivider />
       <div className={`journey-subthread-content${media.length ? ' has-media' : ' is-article'}`}>
-        {media.map((item, index) => <SubthreadMedia key={item.id ?? index} media={item} style={style} />)}
+        {media.map((item, index) => (
+          <SubthreadMedia key={item.id ?? index} media={item} style={style} />
+        ))}
         {text && <article className="journey-article-body">{text}</article>}
         {children}
       </div>

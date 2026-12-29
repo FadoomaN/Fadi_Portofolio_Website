@@ -14,10 +14,17 @@ test('the contact page follows the email and phone switches', async ({ page, bro
   await form.getByLabel('Email', { exact: true }).fill('hello@example.test');
   await form.getByLabel(/^Phone number/).fill('+46700000000');
 
-  for (const [withEmail, withPhone] of [[true, true], [true, false], [false, true], [false, false]]) {
+  for (const [withEmail, withPhone] of [
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ]) {
     await showEmail.setChecked(withEmail);
     await showPhone.setChecked(withPhone);
-    const saved = page.waitForResponse((response) => response.url().endsWith('/api/admin/content') && response.request().method() === 'POST');
+    const saved = page.waitForResponse(
+      (response) => response.url().endsWith('/api/admin/content') && response.request().method() === 'POST',
+    );
     await form.getByRole('button', { name: 'Save contact details' }).click();
     expect((await saved).status()).toBe(200);
     await visitor.goto('http://127.0.0.1:3111/contact');

@@ -2,19 +2,26 @@ import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const publicUrl = (path: string) => `http://127.0.0.1:3111${path}`;
-const text = (value: string) => JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: value }] }] });
+const text = (value: string) =>
+  JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: value }] }] });
 
 test.use({ storageState: SESSION_FILE });
 
 test('About keeps text typed mid-sentence and a code block, in the editor and in public', async ({ page, browser }) => {
-  const { error } = await serviceClient().from('about_content').update({ intro: text('Hello world') }).eq('id', 1);
+  const { error } = await serviceClient()
+    .from('about_content')
+    .update({ intro: text('Hello world') })
+    .eq('id', 1);
   if (error) throw error;
   await page.goto('/about');
   const editor = page.getByRole('region', { name: 'Introduction' }).locator('.tiptap');
   await editor.click();
   // The editor learns about a moved cursor from an event that follows the key press, so press at the
   // speed of a held key. Faster presses overtake that event and the cursor falls back.
-  const move = async (key: string) => { await page.keyboard.press(key); await page.waitForTimeout(30); };
+  const move = async (key: string) => {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(30);
+  };
   await move('Home');
   for (let step = 0; step < 5; step += 1) await move('ArrowRight');
   await page.keyboard.type(', brave new', { delay: 20 });
@@ -37,7 +44,10 @@ test('About keeps text typed mid-sentence and a code block, in the editor and in
 });
 
 test('a Career summary can be edited and saved', async ({ page }) => {
-  const { error } = await serviceClient().from('experiences').update({ summary: 'Before' }).like('summary', '%Built sensor boards.%');
+  const { error } = await serviceClient()
+    .from('experiences')
+    .update({ summary: 'Before' })
+    .like('summary', '%Built sensor boards.%');
   if (error) throw error;
   await page.goto('/career');
   const editor = page.getByRole('group', { name: 'Summary' }).locator('.tiptap');

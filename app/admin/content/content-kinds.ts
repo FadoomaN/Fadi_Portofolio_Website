@@ -41,7 +41,10 @@ export function blankSnapshot(kind: ContentKind, parentId = ''): Snapshot {
     news: {},
   };
   return {
-    title: '', slug: '', summary: '', cover: null,
+    title: '',
+    slug: '',
+    summary: '',
+    cover: null,
     body: { type: 'doc', content: [{ type: 'paragraph' }] },
     fields: fields[kind],
   };
@@ -50,4 +53,10 @@ export function blankSnapshot(kind: ContentKind, parentId = ''): Snapshot {
 export const slugFrom = (title: string) => slugify(title.slice(0, 120));
 
 export const formatMoment = (value: string) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
+  new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(value));

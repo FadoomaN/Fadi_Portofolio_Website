@@ -1,8 +1,13 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { adminRequest, uploadMedia } from '@/app/admin/admin-request';
 
-const answer = (body: string, status = 200) => vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status })));
-const save = () => adminRequest<{ id: string }>('/api/admin/items', 'The news post was not saved.', { body: { title: 'x' } });
+const answer = (body: string, status = 200) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(body, { status })),
+  );
+const save = () =>
+  adminRequest<{ id: string }>('/api/admin/items', 'The news post was not saved.', { body: { title: 'x' } });
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -24,7 +29,12 @@ test('says what was not saved when the answer is an error page or empty', async 
 });
 
 test('says what was not saved when the connection drops', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    }),
+  );
   await expect(save()).rejects.toThrow('Connection unavailable. The news post was not saved.');
 });
 
@@ -40,5 +50,7 @@ test('an upload without an address is a failure', async () => {
 
 test('a success without the saved record is a failure', async () => {
   answer('{"ok":true}');
-  await expect(adminRequest('/api/admin/items', 'The news post was not saved.', { expects: 'post' })).rejects.toThrow('was not saved');
+  await expect(adminRequest('/api/admin/items', 'The news post was not saved.', { expects: 'post' })).rejects.toThrow(
+    'was not saved',
+  );
 });
