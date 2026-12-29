@@ -3,6 +3,9 @@ import type { PanelId } from '../admin-workspace';
 const PATHS: Record<PanelId, string> = {
   overview: 'M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z',
   messages: 'M2 3.5h12v9H2zM2 4l6 5 6-5',
+  comments: 'M2 3h12v8.5H8L4.8 14v-2.5H2zM5 6h6M5 8.5h4',
+  notes: 'M3 2.5h10v7L9.5 13.5H3zM13 9.5H9.5v4M5.5 5.5h5M5.5 8h3',
+  status: 'M1.5 8.5h3l2-5 3 9 2-4h3',
   content: 'M3.5 2h6l3 3v9h-9zM9.5 2v3h3M5.5 8h5M5.5 11h5',
   threads: 'M4 2v12M4 4h8M4 8h6M4 12h8',
   media: 'M2 3h12v10H2zM2 11l3.5-3.5L8 10l2.5-2.5L14 11M10.5 5.8h.01',

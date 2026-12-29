@@ -22,9 +22,14 @@ export default function ThreadList({ threads }: { threads: Thread[] }) {
     <div className="content-list">
       <header>
         <h1>Journey threads</h1>
-        <button type="button" className="admin-button is-primary" onClick={() => openPath('/threads/new')}>
-          New thread
-        </button>
+        <div className="admin-actions">
+          <button type="button" className="admin-button" onClick={() => openPath('/threads/categories')}>
+            Categories
+          </button>
+          <button type="button" className="admin-button is-primary" onClick={() => openPath('/threads/new')}>
+            New thread
+          </button>
+        </div>
       </header>
       <div className="content-filters">
         <p className="content-quiet">A thread groups stories on the Journey page.</p>

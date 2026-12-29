@@ -20,6 +20,7 @@ import ContentDetails from './content-details';
 import ContentHistory from './content-history';
 import { itemPath, KINDS, openPath, slugFrom, STATES } from './content-kinds';
 import DocumentEditor from './document-editor';
+import ScheduleDialog from './schedule-dialog';
 import { draftBackup, type Backup } from './draft-backup';
 import { DraftSaver, type SaveState } from './draft-saver';
 
@@ -62,6 +63,7 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, thr
   );
   const [refused, setRefused] = useState<{ field: string; message: string } | null>(null);
   const [confirming, setConfirming] = useState<'discard' | 'trash' | null>(null);
+  const [isScheduling, setScheduling] = useState(false);
   const action = useAction();
   const newest = useRef(snapshot);
   const [wasPublic, setWasPublic] = useState(Boolean(item.live));
@@ -132,6 +134,19 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, thr
       setState(newest.current === published ? 'live' : 'changed');
       setWasPublic(true);
       return announce ? 'Published, and shared as an update.' : 'Published.';
+    });
+  const schedule = (publishAt: string, announce: boolean) =>
+    run(async () => {
+      if (!(await saver.saveAll()))
+        throw new Error('Nothing was scheduled, because your newest text is not saved yet.');
+      try {
+        await api.schedule(saver.version, publishAt, announce);
+      } catch (reason) {
+        if (reason instanceof AdminRequestError && reason.code === 'conflict')
+          throw new Error('Nothing was scheduled, because this was changed somewhere else. Reload the page to see it.');
+        throw reason;
+      }
+      onReload();
     });
   const unpublish = () =>
     run(async () => {
@@ -244,6 +259,17 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, thr
                     Publish and share as an update
                   </MenuItem>
                 )}
+                {state !== 'live' && (
+                  <MenuItem
+                    disabled={action.busy || save.status === 'conflict'}
+                    onSelect={() => {
+                      close();
+                      setScheduling(true);
+                    }}
+                  >
+                    Publish later
+                  </MenuItem>
+                )}
                 {isPublic && (
                   <MenuItem
                     onSelect={() => {
@@ -353,6 +379,18 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, thr
             </button>
           </div>
         </div>
+      )}
+      {isScheduling && (
+        <ScheduleDialog
+          isUpdate={state === 'changed'}
+          onSchedule={(publishAt, announce) => void schedule(publishAt, announce)}
+          onClose={() => setScheduling(false)}
+        />
+      )}
+      {item.schedule?.error && saver.version === item.version && (
+        <p className="content-message is-problem" role="alert">
+          It was not published at the chosen time. {item.schedule.error}
+        </p>
       )}
       {action.error && (
         <p className="content-message is-problem" role="alert">

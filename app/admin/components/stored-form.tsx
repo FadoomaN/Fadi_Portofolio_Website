@@ -5,6 +5,7 @@ import { AdminRequestError, adminRequest } from '../admin-request';
 import { useUnsavedChanges } from '../unsaved-changes';
 import { useAction } from '../use-action';
 import { Loading, useLoaded } from '../use-loaded';
+import ConflictChoice from './conflict-choice';
 import SaveBar from './save-bar';
 
 type Stored = { updatedAt: string };
@@ -76,22 +77,7 @@ function Form<Value extends Stored>({ path, label, loaded, children }: Props<Val
   return (
     <form onSubmit={submit} inert={action.busy} noValidate>
       {children({ value, change, problemOf: (field) => (refused?.field === field ? refused.message : '') })}
-      {newer && (
-        <div className="content-message is-problem" role="alert">
-          <p>
-            <strong>This was changed somewhere else.</strong> Your changes are still here, and nothing is saved yet.
-            Choose which version to keep.
-          </p>
-          <div className="content-choices">
-            <button type="button" className="admin-button is-primary" onClick={() => void save(newer)}>
-              Keep this version
-            </button>
-            <button type="button" className="admin-button" onClick={() => show(newer)}>
-              Use the other version
-            </button>
-          </div>
-        </div>
-      )}
+      {newer && <ConflictChoice onKeep={() => void save(newer)} onUseOther={() => show(newer)} />}
       <SaveBar
         action={action}
         dirty={dirty && !newer}
