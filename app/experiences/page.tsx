@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import SiteHeader from '../site-header';
 import CircuitDivider from '../circuit-divider';
 import ExperienceTimeline, { type ExperienceRecord } from './experience-timeline';
+import { loadPageTexts } from '@/lib/site-settings';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default async function ExperiencesPage() {
     .order('sort_order', { ascending: true })
     .order('start_date', { ascending: false });
   if (error) throw new Error('The published experiences could not be loaded.');
+  const { experiences: texts } = await loadPageTexts();
   const experiences: ExperienceRecord[] = data ?? [];
 
   return (
@@ -28,11 +30,11 @@ export default async function ExperiencesPage() {
         <section className="experience-index-shell" aria-labelledby="experiences-title">
           <header className="experience-index-heading">
             <p>
-              <span>04 / Career timeline</span>
+              <span>{texts.label}</span>
               <i aria-hidden="true" />
               <span>{String(experiences.length).padStart(2, '0')} records</span>
             </p>
-            <h1 id="experiences-title">EXPERIENCES</h1>
+            <h1 id="experiences-title">{texts.heading}</h1>
           </header>
           <CircuitDivider />
 

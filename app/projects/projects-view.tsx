@@ -1,11 +1,14 @@
 import CircuitDivider from '../circuit-divider';
+import type { PageTexts } from '@/lib/page-texts';
 import type { Project } from '@/lib/projects';
 import Link from 'next/link';
 
 export default function ProjectsView({
+  texts,
   projects,
   unavailable = false,
 }: {
+  texts: PageTexts['projects'];
   projects: Project[];
   unavailable?: boolean;
 }) {
@@ -13,9 +16,9 @@ export default function ProjectsView({
     <main className="projects-canvas">
       <div className="projects-frame">
         <header className="projects-heading">
-          <p>04 / ENGINEERING WORK</p>
-          <h1>PROJECTS</h1>
-          <span>Selected systems, experiments and technical journals.</span>
+          <p>{texts.label}</p>
+          <h1>{texts.heading}</h1>
+          <span>{texts.introduction}</span>
         </header>
         <CircuitDivider />
         <section className="projects-grid" aria-label="Published projects">

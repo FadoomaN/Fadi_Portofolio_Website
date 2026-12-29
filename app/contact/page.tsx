@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import SiteHeader from '../site-header';
 import CircuitDivider from '../circuit-divider';
+import { loadPageTexts } from '@/lib/site-settings';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import ContactForm from './contact-form';
 
@@ -13,6 +14,7 @@ type PublicContact = Record<'email' | 'phone_number' | 'github_url' | 'linkedin_
 
 export default async function ContactPage() {
   const { data } = await (await createServerSupabaseClient()).rpc('get_public_contact').maybeSingle<PublicContact>();
+  const { contact: texts } = await loadPageTexts();
   const hasContactLinks = Boolean(data && Object.values(data).some(Boolean));
   return (
     <>
@@ -21,12 +23,9 @@ export default async function ContactPage() {
       <main className="placeholder-canvas contact-canvas">
         <section className="placeholder-shell contact-shell" aria-labelledby="contact-title">
           <div className="contact-intro">
-            <p className="placeholder-kicker">06 / Open channel</p>
-            <h1 id="contact-title">CONTACT</h1>
-            <p className="placeholder-copy">
-              Have a project, technical question, or professional opportunity in mind? Send a message and I will get
-              back to you.
-            </p>
+            <p className="placeholder-kicker">{texts.label}</p>
+            <h1 id="contact-title">{texts.heading}</h1>
+            <p className="placeholder-copy">{texts.introduction}</p>
             {hasContactLinks && (
               <div className="placeholder-links" aria-label="Contact links">
                 {data?.email && <a href={`mailto:${data.email}`}>{data.email}</a>}
@@ -37,7 +36,7 @@ export default async function ContactPage() {
               </div>
             )}
           </div>
-          <ContactForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+          <ContactForm sentText={texts.sent} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
         </section>
       </main>
     </>

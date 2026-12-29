@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { shownTexts, type PageTexts } from './page-texts';
 import type { Image } from './server/image-input';
 import { createServerSupabaseClient } from './supabase/server';
 
@@ -10,13 +11,17 @@ export type SiteDetails = {
   announcement: { text: string; href: string | null; endsAt: string | null } | null;
 };
 
-/** The site details for a public page. Null when they cannot be read, so the page still opens. */
-export const loadSiteDetails = cache(async (): Promise<SiteDetails | null> => {
+/** Settings for a public page. Null when they cannot be read, so the page still opens. */
+async function loadValue(name: 'site' | 'pages') {
   try {
     const db = await createServerSupabaseClient();
-    const { data } = await db.from('site_settings').select('value').eq('name', 'site').maybeSingle();
+    const { data } = await db.from('site_settings').select('value').eq('name', name).maybeSingle();
     return data?.value ?? null;
   } catch {
     return null;
   }
-});
+}
+
+export const loadSiteDetails = cache((): Promise<SiteDetails | null> => loadValue('site'));
+
+export const loadPageTexts = cache(async (): Promise<PageTexts> => shownTexts(await loadValue('pages')));

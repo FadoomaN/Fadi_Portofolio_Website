@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import './globals.css';
 import SiteFooter from './site-footer';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { loadSiteDetails } from '@/lib/site-settings';
+import { loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
 import { normalizeFooterLinks, type FooterSettings } from '@/lib/footer';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
@@ -37,6 +37,7 @@ export default async function RootLayout({
   } catch {
     footer = null;
   }
+  const { footer: texts } = await loadPageTexts();
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html lang="en" suppressHydrationWarning>
@@ -51,7 +52,7 @@ export default async function RootLayout({
       </head>
       <body>
         {children}
-        <SiteFooter settings={footer} />
+        <SiteFooter settings={footer} texts={texts} />
       </body>
     </html>
   );

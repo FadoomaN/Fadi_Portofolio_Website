@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import SiteHeader from '../site-header';
 import ProjectsView from './projects-view';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { loadPageTexts } from '@/lib/site-settings';
 import type { Project } from '@/lib/projects';
 
 export const metadata: Metadata = {
@@ -20,11 +21,12 @@ export default async function ProjectsPage() {
     .eq('status', 'published')
     .order('featured', { ascending: false })
     .order('sort_order');
+  const { projects: texts } = await loadPageTexts();
   const projects = (data ?? []) as Project[];
   return (
     <>
       <SiteHeader revealImmediately activeHref="/projects" />
-      <ProjectsView projects={projects} unavailable={Boolean(error)} />
+      <ProjectsView texts={texts} projects={projects} unavailable={Boolean(error)} />
     </>
   );
 }
