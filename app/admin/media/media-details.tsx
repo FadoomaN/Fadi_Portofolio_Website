@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { AdminRequestError } from '../admin-request';
 import DeleteButton from '../components/delete-button';
 import { TextField } from '../components/field';
 import { formatMoment } from '../content/content-kinds';
@@ -33,7 +34,16 @@ export default function MediaDetails({ item, onChanged, onRemoved, onClose }: Pr
   });
   const isNeeded = item.usedIn.some(({ state }) => state !== 'history');
   const remove = () => void action.run(async () => {
-    await deleteMedia(item.id, item.usedIn.length > 0);
+    try {
+      await deleteMedia(item.id, item.usedIn.length > 0);
+    } catch (reason) {
+      // It was put to use after this list was loaded. Show where, so that the owner can decide again.
+      if (reason instanceof AdminRequestError && reason.code === 'in_history') onChanged({ ...item, usedIn: reason.current as MediaUse[] });
+      if (reason instanceof AdminRequestError && reason.code === 'in_use') {
+        onChanged({ ...item, usedIn: [...reason.current as MediaUse[], ...item.usedIn.filter(({ state }) => state === 'history')] });
+      }
+      throw reason;
+    }
     onRemoved();
   });
 

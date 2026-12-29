@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Page, type Request } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const publicUrl = (path: string) => `http://127.0.0.1:3111${path}`;
@@ -156,8 +156,22 @@ test('a journey thread and its story reach visitors', async ({ page, browser }) 
   await page.getByLabel('Name of the new category').fill('E2E trips');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Category')).toHaveValue('E2E trips');
+  const isRefresh = (request: Request) => request.headers().rsc === '1';
+  const refreshed = page.waitForResponse((response) => isRefresh(response.request()));
+  await page.route('**/*', async (route) => {
+    if (isRefresh(route.request())) await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.fallback();
+  });
   await save('Create thread', 'Only you can see this thread.');
   await expect(page).toHaveURL(/\/threads\/[0-9a-f-]{36}$/);
+  // The answer to the refresh must not replace the form while the owner types on.
+  await page.getByLabel(/^Description/).fill('Places, people and food.');
+  await refreshed;
+  await page.unrouteAll();
+  await page.waitForTimeout(300);
+  await expect(page.getByLabel(/^Description/)).toHaveValue('Places, people and food.');
+  await page.getByLabel(/^Description/).fill('Places and people.');
+  await save('Save thread', 'Only you can see this thread.');
   expect(await visit('/journey/e2e-travels')).toBe(404);
 
   await page.getByRole('button', { name: 'New story' }).click();

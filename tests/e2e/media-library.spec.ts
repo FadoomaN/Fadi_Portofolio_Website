@@ -86,3 +86,40 @@ test('a description that is not saved is not lost without asking', async ({ page
   await details(page).getByRole('button', { name: 'Close' }).click();
   await expect(details(page).getByLabel(/^Description/)).toHaveValue('Not saved');
 });
+
+test('an image that was put to use meanwhile is not deleted, and the details say where it is', async ({ page }) => {
+  await addImage(page, 'e2e-late.png');
+  const src = await details(page).locator('img').getAttribute('src');
+  const document = { type: 'doc', content: [{ type: 'image', attrs: { src, alt: '' } }] };
+  const id = crypto.randomUUID();
+  const call = (path: string, method: string, body: unknown) => page.evaluate(async ([to, how, data]) => {
+    const answer = await fetch(to, { method: how, headers: { 'Content-Type': 'application/json' }, body: data });
+    return { status: answer.status, ...await answer.json() };
+  }, [`/api/admin/items/news/${id}/${path}`, method, JSON.stringify(body)] as const);
+  const remove = async () => {
+    await details(page).getByRole('button', { name: 'Delete image' }).click();
+    await page.getByRole('button', { name: 'Delete permanently' }).click();
+  };
+  const snapshot = { title: 'E2E late', slug: 'e2e-late', body: { type: 'doc', content: [{ type: 'paragraph' }] }, fields: {} };
+  const link = details(page).getByRole('link', { name: 'News post: E2E late' });
+  expect(await call('draft', 'PUT', { baseVersion: 0, snapshot })).toMatchObject({ status: 200, version: 1 });
+  expect((await call('set-aside', 'POST', { snapshot: { ...snapshot, body: document } })).status).toBeLessThan(300);
+  await remove();
+  await expect(details(page).getByRole('alert')).toContainText('Earlier versions still show this image.');
+  await expect(link).toBeVisible();
+  await expect(details(page).getByText('In an earlier version')).toBeVisible();
+
+  expect(await call('draft', 'PUT', { baseVersion: 1, snapshot: { ...snapshot, body: document } })).toMatchObject({ status: 200 });
+  await remove();
+  await expect(details(page).getByRole('alert')).toContainText('still in use');
+  await expect(details(page).getByText('In the draft')).toBeVisible();
+  await expect(details(page).getByRole('button', { name: 'Delete image' })).toHaveCount(0);
+});
+
+test('a new image is shown although a search was active', async ({ page }) => {
+  await page.goto('/media');
+  await page.getByLabel('Search images').fill('nothing has this name');
+  await page.getByLabel('Images to upload').setInputFiles({ name: 'e2e-new.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByRole('button', { name: /e2e-new/ })).toBeVisible();
+  await expect(page.getByLabel('Search images')).toHaveValue('');
+});

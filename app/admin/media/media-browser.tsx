@@ -35,6 +35,8 @@ export default function MediaBrowser({ heading, selectedId, onSelect, children }
   }, [attempt]);
 
   const upload = (files: File[]) => void action.run(async () => {
+    // A search would hide the new images.
+    setSearch('');
     for (const file of files) {
       try {
         const added = await addMedia(file);

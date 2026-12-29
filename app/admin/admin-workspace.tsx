@@ -92,6 +92,8 @@ export default function AdminWorkspace({
   const choosePanel = (id: PanelId) => {
     if (id !== activePanel && !confirmDiscard()) return;
     router.push(id === 'overview' ? '/' : `/${id}`);
+    // The layout holds the data and stays when the address changes.
+    router.refresh();
     setCompactMenuOpen(false);
   };
 
