@@ -57,7 +57,7 @@ A new table with content belongs in `EXPORTED` in `lib/server/export.ts`. A test
 
 ## Settings
 
-`site_settings` has one row per screen of settings: `home` and `site`. `lib/server/settings.ts` checks the content of `value`. Everyone can read these rows, so nothing private belongs there. Empty text means that the site uses its own words.
+`site_settings` has one row per screen of settings: `home`, `site` and `pages`, the texts on the public pages. `lib/server/settings.ts` checks the content of `value`. Everyone can read these rows, so nothing private belongs there. Empty text means that the site uses its own words.
 
 ## Media library
 

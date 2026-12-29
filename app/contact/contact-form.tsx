@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useState } from 'react';
 import TurnstileCheck from '../journey/turnstile-check';
 
-export default function ContactForm({ siteKey }: { siteKey?: string }) {
+export default function ContactForm({ siteKey, sentText }: { siteKey?: string; sentText: string }) {
   const [token, setToken] = useState('');
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,7 @@ export default function ContactForm({ siteKey }: { siteKey?: string }) {
       const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error ?? 'Your message could not be sent.');
       form.reset();
-      setNotice('Your message was sent. Thank you — I will reply as soon as possible.');
+      setNotice(sentText);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Your message could not be sent.');
     } finally {

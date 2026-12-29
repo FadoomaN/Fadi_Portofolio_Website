@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import SiteHeader from '../site-header';
 import CircuitDivider from '../circuit-divider';
+import { loadPageTexts } from '@/lib/site-settings';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import RichTextRenderer from '../rich-text-renderer';
 
@@ -34,6 +35,7 @@ export default async function AboutPage() {
         }))
     : sectionResult;
   const intro = data?.intro || 'A temporary introduction will live here while the personal story is being shaped.';
+  const { about: texts } = await loadPageTexts();
   const sections = storedSections ?? [];
 
   return (
@@ -44,11 +46,11 @@ export default async function AboutPage() {
         <div className="about-frame">
           <header className="about-intro" aria-labelledby="about-title">
             <p className="about-kicker">
-              <span>02 / Personal profile</span>
+              <span>{texts.label}</span>
               <i aria-hidden="true" />
               <span>Computer engineer</span>
             </p>
-            <h1 id="about-title">ABOUT ME</h1>
+            <h1 id="about-title">{texts.heading}</h1>
             <div className="about-intro-copy">
               <RichTextRenderer value={intro} fallback={intro} />
             </div>

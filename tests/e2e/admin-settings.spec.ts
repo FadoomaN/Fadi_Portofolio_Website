@@ -4,7 +4,7 @@ import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const PUBLIC = 'http://127.0.0.1:3111';
-const PAGES = ['settings/home', 'settings/site', 'profile', 'about'];
+const PAGES = ['settings/home', 'settings/site', 'settings/pages', 'profile', 'about'];
 
 test.use({ storageState: SESSION_FILE });
 
@@ -31,6 +31,18 @@ async function change(page: Page, path: string, values: object) {
       expect((await call(page, 'PUT', path, { ...before, updatedAt })).status).toBe(200);
     },
   };
+}
+
+const HEADED_PAGES = ['journey', 'projects', 'experiences', 'about', 'contact'];
+
+/** Gives every page a heading that starts with the same word, and the footer its closing words. */
+async function changePageTexts(page: Page, firstWord: string) {
+  const stored = await call(page, 'GET', 'settings/pages');
+  const headings = HEADED_PAGES.map((name) => [name, { ...stored[name], heading: `${firstWord} ${name}` }]);
+  const footer = { ...stored.footer, closing: 'My closing words' };
+  const { saved, restore } = await change(page, 'settings/pages', { ...Object.fromEntries(headings), footer });
+  expect(saved.status).toBe(200);
+  return restore;
 }
 
 test('visitors cannot read or save through the admin routes', async ({ page, browser }) => {
@@ -72,6 +84,48 @@ test('site title, description and image reach the public pages', async ({ page, 
   await visitor.goto(PUBLIC);
   await expect(visitor).toHaveTitle('Fadi Al Hazim — Portfolio');
   await expect(visitor.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png$/);
+});
+
+test('texts written by the owner replace those of the site', async ({ page, browser }) => {
+  await page.goto('/');
+  const restore = await changePageTexts(page, 'My');
+  const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
+  try {
+    for (const name of HEADED_PAGES) {
+      await visitor.goto(`${PUBLIC}/${name}`);
+      await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(`My ${name}`);
+      await expect(visitor.getByRole('contentinfo')).toContainText('My closing words');
+      // This text was left empty.
+      await expect(visitor.getByRole('contentinfo')).toContainText('Computer Engineer / Creative Developer');
+    }
+  } finally {
+    await restore();
+  }
+  await visitor.goto(`${PUBLIC}/journey`);
+  await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('JOURNEY');
+});
+
+test('a heading with a long word fits on a small phone', async ({ page, browser }) => {
+  await page.goto('/');
+  const restore = await changePageTexts(page, 'Maskinvetenskapen');
+  const phone = { viewport: { width: 320, height: 640 }, storageState: undefined };
+  const visitor = await (await browser.newContext(phone)).newPage();
+  try {
+    for (const name of HEADED_PAGES) {
+      await visitor.goto(`${PUBLIC}/${name}`);
+      const heading = visitor.getByRole('heading', { level: 1 });
+      await expect(heading).toHaveText(`Maskinvetenskapen ${name}`);
+      const widthOfText = await heading.evaluate((element) => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        return text.getBoundingClientRect().right;
+      });
+      expect(widthOfText, name).toBeLessThanOrEqual(320);
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(320);
+    }
+  } finally {
+    await restore();
+  }
 });
 
 test('the profile and its focal point reach the homepage', async ({ page, browser }) => {
