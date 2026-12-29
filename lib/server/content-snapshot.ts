@@ -1,11 +1,11 @@
-import { safeReference } from '@/lib/content';
+import { safeReference, type EntryMedia } from '@/lib/content';
 import { blocksToDocument, readDocument } from '@/lib/content-document';
 import { InputError } from '@/lib/input-error';
 import type { ProjectBlock } from '@/lib/projects';
-import { legacyParagraphs, parseRichText, type RichTextDocument } from '@/lib/rich-text';
-import { isUuid, readDevLogInput, readProjectInput, readText, SLUG } from './project-input';
+import { legacyParagraphs, parseRichText, type RichTextDocument, type RichTextNode } from '@/lib/rich-text';
+import { isUuid, readDevLogInput, readProjectInput, readStoryInput, readText, SLUG } from './project-input';
 
-export const CONTENT_KINDS = ['project', 'devlog', 'news'] as const;
+export const CONTENT_KINDS = ['journey', 'project', 'devlog', 'news'] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];
 export type Cover = { src: string; alt: string; focalX: number; focalY: number };
 
@@ -23,6 +23,7 @@ type Row = Record<string, unknown>;
 type Block = Pick<ProjectBlock, 'type' | 'data'>;
 
 const FIELDS: Record<ContentKind, readonly string[]> = {
+  journey: ['threadId', 'publishedOn', 'commentsEnabled', 'sortOrder'],
   project: [
     'domain', 'version', 'startedOn', 'tags', 'progress', 'repository', 'liveUrl', 'license', 'milestone', 'team',
     'featured', 'sortOrder',
@@ -71,9 +72,22 @@ function readCover(kind: ContentKind, value: unknown): Cover | null {
 
 /** Converts a complete snapshot to the columns of the live table, or says what is missing. */
 export function toLiveFields(kind: ContentKind, id: string, snapshot: Snapshot): Row {
+  if (kind === 'journey') return toStory(id, snapshot);
   if (kind === 'project') return toProject(id, snapshot);
   if (kind === 'devlog') return toDevLog(id, snapshot);
   return toNews(snapshot);
+}
+
+function toStory(id: string, { title, slug, summary, cover, fields }: Snapshot) {
+  const input = readStoryInput({
+    ...fields, commentsEnabled: fields.commentsEnabled ?? true, sortOrder: fields.sortOrder ?? 0, id, title, slug,
+  });
+  return {
+    ...input,
+    description: summary,
+    cover_media_reference: cover?.src ?? null, cover_alt: cover?.alt ?? '',
+    cover_position_x: cover?.focalX ?? 50, cover_position_y: cover?.focalY ?? 50,
+  };
 }
 
 function toProject(id: string, { title, slug, summary, cover, fields }: Snapshot) {
@@ -120,6 +134,20 @@ const text = (value: unknown) => (typeof value === 'string' ? value : '');
 /** Converts a live row to what the editor shows, including rows written by the earlier editors. */
 export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snapshot {
   const base = { title: text(row.title), slug: text(row.slug) };
+  if (kind === 'journey') {
+    const entry = (row.thread_entries as Row[] | undefined)?.[0] ?? {};
+    const body = liveDocument(entry, blocks, text(entry.content));
+    return {
+      ...base,
+      summary: text(row.description),
+      cover: liveCover(row.cover_media_reference, row.cover_alt, row.cover_position_x, row.cover_position_y),
+      body: entry.document ? body : { type: 'doc', content: [...storyImages(entry), ...body.content] },
+      fields: {
+        threadId: row.thread_id, publishedOn: entry.published_on ?? null,
+        commentsEnabled: entry.comments_enabled ?? true, sortOrder: row.sort_order,
+      },
+    };
+  }
   if (kind === 'project') {
     return {
       ...base,
@@ -152,6 +180,17 @@ export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snaps
     body: liveDocument(row, blocks, text(row.body)),
     fields: {},
   };
+}
+
+/** The earlier editor kept a story's image beside its text. In a document it comes first. */
+function storyImages(entry: Row): RichTextNode[] {
+  return ((entry.thread_media ?? []) as EntryMedia[])
+    .filter((media) => media.media_type === 'image' && safeReference(media.media_reference))
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((media) => ({
+      type: 'image',
+      attrs: { src: media.media_reference, alt: media.media_alt, caption: media.caption, fit: 'contain', focalX: 50, focalY: 50 },
+    }));
 }
 
 function liveCover(src: unknown, alt: unknown, x: unknown, y: unknown): Cover | null {

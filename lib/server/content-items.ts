@@ -11,8 +11,9 @@ type ContentItem = {
 type LiveStatus = 'draft' | 'published' | 'archived';
 export type ContentState = 'draft' | 'live' | 'changed' | 'archived' | 'trashed';
 
-const TABLES = { project: 'threads', devlog: 'project_dev_logs', news: 'manual_news' } as const;
+const TABLES = { journey: 'thread_subthreads', project: 'threads', devlog: 'project_dev_logs', news: 'manual_news' } as const;
 const BLOCKS = {
+  journey: null,
   project: { table: 'project_blocks', key: 'project_id' },
   devlog: { table: 'project_devlog_blocks', key: 'devlog_id' },
   news: null,
@@ -53,7 +54,8 @@ function result<T>({ data, error }: { data: T; error: { message: string } | null
 
 export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string) {
   const blocks = BLOCKS[kind];
-  const live = db.from(TABLES[kind]).select('*').eq('id', id);
+  const table = db.from(TABLES[kind]);
+  const live = (kind === 'journey' ? table.select('*,thread_entries(*,thread_media(*))') : table.select('*')).eq('id', id);
   const [item, row, blockRows] = await Promise.all([
     db.from('content_items').select('*').eq('id', id).eq('kind', kind).maybeSingle().then(result),
     (kind === 'project' ? live.eq('destination', 'projects') : live).maybeSingle().then(result),
@@ -86,6 +88,10 @@ export async function callForItem<T>(
     }
     case '23505':
       throw new RouteError(400, { error: 'That address is already in use.', field: 'slug', code: 'invalid' });
+    case '23503':
+      throw new RouteError(400, {
+        error: 'Choose a thread or project that still exists. A published item cannot move to another one.', code: 'invalid',
+      });
     case '22023':
       throw new RouteError(400, { error: 'This item is in the trash or not ready to publish.', code: 'invalid' });
     case 'P0002':
@@ -109,7 +115,7 @@ export async function publishItem(db: AdminDatabase, kind: ContentKind, id: stri
 
 export function refreshPublicPages(kind: ContentKind) {
   revalidatePath('/');
-  revalidatePath(kind === 'news' ? '/news' : '/projects', 'layout');
+  revalidatePath({ journey: '/journey', project: '/projects', devlog: '/projects', news: '/news' }[kind], 'layout');
 }
 
 type ListFilter = { kind: string | null; state: string | null; query: string };

@@ -145,6 +145,23 @@ export function readProjectInput(body: Body) {
   return { id, fields, blocks: readBlocks(body) };
 }
 
+/** Converts a journey story to columns of `thread_subthreads` and its `thread_entries` row. */
+export function readStoryInput(body: Body) {
+  const { title, slug } = readIdentity(body, 160);
+  if (!isUuid(body.threadId)) throw new InputError('Choose the thread this story belongs to.', 'threadId');
+  const publishedOn = readDate(body, 'publishedOn', 'Date');
+  if (!publishedOn) throw new InputError('Add a date before publishing.', 'publishedOn');
+  if (typeof body.commentsEnabled !== 'boolean') throw new InputError('The comment setting is invalid.', 'commentsEnabled');
+  return {
+    title,
+    slug,
+    thread_id: body.threadId,
+    published_on: publishedOn,
+    comments_enabled: body.commentsEnabled,
+    sort_order: readInteger(body, 'sortOrder', 'Display order', -100_000, 100_000),
+  };
+}
+
 /** Converts an editor request to columns of `project_dev_logs`. Fields that were not sent stay undefined. */
 export function readDevLogInput(body: Body) {
   const { id, title, slug } = readIdentity(body, 180);

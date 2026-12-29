@@ -28,7 +28,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   entry_reactions: 'ownerOnly',
   experiences: { published: "status = 'published'" },
   feedback_rate_limits: 'serverOnly',
-  journey_activity: 'open',
+  journey_activity: { published: "subthread_id = '10000000-0000-4000-8000-0000000000b1'" },
   journey_categories: 'open',
   journey_threads: { published: "status = 'published'" },
   journey_updates: { published: "thread_id = '10000000-0000-4000-8000-0000000000e1'" },
@@ -173,7 +173,8 @@ describe.each(outsiders)('$name', ({ caller }) => {
 
 describe('owner', () => {
   const editable = names.filter((name) =>
-    typeof tables[name] === 'object'
+    // Only a trigger writes the activity.
+    (typeof tables[name] === 'object' && name !== 'journey_activity')
     || ['about_content', 'about_sections', 'contact_messages', 'public_contact_settings', 'site_footer_settings', 'site_profile'].includes(name));
 
   it.each(names.filter((name) => tables[name] !== 'serverOnly'))('reads every row in %s', async (table) => {

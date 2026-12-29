@@ -5,6 +5,8 @@ import { ADMIN, ADMIN_WITHOUT_MFA, VISITOR, actAs, actAsOwner, actingAs, connect
 const ID = '20000000-0000-4000-8000-000000000001';
 const LOG = '20000000-0000-4000-8000-000000000002';
 const NEWS = '20000000-0000-4000-8000-000000000003';
+const THREAD = '20000000-0000-4000-8000-000000000004';
+const STORY = '20000000-0000-4000-8000-000000000005';
 const document = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
 const project = {
   title: 'Robot', slug: 'robot', description: 'A robot', category: 'Embedded', tags: ['C'],
@@ -12,6 +14,10 @@ const project = {
 };
 const log = { project_id: ID, title: 'First run', slug: 'first-run', summary: '', entry_date: '2026-02-01' };
 const news = { title: 'Hello', slug: 'hello', summary: 'Short', media_position_x: 0, media_position_y: 100 };
+const story = {
+  thread_id: THREAD, title: 'Black belt', slug: 'black-belt', description: 'Short', cover_media_reference: '/belt.jpg',
+  cover_alt: 'A belt', cover_position_x: 0, cover_position_y: 100, sort_order: 3, published_on: '2026-03-01', comments_enabled: false,
+};
 
 const SAVE = 'select version from public.save_content_draft($1, $2, $3, $4)';
 const PUBLISH = 'select public.publish_content($1, $2, $3, $4, $5, $6) as saved';
@@ -125,6 +131,64 @@ describe('addresses', () => {
     expect(await count()).toBe(1);
     await change('unpublish_content', 'news', NEWS, 2);
     expect(await count()).toBe(0);
+  });
+});
+
+describe('journey stories', () => {
+  beforeEach(() => db.query(
+    "insert into public.threads (id, title, slug, destination, status) values ($1, 'Karate', 'karate', 'journey', 'published')", [THREAD],
+  ));
+  const entry = () => one('select * from public.thread_entries where subthread_id = $1', [STORY]);
+
+  test('publishing writes the story and its text', async () => {
+    await publish('journey', STORY, 0, story);
+    expect(await one('select * from public.thread_subthreads where id = $1', [STORY])).toMatchObject({
+      thread_id: THREAD, title: 'Black belt', description: 'Short', cover_alt: 'A belt', cover_position_x: 0,
+      cover_position_y: 100, sort_order: 3, status: 'published',
+    });
+    expect(await entry()).toMatchObject({ title: 'Black belt', comments_enabled: false, status: 'published', document: document('Hello') });
+    expect(await visible('thread_subthreads', STORY)).toBe(1);
+  });
+
+  test('comments and reactions stay with a story that is edited', async () => {
+    await publish('journey', STORY, 0, story);
+    const { id } = await entry();
+    await actAsOwner(db);
+    await db.query("insert into public.entry_reactions (entry_id, visitor_hash, value) values ($1, 'hash', 1)", [id]);
+    await actAs(db, ADMIN);
+    expect(await publish('journey', STORY, 1, { ...story, slug: 'belt' }, 'Again')).toMatchObject({ redirectedFrom: 'black-belt' });
+    expect(await entry()).toMatchObject({ id, document: document('Again') });
+    expect((await one('select count(*)::int from public.entry_reactions where entry_id = $1', [id])).count).toBe(1);
+    expect(await one('select scope from public.content_redirects where item_id = $1', [STORY])).toEqual({ scope: THREAD });
+  });
+
+  test('an unpublished story leaves the page, the feed and the redirects', async () => {
+    await publish('journey', STORY, 0, story);
+    await publish('journey', STORY, 1, { ...story, slug: 'belt' });
+    const found = () => actingAs(db, VISITOR, async () => one(
+      `select exists (select 1 from public.thread_entries where subthread_id = $1) as text,
+        exists (select 1 from public.journey_activity where subthread_id = $1) as feed,
+        exists (select 1 from public.content_redirects where item_id = $1) as redirect`, [STORY],
+    ));
+    expect(await found()).toEqual({ text: true, feed: true, redirect: true });
+    await change('unpublish_content', 'journey', STORY, 2);
+    expect(await found()).toEqual({ text: false, feed: false, redirect: false });
+  });
+
+  test('a story needs a journey thread and stays in it', async () => {
+    await publish('project', ID, 0, project);
+    expect(await errorCode(db, PUBLISH, ['journey', STORY, 0, {}, { ...story, thread_id: ID }, document('')])).toBe('23503');
+    await publish('journey', STORY, 0, story);
+    await db.query("insert into public.threads (id, title, slug, destination) values ($1, 'Other', 'other', 'journey')", [LOG]);
+    expect(await errorCode(db, PUBLISH, ['journey', STORY, 1, {}, { ...story, thread_id: LOG }, document('')])).toBe('23503');
+  });
+
+  test('new text from the earlier editor replaces the document', async () => {
+    await publish('journey', STORY, 0, story);
+    await db.query('update public.thread_entries set title = $2 where subthread_id = $1', [STORY, 'Renamed']);
+    expect((await entry()).document).toEqual(document('Hello'));
+    await db.query('update public.thread_entries set content = $2 where subthread_id = $1', [STORY, 'Newer']);
+    expect((await entry()).document).toBeNull();
   });
 });
 
