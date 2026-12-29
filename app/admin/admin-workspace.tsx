@@ -18,7 +18,7 @@ import MessagesPanel from './panels/messages';
 import NotesPanel from './panels/notes';
 import Overview from './panels/overview';
 import ProfileEditor from './panels/profile';
-import SecurityPanel from './panels/security';
+import SecurityPanel from './security/security-panel';
 import StatusPanel from './panels/status';
 import WebsitePanel from './panels/website';
 import ThreadsSection from './threads/threads-section';

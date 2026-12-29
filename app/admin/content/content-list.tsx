@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type MouseEvent } from 'react';
 import { errorMessage } from '../admin-request';
-import { MenuItem, ToolbarMenu } from '../rich-text-toolbar';
+import { MenuItem, ToolbarMenu } from '../components/menu';
 import { listItems, type ContentKind, type ListedItem } from './content-api';
 import { confirmDiscard } from '../unsaved-changes';
 import { formatMoment, itemPath, KIND_NAMES, KINDS, openNew, openPath, STATES } from './content-kinds';
