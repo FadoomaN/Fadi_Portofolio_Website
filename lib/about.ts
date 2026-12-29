@@ -1,4 +1,5 @@
 import { safeReference } from './content';
+import { InputError } from './input-error';
 
 export type AboutRecord = {
   id: number;
@@ -36,25 +37,25 @@ const percentage = (value: unknown) => {
 
 // Validate the whole submission before the database transaction changes anything.
 export function prepareAboutSections(value: unknown) {
-  if (!Array.isArray(value) || value.length > 100) throw new Error('Choose up to 100 About sections.');
+  if (!Array.isArray(value) || value.length > 100) throw new InputError('Choose up to 100 About sections.');
   const ids = new Set<string>();
   return value.map((item: unknown, index) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Invalid About section.');
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new InputError('Invalid About section.');
     const section = item as Record<string, unknown>;
     const submittedId = text(section.id);
     const id = submittedId.startsWith('new-') ? submittedId.slice(4) : submittedId;
-    if (!UUID.test(id) || ids.has(id)) throw new Error('Invalid or duplicate About section ID.');
+    if (!UUID.test(id) || ids.has(id)) throw new InputError('Invalid or duplicate About section ID.');
     ids.add(id);
     const position = text(section.media_position);
     const shape = text(section.media_shape);
     const reference = text(section.media_reference);
     if (!['left', 'right'].includes(position) || !['portrait', 'landscape', 'square'].includes(shape)) {
-      throw new Error('Choose a valid image format and position.');
+      throw new InputError('Choose a valid image format and position.');
     }
-    if (reference && !safeReference(reference)) throw new Error('Use an HTTPS address or a local image path.');
+    if (reference && !safeReference(reference)) throw new InputError('Use an HTTPS address or a local image path.');
     const label = text(section.label), heading = text(section.heading), body = text(section.body);
     if (!label || !heading || label.length > 300 || heading.length > 500 || body.length > 100000) {
-      throw new Error('Every section needs a label and heading within the allowed length.');
+      throw new InputError('Every section needs a label and heading within the allowed length.');
     }
     return {
       id, about_id: 1, label, heading, body,

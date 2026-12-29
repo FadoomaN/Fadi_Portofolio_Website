@@ -3,11 +3,12 @@ import { blocksToDocument, readDocument } from '@/lib/content-document';
 import { InputError } from '@/lib/input-error';
 import type { ProjectBlock } from '@/lib/projects';
 import { legacyParagraphs, parseRichText, type RichTextDocument, type RichTextNode } from '@/lib/rich-text';
+import { readImageInput, storedImage, type Image } from './image-input';
 import { isUuid, readDevLogInput, readProjectInput, readStoryInput, readText, SLUG } from './project-input';
 
 export const CONTENT_KINDS = ['journey', 'project', 'devlog', 'news'] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];
-export type Cover = { src: string; alt: string; focalX: number; focalY: number };
+export type Cover = Image;
 
 /** What the editor works on: the same shape for every kind of content. */
 export type Snapshot = {
@@ -26,7 +27,7 @@ const FIELDS: Record<ContentKind, readonly string[]> = {
   journey: ['threadId', 'publishedOn', 'commentsEnabled', 'sortOrder'],
   project: [
     'domain', 'version', 'startedOn', 'tags', 'progress', 'repository', 'liveUrl', 'license', 'milestone', 'team',
-    'featured', 'sortOrder',
+    'featured', 'sortOrder', 'stage',
   ],
   devlog: ['projectId', 'entryDate', 'version', 'tag', 'githubUrl'],
   news: [],
@@ -57,17 +58,8 @@ export function readSnapshot(kind: ContentKind, value: unknown): Snapshot {
 }
 
 function readCover(kind: ContentKind, value: unknown): Cover | null {
-  if (value === null || value === undefined) return null;
-  if (kind === 'devlog') throw new InputError('Dev logs have no cover image.', 'cover');
-  const cover = isObject(value) ? value : {};
-  const { src, alt = '', focalX = 50, focalY = 50 } = cover;
-  const isPosition = (number: unknown): number is number => Number.isInteger(number) && Number(number) >= 0 && Number(number) <= 100;
-  if (typeof src !== 'string' || src.length > 2000 || !safeReference(src)) {
-    throw new InputError('The cover needs an https:// address or a local path.', 'cover');
-  }
-  if (typeof alt !== 'string' || alt.length > 300) throw new InputError('The cover description can be up to 300 characters.', 'cover');
-  if (!isPosition(focalX) || !isPosition(focalY)) throw new InputError('The cover position is invalid.', 'cover');
-  return { src, alt, focalX, focalY };
+  if (kind === 'devlog' && value) throw new InputError('Dev logs have no cover image.', 'cover');
+  return readImageInput(value, 'cover', 'The cover');
 }
 
 /** Converts a complete snapshot to the columns of the live table, or says what is missing. */
@@ -140,7 +132,7 @@ export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snaps
     return {
       ...base,
       summary: text(row.description),
-      cover: liveCover(row.cover_media_reference, row.cover_alt, row.cover_position_x, row.cover_position_y),
+      cover: storedImage(row.cover_media_reference, row.cover_alt, row.cover_position_x, row.cover_position_y),
       body: entry.document ? body : { type: 'doc', content: [...storyImages(entry), ...body.content] },
       fields: {
         threadId: row.thread_id, publishedOn: entry.published_on ?? null,
@@ -152,13 +144,13 @@ export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snaps
     return {
       ...base,
       summary: text(row.description),
-      cover: liveCover(row.cover_media_reference, row.cover_alt, row.cover_position_x, row.cover_position_y),
+      cover: storedImage(row.cover_media_reference, row.cover_alt, row.cover_position_x, row.cover_position_y),
       body: liveDocument(row, blocks, ''),
       fields: {
         domain: row.category, version: row.project_version, startedOn: row.project_started_on, tags: row.tags,
         progress: row.project_progress, repository: row.project_repository, liveUrl: row.live_url,
         license: row.project_license, milestone: row.project_milestone, team: row.project_team,
-        featured: row.featured, sortOrder: row.sort_order,
+        featured: row.featured, sortOrder: row.sort_order, stage: row.project_stage ?? null,
       },
     };
   }
@@ -176,7 +168,7 @@ export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snaps
   return {
     ...base,
     summary: text(row.summary),
-    cover: liveCover(row.media_reference, row.media_alt, row.media_position_x, row.media_position_y),
+    cover: storedImage(row.media_reference, row.media_alt, row.media_position_x, row.media_position_y),
     body: liveDocument(row, blocks, text(row.body)),
     fields: {},
   };
@@ -191,10 +183,6 @@ function storyImages(entry: Row): RichTextNode[] {
       type: 'image',
       attrs: { src: media.media_reference, alt: media.media_alt, caption: media.caption, fit: 'contain', focalX: 50, focalY: 50 },
     }));
-}
-
-function liveCover(src: unknown, alt: unknown, x: unknown, y: unknown): Cover | null {
-  return src ? { src: text(src), alt: text(alt), focalX: Number(x ?? 50), focalY: Number(y ?? 50) } : null;
 }
 
 function liveDocument(row: Row, blocks: Block[], body: string): RichTextDocument {

@@ -55,7 +55,7 @@ test.each([
 });
 
 // Tables that never show a file of the owner. A new table must be added here or to media_usage().
-// The kind of an item and the state of a version hold one of a few fixed words.
+// The kind of an item, the state of a version and the name of settings hold one of a few fixed words.
 const WITHOUT_FILES = [
   'admin_contact_settings', 'admin_users', 'contact_messages', 'contact_submission_limits', 'content_events', 'content_redirects', 'entry_comments',
   'entry_reactions', 'feedback_rate_limits', 'journey_activity', 'media_assets', 'request_limits',
@@ -69,7 +69,7 @@ test('searches every text column of the content', async () => {
     select c.table_name as table, c.column_name as column, c.data_type as type
     from information_schema.columns c join information_schema.tables t using (table_schema, table_name)
     where c.table_schema = 'public' and t.table_type = 'BASE TABLE' and c.data_type in ('text', 'character varying', 'jsonb', 'json', 'ARRAY')
-      and c.table_name <> all ($1) and (c.table_name, c.column_name) not in (('content_items', 'kind'), ('content_revisions', 'state'))`, [WITHOUT_FILES]);
+      and c.table_name <> all ($1) and (c.table_name, c.column_name) not in (('content_items', 'kind'), ('content_revisions', 'state'), ('site_settings', 'name'))`, [WITHOUT_FILES]);
   expect(columns.length).toBeGreaterThan(80);
   // The rules of each column do not matter here, only whether it is searched.
   const { rows: rules } = await db.query(`

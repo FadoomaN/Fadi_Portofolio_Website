@@ -44,6 +44,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   request_limits: 'serverOnly',
   site_footer_settings: 'open',
   site_profile: 'open',
+  site_settings: 'open',
   thread_entries: { published: "id = '10000000-0000-4000-8000-0000000000c1'" },
   thread_media: { published: "media_reference = '/public.jpg'" },
   thread_subthreads: { published: "id = '10000000-0000-4000-8000-0000000000b1'" },
@@ -194,5 +195,16 @@ describe('owner', () => {
     const changed = await actingAs(db, ADMIN, () =>
       affected(db, `update public.${table} set ${column} = ${column}`));
     expect(changed).toBe(await count(table));
+  });
+});
+
+it('does not tell visitors when the owner read a comment', async () => {
+  await db.query("update public.entry_comments set updated_at = '2020-01-01'");
+  const changed = () => count('entry_comments', "updated_at <> '2020-01-01'");
+  await actingAs(db, ADMIN, async () => {
+    expect(await affected(db, 'update public.entry_comments set seen_at = now()')).toBeGreaterThan(0);
+    expect(await changed()).toBe(0);
+    await db.query("update public.entry_comments set status = 'rejected' where status = 'published'");
+    expect(await changed()).toBeGreaterThan(0);
   });
 });

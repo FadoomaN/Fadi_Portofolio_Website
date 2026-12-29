@@ -3,35 +3,26 @@ import { headers } from 'next/headers';
 import './globals.css';
 import SiteFooter from './site-footer';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { loadSiteDetails } from '@/lib/site-settings';
 import { normalizeFooterLinks, type FooterSettings } from '@/lib/footer';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: 'Fadi Al Hazim — Portfolio',
-  description: 'The portfolio of Fadi Al Hazim, creative developer in Sweden.',
-  openGraph: {
-    title: 'Fadi Al Hazim — Portfolio',
-    description: 'Creative developer in Sweden.',
-    type: 'website',
-    url: '/',
-    images: [
-      {
-        url: '/og.png',
-        width: 1200,
-        height: 630,
-        alt: 'Fadi Al Hazim — Creative Developer',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Fadi Al Hazim — Portfolio',
-    description: 'Creative developer in Sweden.',
-    images: ['/og.png'],
-  },
-};
+const SHARING_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'Fadi Al Hazim — Creative Developer' };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await loadSiteDetails();
+  const title = site?.title || 'Fadi Al Hazim — Portfolio';
+  const sharedDescription = site?.description || 'Creative developer in Sweden.';
+  const image = site?.image ? { url: site.image.src, alt: site.image.alt } : SHARING_IMAGE;
+  return {
+    metadataBase: new URL(siteUrl),
+    title,
+    description: site?.description || 'The portfolio of Fadi Al Hazim, creative developer in Sweden.',
+    openGraph: { title, description: sharedDescription, type: 'website', url: '/', images: [image] },
+    twitter: { card: 'summary_large_image', title, description: sharedDescription, images: [image] },
+  };
+}
 
 export default async function RootLayout({
   children,

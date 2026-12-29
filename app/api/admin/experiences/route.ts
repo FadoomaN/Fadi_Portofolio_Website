@@ -1,13 +1,14 @@
 import { revalidatePath } from 'next/cache';
 import { InputError } from '@/lib/input-error';
 import { adminRoute, RouteError } from '@/lib/server/admin-route';
+import { readImageInput, storedImage } from '@/lib/server/image-input';
 import { isUuid, readDate, readInteger, readText } from '@/lib/server/project-input';
 
 type Body = Record<string, unknown>;
 
 const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'internship', 'contract', 'freelance', 'education', 'other'];
 const STATUSES = ['draft', 'published', 'archived'];
-const COLUMNS = 'id, organization, role, employment_type, location, summary, start_date, end_date, is_current, status, sort_order, updated_at';
+const COLUMNS = 'id, organization, role, employment_type, location, summary, start_date, end_date, is_current, status, sort_order, updated_at, image_reference, image_alt, image_focal_x, image_focal_y';
 
 function readRecord(body: Body) {
   const required = (key: string, label: string) => {
@@ -26,6 +27,9 @@ function readRecord(body: Body) {
   const endDate = isCurrent ? null : readDate(body, 'endDate', 'End date') ?? null;
   if (endDate && endDate < startDate) throw new InputError('The end date cannot be before the start date.', 'endDate');
 
+  // The present form has no image, so a save without the field keeps the stored one.
+  const image = body.image === undefined ? undefined : readImageInput(body.image, 'image', 'The image');
+
   return {
     organization: required('organization', 'Organization'),
     role: required('role', 'Role'),
@@ -37,6 +41,10 @@ function readRecord(body: Body) {
     is_current: isCurrent,
     status: oneOf('status', 'status', STATUSES),
     sort_order: body.sortOrder === '' ? 0 : readInteger(body, 'sortOrder', 'Sort order', -9999, 9999) ?? 0,
+    ...(image !== undefined && {
+      image_reference: image?.src ?? null, image_alt: image?.alt ?? '',
+      image_focal_x: image?.focalX ?? 50, image_focal_y: image?.focalY ?? 50,
+    }),
   };
 }
 
@@ -45,7 +53,17 @@ function readId(value: unknown) {
   return value;
 }
 
+type Row = { image_reference: string | null; image_alt: string; image_focal_x: number; image_focal_y: number };
+const present = <Stored extends Row>({ image_reference, image_alt, image_focal_x, image_focal_y, ...experience }: Stored) =>
+  ({ ...experience, image: storedImage(image_reference, image_alt, image_focal_x, image_focal_y) });
+
 const missing = () => new RouteError(404, { error: 'This experience no longer exists. Refresh the page.', code: 'not_found' });
+
+export const GET = adminRoute(async ({ db }) => {
+  const { data, error } = await db.from('experiences').select(COLUMNS).order('sort_order').order('start_date', { ascending: false });
+  if (error) throw new Error(error.message);
+  return { experiences: data.map(present) };
+});
 
 export const POST = adminRoute(async ({ db, userId, readBody }) => {
   const body = await readBody();
@@ -58,7 +76,7 @@ export const POST = adminRoute(async ({ db, userId, readBody }) => {
   if (error) throw new Error(error.message);
   if (!data) throw missing();
   revalidatePath('/experiences');
-  return { ok: true, experience: data };
+  return { ok: true, experience: present(data) };
 });
 
 export const DELETE = adminRoute(async ({ db, readBody }) => {

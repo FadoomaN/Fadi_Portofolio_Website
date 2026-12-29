@@ -25,6 +25,11 @@ describe('readProjectInput', () => {
     expect(readProjectInput({ id, repository: '' }).fields).toMatchObject({ project_repository: null, github_url: null });
   });
 
+  test('the stage can be set and cleared', () => {
+    expect(readProjectInput({ id, stage: 'building' }).fields).toMatchObject({ project_stage: 'building' });
+    expect(readProjectInput({ id, stage: null }).fields).toMatchObject({ project_stage: null });
+  });
+
   test.each([
     ['no title on a new project', { slug: 'robot' }, 'Title is required.'],
     ['an emptied title', { id, title: ' ' }, 'Title is required.'],
@@ -32,6 +37,7 @@ describe('readProjectInput', () => {
     ['an unknown status', { id, status: 'hidden' }, 'Choose a valid status.'],
     ['text that is too long', { id, description: 'a'.repeat(1001) }, 'Description can be up to 1,000 characters.'],
     ['an impossible date', { id, startedOn: '2026-02-31' }, 'Started date must be a valid date.'],
+    ['an unknown stage', { id, stage: 'secret' }, 'Choose a valid stage.'],
     ['too much progress', { id, progress: 101 }, 'Progress must be a whole number between 0 and 100.'],
     ['an unsafe live link', { id, liveUrl: 'javascript:alert(1)' }, 'Live site must be a full https:// address.'],
   ])('refuses %s', (_, body, message) => {

@@ -37,11 +37,20 @@ test.each([['saving', saveExperience], ['deleting', deleteExperience]])('%s from
 
 test('a new experience belongs to the owner', async () => {
   const response = await send(saveExperience, form);
-  expect(await response.json()).toEqual({ ok: true, experience: { id } });
+  expect(await response.json()).toEqual({ ok: true, experience: { id, image: null } });
   expect(query.insert).toHaveBeenCalledWith({
     organization: 'Lab', role: 'Engineer', employment_type: 'full-time', location: '', summary: 'Boards',
     start_date: '2026-01-01', end_date: null, is_current: false, status: 'draft', sort_order: 3, created_by: owner,
   });
+});
+
+test('an image is stored with its focal point, and cleared with null', async () => {
+  await send(saveExperience, { ...form, id, image: { src: '/lab.jpg', alt: 'The lab', focalX: 20, focalY: 80 } });
+  expect(query.update).toHaveBeenLastCalledWith(expect.objectContaining({
+    image_reference: '/lab.jpg', image_alt: 'The lab', image_focal_x: 20, image_focal_y: 80,
+  }));
+  await send(saveExperience, { ...form, id, image: null });
+  expect(query.update).toHaveBeenLastCalledWith(expect.objectContaining({ image_reference: null, image_alt: '' }));
 });
 
 test('an empty sort order counts as 0', async () => {

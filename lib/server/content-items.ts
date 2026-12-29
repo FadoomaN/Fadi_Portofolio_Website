@@ -4,6 +4,7 @@ import { paragraphs } from '@/lib/content-document';
 import { RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, fromLiveRow, toLiveFields, type ContentKind, type Snapshot } from './content-snapshot';
 import { isUuid } from './project-input';
+import { result } from './query';
 
 type ContentItem = {
   id: string; kind: ContentKind; version: number; draft: Snapshot | null;
@@ -52,12 +53,6 @@ function stateOf(item: Pick<ContentItem, 'trashed_at'> & { draft: unknown } | nu
   if (item?.trashed_at) return 'trashed';
   if (status === 'published') return item?.draft ? 'changed' : 'live';
   return status === 'archived' ? 'archived' : 'draft';
-}
-
-/** Throws when a query failed, so that a missing row is never confused with a database problem. */
-function result<T>({ data, error }: { data: T; error: { message: string } | null }) {
-  if (error) throw new Error(error.message);
-  return data;
 }
 
 async function readItem(db: AdminDatabase, kind: ContentKind, id: string) {
