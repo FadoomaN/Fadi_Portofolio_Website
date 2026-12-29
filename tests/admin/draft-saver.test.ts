@@ -123,6 +123,20 @@ test('publishing waits for the text, and text typed meanwhile is saved on top of
   expect(write).toHaveBeenLastCalledWith(text('AB'), 3, false);
 });
 
+test('text typed while the text before it is saved is published as well', async () => {
+  const { saver, write } = setup();
+  const first = pending();
+  write.mockImplementationOnce(() => first.request);
+  const publish = vi.fn(async (baseVersion: number) => ({ version: baseVersion + 1 }));
+  saver.edit(text('A'));
+  const published = saver.run(publish);
+  saver.edit(text('AB'));
+  first.answer({ version: 2 });
+  await published;
+  expect(write).toHaveBeenLastCalledWith(text('AB'), 2, false);
+  expect(publish).toHaveBeenCalledWith(3);
+});
+
 test('nothing is published when the text could not be saved', async () => {
   const { saver, write } = setup();
   const publish = vi.fn();

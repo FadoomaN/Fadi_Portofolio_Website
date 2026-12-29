@@ -190,6 +190,10 @@ test('two tabs with different text lead to a choice, and both versions are kept'
   await title(page).fill('E2E this tab');
   await expect(page.getByText('This was changed somewhere else.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Publish', exact: true })).toBeDisabled();
+  await page.route('**/set-aside', (route) => route.abort());
+  await page.getByRole('button', { name: 'Continue with this text' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'The other version could not be kept.' })).toBeVisible();
+  await page.unroute('**/set-aside');
   await page.getByRole('button', { name: 'Continue with this text' }).click();
   await saved(page);
   await expect(title(page)).toHaveValue('E2E this tab');

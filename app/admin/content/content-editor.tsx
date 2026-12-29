@@ -90,6 +90,8 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, onR
     try {
       return await task();
     } catch (reason) {
+      // The message about the two versions already says this.
+      if (reason instanceof AdminRequestError && reason.code === 'conflict') return;
       if (reason instanceof AdminRequestError && reason.field) {
         setRefused({ field: reason.field, message: reason.message });
         setPanel('details');
@@ -138,7 +140,7 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, onR
     // Opened at once, because browsers block a window that opens after a wait.
     const tab = window.open('', '_blank');
     void run(async () => {
-      if (await saver.flush()) { if (tab) tab.location.href = previewPath; return; }
+      if (await saver.saveAll()) { if (tab) tab.location.href = previewPath; return; }
       tab?.close();
       throw new Error('The preview needs your newest text, which is not saved yet.');
     });
@@ -211,7 +213,7 @@ export default function ContentEditor({ kind, id, api, item, stored, backup, onR
           </div>
         </div>
       )}
-      {action.error && save.status !== 'conflict' && <p className="content-message is-problem" role="alert">{action.error}</p>}
+      {action.error && <p className="content-message is-problem" role="alert">{action.error}</p>}
       <p className={action.notice ? 'content-message' : 'content-message is-empty'} role="status">{action.notice}</p>
 
       <div className={`content-columns${panel ? ' has-panel' : ''}`}>

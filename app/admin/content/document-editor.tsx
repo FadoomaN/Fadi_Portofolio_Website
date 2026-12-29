@@ -59,6 +59,7 @@ type Props = {
 export default function DocumentEditor({ initial, onChange, children }: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const [unreadable, setUnreadable] = useState('');
   const picker = useRef<HTMLInputElement>(null);
 
   const addImages = async (target: Editor, files: File[]) => {
@@ -80,7 +81,7 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
     enableContentCheck: true,
     onContentError: ({ error: reason, disableCollaboration }) => {
       disableCollaboration();
-      setError(`Part of this text can’t be shown here. Close the page without saving and report it. (${reason.message})`);
+      setUnreadable(reason.message);
     },
     editorProps: {
       attributes: { 'aria-label': 'Article text', role: 'textbox', 'aria-multiline': 'true' },
@@ -107,6 +108,16 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
   if (!editor) return null;
 
   const insert = (type: string, close: () => void) => { insertSection(editor, { type }); close(); };
+
+  // Tiptap leaves out what it can't read. Editing the rest would save the text without it.
+  if (unreadable) {
+    return (
+      <div className="document-page">
+        {children}
+        <p className="admin-save-error" role="alert">Part of this text can’t be shown here, so the text stays closed. It is stored unchanged. ({unreadable})</p>
+      </div>
+    );
+  }
 
   return (
     <>

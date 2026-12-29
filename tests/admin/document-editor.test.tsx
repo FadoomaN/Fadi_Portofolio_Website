@@ -86,6 +86,29 @@ test('clicking into an article that ends with an image does not count as a chang
   expect(onChange.mock.lastCall?.[0].content.map(({ type }) => type)).toEqual(['paragraph', 'image']);
 });
 
+test('a list item can start with a heading or a quote', () => {
+  const item = (node: object) => ({ type: 'listItem', content: [node] });
+  const document = { type: 'doc', content: [
+    { type: 'bulletList', content: [
+      item({ type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: 'Part' }] }),
+      item({ type: 'blockquote', content: [paragraph('Said')] }),
+    ] },
+    paragraph('End'),
+  ] } as RichTextDocument;
+  const { stored } = open(document);
+  expect(stored()).toEqual(readDocument(document));
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('text that the editor cannot show stays as it is and cannot be edited', async () => {
+  const onChange = vi.fn();
+  render(<DocumentEditor initial={{ type: 'doc', content: [paragraph('One'), { type: 'unknown' }] }} onChange={onChange} />);
+  expect((await screen.findByRole('alert')).textContent).toContain('It is stored unchanged.');
+  expect(screen.queryByRole('group', { name: 'Text formatting' })).toBeNull();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(onChange).not.toHaveBeenCalled();
+});
+
 test('pasted lists and quoted code only keep what the page can show', () => {
   const { editor, onChange } = open({ type: 'doc', content: [paragraph('One')] });
   act(() => {

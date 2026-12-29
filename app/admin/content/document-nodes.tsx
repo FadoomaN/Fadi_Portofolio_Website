@@ -4,7 +4,7 @@ import { Node, type Editor, type NodeViewProps } from '@tiptap/core';
 import CodeBlock from '@tiptap/extension-code-block';
 import Document from '@tiptap/extension-document';
 import HorizontalRule from '@tiptap/extension-horizontal-rule';
-import { OrderedList } from '@tiptap/extension-list';
+import { ListItem, OrderedList } from '@tiptap/extension-list';
 import StarterKit from '@tiptap/starter-kit';
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
 import { useState, type ReactNode } from 'react';
@@ -277,6 +277,9 @@ const ArticleOrderedList = OrderedList.extend({
   },
 });
 
+// Pasted lists can start an item with a heading or a quote, and the page shows that.
+const ArticleListItem = ListItem.extend({ content: 'block+' });
+
 const ArticleImage = section('image', IMAGE_DEFAULTS, ImageView).extend({
   parseHTML() {
     return [
@@ -293,12 +296,13 @@ const ArticleImage = section('image', IMAGE_DEFAULTS, ImageView).extend({
 export const GITHUB_CODE_DEFAULTS = { repo: '', path: '', ref: 'main', startLine: null, endLine: null, language: 'c', lineNumbers: true };
 
 export const documentExtensions = [
-  StarterKit.configure({ document: false, codeBlock: false, horizontalRule: false, heading: false, link: false, orderedList: false }),
+  StarterKit.configure({ document: false, codeBlock: false, horizontalRule: false, heading: false, link: false, orderedList: false, listItem: false }),
   ...richTextExtensions.filter(({ name }) => name !== StarterKit.name),
   ArticleDocument,
   ArticleCode,
   ArticleDivider,
   ArticleOrderedList,
+  ArticleListItem,
   ArticleImage,
   section('milestone', { title: '', description: '', status: 'PLANNED', targetDate: '' }, MilestoneView),
   section('githubCode', GITHUB_CODE_DEFAULTS, GitHubCodeView),

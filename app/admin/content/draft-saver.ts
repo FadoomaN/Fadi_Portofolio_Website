@@ -76,9 +76,15 @@ export class DraftSaver {
     return !this.unsaved;
   }
 
+  /** Saves until nothing is waiting, also what is typed meanwhile. Returns false when a save fails or a version must be chosen. */
+  async saveAll() {
+    while (!await this.flush()) if (this.isStopped || this.state.status === 'failed') return false;
+    return !this.isStopped;
+  }
+
   /** Runs another write on the item, such as publishing, once everything is saved. Later text waits for it. */
   async run<Answer extends { version: number }>(write: (baseVersion: number) => Promise<Answer>) {
-    if (this.isStopped || !await this.flush()) throw new Error(this.state.status === 'failed' ? this.state.message : 'Choose a version first.');
+    if (!await this.saveAll()) throw new Error(this.state.status === 'failed' ? this.state.message : 'Choose a version first.');
     const work = write(this.version).then((answer) => {
       this.version = answer.version;
       if (this.unsaved) this.options.backup.keep({ snapshot: this.unsaved, baseVersion: answer.version });
@@ -111,7 +117,7 @@ export class DraftSaver {
     this.isStopped = false;
     this.unsaved = snapshot;
     this.setState({ status: 'unsaved' });
-    return this.flush();
+    return this.saveAll();
   }
 
   /** Stops the timers. Text that is still unsaved is sent one last time. */
