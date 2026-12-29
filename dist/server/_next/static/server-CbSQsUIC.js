@@ -1,1 +1,0 @@
-import{i as e}from"./headers-DHOUr5Gk.js";import{n as t,r as n}from"./env-g1h0DZh0.js";async function r(){let r=await e(),{url:i,publishableKey:a}=t();return n(i,a,{cookies:{getAll(){return r.getAll()},setAll(e){try{e.forEach(({name:e,value:t,options:n})=>{r.set(e,t,n)})}catch{}}}})}export{r as t};
