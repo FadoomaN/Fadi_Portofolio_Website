@@ -32,14 +32,14 @@ test('a scheduled post cannot change, and is published by the database at its ti
   };
   await call(page, 'PUT', `${item}/draft`, { baseVersion: 0, snapshot });
   const schedule = (publishAt: unknown) => call(page, 'PUT', `${item}/schedule`, { baseVersion: 1, publishAt });
-  for (const time of ['2020-01-01T00:00:00Z', 'soon', undefined]) expect(await schedule(time)).toMatchObject({ status: 400, field: 'publishAt' });
+  for (const time of ['2020-01-01T00:00:00Z', 'soon', '+275000-01-01T00:00:00Z', undefined]) expect(await schedule(time)).toMatchObject({ status: 400, field: 'publishAt' });
 
   expect(await schedule('2099-01-01T00:00:00Z')).toMatchObject({ status: 200, schedule: { announce: false, error: null } });
   expect(await call(page, 'PUT', `${item}/draft`, { baseVersion: 1, snapshot })).toMatchObject({ status: 409, code: 'scheduled' });
   const listed = (await call(page, 'GET', 'items?kind=news')).items.find((entry: { id: string }) => entry.id === id);
   expect(new Date(listed.schedule.publishAt).getUTCFullYear()).toBe(2099);
   expect(await call(page, 'DELETE', `${item}/schedule`, {})).toMatchObject({ status: 200, schedule: null });
-  expect((await call(page, 'GET', item)).schedule).toBeNull();
+  expect(await call(page, 'DELETE', `${item}/schedule`, {})).toMatchObject({ status: 409, code: 'conflict', current: { version: 1, schedule: null } });
 
   expect((await schedule(new Date(Date.now() + 2000).toISOString())).status).toBe(200);
   await expect.poll(async () => (await fetch(`${PUBLIC}/news/later-${mark}`)).status, { timeout: 90_000, intervals: [3000] }).toBe(200);

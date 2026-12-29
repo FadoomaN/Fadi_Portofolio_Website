@@ -119,3 +119,34 @@ test('the trash is emptied after 30 days, except a project with dev logs outside
   await db.query('select public.purge_trash()');
   expect((await db.query('select id from public.threads where id = $1', [PROJECT])).rowCount).toBe(0);
 });
+
+describe('an item that is recovered while the trash is emptied', () => {
+  // The two connections see each other only after a commit, so this test cleans up after itself.
+  let owner: pg.Client;
+  beforeEach(async () => {
+    await db.query('rollback');
+    owner = await connect();
+    await db.query("insert into public.threads (id, title, slug, destination) values ($1, 'Robot', 'purge-robot', 'projects')", [PROJECT]);
+    await db.query("insert into public.project_dev_logs (id, project_id, title, slug) values ($1, $2, 'Log', 'purge-log')", [LOG, PROJECT]);
+    await db.query("insert into public.manual_news (id, title, slug) values ($1, 'Old', 'purge-old')", [NEWS]);
+    await db.query(`insert into public.content_items (id, kind, trashed_at) values
+      ($1, 'project', now() - interval '31 days'), ($2, 'devlog', now() - interval '31 days'), ($3, 'news', now() - interval '31 days')`, [PROJECT, LOG, NEWS]);
+  });
+  afterEach(async () => {
+    await owner.end();
+    await db.query('delete from public.threads where id = $1', [PROJECT]);
+    await db.query('delete from public.manual_news where id = $1', [NEWS]);
+    await db.query('delete from public.content_items where id = any ($1)', [[PROJECT, LOG, NEWS]]);
+  });
+
+  test.each([['news', NEWS, 'manual_news', NEWS], ['a dev log', LOG, 'threads', PROJECT]])('stays: %s', async (_, recovered, table, kept) => {
+    await owner.query('begin');
+    await owner.query('update public.content_items set trashed_at = null where id = $1', [recovered]);
+    const purge = db.query('select public.purge_trash()');
+    await new Promise((resolve) => { setTimeout(resolve, 200); });
+    await owner.query('commit');
+    await purge;
+    expect((await db.query(`select id from public.${table} where id = $1`, [kept])).rowCount).toBe(1);
+    expect((await db.query('select id from public.content_items where id = $1', [recovered])).rowCount).toBe(1);
+  });
+});

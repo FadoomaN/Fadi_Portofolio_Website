@@ -17,7 +17,9 @@ begin
       select i.id from public.content_items i where i.kind = 'devlog' and i.draft->'fields'->>'projectId' = p_id::text
         and not exists (select 1 from public.project_dev_logs l where l.id = i.id)
     loop
-      if not exists (select 1 from public.content_items i where i.id = log_id and i.trashed_at is not null) then
+      -- The lock waits for a recovery that is under way, and then sees its result.
+      perform 1 from public.content_items i where i.id = log_id and i.trashed_at is not null for update;
+      if not found then
         raise exception 'The project has dev logs' using errcode = 'CV423';
       end if;
       perform public.remove_content('devlog', log_id);

@@ -35,7 +35,9 @@ export async function listComments(db: AdminDatabase, state: string | null, befo
     if (!isUuid(id)) throw new InputError('The page is invalid. Reload the list.');
     query = query.or(`created_at.lt."${createdAt}",and(created_at.eq."${createdAt}",id.lt.${id})`);
   }
-  const rows = (result(await query) ?? []) as unknown as CommentRow[];
+  const answer = await query;
+  if (answer.error?.code === '22008') throw new InputError('The page is invalid. Reload the list.');
+  const rows = (result(answer) ?? []) as unknown as CommentRow[];
   const page = rows.slice(0, PAGE);
   const last = page.at(-1);
   return { comments: page.map(presentComment), next: rows.length > PAGE && last ? `${last.created_at}_${last.id}` : null };

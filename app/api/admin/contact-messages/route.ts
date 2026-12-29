@@ -11,10 +11,10 @@ function readId(value: unknown) {
   return value;
 }
 
-/** A search text as a quoted PostgREST pattern, in which it stands for itself. */
+/** A search text as a quoted PostgREST value, in which every character stands for itself. */
 function pattern(text: string) {
-  const literal = text.replace(/[\\%_]/g, '\\$&');
-  return `"%${literal.replace(/[\\"]/g, '\\$&')}%"`;
+  const literal = text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+  return `"${literal.replace(/[\\"]/g, '\\$&')}"`;
 }
 
 export const GET = adminRoute(async ({ request, db }) => {
@@ -23,7 +23,7 @@ export const GET = adminRoute(async ({ request, db }) => {
   const text = (searchParams.get('q') ?? '').trim().slice(0, 100);
   let query = db.from('contact_messages').select(COLUMNS).order('created_at', { ascending: false });
   query = archived ? query.eq('status', 'archived') : query.neq('status', 'archived');
-  if (text) query = query.or(SEARCHED.map((column) => `${column}.ilike.${pattern(text)}`).join());
+  if (text) query = query.or(SEARCHED.map((column) => `${column}.imatch.${pattern(text)}`).join());
   return { messages: result(await query) ?? [] };
 });
 

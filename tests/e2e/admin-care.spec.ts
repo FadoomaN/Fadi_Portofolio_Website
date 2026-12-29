@@ -49,6 +49,8 @@ test('comments are listed in pages, hidden, marked and deleted', async ({ page }
   const all = [...first.comments, ...second.comments].filter(({ author }) => author === `Reader ${mark}`);
   expect(new Set(all.map(({ id }) => id)).size).toBe(52);
 
+  expect((await call(page, 'GET', `comments?before=2026-99-01T00:00:00Z_${ids.entry}`)).status).toBe(400);
+
   const { id } = first.comments[0];
   expect(await call(page, 'PATCH', 'comments', { ids: [id], state: 'hidden', seen: true })).toMatchObject({ status: 200, comments: [{ id, state: 'hidden', seen: true }] });
   const hidden = await call(page, 'GET', 'comments?state=hidden');
@@ -65,7 +67,7 @@ test('messages can be searched, archived, brought back and marked as new', async
     (await call(page, 'GET', `contact-messages?state=${state}&q=${encodeURIComponent(query)}`)).messages.map(({ subject }: { subject: string }) => subject);
   expect((await search(mark)).sort()).toEqual([`First ${mark}`, `Second ${mark}`]);
   expect(await search('100% "sure", (')).toEqual([`First ${mark}`]);
-  expect(await search('1%sure')).toEqual([]);
+  for (const wildcard of ['1%sure', '1.*sure', '*']) expect(await search(wildcard)).toEqual([]);
 
   const { messages: [{ id }] } = await call(page, 'GET', `contact-messages?q=First%20${mark}`);
   await call(page, 'PATCH', 'contact-messages', { id, status: 'archived' });

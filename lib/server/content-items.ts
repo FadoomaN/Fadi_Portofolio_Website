@@ -168,18 +168,24 @@ export async function publishItem(db: AdminDatabase, kind: ContentKind, id: stri
   );
 }
 
+const LATEST = Date.UTC(2100, 0);
+
 /** Publishes later. The database does it, within a minute of the time. */
 export async function scheduleItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number, publishAt: unknown, isUpdate = false) {
   const time = typeof publishAt === 'string' ? Date.parse(publishAt) : NaN;
-  if (Number.isNaN(time) || time <= Date.now()) throw new InputError('Choose a time in the future.', 'publishAt');
+  if (Number.isNaN(time) || time <= Date.now() || time >= LATEST) throw new InputError('Choose a time in the future.', 'publishAt');
   await callForItem(db, kind, id, 'schedule_content', {
     ...await preparePublication(db, kind, id, baseVersion), p_publish_at: new Date(time).toISOString(), p_is_update: isUpdate,
   });
   return (await loadItem(db, kind, id)).schedule;
 }
 
-export async function cancelSchedule(db: AdminDatabase, id: string) {
-  result(await db.from('content_schedule').delete().eq('item_id', id));
+export async function cancelSchedule(db: AdminDatabase, kind: ContentKind, id: string) {
+  const cancelled = result(await db.from('content_schedule').delete().eq('item_id', id).select('item_id').maybeSingle());
+  if (cancelled) return;
+  throw new RouteError(409, {
+    error: 'This is no longer scheduled. It may have been published already.', code: 'conflict', current: await loadItem(db, kind, id),
+  });
 }
 
 export function refreshPublicPages(kind: ContentKind) {

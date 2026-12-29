@@ -9,6 +9,7 @@ export const PUT = adminRoute<{ kind: string; id: string }>(async ({ db, params,
 });
 
 export const DELETE = adminRoute<{ kind: string; id: string }>(async ({ db, params }) => {
-  await cancelSchedule(db, readTarget(params).id);
+  const { kind, id } = readTarget(params);
+  await cancelSchedule(db, kind, id);
   return { schedule: null };
 });

@@ -109,6 +109,7 @@ declare
 begin
   for item in
     select * from public.content_items where trashed_at < now() - interval '30 days' order by kind = 'project'
+    for update skip locked -- An item that is being recovered right now stays.
   loop
     begin
       perform public.remove_content(item.kind, item.id);
