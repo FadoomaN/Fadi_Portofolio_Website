@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import AdminWorkspace, { type PanelId } from './admin-workspace';
+import AdminWorkspace, { type PanelId } from '../admin-workspace';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +11,8 @@ async function loadAboutSections(db: Awaited<ReturnType<typeof createServerSupab
   return { ...fallback, data: fallback.data?.map((section) => ({ ...section, media_position_x: 50, media_position_y: 50 })) ?? null };
 }
 
-export default async function AdminPage() {
+/** Holds the workspace, so that moving between addresses and refreshing never replaces an open editor. */
+export default async function AdminLayout() {
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
 

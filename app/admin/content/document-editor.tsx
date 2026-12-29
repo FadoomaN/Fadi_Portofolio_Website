@@ -6,6 +6,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import { useRef, useState, type ReactNode } from 'react';
 import type { RichTextDocument, RichTextNode } from '@/lib/rich-text';
 import { errorMessage, uploadMedia } from '../admin-request';
+import { LibraryDialog } from '../media/library-button';
 import RichTextToolbar, { MenuItem, ToolbarMenu } from '../rich-text-toolbar';
 import { documentExtensions } from './document-nodes';
 
@@ -59,6 +60,7 @@ type Props = {
 export default function DocumentEditor({ initial, onChange, children }: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const [choosing, setChoosing] = useState(false);
   const [unreadable, setUnreadable] = useState('');
   const picker = useRef<HTMLInputElement>(null);
 
@@ -125,6 +127,7 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
         <ToolbarMenu label={uploading ? 'Uploading…' : 'Insert'} title="Insert">
           {(close) => <>
             <MenuItem onSelect={() => { picker.current?.click(); close(); }}>Image</MenuItem>
+            <MenuItem onSelect={() => { setChoosing(true); close(); }}>Image from the library</MenuItem>
             <MenuItem onSelect={() => insert('codeBlock', close)}>Code</MenuItem>
             <MenuItem onSelect={() => insert('githubCode', close)}>Code from GitHub</MenuItem>
             <MenuItem onSelect={() => insert('githubActivity', close)}>Latest GitHub commits</MenuItem>
@@ -137,6 +140,7 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
           onChange={(event) => { const files = Array.from(event.target.files ?? []); event.target.value = ''; if (files.length) void addImages(editor, files); }}
         />
       </RichTextToolbar>
+      {choosing && <LibraryDialog onClose={() => setChoosing(false)} onChoose={({ src, alt }) => insertSection(editor, { type: 'image', attrs: { src, alt } })} />}
       <div className="document-page">
         {children}
         {error && <p className="admin-save-error" role="alert">{error}</p>}

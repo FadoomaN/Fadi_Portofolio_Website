@@ -95,7 +95,7 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
   return (
     <fieldset className="about-basics-editor admin-editor-fieldset" disabled={action.busy} inert={action.busy} aria-busy={action.busy}>
       <header className="about-admin-header">
-        <div><span>Content management / 03</span><h2>About editor</h2><p>Manage the About Me page and its introduction.</p></div>
+        <div><span>Content management</span><h2>About editor</h2><p>Manage the About Me page and its introduction.</p></div>
         <a href="https://fadialhazim.com/about" target="_blank" rel="noreferrer">Preview page ↗</a>
       </header>
 
@@ -118,7 +118,7 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
                 <div className="about-admin-body"><span>Body</span><RichTextEditor key={`about-body-editor-${section.id}`} value={section.body} onChange={(value) => updateSection(section.id, { body: serializeRichText(value) })} /></div>
                 <label><span>Meta label</span><input value={section.meta} onChange={(event) => updateSection(section.id, { meta: event.target.value })} /></label>
                 <div className="about-admin-media">
-                  <MediaPositionEditor src={section.media_reference ?? ''} x={section.media_position_x ?? 50} y={section.media_position_y ?? 50} alt={section.media_alt} label="ABOUT IMAGE FOCAL POSITION" aspectRatio={section.media_shape === 'portrait' ? '4 / 5' : section.media_shape === 'square' ? '1' : '16 / 10'} onChange={(x, y) => updateSection(section.id, { media_position_x: x, media_position_y: y })} onUpload={(file) => uploadSectionImage(section.id, file)} onRemove={() => updateSection(section.id, { media_reference: '' })} onAltChange={(alt) => updateSection(section.id, { media_alt: alt })} />
+                  <MediaPositionEditor src={section.media_reference ?? ''} x={section.media_position_x ?? 50} y={section.media_position_y ?? 50} alt={section.media_alt} label="ABOUT IMAGE FOCAL POSITION" aspectRatio={section.media_shape === 'portrait' ? '4 / 5' : section.media_shape === 'square' ? '1' : '16 / 10'} onChange={(x, y) => updateSection(section.id, { media_position_x: x, media_position_y: y })} onUpload={(file) => uploadSectionImage(section.id, file)} onChoose={({ src, alt }) => updateSection(section.id, { media_reference: src, media_alt: section.media_alt || alt })} onRemove={() => updateSection(section.id, { media_reference: '' })} onAltChange={(alt) => updateSection(section.id, { media_alt: alt })} />
                   <label><span>Image position</span><select value={section.media_position} onChange={(event) => updateSection(section.id, { media_position: event.target.value as AboutSectionRecord['media_position'] })}><option value="left">Left</option><option value="right">Right</option></select></label>
                   <label><span>Image format</span><select value={section.media_shape} onChange={(event) => updateSection(section.id, { media_shape: event.target.value as AboutSectionRecord['media_shape'] })}><option value="portrait">Portrait</option><option value="landscape">Landscape</option><option value="square">Square</option></select></label>
                 </div>

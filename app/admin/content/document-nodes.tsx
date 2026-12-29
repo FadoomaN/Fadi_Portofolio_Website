@@ -12,6 +12,8 @@ import { safeReference } from '@/lib/content';
 import { isFilePath } from '@/lib/content-document';
 import { PROJECT_CODE_LANGUAGES, REPOSITORY } from '@/lib/projects';
 import { errorMessage, uploadMedia } from '../admin-request';
+import LibraryButton from '../media/library-button';
+import type { MediaItem } from '../media/media-api';
 import MediaPositionEditor from '../media-position-editor';
 import ProjectCodeEditor from '../project-code-editor';
 import { richTextExtensions } from '../rich-text-extensions';
@@ -165,12 +167,13 @@ function ImageView(props: NodeViewProps) {
     setError('');
     try { updateAttributes({ src: await uploadMedia(file) }); } catch (reason) { setError(errorMessage(reason)); }
   };
+  const choose = ({ src, alt }: MediaItem) => updateAttributes({ src, alt: attrs.alt || alt });
   return (
     <Frame name="Image" props={props}>
       <div contentEditable={false}>
         {attrs.fit === 'cover'
-          ? <MediaPositionEditor src={attrs.src} x={attrs.focalX} y={attrs.focalY} alt={attrs.alt} label="Focal point" onChange={(focalX, focalY) => updateAttributes({ focalX, focalY })} onUpload={replace} />
-          : <><img src={attrs.src} alt={attrs.alt} /><ReplaceImage onUpload={replace} /></>}
+          ? <MediaPositionEditor src={attrs.src} x={attrs.focalX} y={attrs.focalY} alt={attrs.alt} label="Focal point" onChange={(focalX, focalY) => updateAttributes({ focalX, focalY })} onUpload={replace} onChoose={choose} />
+          : <><img src={attrs.src} alt={attrs.alt} /><div className="document-image-actions"><ReplaceImage onUpload={replace} /><LibraryButton onChoose={choose} /></div></>}
         {error && <p className="admin-save-error" role="alert">{error}</p>}
         <div className="document-section-fields">
           <Field label="Description for screen readers" value={attrs.alt} max={300} onChange={(alt) => updateAttributes({ alt })} />
