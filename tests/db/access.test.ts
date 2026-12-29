@@ -18,6 +18,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   about_content: 'open',
   about_sections: 'open',
   admin_contact_settings: 'ownerOnly',
+  admin_notes: 'ownerOnly',
   admin_users: 'ownerOnly',
   contact_messages: 'ownerOnly',
   contact_submission_limits: 'serverOnly',
@@ -47,6 +48,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   site_settings: 'open',
   thread_entries: { published: "id = '10000000-0000-4000-8000-0000000000c1'" },
   thread_media: { published: "media_reference = '/public.jpg'" },
+  thread_redirects: { published: "slug = 'old-journey'" },
   thread_subthreads: { published: "id = '10000000-0000-4000-8000-0000000000b1'" },
   threads: { published: "status = 'published'" },
 };

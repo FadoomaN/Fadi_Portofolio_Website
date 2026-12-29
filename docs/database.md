@@ -41,6 +41,8 @@ All writes go through the functions in `20261229150000_content_items.sql` and `2
 
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
 
+`delete_content` removes an item in the trash with its history, and cannot be undone. A project stays until all its dev logs are in the trash. Items keep their earlier addresses in `content_redirects`, and journey threads in `thread_redirects`, which a trigger on `threads` fills.
+
 ## What is new
 
 `content_events` has one `published` event per item, with the date it first went public. Publishing again never moves it. An edit gets an `updated` event only when the owner shares it, which the publish route accepts as `announce: true`. Order a list of news by `happened_at`, not by `updated_at`, and read titles and addresses from the item. The home page still uses `journey_activity` and `manual_news`.

@@ -4,7 +4,7 @@ import SiteHeader from '../../../site-header';
 import { getThread, getSubthread, getSubthreadPost, getFeedbackSnapshot } from '@/lib/public-content';
 import EntryFeedback from '../../entry-feedback';
 import Story from '../../story';
-import { followRedirect } from '@/lib/content-redirects';
+import { followRedirect, followThreadRedirect } from '@/lib/content-redirects';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -21,9 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function SubthreadPage({ params }: Props) {
   const { thread, subthread } = await content(params);
-  if (!thread) notFound();
+  const { threadSlug, subthreadSlug } = await params;
+  if (!thread) {
+    await followThreadRedirect(threadSlug, `/${encodeURIComponent(subthreadSlug)}`);
+    notFound();
+  }
   if (!subthread) {
-    const { subthreadSlug } = await params;
     await followRedirect(await createServerSupabaseClient(), 'journey', subthreadSlug, (current) => `/journey/${thread.slug}/${current}`, thread.id);
     notFound();
   }

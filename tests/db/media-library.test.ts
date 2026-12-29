@@ -57,8 +57,8 @@ test.each([
 // Tables that never show a file of the owner. A new table must be added here or to media_usage().
 // The kind of an item, the state of a version and the name of settings hold one of a few fixed words.
 const WITHOUT_FILES = [
-  'admin_contact_settings', 'admin_users', 'contact_messages', 'contact_submission_limits', 'content_events', 'content_redirects', 'entry_comments',
-  'entry_reactions', 'feedback_rate_limits', 'journey_activity', 'media_assets', 'request_limits',
+  'admin_contact_settings', 'admin_notes', 'admin_users', 'contact_messages', 'contact_submission_limits', 'content_events', 'content_redirects', 'entry_comments',
+  'entry_reactions', 'feedback_rate_limits', 'journey_activity', 'media_assets', 'request_limits', 'thread_redirects',
 ];
 
 test('searches every text column of the content', async () => {

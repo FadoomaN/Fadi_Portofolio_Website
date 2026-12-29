@@ -112,6 +112,14 @@ export async function callForItem<T>(
       });
     case '22023':
       throw new RouteError(400, { error: 'This item is in the trash or not ready to publish.', code: 'invalid' });
+    case 'CV423':
+      throw new RouteError(409, {
+        error: 'This project still has dev logs. Move them to the trash first.',
+        code: 'in_use',
+        current: (await listKind(db, 'devlog')).filter((log) => log.projectId === id && log.state !== 'trashed'),
+      });
+    case 'CV424':
+      throw new RouteError(400, { error: 'Move the item to the trash before deleting it.', code: 'invalid' });
     case 'P0002':
       throw notFound();
     default:
@@ -141,6 +149,11 @@ export function refreshPublicPages(kind: ContentKind) {
   revalidatePath({ journey: '/journey', project: '/projects', devlog: '/projects', news: '/news' }[kind], 'layout');
 }
 
+type ListedItem = {
+  id: string; kind: ContentKind; state: ContentState; title: string; slug: string;
+  threadId?: string | null; projectId?: string | null;
+  liveAt: string | null; editedAt: string; trashedAt: string | null;
+};
 type ListFilter = { kind: string | null; state: string | null; query: string };
 
 export async function listItems(db: AdminDatabase, filter: ListFilter) {
@@ -165,7 +178,7 @@ async function listKind(db: AdminDatabase, kind: ContentKind) {
   const rowsById = new Map((rows ?? []).map((row) => [row.id as string, row]));
   // An item without a draft or a live row was deleted in an earlier editor.
   const ids = new Set([...rowsById.keys(), ...[...itemsById.values()].filter((item) => item.has_draft).map((item) => item.id as string)]);
-  return [...ids].map((id) => {
+  return [...ids].map((id): ListedItem => {
     const item = itemsById.get(id);
     const row = rowsById.get(id);
     const state = stateOf(item ? { trashed_at: item.trashed_at, draft: item.has_draft } : null, row?.status);

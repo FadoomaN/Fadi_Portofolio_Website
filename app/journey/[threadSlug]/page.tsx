@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import SiteHeader from '../../site-header';
 import CircuitDivider from '../../circuit-divider';
 import { getThread, getSubthreads } from '@/lib/public-content';
+import { followThreadRedirect } from '@/lib/content-redirects';
 import SearchableCards from '../searchable-cards';
 
 export const dynamic = 'force-dynamic';
@@ -13,8 +14,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: thread ? `${thread.title} — Journey — Fadi Al Hazim` : 'Journey — Fadi Al Hazim', description: thread?.description };
 }
 export default async function ThreadPage({ params }: Props) {
-  const thread = await getThread('journey',(await params).threadSlug);
-  if (!thread) notFound();
+  const { threadSlug } = await params;
+  const thread = await getThread('journey',threadSlug);
+  if (!thread) {
+    await followThreadRedirect(threadSlug);
+    notFound();
+  }
   const subthreads = await getSubthreads(thread.id);
   return <><SiteHeader revealImmediately activeHref="/journey" /><main className="journey-canvas journey-thread-page"><section className="journey-frame" aria-labelledby="thread-title">
     <header className="journey-thread-intro">

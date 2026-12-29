@@ -1,8 +1,48 @@
-import { NextRequest,NextResponse } from "next/server";
-import { authorizeAdmin,sameOrigin } from "@/lib/admin-auth";
-import { readJsonObject } from "@/lib/http";
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
-export async function GET(){const auth=await authorizeAdmin();if("error" in auth)return json({error:auth.error},auth.status);const {data,error}=await auth.supabase.from("contact_messages").select("id,name,email,subject,message,status,created_at,read_at").neq("status","archived").order("created_at",{ascending:false});return error?json({error:"Messages could not be loaded."},500):json({messages:data??[]});}
-export async function PATCH(request:NextRequest){if(!sameOrigin(request))return json({error:"Invalid request origin."},403);const auth=await authorizeAdmin();if("error" in auth)return json({error:auth.error},auth.status);let body:Record<string,unknown>;try{body=await readJsonObject(request)}catch{return json({error:"Invalid message update."},400)}const id=typeof body.id==="string"?body.id:"",status=typeof body.status==="string"?body.status:"";if(!UUID.test(id)||!["read","archived"].includes(status))return json({error:"Invalid message update."},400);const {data,error}=await auth.supabase.from("contact_messages").update({status,read_at:status==="read"?new Date().toISOString():undefined}).eq("id",id).select("id,name,email,subject,message,status,created_at,read_at").single();return error?json({error:"Message could not be updated."},500):json({message:data});}
-export async function DELETE(request:NextRequest){if(!sameOrigin(request))return json({error:"Invalid request origin."},403);const auth=await authorizeAdmin();if("error" in auth)return json({error:auth.error},auth.status);const id=request.nextUrl.searchParams.get("id")??"";if(!UUID.test(id))return json({error:"Invalid message."},400);const {error}=await auth.supabase.from("contact_messages").delete().eq("id",id);return error?json({error:"Message could not be deleted."},500):json({ok:true});}
+import { InputError } from '@/lib/input-error';
+import { adminRoute, RouteError } from '@/lib/server/admin-route';
+import { isUuid } from '@/lib/server/project-input';
+import { result } from '@/lib/server/query';
+
+const COLUMNS = 'id,name,email,subject,message,status,created_at,read_at';
+const SEARCHED = ['name', 'email', 'subject', 'message'];
+
+function readId(value: unknown) {
+  if (!isUuid(value)) throw new InputError('Choose a message.');
+  return value;
+}
+
+/** A search text as a quoted PostgREST pattern, in which it stands for itself. */
+function pattern(text: string) {
+  const literal = text.replace(/[\\%_]/g, '\\$&');
+  return `"%${literal.replace(/[\\"]/g, '\\$&')}%"`;
+}
+
+export const GET = adminRoute(async ({ request, db }) => {
+  const { searchParams } = request.nextUrl;
+  const archived = searchParams.get('state') === 'archived';
+  const text = (searchParams.get('q') ?? '').trim().slice(0, 100);
+  let query = db.from('contact_messages').select(COLUMNS).order('created_at', { ascending: false });
+  query = archived ? query.eq('status', 'archived') : query.neq('status', 'archived');
+  if (text) query = query.or(SEARCHED.map((column) => `${column}.ilike.${pattern(text)}`).join());
+  return { messages: result(await query) ?? [] };
+});
+
+const READ_AT: Record<string, () => { read_at?: string | null }> = {
+  new: () => ({ read_at: null }),
+  read: () => ({ read_at: new Date().toISOString() }),
+  archived: () => ({}),
+};
+
+export const PATCH = adminRoute(async ({ db, readBody }) => {
+  const { id, status } = await readBody();
+  if (typeof status !== 'string' || !Object.hasOwn(READ_AT, status)) throw new InputError('Choose a valid status.', 'status');
+  const message = result(await db.from('contact_messages').update({ status, ...READ_AT[status]() })
+    .eq('id', readId(id)).select(COLUMNS).maybeSingle());
+  if (!message) throw new RouteError(404, { error: 'This message no longer exists. Refresh the list.', code: 'not_found' });
+  return { message };
+});
+
+export const DELETE = adminRoute(async ({ request, db }) => {
+  result(await db.from('contact_messages').delete().eq('id', readId(request.nextUrl.searchParams.get('id'))));
+  return { ok: true };
+});
