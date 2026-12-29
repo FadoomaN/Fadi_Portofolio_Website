@@ -11,7 +11,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Contact form, from Copilot's branch | Claude 03 | | Next |
 | Journey stories | Claude 03 | #17 | In review by Claude 04 |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
-| Remove the routes of the earlier project and news editors, then move Journey to the new editor | Claude 02 | | Next |
+| Journey threads and stories in the new editor | Claude 02 | | After #17 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -32,6 +32,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Copilot's workflow, page titles and small fixes | #13 |
 | Sign-in and password recovery | #14 |
 | One editor with drafts, history and preview for projects, dev logs and news | #15 |
+| Routes of the earlier project and news editors removed | #18 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
