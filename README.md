@@ -85,7 +85,8 @@ npm run typecheck
 npm run lint
 npm test          # unit tests
 npm run check     # behavior checks with a mocked Supabase
-npm run test:db   # database tests, see docs/database.md
+npm run test:db   # database tests, see docs/testing.md
+npm run test:e2e  # browser tests, see docs/testing.md
 npm run build
 ```
 
@@ -100,7 +101,7 @@ Every pull request runs all of these.
 - `lib/` — shared content, auth, project, Prism, HTTP, and Supabase utilities
 - `supabase/migrations/` — reproducible database changes
 - `scripts/` — focused behavior checks and the test database builder
-- `tests/` — unit and database tests
+- `tests/` — unit, database and browser tests
 
 Route-specific components stay beside their routes. Shared project data definitions and validation live in `lib/projects.ts`; editor and public renderer code remain separate.
 

@@ -1,0 +1,64 @@
+-- One published and one draft record of everything, plus one row in every private table.
+insert into public.admin_contact_settings (user_id, operations_email) values
+  ('99999999-9999-4999-8999-999999999999', 'owner@example.test');
+insert into public.about_content (id, intro) values (1, 'Intro') on conflict (id) do nothing;
+insert into public.public_contact_settings (id, github_url) values (1, 'https://example.test') on conflict (id) do nothing;
+
+insert into public.threads (id, title, slug, destination, status) values
+  ('10000000-0000-4000-8000-0000000000a1', 'Journey', 'test-journey', 'journey', 'published'),
+  ('10000000-0000-4000-8000-0000000000a2', 'Journey draft', 'test-journey-draft', 'journey', 'draft'),
+  ('10000000-0000-4000-8000-0000000000a3', 'Project', 'test-project', 'projects', 'published'),
+  ('10000000-0000-4000-8000-0000000000a4', 'Project draft', 'test-project-draft', 'projects', 'draft');
+insert into public.thread_subthreads (id, thread_id, title, slug, status) values
+  ('10000000-0000-4000-8000-0000000000b1', '10000000-0000-4000-8000-0000000000a1', 'Story', 'story', 'published'),
+  ('10000000-0000-4000-8000-0000000000b2', '10000000-0000-4000-8000-0000000000a1', 'Story draft', 'story-draft', 'draft'),
+  ('10000000-0000-4000-8000-0000000000b3', '10000000-0000-4000-8000-0000000000a2', 'Story in a draft', 'story-in-draft', 'published');
+insert into public.thread_entries (id, thread_id, subthread_id, title, published_on, status) values
+  ('10000000-0000-4000-8000-0000000000c1', '10000000-0000-4000-8000-0000000000a1', '10000000-0000-4000-8000-0000000000b1', 'Story', '2026-01-01', 'published'),
+  ('10000000-0000-4000-8000-0000000000c2', '10000000-0000-4000-8000-0000000000a1', '10000000-0000-4000-8000-0000000000b2', 'Story draft', '2026-01-01', 'published'),
+  ('10000000-0000-4000-8000-0000000000c3', '10000000-0000-4000-8000-0000000000a2', '10000000-0000-4000-8000-0000000000b3', 'Story in a draft', '2026-01-01', 'published');
+insert into public.thread_media (entry_id, media_type, media_reference) values
+  ('10000000-0000-4000-8000-0000000000c1', 'image', '/public.jpg'),
+  ('10000000-0000-4000-8000-0000000000c2', 'image', '/draft.jpg'),
+  ('10000000-0000-4000-8000-0000000000c3', 'image', '/draft.jpg');
+insert into public.entry_comments (entry_id, visitor_hash, request_id, author_name, body, status) values
+  ('10000000-0000-4000-8000-0000000000c1', 'hash', gen_random_uuid(), 'Reader', 'Published', 'published'),
+  ('10000000-0000-4000-8000-0000000000c1', 'hash', gen_random_uuid(), 'Reader', 'Pending', 'pending'),
+  ('10000000-0000-4000-8000-0000000000c1', 'hash', gen_random_uuid(), 'Reader', 'Rejected', 'rejected');
+insert into public.entry_reactions (entry_id, visitor_hash, value) values
+  ('10000000-0000-4000-8000-0000000000c1', 'hash', 1);
+insert into public.feedback_rate_limits (visitor_hash, action, window_start) values ('hash', 'reaction', now());
+
+insert into public.project_blocks (project_id, type) values
+  ('10000000-0000-4000-8000-0000000000a3', 'text'),
+  ('10000000-0000-4000-8000-0000000000a4', 'text');
+insert into public.project_dev_logs (id, project_id, title, slug, status) values
+  ('10000000-0000-4000-8000-0000000000d1', '10000000-0000-4000-8000-0000000000a3', 'Log', 'log', 'published'),
+  ('10000000-0000-4000-8000-0000000000d2', '10000000-0000-4000-8000-0000000000a3', 'Log draft', 'log-draft', 'draft'),
+  ('10000000-0000-4000-8000-0000000000d3', '10000000-0000-4000-8000-0000000000a4', 'Log in a draft', 'log-in-draft', 'published');
+insert into public.project_devlog_blocks (devlog_id, type, sort_order) values
+  ('10000000-0000-4000-8000-0000000000d1', 'text', 0),
+  ('10000000-0000-4000-8000-0000000000d2', 'text', 0),
+  ('10000000-0000-4000-8000-0000000000d3', 'text', 0);
+
+insert into public.experiences (organization, role, start_date, status) values
+  ('Test Lab', 'Engineer', '2026-01-01', 'published'),
+  ('Test Lab', 'Engineer', '2026-01-01', 'draft');
+insert into public.manual_news (slug, title) values ('test-news', 'News');
+insert into public.contact_messages (name, email, subject, message) values
+  ('Reader', 'reader@example.test', 'Hello', 'A message long enough to store.');
+insert into public.contact_submission_limits (visitor_id) values (gen_random_uuid());
+
+-- Legacy tables that remain until the cleanup phase.
+insert into public.journey_threads (id, title, slug, status) values
+  ('10000000-0000-4000-8000-0000000000e1', 'Legacy', 'test-legacy', 'published'),
+  ('10000000-0000-4000-8000-0000000000e2', 'Legacy draft', 'test-legacy-draft', 'draft');
+insert into public.journey_updates (thread_id, title, published_on, status) values
+  ('10000000-0000-4000-8000-0000000000e1', 'Update', '2026-01-01', 'published'),
+  ('10000000-0000-4000-8000-0000000000e2', 'Update in a draft', '2026-01-01', 'published');
+insert into public.projects (id, title, slug, status) values
+  ('10000000-0000-4000-8000-0000000000f1', 'Legacy', 'test-legacy', 'published'),
+  ('10000000-0000-4000-8000-0000000000f2', 'Legacy draft', 'test-legacy-draft', 'draft');
+insert into public.project_updates (project_id, title, published_on, status) values
+  ('10000000-0000-4000-8000-0000000000f1', 'Update', '2026-01-01', 'published'),
+  ('10000000-0000-4000-8000-0000000000f2', 'Update in a draft', '2026-01-01', 'published');

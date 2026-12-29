@@ -350,7 +350,7 @@
 }
 
 .about-settings-copy span,
-.about-settings-panel label > span,
+.about-settings-field > span,
 .about-basic-list-heading span,
 .about-basic-create > span {
   color: var(--muted-ink);
@@ -367,7 +367,7 @@
   line-height: 1.5;
 }
 
-.about-settings-panel label {
+.about-settings-field {
   display: grid;
   gap: 0.45rem;
 }
