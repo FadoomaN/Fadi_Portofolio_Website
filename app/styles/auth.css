@@ -1,10 +1,3 @@
-.admin-editor-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
 .blank-canvas {
   min-height: 100svh;
   background: var(--paper);
@@ -236,8 +229,7 @@
 }
 
 .login-kicker,
-.login-form-heading,
-.admin-heading {
+.login-form-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -249,15 +241,13 @@
   text-transform: uppercase;
 }
 
-.login-status,
-.admin-online {
+.login-status {
   display: flex;
   align-items: center;
   gap: 0.45rem;
 }
 
-.login-status i,
-.admin-online i {
+.login-status i {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;

@@ -1,0 +1,22 @@
+import type { PanelId } from '../admin-workspace';
+
+const PATHS: Record<PanelId, string> = {
+  overview: 'M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z',
+  messages: 'M2 3.5h12v9H2zM2 4l6 5 6-5',
+  content: 'M3.5 2h6l3 3v9h-9zM9.5 2v3h3M5.5 8h5M5.5 11h5',
+  threads: 'M4 2v12M4 4h8M4 8h6M4 12h8',
+  media: 'M2 3h12v10H2zM2 11l3.5-3.5L8 10l2.5-2.5L14 11M10.5 5.8h.01',
+  profile: 'M8 8a2.7 2.7 0 1 0 0-5.4A2.7 2.7 0 0 0 8 8zM2.8 14c.4-2.8 2.4-4.2 5.2-4.2s4.8 1.4 5.2 4.2',
+  about: 'M2.5 3h4.5l1 1 1-1h4.5v9.5H9l-1 1-1-1H2.5zM8 4v9.5',
+  career: 'M2 5h12v8.5H2zM5.5 5V2.7h5V5M2 9h12',
+  contact: 'M6.7 9.3 9.3 6.7M7 4.5l1.7-1.7a3 3 0 0 1 4.3 4.3L11.5 9M9 11.5l-1.7 1.7A3 3 0 0 1 3 9L4.5 7',
+  security: 'M8 1.8 13 3.7v4c0 3-2 5.2-5 6.5-3-1.3-5-3.5-5-6.5v-4z',
+};
+
+export function MenuIcon({ name }: { name: PanelId }) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

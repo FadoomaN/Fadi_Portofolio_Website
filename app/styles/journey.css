@@ -787,10 +787,6 @@
     opacity: 0.55;
   }
 
-  .admin-window-view {
-    animation: none;
-  }
-
   .login-panel-copy::after {
     animation: none;
   }

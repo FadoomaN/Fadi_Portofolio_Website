@@ -2,12 +2,12 @@
 
 import { useState, type FormEvent } from 'react';
 import type { Thread } from '@/lib/content';
-import { AdminRequestError, adminRequest, uploadMedia } from '../admin-request';
+import { AdminRequestError, adminRequest } from '../admin-request';
 import DeleteButton from '../components/delete-button';
-import { FieldFrame, NumberField, TextField } from '../components/field';
+import { CheckField, FieldFrame, NumberField, TextField } from '../components/field';
+import ImageField from '../components/image-field';
 import SaveBar from '../components/save-bar';
 import { openPath, slugFrom } from '../content/content-kinds';
-import MediaPositionEditor from '../media-position-editor';
 import { confirmDiscard, useUnsavedChanges } from '../unsaved-changes';
 import { useAction } from '../use-action';
 import ThreadStories from './thread-stories';
@@ -77,7 +77,6 @@ export default function ThreadEditor({ thread, nextOrder, categories, onCategory
       }
     });
   };
-  const upload = async (file: File) => { await action.run(async () => { change({ cover: await uploadMedia(file) }); }); };
   const remove = () => void action.run(async () => {
     await adminRequest('/api/admin/threads', 'Nothing was deleted.', { method: 'DELETE', body: { id: thread?.id } });
     setDirty(false);
@@ -109,15 +108,13 @@ export default function ThreadEditor({ thread, nextOrder, categories, onCategory
                 <option value="archived">Archived</option>
               </select>
             </FieldFrame>
-            <div className="admin-field">
-              <MediaPositionEditor
-                src={form.cover} x={form.focalX} y={form.focalY} label="Cover image"
-                onChange={(focalX, focalY) => change({ focalX, focalY })} onUpload={upload} onChoose={({ src }) => change({ cover: src, focalX: 50, focalY: 50 })} onRemove={() => change({ cover: '' })}
-              />
-              {problemOf('cover') && <p className="admin-save-error">{problemOf('cover')}</p>}
-            </div>
+            <ImageField
+              label="Cover image" isDecorative shapes={['wide', 'square']} problem={problemOf('cover')}
+              value={form.cover ? { src: form.cover, alt: '', focalX: form.focalX, focalY: form.focalY } : null}
+              onChange={(image) => change({ cover: image?.src ?? '', focalX: image?.focalX ?? 50, focalY: image?.focalY ?? 50 })}
+            />
             <NumberField label="Display order" value={form.sortOrder} min={-100000} max={100000} hint="Lower numbers come first." problem={problemOf('sortOrder')} onChange={(sortOrder) => change({ sortOrder })} />
-            <label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(event) => change({ featured: event.target.checked })} />Show before other threads</label>
+            <CheckField label="Show before other threads" checked={form.featured} onChange={(featured) => change({ featured })} />
           </div>
         </fieldset>
         <SaveBar action={action} dirty={dirty} label={thread ? 'Save thread' : 'Create thread'} />

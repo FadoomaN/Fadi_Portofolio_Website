@@ -2,27 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { navigationItems } from './site-content';
+import { applyTheme, storedTheme, storeTheme, THEMES, type ThemeMode } from './theme';
 
-type ThemeMode = 'system' | 'dark' | 'light';
 type OpenMenu = 'navigation' | 'theme' | null;
-
-const themeOptions: Array<{ value: ThemeMode; label: string }> = [
-  { value: 'system', label: 'System' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'light', label: 'Light' },
-];
-
-function resolveTheme(mode: ThemeMode) {
-  if (mode !== 'system') return mode;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
-}
-
-function applyTheme(mode: ThemeMode) {
-  document.documentElement.dataset.theme = resolveTheme(mode);
-  document.documentElement.dataset.themeMode = mode;
-}
 
 export default function HeaderControls({
   homeIsCurrent = false,
@@ -39,10 +21,7 @@ export default function HeaderControls({
   const themeOpen = openMenu === 'theme';
 
   useEffect(() => {
-    const storedMode = window.localStorage.getItem('portfolio-theme');
-    const initialMode: ThemeMode =
-      storedMode === 'dark' || storedMode === 'light' ? storedMode : 'system';
-
+    const initialMode = storedTheme();
     applyTheme(initialMode);
     // Defer the label state until after hydration; the layout script already applies the visual theme.
     const frame = window.requestAnimationFrame(() => setMode(initialMode));
@@ -88,7 +67,7 @@ export default function HeaderControls({
     setOpenMenu(null);
     setIsSwitching(true);
     applyTheme(selectedMode);
-    window.localStorage.setItem('portfolio-theme', selectedMode);
+    storeTheme(selectedMode);
     window.setTimeout(() => setIsSwitching(false), 320);
   };
 
@@ -173,7 +152,7 @@ export default function HeaderControls({
           aria-hidden={!themeOpen}
           data-open={themeOpen}
         >
-          {themeOptions.map((option) => (
+          {THEMES.map((option) => (
             <button
               className="theme-option"
               type="button"

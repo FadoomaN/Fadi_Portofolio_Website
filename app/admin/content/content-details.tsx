@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import type { Thread } from '@/lib/content';
-import { errorMessage, uploadMedia } from '../admin-request';
-import { FieldFrame, NumberField, TextField } from '../components/field';
-import MediaPositionEditor from '../media-position-editor';
+import { errorMessage } from '../admin-request';
+import { CheckField, FieldFrame, NumberField, TextField } from '../components/field';
+import ImageField from '../components/image-field';
 import { listItems, type ContentKind, type ListedItem, type Snapshot } from './content-api';
 
 type Props = {
@@ -41,11 +41,11 @@ export default function ContentDetails({ kind, snapshot, problem, threads, isPla
       <FieldFrame label="Summary" problem={problemOf('summary') || problemOf('description')} hint={kind === 'news' ? 'Shown on the home page. The start of the text is used when this is empty.' : undefined}>
         <textarea rows={4} maxLength={1000} value={snapshot.summary} onChange={(event) => onChange({ summary: event.target.value })} />
       </FieldFrame>
-      {kind !== 'devlog' && <CoverField cover={snapshot.cover} problem={problemOf('cover')} onChange={(cover) => onChange({ cover })} />}
+      {kind !== 'devlog' && <ImageField label="Cover image" value={snapshot.cover} shapes={['wide', 'square']} problem={problemOf('cover')} onChange={(cover) => onChange({ cover })} />}
       {kind === 'journey' && <>
         {text('Date', 'publishedOn', { type: 'date' })}
         <NumberField label="Display order" value={fields.sortOrder} min={-100000} max={100000} hint="Lower numbers come first." problem={problemOf('sortOrder')} onChange={(value) => setField('sortOrder', value)} />
-        <label className="admin-check"><input type="checkbox" checked={fields.commentsEnabled !== false} onChange={(event) => setField('commentsEnabled', event.target.checked)} />Allow comments</label>
+        <CheckField label="Allow comments" checked={fields.commentsEnabled !== false} onChange={(checked) => setField('commentsEnabled', checked)} />
       </>}
       {kind === 'devlog' && <>
         {text('Date', 'entryDate', { type: 'date' })}
@@ -64,7 +64,7 @@ export default function ContentDetails({ kind, snapshot, problem, threads, isPla
         {text('License', 'license', { max: 80 })}
         {text('Current milestone', 'milestone', { max: 180 })}
         {text('Team', 'team', { max: 180 })}
-        <label className="admin-check"><input type="checkbox" checked={fields.featured === true} onChange={(event) => setField('featured', event.target.checked)} />Show before other projects</label>
+        <CheckField label="Show before other projects" checked={fields.featured === true} onChange={(checked) => setField('featured', checked)} />
       </>}
     </div>
   );
@@ -109,28 +109,5 @@ function ParentField({ name, value, options, problem, hint, isPlaced, onChange }
         {options?.map(({ id, title }) => <option key={id} value={id}>{title || 'Untitled'}</option>)}
       </select>
     </FieldFrame>
-  );
-}
-
-function CoverField({ cover, problem, onChange }: { cover: Snapshot['cover']; problem: string; onChange: (cover: Snapshot['cover']) => void }) {
-  const [error, setError] = useState('');
-  const upload = async (file: File) => {
-    setError('');
-    try { onChange({ alt: '', focalX: 50, focalY: 50, ...cover, src: await uploadMedia(file) }); } catch (reason) { setError(errorMessage(reason)); }
-  };
-  return (
-    <div className="admin-field">
-      <MediaPositionEditor
-        src={cover?.src ?? ''} x={cover?.focalX ?? 50} y={cover?.focalY ?? 50} alt={cover?.alt} label="Cover image"
-        onChange={(focalX, focalY) => { if (cover) onChange({ ...cover, focalX, focalY }); }}
-        onUpload={upload} onChoose={({ src, alt }) => onChange({ focalX: 50, focalY: 50, src, alt: cover?.alt || alt })} onRemove={() => onChange(null)}
-      />
-      {cover && (
-        <FieldFrame label="Description for screen readers">
-          <input value={cover.alt} maxLength={300} onChange={(event) => onChange({ ...cover, alt: event.target.value })} />
-        </FieldFrame>
-      )}
-      {(error || problem) && <p className="admin-save-error" role="alert">{error || problem}</p>}
-    </div>
   );
 }
