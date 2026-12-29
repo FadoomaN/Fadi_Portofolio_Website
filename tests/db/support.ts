@@ -10,6 +10,7 @@ export type Caller = {
 export const ADMIN_ID = '99999999-9999-4999-8999-999999999999';
 export const ADMIN: Caller = { role: 'authenticated', userId: ADMIN_ID, aal: 'aal2' };
 export const ADMIN_WITHOUT_MFA: Caller = { ...ADMIN, aal: 'aal1' };
+export const OTHER_USER: Caller = { ...ADMIN, userId: '88888888-8888-4888-8888-888888888888' };
 export const VISITOR: Caller = { role: 'anon' };
 
 export async function connect() {
@@ -48,4 +49,25 @@ export async function errorCode(client: pg.Client, sql: string, values: unknown[
   }
   await client.query('release savepoint expected_error');
   return undefined;
+}
+
+/** Runs the callback as this caller, then undoes whatever it changed. */
+export async function actingAs<T>(client: pg.Client, caller: Caller, run: () => Promise<T>): Promise<T> {
+  await client.query('savepoint acting_as');
+  try {
+    await actAs(client, caller);
+    return await run();
+  } finally {
+    await client.query('rollback to savepoint acting_as');
+  }
+}
+
+/** Number of rows a statement touched, or 'denied' when the database refused it. */
+export async function affected(client: pg.Client, sql: string): Promise<number | 'denied'> {
+  try {
+    return (await client.query(sql)).rowCount ?? 0;
+  } catch (error) {
+    if ((error as pg.DatabaseError).code === '42501') return 'denied';
+    throw error;
+  }
 }
