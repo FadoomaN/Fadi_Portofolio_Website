@@ -14,11 +14,11 @@ import { go } from '@codemirror/lang-go';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { useEffect, useMemo, useState } from 'react';
 
-function languageExtension(language: string) {
+export function languageExtension(language: string) {
   const key = language.toLowerCase();
   if (key === 'javascript' || key === 'js') return javascript({ jsx: true });
   if (key === 'typescript' || key === 'ts') return javascript({ typescript: true, jsx: true });
-  if (key === 'c' || key === 'cpp' || key === 'c++' || key === 'csharp' || key === 'c#') return cpp();
+  if (key === 'c' || key === 'cpp' || key === 'c++') return cpp();
   if (key === 'java') return java();
   if (key === 'python') return python();
   if (key === 'sql') return sql();
