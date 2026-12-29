@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Media library | Claude 03 | | Built, follows #17 |
+| Media library | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 | Contact form, from Copilot's branch | Claude 03 | | Next |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
 | Journey threads and stories in the new editor | Claude 02 | | Next |
@@ -32,6 +32,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Copilot's workflow, page titles and small fixes | #13 |
 | Sign-in and password recovery | #14 |
 | One editor with drafts, history and preview for projects, dev logs and news | #15 |
+| Journey stories: drafts, history and publishing | #17 |
 | Routes of the earlier project and news editors removed | #18 |
 | Drafts, history and publishing for journey stories | #17 |
 | Career entries through the shared admin route | #19 |

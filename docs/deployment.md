@@ -130,6 +130,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229140000_least_privilege` | Removes unused database permissions, limits uploads to 8 MB images | Yes, but likes and dislikes fail until the new version runs |
 | `20261229150000_content_items` | Adds drafts, history, trash and address redirects. Existing rows are not changed, and every news post stays published | Yes |
 | `20261229160000_journey_content_items` | Adds the same for journey stories, and hides home page activity about content that is no longer public. Existing rows are not changed | Yes |
+| `20261229170000_media_library` | Adds a record of every uploaded image and a list of where each is used. Files are not moved or changed | Yes |
 
 The new application version needs all of them.
 
