@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import type { ProjectBlock } from '@/lib/projects';
+import { paragraphs } from '@/lib/content-document';
 import { RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, fromLiveRow, toLiveFields, type ContentKind, type Snapshot } from './content-snapshot';
 import { isUuid } from './project-input';
@@ -59,7 +60,7 @@ function result<T>({ data, error }: { data: T; error: { message: string } | null
   return data;
 }
 
-export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string) {
+async function readItem(db: AdminDatabase, kind: ContentKind, id: string) {
   const blocks = BLOCKS[kind];
   const table = db.from(TABLES[kind]);
   const live = (kind === 'journey' ? table.select('*,thread_entries(*,thread_media(*))') : table.select('*')).eq('id', id);
@@ -75,7 +76,13 @@ export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string)
     live: row ? fromLiveRow(kind, row, (blockRows ?? []) as ProjectBlock[]) : null,
     state: stateOf(item, row?.status),
     trashedAt: (item as ContentItem | null)?.trashed_at ?? null,
+    isFromEarlierEditor: Boolean(row) && !(kind === 'journey' ? row.thread_entries?.[0] : row)?.document,
   };
+}
+
+export async function loadItem(db: AdminDatabase, kind: ContentKind, id: string) {
+  const { draft, live, version, state, trashedAt } = await readItem(db, kind, id);
+  return { draft, live, version, state, trashedAt };
 }
 
 /** Calls a database function and turns its errors into answers the editor understands. */
@@ -109,14 +116,18 @@ export async function callForItem<T>(
 }
 
 export async function publishItem(db: AdminDatabase, kind: ContentKind, id: string, baseVersion: number) {
-  const { version, draft, live } = await loadItem(db, kind, id);
+  const { version, draft, live, isFromEarlierEditor } = await readItem(db, kind, id);
   const snapshot = draft ?? live;
   if (!snapshot) throw notFound();
   // An outdated writer gets the conflict, not a complaint about a text it has not seen.
   const fields = version === baseVersion ? toLiveFields(kind, id, snapshot) : {};
   return callForItem<{ version: number; liveAt: string; slug: string; redirectedFrom: string | null }>(
     db, kind, id, 'publish_content',
-    { p_base_version: baseVersion, p_snapshot: snapshot, p_fields: fields, p_document: snapshot.body },
+    {
+      p_base_version: baseVersion, p_snapshot: snapshot, p_document: snapshot.body,
+      p_fields: { ...fields, plain_text: paragraphs(snapshot.body) },
+      p_replaced: isFromEarlierEditor ? live : null,
+    },
   );
 }
 

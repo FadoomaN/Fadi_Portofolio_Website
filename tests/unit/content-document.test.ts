@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { blocksToDocument, documentToBlocks, plainText, readDocument } from '@/lib/content-document';
+import { blocksToDocument, documentToBlocks, paragraphs, plainText, readDocument } from '@/lib/content-document';
 import { PROJECT_BLOCK_DEFAULTS, PROJECT_BLOCK_TYPES, type ProjectBlock } from '@/lib/projects';
 
 type Block = Pick<ProjectBlock, 'type' | 'data'>;
@@ -37,6 +37,10 @@ describe('existing blocks', () => {
   test.each(PROJECT_BLOCK_TYPES.filter((type) => type !== 'image'))('a new, empty %s block can be opened', (type) => {
     expect(() => readDocument(blocksToDocument([{ type, data: PROJECT_BLOCK_DEFAULTS[type] }]))).not.toThrow();
   });
+});
+
+test('an article without formatting keeps its paragraphs', () => {
+  expect(paragraphs(doc(paragraph('one'), { type: 'horizontalRule' }, paragraph('two')))).toBe('one\n\ntwo');
 });
 
 test('News keeps headings and rules inside the text', () => {

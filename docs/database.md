@@ -37,7 +37,7 @@ Journey stories, projects, dev logs and news have three layers:
 
 A journey story is a row in `thread_subthreads`. Its text, date and comment setting are in the one `thread_entries` row that belongs to it, because comments and reactions point there. An image at the start of the text is the story's lead image.
 
-All writes go through the functions in `20261229150000_content_items.sql` and `20261229160000_journey_content_items.sql`. Each takes the version the writer started from and fails with `CV409` when somebody saved in between. `publish_content` updates the live row, the history and the redirect in one transaction. A draft is never written to a table that visitors can read.
+All writes go through the functions in `20261229150000_content_items.sql` and `20261229160000_journey_content_items.sql`. Each takes the version the writer started from and fails with `CV409` when somebody saved in between. `publish_content` updates the live row, the history and the redirect in one transaction. A draft is never written to a table that visitors can read. The columns of the earlier editors get the plain text of what is published, and what they held before goes into the history first.
 
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
 

@@ -125,4 +125,6 @@ The new application version needs all of them.
 
 **Database:** leave the migrations in place. They only add to what the previous version uses, apart from the contact links and reactions noted above. The two save functions can be removed once the previous version runs again, but keeping them is harmless. If a migration itself fails, it is not applied; fix it in the repository instead of editing the database by hand.
 
+Articles that the new version published show as plain text without images in the vinext version.
+
 **Data:** restore from the backup only when content was lost, and restore single rows rather than the whole file. The data file also holds old sessions and sign-in data.

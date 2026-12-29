@@ -192,6 +192,59 @@ describe('journey stories', () => {
   });
 });
 
+describe('the columns of the earlier editors', () => {
+  const OLD = { type: 'text', data: { text: 'Before' } };
+  const PUBLISH_REPLACING = 'select public.publish_content($1, $2, 0, $3, $4, $5, $6)';
+  beforeEach(async () => {
+    await db.query("insert into public.threads (id, title, slug, destination, status) values ($1, 'Karate', 'karate', 'journey', 'published')", [THREAD]);
+    await publish('project', ID, 0, project);
+    await db.query('select public.save_project($1, $2, $3)', [ID, {}, JSON.stringify([OLD])]);
+    await db.query('delete from public.content_items');
+  });
+
+  const earlier: Record<string, () => Promise<unknown>> = {
+    project: async () => {},
+    devlog: async () => {
+      await db.query("insert into public.project_dev_logs (id, project_id, title, slug, status) values ($1, $2, 'Log', 'log', 'published')", [LOG, ID]);
+      await db.query('select public.save_project_dev_log($1, $2, $3, $4)', [LOG, ID, { content: 'Before' }, JSON.stringify([OLD])]);
+    },
+    news: () => db.query("insert into public.manual_news (id, title, slug, body) values ($1, 'Hello', 'hello', 'Before')", [NEWS]),
+    journey: async () => {
+      await db.query("insert into public.thread_subthreads (id, thread_id, title, slug, status) values ($1, $2, 'Belt', 'belt', 'published')", [STORY, THREAD]);
+      const { id } = await one("insert into public.thread_entries (thread_id, subthread_id, title, published_on, content, status) values ($1, $2, 'Belt', '2026-01-01', 'Before', 'published') returning id", [THREAD, STORY]);
+      await db.query("insert into public.thread_media (entry_id, media_type, media_reference) values ($1, 'image', '/Before.jpg')", [id]);
+    },
+  };
+  const everything = () => actingAs(db, VISITOR, async () => {
+    const tables = ['threads', 'project_blocks', 'project_dev_logs', 'project_devlog_blocks', 'manual_news', 'thread_subthreads', 'thread_entries', 'thread_media'];
+    const rows = [];
+    for (const table of tables) rows.push((await db.query(`select to_jsonb(t) as row from public.${table} t`)).rows);
+    return JSON.stringify(rows);
+  });
+
+  test.each([
+    ['project', ID, project], ['devlog', LOG, log], ['news', NEWS, news], ['journey', STORY, story],
+  ])('publishing a %s replaces the text of the earlier editor and keeps it in the history', async (kind, id, fields) => {
+    await earlier[kind]();
+    if (kind !== 'project') await publish('project', ID, 0, project);
+    expect(await everything()).toContain('Before');
+    await db.query(PUBLISH_REPLACING, [kind, id, { title: 'New' }, { ...fields, plain_text: 'Shown' }, document('Shown'), { title: 'Before' }]);
+    const visible = await everything();
+    expect(visible).not.toContain('Before');
+    expect(visible).toContain('Shown');
+    const { rows } = await db.query("select snapshot->>'title' as title from public.content_revisions where item_id = $1 order by created_at", [id]);
+    expect(rows.map((row) => row.title)).toEqual(['Before', 'New']);
+
+    // The same document again: the plain text must not clear it.
+    await db.query('select public.publish_content($1, $2, 1, $3, $4, $5)', [kind, id, {}, { ...fields, plain_text: 'Differs' }, document('Shown')]);
+    const table = { project: 'threads', devlog: 'project_dev_logs', news: 'manual_news' }[kind];
+    const row = table
+      ? await one(`select document from public.${table} where id = $1`, [id])
+      : await one('select document from public.thread_entries where subthread_id = $1', [id]);
+    expect(row.document).toEqual(document('Shown'));
+  });
+});
+
 describe('unpublishing and trash', () => {
   test('an unpublished item leaves the site and can be published again', async () => {
     await publish('news', NEWS, 0, news);
@@ -241,8 +294,7 @@ describe('the earlier editors', () => {
 
   test('removing the last block empties the page', async () => {
     await publish('project', ID, 0, project);
-    await db.query("insert into public.project_blocks (project_id, type) values ($1, 'text')", [ID]);
-    await publish('project', ID, 1, project);
+    await publish('project', ID, 1, { ...project, plain_text: 'Hello' });
     expect((await one('select document from public.threads where id = $1', [ID])).document).toEqual(document('Hello'));
     await db.query("select public.save_project($1, '{}', '[]')", [ID]);
     expect((await one('select document from public.threads where id = $1', [ID])).document).toBeNull();

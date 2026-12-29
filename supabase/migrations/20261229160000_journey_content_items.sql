@@ -75,26 +75,36 @@ begin
   where id = p_id;
 
   insert into public.thread_entries
-    (thread_id, subthread_id, title, published_on, comments_enabled, status, document, created_by)
+    (thread_id, subthread_id, title, published_on, comments_enabled, status, content, created_by)
   values
     (parent, p_id, story.title, (p_fields->>'published_on')::date, (p_fields->>'comments_enabled')::boolean,
-     'published', p_document, (select auth.uid()))
+     'published', coalesce(p_fields->>'plain_text', ''), (select auth.uid()))
   on conflict (subthread_id) where subthread_id is not null do update set
     title = excluded.title,
     published_on = excluded.published_on,
     comments_enabled = excluded.comments_enabled,
     status = excluded.status,
-    document = excluded.document;
+    content = excluded.content;
+  update public.thread_entries set document = p_document where subthread_id = p_id;
+  delete from public.thread_media where entry_id in (select id from public.thread_entries where subthread_id = p_id);
 end;
 $$;
 
--- The same as before, with journey stories added. p_fields holds the columns of the live table; p_snapshot is what the owner sees in the history.
-create or replace function public.publish_content(
-  p_kind text, p_id uuid, p_base_version integer, p_snapshot jsonb, p_fields jsonb, p_document jsonb
+-- The same as before, with journey stories, and with the columns of the earlier editors kept in step:
+-- they get the plain text of what is published now (plain_text in p_fields). The document is written
+-- after them, because a change there clears it. p_replaced is a live version from an earlier editor,
+-- which goes into the history first, so that nothing is lost.
+drop function public.publish_content(text, uuid, integer, jsonb, jsonb, jsonb);
+create function public.publish_content(
+  p_kind text, p_id uuid, p_base_version integer, p_snapshot jsonb, p_fields jsonb, p_document jsonb,
+  p_replaced jsonb default null
 ) returns jsonb language plpgsql security invoker set search_path = '' as $$
 declare
   item public.content_items := public.lock_content_item(p_kind, p_id, p_base_version);
   fields jsonb := p_fields || '{"status": "published"}';
+  plain_text text := coalesce(p_fields->>'plain_text', '');
+  plain_blocks jsonb := case when plain_text = '' then '[]'
+    else jsonb_build_array(jsonb_build_object('type', 'text', 'data', jsonb_build_object('text', plain_text))) end;
   item_scope uuid := '00000000-0000-0000-0000-000000000000';
   old_slug text;
   old_status text;
@@ -111,7 +121,7 @@ begin
       insert into public.threads (id, title, slug, destination, created_by)
       values (p_id, p_fields->>'title', new_slug, 'projects', (select auth.uid()));
     end if;
-    perform public.save_project(p_id, fields, null);
+    perform public.save_project(p_id, fields, plain_blocks);
     update public.threads set document = p_document, cover_alt = coalesce(p_fields->>'cover_alt', '')
     where id = p_id;
 
@@ -122,7 +132,8 @@ begin
       insert into public.project_dev_logs (id, project_id, title, slug)
       values (p_id, item_scope, p_fields->>'title', new_slug);
     end if;
-    perform public.save_project_dev_log(p_id, item_scope, fields - 'project_id', null);
+    perform public.save_project_dev_log(
+      p_id, item_scope, fields - 'project_id' || jsonb_build_object('content', left(plain_text, 30000)), '[]');
     update public.project_dev_logs set document = p_document where id = p_id;
 
   elsif p_kind = 'journey' then
@@ -147,8 +158,9 @@ begin
       media_position_x = post.media_position_x,
       media_position_y = post.media_position_y,
       status = post.status,
-      document = p_document
+      body = plain_text
     where id = p_id;
+    update public.manual_news set document = p_document where id = p_id;
   end if;
 
   delete from public.content_redirects where kind = p_kind and scope = item_scope and slug = new_slug;
@@ -160,6 +172,9 @@ begin
     old_slug := null;
   end if;
 
+  if p_replaced is not null then
+    perform public.add_content_revision(p_id, 'published', p_replaced);
+  end if;
   perform public.add_content_revision(p_id, 'published', p_snapshot);
   update public.content_items set draft = null, version = version + 1, published_at = now()
   where id = p_id returning * into item;
@@ -186,8 +201,14 @@ begin
 end;
 $$;
 
-revoke all on function public.publish_journey_story(uuid, jsonb, jsonb) from public;
-grant execute on function public.publish_journey_story(uuid, jsonb, jsonb) to authenticated;
+revoke all on function
+  public.publish_journey_story(uuid, jsonb, jsonb),
+  public.publish_content(text, uuid, integer, jsonb, jsonb, jsonb, jsonb)
+from public;
+grant execute on function
+  public.publish_journey_story(uuid, jsonb, jsonb),
+  public.publish_content(text, uuid, integer, jsonb, jsonb, jsonb, jsonb)
+to authenticated;
 
 notify pgrst, 'reload schema';
 commit;
