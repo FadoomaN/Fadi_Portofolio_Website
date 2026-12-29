@@ -70,6 +70,7 @@ export default function ContentList({ view }: { view: ListView }) {
       )}
       {!listed && !error && <p className="content-quiet" role="status">Loading…</p>}
       {listed && !listed.length && <p className="content-quiet">{query ? `Nothing with “${search.trim()}” in the title.` : isTrash ? 'The trash is empty.' : 'Nothing here yet.'}</p>}
+      {isTrash && listed && listed.length > 0 && <p className="content-quiet">Items are deleted for good 30 days after they were moved here.</p>}
       {listed && listed.length > 0 && (
         <ItemRows items={listed} />
       )}

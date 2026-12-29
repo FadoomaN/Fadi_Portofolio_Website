@@ -2,18 +2,17 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import AboutEditor from '@/app/admin/about-editor';
-import type { AboutSectionRecord } from '@/lib/about';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
-afterEach(() => { cleanup(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-test('an About image keeps both position values', () => {
-  const section: AboutSectionRecord = {
-    id: 's1', about_id: 1, label: 'Beginnings', heading: 'Heading', body: '', media_reference: '/images/a.png', media_alt: '',
-    media_position: 'left', media_shape: 'square', media_position_x: 30, media_position_y: 50, meta: '', sort_order: 0, updated_at: '',
+test('an About image keeps both position values', async () => {
+  const section = {
+    id: 's1', label: 'Beginnings', heading: 'Heading', body: '', meta: '',
+    image: { src: '/images/a.png', alt: '', focalX: 30, focalY: 50 }, imageSide: 'left', imageShape: 'square',
   };
-  render(<AboutEditor about={null} sections={[section]} />);
-  fireEvent.click(screen.getByText('Heading'));
+  vi.stubGlobal('fetch', async () => Response.json({ intro: '', sections: [section], updatedAt: '2026-01-01T00:00:00Z' }));
+  render(<AboutEditor />);
+  fireEvent.click(await screen.findByText('Heading'));
   const fromLeft = screen.getByLabelText<HTMLInputElement>(/^Focus point from the left/);
   const fromTop = screen.getByLabelText<HTMLInputElement>(/^Focus point from the top/);
   fireEvent.change(fromLeft, { target: { value: '80' } });

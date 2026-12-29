@@ -16,8 +16,7 @@ const contact = {
 };
 const workspace = (unavailable: PanelId[] = []) => (
   <AdminWorkspace
-    experiences={[]} threads={[]} categories={[]} about={null} aboutSections={[]}
-    profile={null} footer={null}
+    threads={[]} categories={[]} footer={null}
     publicContact={unavailable.length ? null : contact} unavailable={unavailable}
   />
 );

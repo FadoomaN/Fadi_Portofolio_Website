@@ -2,10 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import type { Thread } from '@/lib/content';
+import type { ProjectStage } from '@/lib/projects';
 import { errorMessage } from '../admin-request';
-import { CheckField, FieldFrame, NumberField, TextField } from '../components/field';
+import { CheckField, FieldFrame, NumberField, SelectField, TextField } from '../components/field';
 import ImageField from '../components/image-field';
 import { listItems, type ContentKind, type ListedItem, type Snapshot } from './content-api';
+
+const STAGES: ReadonlyArray<readonly [ProjectStage | '', string]> = [
+  ['', 'Not chosen'], ['idea', 'Idea'], ['building', 'Being built'], ['released', 'Released'], ['paused', 'Paused'], ['finished', 'Finished'],
+];
 
 type Props = {
   kind: ContentKind;
@@ -57,6 +62,10 @@ export default function ContentDetails({ kind, snapshot, problem, threads, isPla
         {text('Domain', 'domain', { max: 80, hint: 'Such as Embedded systems.' })}
         {text('Version', 'version', { max: 80 })}
         {text('Started', 'startedOn', { type: 'date' })}
+        <SelectField
+          label="Stage" value={String(fields.stage ?? '')} options={STAGES} problem={problemOf('stage')}
+          hint="Visitors can’t see it yet: it appears together with the new design." onChange={(stage) => setField('stage', stage || null)}
+        />
         <TagsField value={fields.tags} problem={problemOf('tags')} onChange={(tags) => setField('tags', tags)} />
         <NumberField label="Progress in percent" value={fields.progress} min={0} max={100} hint="Leave empty to hide it." problem={problemOf('progress')} onChange={(value) => setField('progress', value)} />
         {text('Repository', 'repository', { max: 200, hint: 'Written as owner/repository.' })}

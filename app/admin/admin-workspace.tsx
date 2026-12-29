@@ -6,41 +6,39 @@ import './admin-ui.css';
 import './content/content.css';
 import AboutEditor from './about-editor';
 import { MenuIcon } from './components/menu-icon';
+import QuickSearch from './quick-search';
 import ThemeSwitch from './components/theme-switch';
 import ContentSection from './content/content-section';
 import MediaSection from './media/media-section';
-import CareerPanel, { type ExperienceRecord } from './panels/career';
+import CareerPanel from './panels/career';
 import ContactPanel, { type PublicContactRecord } from './panels/contact';
+import HomePanel from './panels/home';
 import MessagesPanel from './panels/messages';
 import Overview from './panels/overview';
-import ProfileEditor, { type ProfileRecord } from './panels/profile';
+import ProfileEditor from './panels/profile';
 import SecurityPanel from './panels/security';
+import WebsitePanel from './panels/website';
 import ThreadsSection from './threads/threads-section';
 import { confirmDiscard, useNavigationGuard } from './unsaved-changes';
-import type { AboutRecord, AboutSectionRecord } from '@/lib/about';
 import type { FooterSettings } from '@/lib/footer';
 import type { Thread } from '@/lib/content';
 
 const MENU = [
   { name: '', panels: [{ id: 'overview', label: 'Overview' }, { id: 'messages', label: 'Messages' }] },
   { name: 'Publish', panels: [{ id: 'content', label: 'Content' }, { id: 'threads', label: 'Journey threads' }, { id: 'media', label: 'Media' }] },
-  { name: 'Pages', panels: [{ id: 'profile', label: 'Profile' }, { id: 'about', label: 'About' }, { id: 'career', label: 'Career' }, { id: 'contact', label: 'Contact' }] },
-  { name: 'Owner', panels: [{ id: 'security', label: 'Security' }] },
+  { name: 'Pages', panels: [{ id: 'home', label: 'Home page' }, { id: 'profile', label: 'Profile' }, { id: 'about', label: 'About' }, { id: 'career', label: 'Career' }, { id: 'contact', label: 'Contact' }] },
+  { name: 'Owner', panels: [{ id: 'website', label: 'Website' }, { id: 'security', label: 'Security' }] },
 ] as const;
 const PANELS = MENU.flatMap(({ panels }) => [...panels]);
 
 export type PanelId = (typeof PANELS)[number]['id'];
 
 type AdminWorkspaceProps = {
-  experiences: ExperienceRecord[];
   threads: Thread[];
   categories: { id: string; name: string }[];
   /** Panels whose content could not be loaded. */
   unavailable?: PanelId[];
-  about: AboutRecord | null;
-  aboutSections: AboutSectionRecord[];
   publicContact: PublicContactRecord | null;
-  profile: ProfileRecord | null;
   footer: FooterSettings | null;
 };
 
@@ -60,7 +58,7 @@ function LoadedPanel({ name, isUnavailable, onRetry, children }: LoadedPanelProp
   );
 }
 
-export default function AdminWorkspace({ experiences, threads, categories, unavailable = [], about, aboutSections, publicContact, profile, footer }: AdminWorkspaceProps) {
+export default function AdminWorkspace({ threads, categories, unavailable = [], publicContact, footer }: AdminWorkspaceProps) {
   const router = useRouter();
   const [section = 'overview', ...path] = usePathname().split('/').filter(Boolean);
   const active = PANELS.find(({ id }) => id === section) ?? PANELS[0];
@@ -93,6 +91,7 @@ export default function AdminWorkspace({ experiences, threads, categories, unava
         onKeyDown={(event) => { if (event.key === 'Escape' && isMenuOpen) { setMenuOpen(false); menuButton.current?.focus(); } }}
       >
         <p className="admin-brand">Fadi Al Hazim</p>
+        <QuickSearch pages={PANELS} threads={threads} />
         <nav aria-label="Admin pages">
           {MENU.map(({ name, panels }) => (
             <div key={name} role="group" aria-label={name || undefined}>
@@ -123,12 +122,14 @@ export default function AdminWorkspace({ experiences, threads, categories, unava
         {active.id === 'messages' && <MessagesPanel />}
         {active.id === 'content' && <ContentSection path={path} threads={threads} />}
         {active.id === 'media' && <MediaSection />}
+        {active.id === 'home' && <HomePanel />}
+        {active.id === 'profile' && <ProfileEditor />}
+        {active.id === 'about' && <AboutEditor />}
+        {active.id === 'career' && <CareerPanel />}
+        {active.id === 'website' && <WebsitePanel />}
         {active.id === 'security' && <SecurityPanel />}
         <LoadedPanel name={active.label} isUnavailable={unavailable.includes(active.id)} onRetry={() => router.refresh()}>
           {active.id === 'threads' && <ThreadsSection path={path} initialThreads={threads} initialCategories={categories} />}
-          {active.id === 'profile' && <ProfileEditor profile={profile} />}
-          {active.id === 'about' && <AboutEditor about={about} sections={aboutSections} />}
-          {active.id === 'career' && <CareerPanel experiences={experiences} />}
           {active.id === 'contact' && <ContactPanel contact={publicContact} footer={footer} />}
         </LoadedPanel>
       </div>
