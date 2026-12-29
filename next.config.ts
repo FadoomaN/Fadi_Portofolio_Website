@@ -8,6 +8,19 @@ const onPublicHost = [{ type: 'host' as const, value: '(?:www\\.)?fadialhazim\\.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
 
+  // The content security policy is set in proxy.ts, because it differs per request.
+  headers: async () => [{
+    source: '/:path*',
+    headers: [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      // Browsers remember this and refuse plain http. Raise it once a renewed certificate has proven itself.
+      { key: 'Strict-Transport-Security', value: 'max-age=2592000' },
+    ],
+  }],
+
   // `/admin` is where the pages live internally. Visitors use the admin host instead.
   redirects: async () => [
     { source: '/admin/:path*', has: onAdminHost, destination: '/', permanent: false },

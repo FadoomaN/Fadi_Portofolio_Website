@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { enterCode, enterPassword, signIn, workspace } from './owner';
 
 const adminPages = ['/', '/profile', '/news', '/threads', '/career', '/contact', '/security'];

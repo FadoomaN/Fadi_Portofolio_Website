@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const pages = ['/', '/about', '/journey', '/projects', '/experiences', '/contact', '/login'];
 const widths = [320, 390, 768, 1440, 2560];
