@@ -59,7 +59,8 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
       </div>
     );
   }
-  if (!opened) return <p className="content-quiet content-loading" role="status">Loading…</p>;
+  // During a reload the earlier editor is gone, so nothing can be typed into it and then replaced.
+  if (opened?.attempt !== attempt) return <p className="content-quiet content-loading" role="status">Loading…</p>;
   if (!opened.result) {
     return (
       <div className="admin-unavailable" role="alert">

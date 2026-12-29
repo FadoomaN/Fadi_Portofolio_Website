@@ -284,6 +284,11 @@ test('two tabs with different text lead to a choice, and both versions are kept'
   await page.getByRole('button', { name: 'Continue with this text' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'The other version could not be kept.' })).toBeVisible();
   await page.unroute('**/set-aside');
+  // While the chosen version loads, there is no older editor to click or type in.
+  await page.route(/\/api\/admin\/items\/news\/[^/]+$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   await page.getByRole('button', { name: 'Continue with this text' }).click();
   await saved(page);
   await expect(title(page)).toHaveValue('E2E this tab');
