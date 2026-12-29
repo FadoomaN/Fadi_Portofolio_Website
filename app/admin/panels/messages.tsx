@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { adminRequest, errorMessage } from '../admin-request';
 import DeleteButton from '../components/delete-button';
 import { Screen, Split, SplitEntry } from '../components/screen';
@@ -36,6 +36,7 @@ const listMessages = (box: Box, query: string, signal: AbortSignal) =>
 export default function MessagesPanel() {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [box, setBox] = useState<Box>('inbox');
+  const shownBox = useRef(box);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState('');
   const [error, setError] = useState('');
@@ -78,7 +79,11 @@ export default function MessagesPanel() {
       setBusy(false);
     }
   };
-  const drop = (id: string) => setMessages((all) => all!.filter((message) => message.id !== id));
+  /** An answer can come after the other tab was chosen. Then it belongs to a list that is no longer shown. */
+  const updateList = (update: (all: Message[]) => Message[]) => {
+    if (shownBox.current === box) setMessages((all) => all && update(all));
+  };
+  const drop = (id: string) => updateList((all) => all.filter((message) => message.id !== id));
   const setStatus = (id: string, status: Message['status']) =>
     run(async () => {
       const { message } = await adminRequest<{ message: Message }>(PATH, 'The message was not updated.', {
@@ -87,7 +92,7 @@ export default function MessagesPanel() {
         expects: 'message',
       });
       if ((status === 'archived') !== (box === 'archived')) drop(id);
-      else setMessages((all) => all!.map((item) => (item.id === id ? message : item)));
+      else updateList((all) => all.map((item) => (item.id === id ? message : item)));
     });
   const remove = (id: string) =>
     run(async () => {
@@ -102,6 +107,7 @@ export default function MessagesPanel() {
   const choose = (next: Box) => {
     if (next !== box) {
       setBox(next);
+      shownBox.current = next;
       setMessages(null);
       setSelectedId('');
     }

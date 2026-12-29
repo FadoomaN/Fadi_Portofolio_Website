@@ -21,6 +21,7 @@ type Comment = {
 };
 type Page = { comments: Comment[]; next: string | null };
 type View = 'all' | Comment['state'];
+type Shown = Page & { view: View };
 
 const PATH = '/api/admin/comments';
 const VIEWS = [
@@ -44,7 +45,7 @@ function markSeen(comments: Comment[]) {
 
 export default function CommentsPanel() {
   const [view, setView] = useState<View>('all');
-  const [page, setPage] = useState<Page | null>(null);
+  const [page, setPage] = useState<Shown | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const action = useAction();
@@ -54,7 +55,7 @@ export default function CommentsPanel() {
     readPage(view, '', request.signal).then(
       (result) => {
         if (!request.signal.aborted) {
-          setPage(result);
+          setPage({ ...result, view });
           markSeen(result.comments);
         }
       },
@@ -70,10 +71,13 @@ export default function CommentsPanel() {
     setError('');
     setAttempt(attempt + 1);
   };
+  /** An answer can come after another tab was chosen. Then it belongs to a list that is no longer shown. */
+  const updatePage = (update: (current: Shown) => Shown) =>
+    setPage((current) => (current?.view === view ? update(current) : current));
   const loadOlder = () =>
     void action.run(async () => {
       const older = await readPage(view, page!.next!);
-      setPage((current) => ({ comments: [...current!.comments, ...older.comments], next: older.next }));
+      updatePage((current) => ({ ...current, comments: [...current.comments, ...older.comments], next: older.next }));
       markSeen(older.comments);
     });
   const setState = (id: string, state: Comment['state']) =>
@@ -83,9 +87,9 @@ export default function CommentsPanel() {
         body: { ids: [id], state },
         expects: 'comments',
       });
-      setPage((current) => ({
-        ...current!,
-        comments: current!.comments.map((comment) => (comment.id === id ? { ...comment, state } : comment)),
+      updatePage((current) => ({
+        ...current,
+        comments: current.comments.map((comment) => (comment.id === id ? { ...comment, state } : comment)),
       }));
       return state === 'hidden' ? 'Hidden. Visitors no longer see it.' : 'Visitors see the comment again.';
     });

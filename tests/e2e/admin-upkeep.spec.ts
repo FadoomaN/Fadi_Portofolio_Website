@@ -25,6 +25,12 @@ const must = async (query: PromiseLike<{ error: unknown }>) => {
   const { error } = await query;
   if (error) throw error;
 };
+/** Holds back the answers to changes, so that the page can be used before they arrive. */
+const slowChanges = (page: Page, path: string) =>
+  page.route(`**${path}*`, async (route) => {
+    if (route.request().method() === 'PATCH') await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
 const notice = (page: Page, text: string) => expect(page.getByRole('status').filter({ hasText: text })).toBeVisible();
 
 test('a new comment is on the overview, and can be hidden and deleted', async ({ page }) => {
@@ -65,7 +71,15 @@ test('a new comment is on the overview, and can be hidden and deleted', async ({
   const comment = page.getByRole('listitem').filter({ hasText: 'What a story' });
   await expect(comment.getByText('New', { exact: true })).toBeVisible();
   await expect.poll(async () => (await stored())?.[0].seen_at).not.toBeNull();
+  await slowChanges(page, '/api/admin/comments');
+  await page.route('**/api/admin/comments?state=hidden*', async (route) => {
+    await hidden;
+    await route.continue();
+  });
+  const hidden = page.waitForResponse((response) => response.request().method() === 'PATCH');
   await comment.getByRole('button', { name: 'Hide' }).click();
+  await page.getByRole('button', { name: 'Hidden', exact: true }).click();
+  await hidden;
   await notice(page, 'Hidden.');
   expect((await stored())?.[0].status).toBe('rejected');
   await page.getByRole('button', { name: 'Visible', exact: true }).click();
@@ -103,6 +117,29 @@ test('messages are found, archived and brought back', async ({ page }) => {
   await expect(apple).toHaveAccessibleName(/Unread/);
 });
 
+test('a message that is marked as read while the archive opens leaves the archive as it is', async ({ page }) => {
+  const message = { name: 'Visitor', email: 'visitor@example.test', message: 'Hello from the upkeep test.' };
+  await must(
+    db.from('contact_messages').insert([
+      { ...message, subject: 'E2E unread', status: 'new' },
+      { ...message, subject: 'E2E old', status: 'archived' },
+    ]),
+  );
+  await page.goto('/messages');
+  await slowChanges(page, '/api/admin/contact-messages');
+  // The archive is held back as well, so that the answer arrives while there is no list.
+  await page.route('**/api/admin/contact-messages?state=archived*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.continue();
+  });
+  const read = page.waitForResponse((response) => response.request().method() === 'PATCH');
+  await page.getByRole('button', { name: /E2E unread/ }).click();
+  await page.getByRole('navigation', { name: 'Which messages' }).getByRole('button', { name: 'Archive' }).click();
+  await read;
+  await expect(page.getByRole('button', { name: /E2E old/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /E2E unread/ })).toHaveCount(0);
+});
+
 test('a note is written, pinned, kept from an older tab, and deleted', async ({ page, context }) => {
   await page.goto('/notes');
   await page.getByRole('button', { name: 'New note' }).click();
@@ -121,6 +158,13 @@ test('a note is written, pinned, kept from an older tab, and deleted', async ({ 
   await page.getByRole('button', { name: 'Save note' }).click();
   await page.getByRole('button', { name: 'Use the other version' }).click();
   await expect(page.getByRole('textbox', { name: 'Note', exact: true })).toHaveValue('E2E buy two servos');
+
+  await must(db.from('admin_notes').delete().like('text', 'E2E%'));
+  await page.getByRole('textbox', { name: 'Note', exact: true }).fill('E2E buy four servos');
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await expect(page.getByText('This note was deleted somewhere else.')).toBeVisible();
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await notice(page, 'Saved.');
   await page.getByRole('button', { name: 'Delete note' }).click();
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await notice(page, 'Deleted.');

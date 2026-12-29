@@ -62,6 +62,16 @@ function Notes({ stored }: { stored: Note[] }) {
   };
   const keep = (note: Note) => setNotes((all) => sorted([note, ...all.filter(({ id }) => id !== note.id)]));
 
+  /** The note was deleted in another tab. Its text here can still be stored as another note. */
+  const makeNew = () => {
+    const note = blank();
+    setNotes((all) => all.filter(({ id }) => id !== form.id));
+    setSaved(note);
+    setForm({ ...note, text: form.text, pinned: form.pinned });
+    setNewer(null);
+    throw new Error('This note was deleted somewhere else. Save again to keep your text as a new note.');
+  };
+
   const save = (updatedAt: string | null) =>
     void action.run(async () => {
       try {
@@ -75,6 +85,7 @@ function Notes({ stored }: { stored: Note[] }) {
         show(note);
         return 'Saved.';
       } catch (reason) {
+        if (reason instanceof AdminRequestError && reason.status === 404) makeNew();
         if (!(reason instanceof AdminRequestError) || reason.code !== 'conflict' || !reason.current) throw reason;
         setNewer(reason.current as Note);
       }

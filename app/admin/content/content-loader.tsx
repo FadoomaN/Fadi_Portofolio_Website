@@ -14,7 +14,13 @@ import { sameSnapshot } from './draft-saver';
 /** Items whose last text is still on its way to the server after their editor closed. */
 const closing = new Map<string, Promise<void>>();
 
-type Opened = { item: LoadedItem; snapshot: Snapshot; backup: Backup | null };
+type Opened = {
+  item: LoadedItem;
+  snapshot: Snapshot;
+  backup: Backup | null;
+  /** The item is closed, and this device has text for it that was never saved. */
+  isTextWaiting?: boolean;
+};
 
 /** An item that cannot be edited as it is. Text that only this device has waits until it can. */
 const isClosed = ({ state, schedule }: LoadedItem) => state === 'trashed' || Boolean(schedule && !schedule.error);
@@ -26,9 +32,10 @@ async function open(kind: ContentKind, id: string, signal: AbortSignal): Promise
   try {
     const item = await itemApi(kind, id).load(signal);
     const snapshot = (item.draft ?? item.live)!;
-    const isKept = !backup || isClosed(item) || sameSnapshot(backup.snapshot, snapshot);
-    if (isKept && !isClosed(item)) store.clear();
-    return { item, snapshot, backup: isKept ? null : backup };
+    const isNewer = Boolean(backup) && !sameSnapshot(backup!.snapshot, snapshot);
+    if (isClosed(item)) return { item, snapshot, backup: null, isTextWaiting: isNewer };
+    if (!isNewer) store.clear();
+    return { item, snapshot, backup: isNewer ? backup : null };
   } catch (reason) {
     if (!(reason instanceof AdminRequestError) || reason.status !== 404) throw reason;
     const parentId = readNewMark(id);
@@ -97,7 +104,7 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
       </div>
     );
   }
-  const { item, snapshot, backup } = opened.result;
+  const { item, snapshot, backup, isTextWaiting } = opened.result;
   if (item.state === 'trashed')
     return (
       <TrashedItem
@@ -107,7 +114,10 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
           await api.recover(item.version);
           reload();
         }}
-        onDestroy={() => api.destroy(item.version)}
+        onDestroy={async () => {
+          await api.destroy(item.version);
+          draftBackup(kind, id).clear();
+        }}
       />
     );
   if (item.schedule && isClosed(item))
@@ -115,6 +125,7 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
       <ScheduledItem
         title={snapshot.title}
         schedule={item.schedule}
+        isTextWaiting={isTextWaiting}
         previewPath={`/preview/${kind}/${id}`}
         onCancel={api.cancelSchedule}
         onReload={reload}
@@ -194,12 +205,13 @@ function TrashedItem({ title, trashedAt, onRecover, onDestroy }: TrashedProps) {
 type ScheduledProps = {
   title: string;
   schedule: Schedule;
+  isTextWaiting?: boolean;
   previewPath: string;
   onCancel: () => Promise<unknown>;
   onReload: () => void;
 };
 
-function ScheduledItem({ title, schedule, previewPath, onCancel, onReload }: ScheduledProps) {
+function ScheduledItem({ title, schedule, isTextWaiting, previewPath, onCancel, onReload }: ScheduledProps) {
   const action = useAction();
   const cancel = () =>
     void action.run(async () => {
@@ -218,6 +230,7 @@ function ScheduledItem({ title, schedule, previewPath, onCancel, onReload }: Sch
         It becomes public on {formatMoment(schedule.publishAt)}
         {schedule.announce && ', and is shared as an update'}. It can’t be changed until then, unless you cancel.
       </p>
+      {isTextWaiting && <p>This device also has newer text that was never saved. You see it when you cancel.</p>}
       {action.error && (
         <p className="admin-save-error" role="alert">
           {action.error}
