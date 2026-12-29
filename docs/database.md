@@ -45,6 +45,10 @@ The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` con
 
 ## Scheduled publishing
 
+`publish_content` calls `put_content_live`, which writes the item to its live table, and then stores its title and description for sharing. Call only `publish_content`.
+
+`content_templates` holds items to start new ones from, without an address. `media_usage()` counts their images as used.
+
 `schedule_content` stores what will be published and tests it at once, by publishing and taking it back. The item cannot change until its time or until the owner cancels. A job in the database calls `publish_due_content` every minute. It publishes in the name of the user who chose the time, and `is_admin()` still checks that user. No API role may call it. A failure is kept in `content_schedule.failure`, and the owner can edit the item again.
 
 `purge_trash` deletes items for good after 30 days in the trash. The diagnostics route says when the publishing job last ran.
