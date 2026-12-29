@@ -142,6 +142,9 @@ describe.each(outsiders)('$name', ({ caller }) => {
     expect([0, 'denied']).toContain(
       await actingAs(db, caller, () => affected(db, "update storage.objects set name = 'mine.png'")),
     );
+    expect([0, 'denied']).toContain(
+      await actingAs(db, caller, () => affected(db, 'delete from storage.objects')),
+    );
   });
 
   it('cannot publish a comment without the server', async () => {
