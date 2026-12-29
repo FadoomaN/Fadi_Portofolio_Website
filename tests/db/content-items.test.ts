@@ -245,6 +245,38 @@ describe('the columns of the earlier editors', () => {
   });
 });
 
+describe('what is new', () => {
+  const events = async () => (await db.query('select kind, event from public.content_events order by happened_at, event')).rows;
+  const share = (version: number) =>
+    db.query('select public.publish_content_update($1, $2, $3, $4, $5, $6)', ['news', NEWS, version, {}, news, document('Hello')]);
+
+  test('the first publication keeps its date through edits and a time in the archive', async () => {
+    await publish('news', NEWS, 0, news);
+    await db.query("update public.content_events set happened_at = '2026-01-01'");
+    await publish('news', NEWS, 1, news);
+    await change('unpublish_content', 'news', NEWS, 2);
+    const seen = () => actingAs(db, VISITOR, async () => (await db.query('select 1 from public.content_events')).rowCount);
+    expect(await seen()).toBe(0);
+    await publish('news', NEWS, 3, news);
+    expect(await seen()).toBe(1);
+    expect(await one('select event, happened_at from public.content_events')).toEqual({ event: 'published', happened_at: new Date('2026-01-01T00:00:00Z') });
+  });
+
+  test('an edit is listed only when the owner shares it, and the first publication only once', async () => {
+    await share(0);
+    expect(await events()).toEqual([{ kind: 'news', event: 'published' }]);
+    await share(1);
+    expect(await events()).toEqual(expect.arrayContaining([{ kind: 'news', event: 'updated' }]));
+    expect(await events()).toHaveLength(2);
+  });
+
+  test('a refused publication leaves no event', async () => {
+    await publish('news', NEWS, 0, news);
+    expect(await errorCode(db, 'select public.publish_content_update($1, $2, 0, $3, $4, $5)', ['news', NEWS, {}, news, document('Hello')])).toBe('CV409');
+    expect(await events()).toHaveLength(1);
+  });
+});
+
 test.each([
   ['project', ID, project], ['devlog', LOG, log], ['news', NEWS, news], ['journey', STORY, story],
 ])('a %s can be longer than the columns of the earlier editors', async (kind, id, fields) => {

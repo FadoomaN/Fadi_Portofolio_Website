@@ -8,7 +8,6 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Record project and dev log updates for the public feed | Claude 03 | | Next |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
 | Media library screen | Claude 02 | #23 | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
@@ -36,7 +35,8 @@ Unfixed security problems are not listed here, because this repository is public
 | Career entries through the shared admin route | #19 |
 | Media library on the server | #20 |
 | Journey threads and stories in the new editor | #21 |
-| Contact form, roadmap and decisions | #22 |
+| Contact form, counting per address, roadmap and decisions | #22 |
+| Dates for a public list of what is new | #24 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

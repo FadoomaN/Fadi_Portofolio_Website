@@ -41,6 +41,10 @@ All writes go through the functions in `20261229150000_content_items.sql` and `2
 
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
 
+## What is new
+
+`content_events` has one `published` event per item, with the date it first went public. Publishing again never moves it. An edit gets an `updated` event only when the owner shares it, which the publish route accepts as `announce: true`. Order a list of news by `happened_at`, not by `updated_at`, and read titles and addresses from the item. The home page still uses `journey_activity` and `manual_news`.
+
 ## Media library
 
 `media_assets` has one row per file in the `media` bucket. Content names an image by its address, so nothing breaks for an image without a row, such as one on another site. `media_usage()` searches whole rows of every table that can name a file and says whether it is live, in a draft or only in the history. A file that is live or in a draft cannot be deleted through `app/api/admin/media/[id]`.
