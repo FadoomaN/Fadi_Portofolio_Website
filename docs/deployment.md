@@ -108,7 +108,7 @@ Keep the previous folder until the next release. Remove older ones with `git wor
 
 ## Signing in and recovering access
 
-Signing in always takes the password and a code from the authenticator. Ten attempts from one address within 15 minutes are allowed, and a correct password starts the count again.
+Signing in always takes the password and a code from the authenticator. Ten attempts from one address within 15 minutes are allowed, and a correct password starts the count again. IPv6 addresses count per /64 network.
 
 **Forgotten password:** enter the username on the sign-in page and choose the reset link. The mail arrives at `ADMIN_AUTH_EMAIL`. Open it in the same browser, enter a code from the authenticator, then choose a new password. Three requests per hour are allowed.
 

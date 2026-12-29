@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { isIPv6 } from 'node:net';
 import { createServiceSupabaseClient } from '@/lib/supabase/service';
 
 export type RequestLimit = { action: string; limit: number; seconds: number };
@@ -13,8 +14,20 @@ export function clientAddress(request: Request) {
     || 'unknown';
 }
 
+/** One IPv6 connection holds a whole /64 of addresses, so those count as one visitor. */
+export function clientNetwork(address: string) {
+  // A server that listens for both kinds can report IPv4 as ::ffff:192.0.2.1.
+  const ipv4 = /^::ffff:(\d+(?:\.\d+){3})$/i.exec(address)?.[1];
+  if (ipv4 || !isIPv6(address)) return ipv4 ?? address;
+  const [start, end] = new URL(`http://[${address.split('%')[0]}]`).hostname.slice(1, -1).split('::');
+  const before = start ? start.split(':') : [];
+  const after = end ? end.split(':') : [];
+  const groups = end === undefined ? before : [...before, ...Array<string>(8 - before.length - after.length).fill('0'), ...after];
+  return `${groups.slice(0, 4).join(':')}::/64`;
+}
+
 const clientKey = (request: Request) =>
-  createHmac('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').update(clientAddress(request)).digest('hex');
+  createHmac('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').update(clientNetwork(clientAddress(request))).digest('hex');
 
 /**
  * Counts this request and returns whether the visitor's address is still within the limit.

@@ -1,6 +1,8 @@
 import { randomInt } from 'node:crypto';
+import { createServerClient } from '@supabase/ssr';
 import { expect, test, type Page } from './fixtures';
 import { OWNER, SESSION_FILE, createOwner, enterCode, enterPassword, signIn, workspace } from './owner';
+import { localSupabase } from './supabase';
 
 const MAIL = 'http://127.0.0.1:54324/api/v1';
 const NEW_PASSWORD = 'a-new-password-for-tests';
@@ -58,6 +60,20 @@ test('the owner resets a forgotten password with the mail and the authenticator'
   await expect(workspace(page)).toBeVisible();
 });
 
+test('the session from a reset link cannot change the password without the authenticator', async ({ page }) => {
+  await createOwner();
+  await page.goto(await resetLink(page));
+  await expect(page).toHaveURL(/\/authenticator/);
+  const { url, publishableKey } = localSupabase();
+  const cookies = await page.context().cookies();
+  const session = createServerClient(url, publishableKey, { cookies: { getAll: () => cookies, setAll: () => {} } });
+
+  const { data: { user } } = await session.auth.getUser();
+  expect(user?.email).toBe(OWNER.email);
+  const { error } = await session.auth.updateUser({ password: NEW_PASSWORD });
+  expect(error?.code).toBe('insufficient_aal');
+});
+
 test('a reset link does not work in another browser', async ({ page, browser }) => {
   await createOwner();
   const link = await resetLink(page);
@@ -73,10 +89,11 @@ test('recovery answers the same for a wrong username, and three times an hour', 
       requestReset(page, username),
     ]);
     const cookies = (await response.allHeaders())['set-cookie'] ?? '';
-    return { status: response.status(), cookies: cookies.split('\n').map((line) => line.split('=')[0]).filter((name) => !name.includes('-flow-')).sort() };
+    return { status: response.status(), cookies: cookies.split('\n').map((line) => line.split('=')[0].replace(/-flow-.+/, '-flow-(id)')).sort() };
   };
   const wrong = await answer('someone-else');
   expect(wrong.status).toBe(200);
+  expect(wrong.cookies.length).toBeGreaterThan(0);
   await page.context().clearCookies();
   expect(await answer(OWNER.username)).toEqual(wrong);
   await page.context().clearCookies();
