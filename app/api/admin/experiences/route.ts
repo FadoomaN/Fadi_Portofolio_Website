@@ -1,173 +1,71 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { sameOrigin } from '@/lib/admin-auth';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { InputError } from '@/lib/input-error';
+import { adminRoute, RouteError } from '@/lib/server/admin-route';
+import { isUuid, readDate, readInteger, readText } from '@/lib/server/project-input';
 
-type ExperienceInput = {
-  id?: unknown;
-  organization?: unknown;
-  role?: unknown;
-  employmentType?: unknown;
-  location?: unknown;
-  summary?: unknown;
-  startDate?: unknown;
-  endDate?: unknown;
-  isCurrent?: unknown;
-  status?: unknown;
-  sortOrder?: unknown;
-};
+type Body = Record<string, unknown>;
 
-const ALLOWED_EMPLOYMENT_TYPES = new Set([
-  'full-time',
-  'part-time',
-  'internship',
-  'contract',
-  'freelance',
-  'education',
-  'other',
-]);
-const ALLOWED_STATUSES = new Set(['draft', 'published', 'archived']);
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'internship', 'contract', 'freelance', 'education', 'other'];
+const STATUSES = ['draft', 'published', 'archived'];
+const COLUMNS = 'id, organization, role, employment_type, location, summary, start_date, end_date, is_current, status, sort_order, updated_at';
 
-function cleanText(value: unknown) {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-function isValidDate(value: string) {
-  if (!DATE_PATTERN.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-}
-
-async function getAuthorizedAdmin() {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) return { error: 'Your session has expired.', status: 401 } as const;
-
-  const [{ data: membership }, { data: assurance }] = await Promise.all([
-    supabase.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle(),
-    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-  ]);
-
-  if (!membership || assurance?.currentLevel !== 'aal2') {
-    return { error: 'Authenticator verification is required.', status: 403 } as const;
-  }
-
-  return { supabase, user } as const;
-}
-
-export async function POST(request: NextRequest) {
-  if (!sameOrigin(request)) {
-    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
-  }
-
-  const authorization = await getAuthorizedAdmin();
-  if ('error' in authorization) {
-    return NextResponse.json({ error: authorization.error }, { status: authorization.status });
-  }
-
-  let body: ExperienceInput;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'The experience data is invalid.' }, { status: 400 });
-  }
-
-  const id = cleanText(body.id);
-  const organization = cleanText(body.organization);
-  const role = cleanText(body.role);
-  const employmentType = cleanText(body.employmentType);
-  const location = cleanText(body.location);
-  const summary = cleanText(body.summary);
-  const startDate = cleanText(body.startDate);
-  const endDate = cleanText(body.endDate);
-  const isCurrent = body.isCurrent === true;
-  const status = cleanText(body.status);
-  const sortOrder = Number(body.sortOrder);
-
-  if (id && !UUID_PATTERN.test(id)) {
-    return NextResponse.json({ error: 'The selected experience is invalid.' }, { status: 400 });
-  }
-  if (!organization || !role || !startDate) {
-    return NextResponse.json({ error: 'Organization, role and start date are required.' }, { status: 400 });
-  }
-  if (organization.length > 140 || role.length > 140 || location.length > 140 || summary.length > 2000) {
-    return NextResponse.json({ error: 'One or more fields are too long.' }, { status: 400 });
-  }
-  if (!ALLOWED_EMPLOYMENT_TYPES.has(employmentType) || !ALLOWED_STATUSES.has(status)) {
-    return NextResponse.json({ error: 'Choose a valid type and status.' }, { status: 400 });
-  }
-  if (!isValidDate(startDate) || (endDate && !isValidDate(endDate))) {
-    return NextResponse.json({ error: 'Enter valid experience dates.' }, { status: 400 });
-  }
-  if (!isCurrent && endDate && endDate < startDate) {
-    return NextResponse.json({ error: 'The end date cannot be before the start date.' }, { status: 400 });
-  }
-  if (!Number.isInteger(sortOrder) || sortOrder < -9999 || sortOrder > 9999) {
-    return NextResponse.json({ error: 'Sort order must be a whole number between -9999 and 9999.' }, { status: 400 });
-  }
-
-  const record = {
-    organization,
-    role,
-    employment_type: employmentType,
-    location,
-    summary,
-    start_date: startDate,
-    end_date: isCurrent ? null : (endDate || null),
-    is_current: isCurrent,
-    status,
-    sort_order: sortOrder,
+function readRecord(body: Body) {
+  const required = (key: string, label: string) => {
+    const text = readText(body, key, label, 140);
+    if (!text) throw new InputError(`${label} is required.`, key);
+    return text;
   };
+  const oneOf = (key: string, label: string, options: string[]) => {
+    const value = body[key];
+    if (typeof value !== 'string' || !options.includes(value)) throw new InputError(`Choose a valid ${label}.`, key);
+    return value;
+  };
+  const isCurrent = body.isCurrent === true;
+  const startDate = readDate(body, 'startDate', 'Start date');
+  if (!startDate) throw new InputError('Start date is required.', 'startDate');
+  const endDate = isCurrent ? null : readDate(body, 'endDate', 'End date') ?? null;
+  if (endDate && endDate < startDate) throw new InputError('The end date cannot be before the start date.', 'endDate');
 
-  const query = id
-    ? authorization.supabase.from('experiences').update(record).eq('id', id)
-    : authorization.supabase.from('experiences').insert({
-      ...record,
-      created_by: authorization.user.id,
-    });
-
-  const { data, error } = await query
-    .select('id, organization, role, employment_type, location, summary, start_date, end_date, is_current, status, sort_order, updated_at')
-    .single();
-
-  if (error) {
-    return NextResponse.json({ error: 'The experience could not be saved.' }, { status: 500 });
-  }
-
-  revalidatePath('/experiences');
-  return NextResponse.json({ ok: true, experience: data });
+  return {
+    organization: required('organization', 'Organization'),
+    role: required('role', 'Role'),
+    employment_type: oneOf('employmentType', 'type', EMPLOYMENT_TYPES),
+    location: readText(body, 'location', 'Location', 140) ?? '',
+    summary: readText(body, 'summary', 'Summary', 2000) ?? '',
+    start_date: startDate,
+    end_date: endDate,
+    is_current: isCurrent,
+    status: oneOf('status', 'status', STATUSES),
+    sort_order: body.sortOrder === '' ? 0 : readInteger(body, 'sortOrder', 'Sort order', -9999, 9999) ?? 0,
+  };
 }
 
-export async function DELETE(request: NextRequest) {
-  if (!sameOrigin(request)) {
-    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
-  }
-
-  const authorization = await getAuthorizedAdmin();
-  if ('error' in authorization) {
-    return NextResponse.json({ error: authorization.error }, { status: authorization.status });
-  }
-
-  let body: { id?: unknown };
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'The experience data is invalid.' }, { status: 400 });
-  }
-
-  const id = cleanText(body.id);
-  if (!UUID_PATTERN.test(id)) {
-    return NextResponse.json({ error: 'The selected experience is invalid.' }, { status: 400 });
-  }
-
-  const { error } = await authorization.supabase.from('experiences').delete().eq('id', id);
-  if (error) {
-    return NextResponse.json({ error: 'The experience could not be deleted.' }, { status: 500 });
-  }
-
-  revalidatePath('/experiences');
-  return NextResponse.json({ ok: true });
+function readId(value: unknown) {
+  if (!isUuid(value)) throw new InputError('The selected experience is invalid.');
+  return value;
 }
+
+const missing = () => new RouteError(404, { error: 'This experience no longer exists. Refresh the page.', code: 'not_found' });
+
+export const POST = adminRoute(async ({ db, userId, readBody }) => {
+  const body = await readBody();
+  const record = readRecord(body);
+  const experiences = db.from('experiences');
+  const { data, error } = await (body.id
+    ? experiences.update(record).eq('id', readId(body.id))
+    : experiences.insert({ ...record, created_by: userId })
+  ).select(COLUMNS).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw missing();
+  revalidatePath('/experiences');
+  return { ok: true, experience: data };
+});
+
+export const DELETE = adminRoute(async ({ db, readBody }) => {
+  const id = readId((await readBody()).id);
+  const { data, error } = await db.from('experiences').delete().eq('id', id).select('id').maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw missing();
+  revalidatePath('/experiences');
+  return { ok: true };
+});
