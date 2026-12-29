@@ -1,36 +1,53 @@
 # Roadmap
 
-This roadmap is derived from the project onboarding scope and existing repository work.
-Owner-approved public visual direction is a gate; technical and security work may proceed independently.
+One roadmap for everyone who works here. [PROGRESS.md](PROGRESS.md) says who does what now, and [DECISIONS.md](DECISIONS.md) says why.
 
-## Foundation
+The owner deploys once, when the whole project is finished, reviewed and tested. Until then a phase ends as a tested state of `develop`. Production deploys, production migrations, server changes and changes to how the owner signs in each need the owner's approval.
 
-- Complete Next.js migration and deployment documentation.
-- Preserve admin authentication, MFA, RLS, same-origin validation, and least-privilege access.
-- Keep database migrations reproducible and testable.
-- Maintain CI and browser coverage for publish workflows.
+## 1. Stop content loss: done
 
-## Active shared work
+Editors keep unsaved text, a save succeeds or fails as a whole, and every pull request is checked automatically.
 
-- Security response headers and CSP.
-- Least-privilege database roles and media storage rules.
-- Split and unify the admin workspace request patterns.
+## 2. Foundation: nearly done
 
-## Public platform
+Done: Next.js, separate public and admin hosts, migrations that build the database from empty, security headers, and a deployment guide.
 
-- Establish approved art direction after professional reference research.
-- Refine navigation and content discovery.
-- Improve projects, development logs, journey threads/subthreads, news, about, and experience.
-- Add only approved motion and interaction after public direction approval.
+Open: sign-in and password recovery.
 
-## CMS and administration
+*Done when* sign-in, authenticator and recovery work with a test account on a separate environment.
 
-- Complete create/edit/preview/save/reload/publish workflows.
-- Improve rich text, code editing, media, publishing, inbox, and status feedback.
-- Extend testing for all CMS workflows and failure recovery.
+## 3. Content model: in progress
 
-## Operations
+- Drafts, history, trash and address redirects for projects, dev logs, news and journey stories.
+- A media library that knows where each image is used.
+- Homepage settings and a public project stage.
+- Shared colours, type, spacing and basic components. The public part waits for the approved direction.
 
-- Keep VPS deployment manual until owner approval.
-- Preserve Cloudflare DNS/Turnstile where used and prepare legacy Workers hosting for disconnection.
-- Document migrations, rollback, and verified production fingerprints.
+*Done when* addresses, IDs and media are unchanged and row counts match before and after the migrations.
+
+## 4. Admin platform: in progress
+
+- One editor for journey stories, projects, dev logs and news, with autosave, preview, history, restore and conflict handling.
+- A start page that continues a draft and shows what needs attention. Every number is real.
+- Media with focal points and accurate crops.
+- Comment review, message archive, homepage control and a security page with real sessions.
+
+*Done when* create, edit, preview, save, reload, publish and public display pass on desktop and phone, and tests with a lost connection, an ended session and two open tabs lose no text.
+
+## 5. Public website: waits for the owner
+
+The steps are website references, art direction, static designs, the owner's approval, a prototype, the owner's approval, and then implementation. No redesign enters the application before that.
+
+Planned: a homepage with the active project and latest updates, `/news`, search, a feed, a sitemap, previous and next links, and new pages for every section.
+
+*Done when* pages work from 320 to 2560 px by mouse, touch and keyboard in both themes, and old addresses still work.
+
+## 6. Performance and final review
+
+Cached public pages that clear on publish, images in the right size, manual accessibility checks, real phones, Safari and Firefox. Old tables, styles and packages go after one stable release and a backup.
+
+## Later, if they earn their place
+
+Scheduled publishing, content export, a project started from a GitHub repository, working demos inside dev logs, "new since your last visit".
+
+Not planned: visitor analytics, several user roles, real-time collaboration, AI writing, a free-form page builder, paid video streaming.

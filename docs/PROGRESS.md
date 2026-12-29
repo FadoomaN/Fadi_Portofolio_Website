@@ -8,8 +8,8 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Media library | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
-| Contact form, from Copilot's branch | Claude 03 | | Next |
+| Media library | Claude 03 | #20 | In review by Claude 04 |
+| Contact form, roadmap and decisions | Claude 03, from Copilot | | Built, follows the media library |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
 | Journey threads and stories in the new editor | Claude 02 | | Next |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
@@ -50,5 +50,5 @@ No migration after `20261118123000` is applied to production. [deployment.md](de
 | `fadooman-public-frontend-improvements` | Taken, and completed: the content under the intro waited 1.7 seconds to appear, so with reduced motion the page stayed empty. The script in `app/layout.tsx` now skips that wait as well. |
 | `fadooman-admin-cms-follow-up` | Changed: it removed the C++ colours from C# but left C# without any. The editor now uses a C# mode. |
 | `fadooman-lint-generated-output-scope` | In #9. |
-| `fadooman-backend-api-improvements` | With Claude 03. |
+| `fadooman-backend-api-improvements` | Taken, with a test. |
 | `fadooman-backend-api-follow-up` | Tests taken in #14, which rewrites the same routes. |
