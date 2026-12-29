@@ -63,6 +63,12 @@ it('keeps a new table closed until its migration grants access', async () => {
   expect((await tablesWith('authenticated', ['SELECT', 'INSERT'])).filter((item) => item.startsWith('new_table'))).toEqual([]);
 });
 
+it('keeps a new function closed until its migration grants access', async () => {
+  await db.query('create function public.new_function() returns integer language sql as $$ select 1 $$');
+  for (const role of ['anon', 'authenticated']) expect(await callableBy(role)).not.toContain('new_function');
+  expect(await callableBy('service_role')).toContain('new_function');
+});
+
 it('limits media uploads to images of 8 MB', async () => {
   const { rows } = await db.query("select public, file_size_limit::int as size, allowed_mime_types as types from storage.buckets where id = 'media'");
   expect(rows).toEqual([

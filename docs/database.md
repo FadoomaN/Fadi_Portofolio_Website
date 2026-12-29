@@ -25,7 +25,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/portfolio_test npm
 
 ## Permissions
 
-New tables and functions are closed to browsers. A migration that adds one must grant what `anon` (visitors) and `authenticated` (the owner) need, and still enable row-level security. PostgreSQL lets everyone run a new function, so also `revoke all on function … from public`. `tests/db/access.test.ts` lists every table, `tests/db/permissions.test.ts` every function a browser can call.
+New tables and functions are closed to browsers. A migration that adds one must grant what `anon` (visitors) and `authenticated` (the owner) need, and still enable row-level security. `tests/db/access.test.ts` lists every table, `tests/db/permissions.test.ts` every function a browser can call.
 
 ## Repair of December 2026
 

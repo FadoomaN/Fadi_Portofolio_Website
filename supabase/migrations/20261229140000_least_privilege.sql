@@ -37,6 +37,8 @@ grant execute on function public.submit_entry_feedback(uuid, uuid, text, integer
 -- New tables and functions start closed to browsers. Their migration grants what they need.
 alter default privileges in schema public revoke all on tables from anon, authenticated;
 alter default privileges in schema public revoke all on functions from anon, authenticated;
+-- PostgreSQL itself lets everyone run a new function. That default can only be changed for all schemas.
+alter default privileges revoke execute on functions from public;
 alter default privileges in schema public revoke all on sequences from anon, authenticated;
 
 -- The same limits as the upload route. Files stay readable by address, because the bucket is
