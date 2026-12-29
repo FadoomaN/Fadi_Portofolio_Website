@@ -16,6 +16,7 @@ import {
 } from "@/lib/projects";
 import ProjectCodeEditor from "./project-code-editor";
 import ProjectRichTextEditor from "./project-rich-text-editor";
+import { adminRequest, errorMessage, uploadMedia } from "./admin-request";
 import { confirmDiscard, useUnsavedChanges } from "./unsaved-changes";
 import MediaPositionEditor from "./media-position-editor";
 import ProjectBlockEditor, { DEVLOG_BLOCK_TYPES, normalizeProjectBlocks } from "./project-block-editor";
@@ -210,24 +211,11 @@ export default function ProjectManager({
     }));
   const uploadCover = async (file: File) => {
     setError("");
-    const payload = new FormData();
-    payload.set("file", file);
     try {
-      const r = await fetch("/api/admin/media", {
-          method: "POST",
-          body: payload,
-        }),
-        j = (await r.json()) as { url?: string; error?: string };
-      if (!r.ok || !j.url)
-        throw new Error(j.error ?? "Cover image could not be uploaded.");
-      update("coverMediaReference", j.url);
+      update("coverMediaReference", await uploadMedia(file));
       setNotice("Cover image uploaded. Save the project to persist it.");
     } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Cover image could not be uploaded.",
-      );
+      setError(errorMessage(reason));
     }
   };
   const loadProject = async (p: Project) => {
@@ -241,17 +229,15 @@ export default function ProjectManager({
     setDeleteConfirmation("");
     setCollapsed(new Set());
     setEditingLog(null);
-    const [response, logResponse] = await Promise.all([
-      fetch(`/api/admin/projects?id=${p.id}`),
-      fetch(`/api/admin/project-devlogs?projectId=${p.id}`),
+    const failure = "The project could not be loaded. Open it again before editing.";
+    const [{ blocks }, { entries }] = await Promise.all([
+      adminRequest<{ blocks: ProjectBlock[] }>(`/api/admin/projects?id=${p.id}`, failure, { method: "GET", expects: "blocks" }),
+      adminRequest<{ entries?: DevLogEntry[] }>(`/api/admin/project-devlogs?projectId=${p.id}`, failure, { method: "GET" }),
     ]);
-    const result = await response.json() as { blocks?: ProjectBlock[]; error?: string };
-    const logResult = await logResponse.json() as { entries?: DevLogEntry[]; error?: string };
-    if (!response.ok || !logResponse.ok || !Array.isArray(result.blocks)) throw new Error(result.error ?? logResult.error ?? "Project could not be loaded. Reopen it before editing.");
-    const next = toForm(p, result.blocks);
+    const next = toForm(p, blocks);
     setForm(next);
     setSavedForm(next);
-    setLogs(logResult.entries ?? []);
+    setLogs(entries ?? []);
   };
   const open = async (p: Project) => {
     if (lock.current) return;
@@ -260,7 +246,7 @@ export default function ProjectManager({
     try { await loadProject(p); }
     catch (reason) {
       setSelected(null);
-      setError(reason instanceof Error ? reason.message : "Project could not be loaded.");
+      setError(errorMessage(reason));
     } finally { lock.current = false; setBusy(false); }
   };
   const create = () => {
@@ -322,10 +308,9 @@ export default function ProjectManager({
     lock.current = true;
     setBusy(true);
     try {
-    const r = await fetch("/api/admin/projects", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const { project: saved } = await adminRequest<{ project: Project }>("/api/admin/projects", "The project was not saved. Your changes are still here.", {
+        expects: "project",
+        body: {
           ...form,
           status,
           id: selected?.id,
@@ -334,14 +319,8 @@ export default function ProjectManager({
             .map((x) => x.trim())
             .filter(Boolean),
           blocks: normalize(form.blocks),
-        }),
-      }),
-      j = await r.json() as { project?: Project; error?: string };
-    if (!r.ok || !j.project) {
-      setError(j.error ?? "Project could not be saved.");
-      return;
-    }
-    const saved = j.project as Project;
+        },
+      });
     setSelected(saved);
     setProjects((x) =>
       x.some((i) => i.id === saved.id)
@@ -356,7 +335,7 @@ export default function ProjectManager({
     setNotice("SAVED");
     router.refresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Project could not be saved.");
+      setError(errorMessage(reason));
     } finally { lock.current = false; setBusy(false); }
   };
   const deleteProject = async () => {
@@ -366,12 +345,9 @@ export default function ProjectManager({
     setError("");
     setNotice("");
     try {
-      const response = await fetch('/api/admin/projects', {
-        method: 'DELETE', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: selected.id, confirmTitle: deleteConfirmation }),
+      await adminRequest('/api/admin/projects', 'The project was not deleted.', {
+        method: 'DELETE', body: { id: selected.id, confirmTitle: deleteConfirmation },
       });
-      const result = await response.json() as { error?: string; id?: string };
-      if (!response.ok || result.id !== selected.id) throw new Error(result.error ?? 'Project could not be deleted.');
       const remaining = projects.filter(project => project.id !== selected.id);
       setProjects(remaining);
       create();
@@ -382,7 +358,7 @@ export default function ProjectManager({
       setNotice('Project deleted, including its development logs.');
       router.refresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Project could not be deleted.');
+      setError(errorMessage(reason));
     } finally { lock.current = false; setBusy(false); }
   };
   const saveLog = async () => {
@@ -392,17 +368,10 @@ export default function ProjectManager({
     setError("");
     setNotice("");
     try {
-    const r = await fetch("/api/admin/project-devlogs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...editingLog, blocks: normalizeProjectBlocks(editingLog.blocks), projectId: selected.id }),
-      }),
-      j = await r.json() as { entry?: DevLogEntry; error?: string };
-    if (!r.ok || !j.entry) {
-      setError(j.error ?? "Dev log could not be saved.");
-      return;
-    }
-    const entry = j.entry;
+      const { entry } = await adminRequest<{ entry: DevLogEntry }>("/api/admin/project-devlogs", "The dev log was not saved. Your text is still here.", {
+        expects: "entry",
+        body: { ...editingLog, blocks: normalizeProjectBlocks(editingLog.blocks), projectId: selected.id },
+      });
     setLogs((x) =>
       x.some((i) => i.id === entry.id)
         ? x.map((i) => (i.id === entry.id ? entry : i))
@@ -411,17 +380,17 @@ export default function ProjectManager({
     setEditingLog(null);
     setNotice("Dev log saved successfully.");
     router.refresh();
-    } catch {
-      setError("Connection unavailable. The dev log was not saved. Your text is still here.");
+    } catch (reason) {
+      setError(errorMessage(reason));
     } finally { lock.current = false; setBusy(false); }
   };
   const removeLog = async (id: string) => {
     if (!confirm("Delete this dev log?")) return;
-    const r = await fetch(`/api/admin/project-devlogs?id=${id}`, {
-      method: "DELETE",
-    }).catch(() => null);
-    if (!r?.ok) {
-      setError("Dev log could not be deleted.");
+    setError("");
+    try {
+      await adminRequest(`/api/admin/project-devlogs?id=${id}`, "The dev log was not deleted.", { method: "DELETE" });
+    } catch (reason) {
+      setError(errorMessage(reason));
       return;
     }
     setLogs((x) => x.filter((i) => i.id !== id));

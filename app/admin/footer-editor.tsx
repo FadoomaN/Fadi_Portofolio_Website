@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { FooterLink, FooterSettings } from '@/lib/footer';
 import { footerIconOptions } from '@/lib/footer';
+import { adminRequest, errorMessage } from './admin-request';
 import { useUnsavedChanges } from './unsaved-changes';
 
 const iconLabels: Record<string, string> = { link: 'Generic link', github: 'GitHub', linkedin: 'LinkedIn', youtube: 'YouTube', instagram: 'Instagram', x: 'X / Twitter', discord: 'Discord', facebook: 'Facebook', tiktok: 'TikTok', website: 'Website', email: 'Email' };
@@ -28,12 +29,10 @@ export default function FooterEditor({ settings }: { settings: FooterSettings | 
   const save = async (event: React.FormEvent) => {
     event.preventDefault(); setSaving(true); setNotice(''); setError('');
     try {
-      const response = await fetch('/api/admin/footer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ links }) });
-      const result = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(result.error ?? 'Footer links could not be saved.');
+      await adminRequest('/api/admin/footer', 'Footer links were not saved.', { body: { links } });
       setSavedLinks(links);
       setNotice('Footer links saved.');
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Footer links could not be saved.'); }
+    } catch (reason) { setError(errorMessage(reason)); }
     finally { setSaving(false); }
   };
   return <form className="admin-footer-editor" onSubmit={save} inert={saving}>

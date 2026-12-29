@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+import { SESSION_FILE, serviceClient } from './owner';
+
+test.use({ storageState: SESSION_FILE });
+
+test('a save after the sign-in has ended keeps the text and says how to continue', async ({ page, context }) => {
+  await page.goto('/contact');
+  const github = page.getByLabel('GitHub');
+  await github.fill('https://github.com/example');
+  const cookies = await context.cookies();
+  await context.clearCookies();
+  await page.getByRole('button', { name: 'Save Contact' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Your sign-in has ended.' })).toBeVisible();
+  await expect(github).toHaveValue('https://github.com/example');
+
+  await context.addCookies(cookies);
+  await page.getByRole('button', { name: 'Save Contact' }).click();
+  await expect(page.getByText('Public contact settings saved.')).toBeVisible();
+});
+
+test('a new message is marked as read when opened, and can be archived', async ({ page }) => {
+  const service = serviceClient();
+  await service.from('contact_messages').delete().like('subject', 'E2E %');
+  const message = { name: 'Visitor', email: 'visitor@example.test', message: 'Hello from the test.' };
+  const { error } = await service.from('contact_messages').insert([
+    { ...message, subject: 'E2E first', created_at: '2026-01-01T10:00:00Z' },
+    { ...message, subject: 'E2E second', created_at: '2026-01-01T09:00:00Z' },
+  ]);
+  if (error) throw error;
+  const status = async () => (await service.from('contact_messages').select('status').eq('subject', 'E2E second').single()).data?.status;
+
+  await page.goto('/contact');
+  await page.getByRole('button', { name: /E2E second/ }).click();
+  await expect(page.locator('.admin-contact-message')).toHaveText('Hello from the test.');
+  await expect.poll(status).toBe('read');
+  await page.getByRole('button', { name: 'ARCHIVE' }).click();
+  await expect(page.getByRole('button', { name: /E2E second/ })).toHaveCount(0);
+  await expect.poll(status).toBe('archived');
+});

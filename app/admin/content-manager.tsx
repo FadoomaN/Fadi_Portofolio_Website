@@ -8,6 +8,7 @@ import JourneyThumbnail from '../journey/journey-thumbnail';
 import CircuitDivider from '../circuit-divider';
 import MediaPositionEditor from './media-position-editor';
 import './cms.css';
+import { adminRequest, errorMessage, uploadMedia } from './admin-request';
 import RichTextEditor from './rich-text-editor';
 import { confirmDiscard, useUnsavedChanges } from './unsaved-changes';
 import { serializeRichText } from '@/lib/rich-text';
@@ -77,9 +78,7 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
   useEffect(()=>{
     if(!threadId)return;
     const controller=new AbortController();
-    fetch(`/api/admin/editor?thread=${threadId}`,{signal:controller.signal}).then(async response=>{
-      const result=await response.json() as {subthreads:SubthreadWithPost[];error?:string};
-      if(!response.ok)throw new Error(result.error);
+    adminRequest<{subthreads:SubthreadWithPost[]}>(`/api/admin/editor?thread=${threadId}`,'The subthreads could not be loaded.',{method:'GET',signal:controller.signal,expects:'subthreads'}).then(result=>{
       if(!controller.signal.aborted)setContent({key:contentKey,subthreads:result.subthreads});
     }).catch(cause=>{if(!controller.signal.aborted){setError(cause.message);setContent({key:contentKey,subthreads:[]});}});
     return()=>controller.abort();
@@ -108,26 +107,21 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
     if(!file||lock.current)return;
     lock.current=true;setBusy(true);setError('');setNotice('Uploading image…');
     try {
-      const form=new FormData();form.set('file',file);
-      const response=await fetch('/api/admin/media',{method:'POST',body:form});
-      const result=await response.json() as {url:string;error?:string};
-      if(!response.ok)throw new Error(result.error);
-      if(target==='cover')change('cover_media_reference',result.url);
-      else {setMediaImage(result.url);setDirty(true);}
+      const url=await uploadMedia(file);
+      if(target==='cover')change('cover_media_reference',url);
+      else {setMediaImage(url);setDirty(true);}
       setNotice('Image ready. Save your changes to publish it.');
-    } catch(cause){setError((cause as Error).message);setNotice('');}
+    } catch(cause){setError(errorMessage(cause));setNotice('');}
     finally{lock.current=false;setBusy(false);}
   }
   async function addCategory() {
     if(!categoryName.trim()||lock.current)return;
     lock.current=true;setBusy(true);setError('');
     try {
-      const response=await fetch('/api/admin/categories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:categoryName})});
-      const result=await response.json() as {category:Category;error?:string};
-      if(!response.ok)throw new Error(result.error);
+      const result=await adminRequest<{category:Category}>('/api/admin/categories','The category was not added.',{expects:'category',body:{name:categoryName}});
       setCategories(items=>[...items,result.category].sort((a,b)=>a.name.localeCompare(b.name)));
       change('category',result.category.name);setCategoryName('');setAddingCategory(false);
-    } catch(cause){setError((cause as Error).message);}
+    } catch(cause){setError(errorMessage(cause));}
     finally{lock.current=false;setBusy(false);}
   }
   async function save(event:FormEvent<HTMLFormElement>) {
@@ -139,12 +133,10 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
       caption:'',media_shape:'landscape',media_position:'right',sort_order:0,
     }]:[];
     try {
-      const response=await fetch('/api/admin/editor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      const result=await adminRequest<{record:Thread|SubthreadWithPost}>('/api/admin/editor','Your changes were not saved. They are still here.',{expects:'record',body:{
         kind,record:{...draft,thread_id:threadId,cover_media_reference:draft.cover_media_reference||null},
         publishedOn:draft.published_on,content:draft.content,commentsEnabled:draft.comments_enabled,media,
-      })});
-      const result=await response.json() as {record:Thread|SubthreadWithPost;error?:string};
-      if(!response.ok)throw new Error(result.error);
+      }});
       setDraft(draftFrom(result.record));setDirty(false);
       setNotice(draft.status==='published'?'Saved — your changes are live.':draft.status==='archived'?'Saved — hidden from visitors.':'Draft saved. Only you can see it.');
       if(kind==='thread'){
@@ -153,16 +145,14 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
         setThreadId(saved.id);
       } else setRevision(value=>value+1);
       router.refresh();
-    } catch(cause){setError((cause as Error).message);}
+    } catch(cause){setError(errorMessage(cause));}
     finally{lock.current=false;setBusy(false);}
   }
   async function deleteRecord() {
     if (!kind || !draft.id || deleteConfirmation !== draft.title || dirty || lock.current) return;
     lock.current=true;setBusy(true);setError('');setNotice('');
     try {
-      const response=await fetch('/api/admin/editor',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,id:draft.id,confirmTitle:deleteConfirmation})});
-      const result=await response.json() as {ok?:boolean;error?:string};
-      if(!response.ok || !result.ok)throw new Error(result.error||'Delete failed. Try again.');
+      await adminRequest('/api/admin/editor','Nothing was deleted.',{method:'DELETE',body:{kind,id:draft.id,confirmTitle:deleteConfirmation}});
       if(kind==='thread'){
         setThreads(items=>items.filter(item=>item.id!==draft.id));
         setThreadId('');setKind(null);setNotice(`Thread “${draft.title}” deleted.`);
@@ -171,7 +161,7 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
         setNotice(`Subthread “${draft.title}” deleted.`);
       }
       setDirty(false);setDeleteOpen(false);setDeleteConfirmation('');router.refresh();
-    }catch(cause){setError((cause as Error).message);}
+    }catch(cause){setError(errorMessage(cause));}
     finally{lock.current=false;setBusy(false);}
   }
   const canPreview=Boolean(draft.id&&draft.status==='published'&&!dirty&&(kind==='thread'||thread?.status==='published'));

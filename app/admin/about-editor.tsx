@@ -3,19 +3,11 @@
 import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { aboutEditorReducer, aboutIsDirty, type AboutRecord, type AboutSectionRecord } from '@/lib/about';
+import { adminRequest, errorMessage, uploadMedia } from './admin-request';
 import RichTextEditor from './rich-text-editor';
 import { serializeRichText } from '@/lib/rich-text';
 import MediaPositionEditor from './media-position-editor';
 import { useUnsavedChanges } from './unsaved-changes';
-
-async function uploadMedia(file: File) {
-  const payload = new FormData();
-  payload.set('file', file);
-  const response = await fetch('/api/admin/media', { method: 'POST', body: payload });
-  const result = await response.json() as { url?: string; error?: string };
-  if (!response.ok || !result.url) throw new Error(result.error ?? 'The image could not be uploaded.');
-  return result.url;
-}
 
 export default function AboutBasicsEditor({ about, sections }: { about: AboutRecord | null; sections: AboutSectionRecord[] }) {
   const router = useRouter();
@@ -60,20 +52,15 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
     setError('');
     setNotice('');
     try {
-      const response = await fetch('/api/admin/content', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: 'about', intro, sections: records }),
-      });
-      const result = await response.json() as { error?: string; record?: AboutRecord; sections?: AboutSectionRecord[] };
-      if (!response.ok || !result.record || !Array.isArray(result.sections)) {
-        throw new Error(result.error ?? 'About could not be saved. Your edits are still here.');
-      }
+      const result = await adminRequest<{ record: AboutRecord; sections: AboutSectionRecord[] }>(
+        '/api/admin/content', 'About was not saved. Your edits are still here.', { body: { kind: 'about', intro, sections: records }, expects: 'sections' },
+      );
       dispatch({ type: 'saved', snapshot: { intro: result.record.intro, sections: result.sections, updatedAt: result.record.updated_at } });
       setExpandedId((current) => current?.startsWith('new-') ? current.slice(4) : current);
       setNotice('About saved. Public page updated.');
       router.refresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'About could not be saved. Your edits are still here.');
+      setError(errorMessage(reason));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -121,7 +108,7 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
       dispatch({ type: 'edit', current: { ...state.current, sections: records.map(section => section.id === id ? { ...section, media_reference: reference } : section) } });
       setNotice('Image uploaded. Save About to publish it.');
     } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : 'The image could not be uploaded.');
+      setError(errorMessage(uploadError));
     } finally {
       lock.current = false;
       setBusy(false);
