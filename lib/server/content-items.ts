@@ -19,6 +19,13 @@ const BLOCKS = {
   news: null,
 } as const;
 
+/** Stories and dev logs belong to a thread or project. The list names it like the snapshot does. */
+const PARENTS: Partial<Record<ContentKind, { column: string; field: string }>> = {
+  journey: { column: 'thread_id', field: 'threadId' },
+  devlog: { column: 'project_id', field: 'projectId' },
+};
+type LiveRow = { id: string; title: string; slug: string; status: LiveStatus; updated_at: string; [column: string]: unknown };
+
 const notFound = () => new RouteError(404, { error: 'This item no longer exists. Refresh the list.', code: 'not_found' });
 
 function readKind(value: string) {
@@ -131,9 +138,10 @@ export async function listItems(db: AdminDatabase, filter: ListFilter) {
 }
 
 async function listKind(db: AdminDatabase, kind: ContentKind) {
-  const live = db.from(TABLES[kind]).select('id,title,slug,status,updated_at');
+  const parent = PARENTS[kind];
+  const live = db.from(TABLES[kind]).select<string, LiveRow>(['id,title,slug,status,updated_at', parent?.column].filter(Boolean).join());
   const [items, rows] = await Promise.all([
-    db.from('content_items').select('id,published_at,trashed_at,updated_at,draft->title,draft->slug,has_draft:draft->body->type')
+    db.from('content_items').select('id,published_at,trashed_at,updated_at,draft->title,draft->slug,draft->fields,has_draft:draft->body->type')
       .eq('kind', kind).then(result),
     (kind === 'project' ? live.eq('destination', 'projects') : live).then(result),
   ]);
@@ -147,6 +155,7 @@ async function listKind(db: AdminDatabase, kind: ContentKind) {
     const state = stateOf(item ? { trashed_at: item.trashed_at, draft: item.has_draft } : null, row?.status);
     return {
       id, kind, state,
+      ...(parent && { [parent.field]: (item?.has_draft ? (item.fields as Snapshot['fields'] | null)?.[parent.field] : row?.[parent.column]) ?? null }),
       title: String((item?.has_draft ? item.title : row?.title) ?? ''),
       slug: String((item?.has_draft ? item.slug : row?.slug) ?? ''),
       liveAt: row?.status === 'published' ? item?.published_at ?? row.updated_at : null,

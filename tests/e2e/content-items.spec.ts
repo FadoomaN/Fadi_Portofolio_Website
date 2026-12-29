@@ -110,7 +110,10 @@ test('a journey story shows its lead image, text and comments, and keeps its old
     await page.goto('/');
     await call(page, 'PUT', `/journey/${storyId}/draft`, { snapshot: story('First story', 'first'), baseVersion: 0 });
     expect((await visitor.goto(address('first')))?.status()).toBe(404);
+    const listed = async () => (await call(page, 'GET', '?kind=journey')).items.find((item: { id: string }) => item.id === storyId);
+    expect(await listed()).toMatchObject({ state: 'draft', threadId });
     expect(await call(page, 'POST', `/journey/${storyId}/publish`, { baseVersion: 1 })).toMatchObject({ status: 200, slug: 'first' });
+    expect(await listed()).toMatchObject({ state: 'live', threadId });
     await visitor.goto(address('first'));
     await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('First story');
     await expect(visitor.locator('.journey-subthread-content.has-media .journey-entry-media').getByAltText('Lead image')).toBeVisible();
