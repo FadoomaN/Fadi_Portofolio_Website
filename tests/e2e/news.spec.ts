@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const slug = 'e2e-news-post';

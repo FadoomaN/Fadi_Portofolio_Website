@@ -41,6 +41,8 @@ server {
 - Give any other name a default server that closes the connection (`return 444;`).
 - Keep the application's port closed to the internet, with the firewall or by adding `-H 127.0.0.1` to the start command.
 
+The application sends its own security headers, including the content security policy (`proxy.ts`) and `Strict-Transport-Security` (`next.config.ts`). Remove any `add_header` line in Nginx that sets the same ones, because a browser that receives two policies applies both. `Strict-Transport-Security` makes browsers refuse plain HTTP for 30 days after a visit, so certificate renewal must keep working.
+
 The host name only selects pages. Admin pages and APIs check the signed-in account and its authenticator every time.
 
 ## First release on Next.js

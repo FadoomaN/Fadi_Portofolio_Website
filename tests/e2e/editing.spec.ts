@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const publicUrl = (path: string) => `http://127.0.0.1:3111${path}`;
@@ -79,6 +79,8 @@ test('an archived project stays archived after an edit', async ({ page }) => {
 });
 
 test('a Career summary can be edited and saved', async ({ page }) => {
+  const { error } = await serviceClient().from('experiences').update({ summary: 'Before' }).like('summary', '%Built sensor boards.%');
+  if (error) throw error;
   await page.goto('/career');
   const editor = page.locator('.admin-experience-summary .tiptap');
   await editor.click();
