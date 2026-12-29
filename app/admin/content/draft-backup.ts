@@ -19,6 +19,6 @@ export type BackupStore = ReturnType<typeof draftBackup>;
 
 /** An item gets its ID here and exists on the server after the first save. This remembers it over a reload. */
 const newKey = (id: string) => `admin-new:${id}`;
-export const markAsNew = (id: string, projectId = '') => { try { sessionStorage.setItem(newKey(id), projectId); } catch {} };
-/** The project a new dev log starts in, an empty text for other new items, or null when the item is not new. */
+export const markAsNew = (id: string, parentId = '') => { try { sessionStorage.setItem(newKey(id), parentId); } catch {} };
+/** The project or thread that a new item starts in, an empty text when it has none, or null when the item is not new. */
 export const readNewMark = (id: string) => { try { return sessionStorage.getItem(newKey(id)); } catch { return null; } };

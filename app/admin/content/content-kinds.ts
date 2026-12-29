@@ -4,6 +4,7 @@ import type { ContentKind, ContentState, Snapshot } from './content-api';
 import { markAsNew } from './draft-backup';
 
 export const KINDS: Record<ContentKind, { name: string; plural: string }> = {
+  journey: { name: 'Story', plural: 'Stories' },
   project: { name: 'Project', plural: 'Projects' },
   devlog: { name: 'Dev log', plural: 'Dev logs' },
   news: { name: 'News post', plural: 'News' },
@@ -24,19 +25,25 @@ export const itemPath = (kind: ContentKind, id: string) => `/content/${kind}/${i
 /** Changes the address without asking the server for the whole workspace again. */
 export const openPath = (path: string) => window.history.pushState(null, '', path);
 
-export function openNew(kind: ContentKind, projectId = '') {
+export function openNew(kind: ContentKind, parentId = '') {
   const id = randomUuid();
-  markAsNew(id, projectId);
+  markAsNew(id, parentId);
   openPath(itemPath(kind, id));
 }
 
 const today = () => new Date().toLocaleDateString('en-CA');
 
-export function blankSnapshot(kind: ContentKind, projectId = ''): Snapshot {
+export function blankSnapshot(kind: ContentKind, parentId = ''): Snapshot {
+  const fields: Record<ContentKind, Snapshot['fields']> = {
+    journey: { threadId: parentId, publishedOn: today(), commentsEnabled: true, sortOrder: 0 },
+    project: { startedOn: today() },
+    devlog: { projectId: parentId, entryDate: today() },
+    news: {},
+  };
   return {
     title: '', slug: '', summary: '', cover: null,
     body: { type: 'doc', content: [{ type: 'paragraph' }] },
-    fields: kind === 'project' ? { startedOn: today() } : kind === 'devlog' ? { projectId, entryDate: today() } : {},
+    fields: fields[kind],
   };
 }
 
