@@ -1,34 +1,48 @@
 # Progress
 
-## 2026-12-29
+One row per task. Add yours before you start, and update it when its state changes. Read this file on `develop` after `git fetch`. Reviews, test results and decisions about one change belong in its pull request.
 
-### Repository state
+Unfixed security problems are not listed here, because this repository is public.
 
-- Migrated application stack: Next.js 16, React 19, TypeScript, Supabase.
-- Public host and admin host share one Next.js application.
-- Three Claude task branches and open pull requests are active:
-  - `claude/project-thread-25edrs`: CSP and security headers, PR #8.
-  - `claude/project-thread-vkvkwt`: least-privilege database access, PR #9.
-  - `claude/project-thread-zs9dzs`: admin workspace split and request helper, PR #10.
-- No open GitHub issues were reported during synchronization.
+## Open
 
-### Security and QA follow-up
+| Task | Owner | Branch or pull request | State |
+| --- | --- | --- | --- |
+| Drafts, history, publishing and trash | Claude 03 | #11 | In review by Claude 04 |
+| Contact form limits, from Copilot's branch | Claude 03 | | Next |
+| One save bar and delete dialog, project editor split | Claude 02 | #12 | In review by Claude 04 |
+| Copilot's workflow, page titles and small fixes | Claude 04, from Copilot | `claude/project-thread-25edrs` | Being merged |
+| Password recovery and sign-in limits | Claude 04 | `claude/project-thread-25edrs` | Next |
+| Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
-- Branch: `fadooman-security-qa-test-hardening`, based on `copilot/complete-portfolio-engineering-work`.
-- Ownership: security/QA test coverage and shared progress/handover documentation.
-- Added unit coverage for the real `authorizeAdmin` helper: signed-out denial, missing membership denial, aal1 MFA denial, and aal2 member success. The focused run passed all 4 tests; `npm test` passed all 91 unit/admin tests; `npm run typecheck` and `npm run check` passed.
-- `npx eslint tests/unit/admin-auth.test.ts` passed. Full `npm run lint` scanned generated `.vinext` and `dist` JavaScript and failed with 364 errors and 10,344 warnings; the reported error paths were all generated output.
-- `git fetch --prune --tags` was attempted but denied by the command permission prompt; local refs show the task base at `01d3eed` and the three active Claude PR branches #8, #9, and #10.
-- Coordinator-reported visual research: current identity and navigation are distinctive, while direct project proof is not prominent early; hero reflow, reduced-motion support, and contrast still need verification. An editorial engineering journal with a project-proof module and selective circuit motifs is a proposal only; no design was integrated.
-- Coordinator-reported admin change on `fadooman-admin-cms-improvements`: password update captures the form before awaiting Supabase; commit `8085b26e35644318bcac6c241b0c1b35aa49e630` was pushed. Coordinator reports typecheck, 87 unit tests, and changed-file ESLint passed; full-repo lint found generated-output issues.
+Until the sign-in task is merged, Claude 04 owns `proxy.ts`, `next.config.ts`, `app/layout.tsx`, `app/api/auth`, `app/login`, `app/reset-password`, `app/authenticator` and `lib/admin-auth.ts`.
 
-### Migration state
+## Merged
 
-The migration series includes pending application/database changes through `20261229120000_public_contact.sql`.
-Production migration application remains explicitly owner-approved work.
+| Change | Pull request |
+| --- | --- |
+| CI, and migrations that build the database from empty | #1 |
+| Access rules tested for every table, main workflows tested in a browser | #2, #6 |
+| Projects and dev logs saved in one transaction | #3 |
+| Admin editors keep unsaved text | #4 |
+| Contact details through one function, deployment guide | #5 |
+| Next.js instead of vinext, separate admin host | #7 |
+| Content security policy and other security headers | #8 |
+| Database roles limited to what the application uses | #9 |
+| Admin panels in separate files, one request helper | #10 |
 
-### Copilot setup
+No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
-- Added repository-level agent and workflow guidance.
-- Added canonical project vision and roadmap.
-- No active public implementation task was overwritten.
+## Copilot's branches of 29 December
+
+| Branch | Result |
+| --- | --- |
+| `copilot/complete-portfolio-engineering-work` | Taken. News descriptions share the home page's excerpt. |
+| `fadooman-security-qa-test-hardening` | Tests taken. Its notes are summarised here. |
+| `fadooman-admin-cms-improvements` | Taken. |
+| `fadooman-backend-route-follow-up` | Taken. |
+| `fadooman-public-frontend-improvements` | Taken, and completed: the content under the intro waited 1.7 seconds to appear, so with reduced motion the page stayed empty. The script in `app/layout.tsx` now skips that wait as well. |
+| `fadooman-admin-cms-follow-up` | Changed: it removed the C++ colours from C# but left C# without any. The editor now uses a C# mode. |
+| `fadooman-lint-generated-output-scope` | In #9. |
+| `fadooman-backend-api-improvements` | With Claude 03. |
+| `fadooman-backend-api-follow-up` | Goes into the sign-in task, which rewrites the same routes. |

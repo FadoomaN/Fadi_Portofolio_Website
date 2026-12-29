@@ -1,47 +1,12 @@
 # Handover
 
-## Copilot workflow setup
+For whoever continues, person or agent. [PROGRESS.md](PROGRESS.md) says who works on what.
 
-- Branch: `copilot/project-workflow`
-- Base: `origin/develop`
-- Owner: Copilot
-- Platform: repository workflow and shared instructions
-- Status: in progress
-- Acceptance:
-  - Establish canonical AGENTS and Copilot instructions.
-  - Record project vision and roadmap.
-  - Configure specialist roles where the repository supports them.
-  - Avoid active Claude task branches and open PRs.
-- Dependencies:
-  - PR #8: CSP/security headers.
-  - PR #9: database least privilege.
-  - PR #10: admin workspace split.
-- Decisions:
-  - No public visual direction or implementation starts without owner approval.
-  - No production migration or infrastructure change is performed.
-- Verification:
-  - GitHub remote refs fetched.
-  - Open PRs and branches inspected.
-  - Working branch created from `origin/develop`.
-- Tests: documentation-only; `git diff --cached --check` and commit diff review passed.
-- Latest verified commit: `4f4f2fd` — Establish shared Copilot project workflow.
-- Next action:
-  - Push the setup branch.
-  - Open a PR to `develop`.
-  - Request independent review.
+1. Run `git fetch --prune`, then read PROGRESS.md on `origin/develop` and the open pull requests.
+2. Take a task without an owner and add your row. To take over someone's task, ask first, or write the previous owner, the last commit and the next step in its row.
+3. Branch from `origin/develop`. Leave files that another row claims.
+4. Before a pull request, run what [testing.md](testing.md) asks for. Another agent reviews it.
 
-## Security/QA authorization coverage
+Hand over by pushing your branch and writing the next step in your row. Work that exists only on your computer is lost to the others.
 
-- Task: `assignment:fea6cc64-5937-4517-9fb9-680258d04f73:call_9d800b405ae2430d9ba75b47d0c328b3`
-- Branch: `fadooman-security-qa-test-hardening`, based on `copilot/complete-portfolio-engineering-work`.
-- Owner: Security/QA; this workstream owns updates to `docs/PROGRESS.md` and this handover.
-- Acceptance: directly exercise `authorizeAdmin` for signed-out, non-member, non-MFA, and valid aal2 admin cases, without modifying PR #8/#9/#10 files.
-- Decisions: test-only application scope; no PR-owned files changed. The coordinator's visual-research findings are recorded as a proposal, not approved direction; no design integrated, and owner approval remains required.
-- Verification: `npm test -- tests/unit/admin-auth.test.ts` passed (4 tests); `npm test` passed (91 tests); `npm run typecheck` and `npm run check` passed; `npx eslint tests/unit/admin-auth.test.ts` passed. Full `npm run lint` scanned generated `.vinext` and `dist` JavaScript and failed with 364 errors and 10,344 warnings, all reported error paths in generated output.
-- Latest verified commit: pending.
-- Next action: final diff review, commit and push this task branch, then hand the result to the coordinator. No PR was requested.
-
-## Coordinator-reported parallel outcomes
-
-- Visual research found the existing identity/navigation distinctive, with direct project proof not prominent early; hero reflow, reduced-motion, and contrast remain to be verified. The editorial engineering journal direction with a project-proof module and selective circuit motifs is a proposal only; no design integrated.
-- Admin password update reset now captures the form before awaiting Supabase; commit `8085b26e35644318bcac6c241b0c1b35aa49e630` was pushed to `fadooman-admin-cms-improvements`. Coordinator-reported checks: typecheck, 87 unit tests, and changed-file ESLint passed; full-repo lint reports generated-output findings.
+Generated folders (`dist`, `.vinext`, `.wrangler`) and the scratch folder `work` do not belong in commits. Check `git status` before `git add`.

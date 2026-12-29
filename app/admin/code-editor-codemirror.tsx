@@ -11,6 +11,8 @@ import { python } from '@codemirror/lang-python';
 import { rust } from '@codemirror/lang-rust';
 import { sql } from '@codemirror/lang-sql';
 import { go } from '@codemirror/lang-go';
+import { StreamLanguage } from '@codemirror/language';
+import { csharp } from '@codemirror/legacy-modes/mode/clike';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -19,6 +21,7 @@ export function languageExtension(language: string) {
   if (key === 'javascript' || key === 'js') return javascript({ jsx: true });
   if (key === 'typescript' || key === 'ts') return javascript({ typescript: true, jsx: true });
   if (key === 'c' || key === 'cpp' || key === 'c++') return cpp();
+  if (key === 'csharp' || key === 'c#') return StreamLanguage.define(csharp);
   if (key === 'java') return java();
   if (key === 'python') return python();
   if (key === 'sql') return sql();
