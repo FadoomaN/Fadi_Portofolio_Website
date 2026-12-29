@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: '/admin/:path*', has: onAdminHost, destination: '/', permanent: false },
     { source: '/admin/:path*', has: onPublicHost, destination: ADMIN_ORIGIN, permanent: false },
+    // Sessions belong to one host, so signing in on the public one would lead nowhere.
+    { source: '/:page(login|authenticator|reset-password)', has: onPublicHost, destination: `${ADMIN_ORIGIN}/:page`, permanent: false },
   ],
 
   // Before the public pages, which use some of the same paths. `/news/<slug>` stays a public article.

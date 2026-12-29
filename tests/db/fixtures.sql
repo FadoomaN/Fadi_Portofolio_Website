@@ -62,3 +62,4 @@ insert into public.projects (id, title, slug, status) values
 insert into public.project_updates (project_id, title, published_on, status) values
   ('10000000-0000-4000-8000-0000000000f1', 'Update', '2026-01-01', 'published'),
   ('10000000-0000-4000-8000-0000000000f2', 'Update in a draft', '2026-01-01', 'published');
+insert into public.request_limits (action, client, window_ends_at) values ('sign_in', repeat('a', 64), now());

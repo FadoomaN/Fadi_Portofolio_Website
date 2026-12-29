@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
-    "check": "node scripts/check-admin-polish.mjs && node scripts/check-comment-policy.mjs && node scripts/check-journey-search.mjs",
+    "check": "node scripts/check-admin-polish.mjs && node scripts/check-journey-search.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

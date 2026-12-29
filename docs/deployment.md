@@ -13,7 +13,7 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 | `NEXT_PUBLIC_SITE_URL` | Page metadata, password recovery and contact mail. `https://fadialhazim.com` | No |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Contact form and comments | No |
 | `TURNSTILE_SECRET_KEY` | Contact form and comments | Yes |
-| `SUPABASE_SERVICE_ROLE_KEY` | Contact form, comments and reactions | Yes |
+| `SUPABASE_SERVICE_ROLE_KEY` | Sign-in, password recovery, contact form, comments and reactions | Yes |
 | `ADMIN_LOGIN_USERNAME`, `ADMIN_AUTH_EMAIL` | Admin sign-in | Yes |
 | `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, `CONTACT_FROM_EMAIL` | Contact mail | Key only |
 | `KEEPALIVE_SECRET` | [Database keep-alive](supabase-keepalive.md) | Yes |
@@ -23,9 +23,9 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 
 ## Reverse proxy
 
-The application listens on one port for both hostnames. It trusts the `Host` header to tell the public site from the admin panel, to check where a request came from, and to match the bot check to the site. It trusts `X-Forwarded-Proto` to know that a visitor uses HTTPS. It ignores `X-Forwarded-Host`.
+The application listens on one port for both hostnames. It trusts the `Host` header to tell the public site from the admin panel, to check where a request came from, and to match the bot check to the site. It trusts `X-Forwarded-Proto` to know that a visitor uses HTTPS. It counts sign-in attempts per address in `X-Real-IP`. It ignores `X-Forwarded-Host`.
 
-Nginx must therefore set both headers itself, answer only for the known names, and be the only way in (assumed: check the current configuration):
+Nginx must therefore set these three headers itself, answer only for the known names, and be the only way in (assumed: check the current configuration):
 
 ```nginx
 server {
@@ -33,6 +33,7 @@ server {
     location / {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_pass http://127.0.0.1:<port>;
     }
 }
@@ -51,6 +52,8 @@ Production still runs the version built with vinext. This release changes how th
 
 - The build is in `.next/` instead of `dist/`. Remove or change any Nginx rule that serves files from `dist/`.
 - The start command is `npm run start -- -p <port> -H 127.0.0.1`. If the process manager starts vinext or a file in `dist/` directly, use the command in step 6 instead. Keep the old one for rollback.
+- Signing in needs `SUPABASE_SERVICE_ROLE_KEY` and the migrations below. Without them, the sign-in page says that it is unavailable.
+- In Supabase, under Authentication > URL Configuration, the redirect URLs must include `https://admin.fadialhazim.com/api/auth/callback`. Otherwise the link in a password reset mail leads to the wrong page.
 - The Cloudflare Workers integration connected to this repository can no longer build it. It does not serve fadialhazim.com and can be disconnected.
 
 ## Release
@@ -97,11 +100,21 @@ The database commands run on any computer with this repository, Docker, and `npm
    ```
 
    Run a single process, because each one keeps its own page cache. The site is down for the few seconds between the two commands.
-7. **Verify.** Open the public pages, sign in to the admin panel, save a project without changing it, open the contact page, and check `pm2 logs <name>` for errors.
+7. **Verify.** Open the public pages, sign in to the admin panel, request a password reset and open its link in the same browser without changing the password, save a project without changing it, open the contact page, and check `pm2 logs <name>` for errors.
 8. **Move the keep-alive job** to the new folder by running the cron command in [supabase-keepalive.md](supabase-keepalive.md#cron) there.
 9. **Record.** Run `scripts/db/schema-fingerprint.sql` in the Supabase SQL editor and update `supabase/production-schema.json`.
 
 Keep the previous folder until the next release. Remove older ones with `git worktree remove <folder>`, but never the original checkout, which holds the Git data.
+
+## Signing in and recovering access
+
+Signing in always takes the password and a code from the authenticator. Ten attempts from one address within 15 minutes are allowed, and a correct password starts the count again.
+
+**Forgotten password:** enter the username on the sign-in page and choose the reset link. The mail arrives at `ADMIN_AUTH_EMAIL`. Open it in the same browser, enter a code from the authenticator, then choose a new password. Three requests per hour are allowed.
+
+**Locked out by the count:** wait, or run `delete from public.request_limits;` in the Supabase SQL editor.
+
+**Lost authenticator:** the reset link does not replace it. Remove the factor from the account in Supabase, then sign in with the password and set up a new one.
 
 ## Pending migrations
 
@@ -113,6 +126,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229101000_experiences_updated_at` | Career entries record when they change | Yes |
 | `20261229110000_atomic_project_saves` | Adds two functions | Yes |
 | `20261229120000_public_contact` | Contact page reads through a function | Yes, but its contact links are hidden until the new version runs |
+| `20261229130000_request_limits` | Adds a table and a function that count sign-in attempts | Yes |
 | `20261229140000_least_privilege` | Removes unused database permissions, limits uploads to 8 MB images | Yes, but likes and dislikes fail until the new version runs |
 
 The new application version needs all of them.

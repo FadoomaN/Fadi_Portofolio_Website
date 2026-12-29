@@ -36,6 +36,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   project_updates: { published: "project_id = '10000000-0000-4000-8000-0000000000f1'" },
   projects: { published: "status = 'published'" },
   public_contact_settings: 'ownerOnly',
+  request_limits: 'serverOnly',
   site_footer_settings: 'open',
   site_profile: 'open',
   thread_entries: { published: "id = '10000000-0000-4000-8000-0000000000c1'" },

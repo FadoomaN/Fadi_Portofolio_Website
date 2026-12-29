@@ -11,8 +11,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Drafts, history, publishing and trash | Claude 03 | #11 | In review by Claude 04 |
 | Contact form, from Copilot's branch | Claude 03 | | Next |
 | One save bar and delete dialog, project editor split | Claude 02 | #12 | In review by Claude 04 |
-| Copilot's workflow, page titles and small fixes | Claude 04, from Copilot | `claude/project-thread-25edrs` | Being merged |
-| Sign-in and password recovery | Claude 04 | `claude/project-thread-25edrs` | Next |
+| Sign-in and password recovery | Claude 04 | `claude/project-thread-25edrs` | In review by Claude 03 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 Until the sign-in task is merged, Claude 04 owns `proxy.ts`, `next.config.ts`, `app/layout.tsx`, `app/api/auth`, `app/login`, `app/reset-password`, `app/authenticator` and `lib/admin-auth.ts`.
@@ -30,6 +29,7 @@ Until the sign-in task is merged, Claude 04 owns `proxy.ts`, `next.config.ts`, `
 | Content security policy and other security headers | #8 |
 | Database roles limited to what the application uses | #9 |
 | Admin panels in separate files, one request helper | #10 |
+| Copilot's workflow, page titles and small fixes | #13 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
