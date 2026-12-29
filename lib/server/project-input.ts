@@ -1,27 +1,26 @@
 import { safeReference } from '@/lib/content';
-import { PROJECT_STATUSES, validProjectBlocks, type ProjectBlock } from '@/lib/projects';
+import { InputError } from '@/lib/input-error';
+import { PROJECT_STATUSES, REPOSITORY, validProjectBlocks, type ProjectBlock } from '@/lib/projects';
+
+export { InputError };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const REPOSITORY = /^[\w.-]+\/[\w.-]+$/;
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 type Body = Record<string, unknown>;
 type SavedBlock = Pick<ProjectBlock, 'type' | 'data'>;
-
-/** A problem the person editing can fix. The message is shown to them. */
-export class InputError extends Error {}
 
 export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID.test(value);
 }
 
 /** Reads trimmed text. Returns undefined when the field was not sent. */
-function readText(body: Body, key: string, label: string, max: number) {
+export function readText(body: Body, key: string, label: string, max: number) {
   const value = body[key];
   if (value === undefined) return undefined;
-  if (value !== null && typeof value !== 'string') throw new InputError(`${label} is invalid.`);
+  if (value !== null && typeof value !== 'string') throw new InputError(`${label} is invalid.`, key);
   const text = (value ?? '').trim();
-  if (text.length > max) throw new InputError(`${label} can be up to ${max.toLocaleString('en')} characters.`);
+  if (text.length > max) throw new InputError(`${label} can be up to ${max.toLocaleString('en')} characters.`, key);
   return text;
 }
 
@@ -36,7 +35,7 @@ function readDate(body: Body, key: string, label: string) {
   if (!text) return text;
   const date = new Date(`${text}T00:00:00Z`);
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text) {
-    throw new InputError(`${label} must be a valid date.`);
+    throw new InputError(`${label} must be a valid date.`, key);
   }
   return text;
 }
@@ -46,7 +45,7 @@ function readInteger(body: Body, key: string, label: string, min: number, max: n
   if (value === undefined) return undefined;
   const number = typeof value === 'string' && value.trim() ? Number(value) : value;
   if (typeof number !== 'number' || !Number.isInteger(number) || number < min || number > max) {
-    throw new InputError(`${label} must be a whole number between ${min} and ${max}.`);
+    throw new InputError(`${label} must be a whole number between ${min} and ${max}.`, key);
   }
   return number;
 }
@@ -54,7 +53,7 @@ function readInteger(body: Body, key: string, label: string, min: number, max: n
 function readHttpsUrl(body: Body, key: string, label: string) {
   const text = readOptionalText(body, key, label, 2000);
   if (text && (!text.startsWith('https://') || !safeReference(text))) {
-    throw new InputError(`${label} must be a full https:// address.`);
+    throw new InputError(`${label} must be a full https:// address.`, key);
   }
   return text;
 }
@@ -68,10 +67,10 @@ function readStatus<Status extends string>(body: Body, statuses: readonly Status
 function readTags(body: Body) {
   if (body.tags === undefined) return undefined;
   if (!Array.isArray(body.tags) || body.tags.some((tag) => typeof tag !== 'string')) {
-    throw new InputError('The tech stack is invalid.');
+    throw new InputError('The tech stack is invalid.', 'tags');
   }
   const tags = body.tags.map((tag: string) => tag.trim()).filter(Boolean);
-  if (tags.length > 24) throw new InputError('Use up to 24 technologies.');
+  if (tags.length > 24) throw new InputError('Use up to 24 technologies.', 'tags');
   return tags;
 }
 
@@ -99,9 +98,9 @@ function readIdentity(body: Body, titleLength: number) {
   if (id !== null && !isUuid(id)) throw new InputError('The selected record is invalid.');
   const title = readText(body, 'title', 'Title', titleLength);
   const slug = readText(body, 'slug', 'URL slug', 120);
-  if (title === '' || (!id && !title)) throw new InputError('Title is required.');
+  if (title === '' || (!id && !title)) throw new InputError('Title is required.', 'title');
   if ((slug === undefined && !id) || (slug !== undefined && !SLUG.test(slug))) {
-    throw new InputError('A valid URL slug is required.');
+    throw new InputError('A valid URL slug is required.', 'slug');
   }
   return { id, title, slug };
 }
@@ -110,10 +109,10 @@ function readIdentity(body: Body, titleLength: number) {
 export function readProjectInput(body: Body) {
   const { id, title, slug } = readIdentity(body, 160);
   const cover = readOptionalText(body, 'coverMediaReference', 'Cover image reference', 2000);
-  if (cover && !safeReference(cover)) throw new InputError('Cover image reference is invalid.');
+  if (cover && !safeReference(cover)) throw new InputError('Cover image reference is invalid.', 'coverMediaReference');
   const repository = readOptionalText(body, 'repository', 'Repository', 200);
   if (repository && !REPOSITORY.test(repository)) {
-    throw new InputError('Repository must use owner/repository format.');
+    throw new InputError('Repository must use owner/repository format.', 'repository');
   }
   if (body.featured !== undefined && typeof body.featured !== 'boolean') {
     throw new InputError('The featured setting is invalid.');
@@ -150,9 +149,9 @@ export function readProjectInput(body: Body) {
 export function readDevLogInput(body: Body) {
   const { id, title, slug } = readIdentity(body, 180);
   if (!isUuid(body.projectId)) throw new InputError('Save the project before adding dev logs.');
-  if (title !== undefined && title.length < 2) throw new InputError('Title needs at least 2 characters.');
+  if (title !== undefined && title.length < 2) throw new InputError('Title needs at least 2 characters.', 'title');
   const entryDate = readDate(body, 'entryDate', 'Date');
-  if (entryDate === null) throw new InputError('Date is required.');
+  if (entryDate === null) throw new InputError('Date is required.', 'entryDate');
 
   const fields = {
     title,

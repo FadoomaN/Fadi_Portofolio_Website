@@ -1,4 +1,8 @@
 import { safeReference } from './content';
+import type { RichTextDocument } from './rich-text';
+
+/** `owner/repository`. Neither part can be `.` or `..`, which would change the GitHub address. */
+export const REPOSITORY = /^[a-z0-9][\w-]*\/(?!\.{1,2}$)[\w.-]+$/i;
 
 export const PROJECT_BLOCK_TYPES = [
   'title',
@@ -106,6 +110,8 @@ export type Project = {
   category: string;
   description: string;
   cover_media_reference: string | null;
+  cover_alt?: string;
+  document?: RichTextDocument | null;
   cover_position_x: number;
   cover_position_y: number;
   tags: string[];
@@ -154,10 +160,10 @@ export function validProjectBlocks(value: unknown): value is ProjectBlock[] {
         return readText(blockData.code, 50_000).length > 0
           && readText(blockData.language, 30).length > 0;
       case 'github_code':
-        return /^[\w.-]+\/[\w.-]+$/.test(readText(blockData.repo, 200))
+        return REPOSITORY.test(readText(blockData.repo, 200))
           && readText(blockData.path, 500).length > 0;
       case 'github_activity':
-        return /^[\w.-]+\/[\w.-]+$/.test(readText(blockData.repo, 200));
+        return REPOSITORY.test(readText(blockData.repo, 200));
       default:
         return true;
     }

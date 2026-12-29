@@ -128,6 +128,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229120000_public_contact` | Contact page reads through a function | Yes, but its contact links are hidden until the new version runs |
 | `20261229130000_request_limits` | Adds a table and a function that count sign-in attempts | Yes |
 | `20261229140000_least_privilege` | Removes unused database permissions, limits uploads to 8 MB images | Yes, but likes and dislikes fail until the new version runs |
+| `20261229150000_content_items` | Adds drafts, history, trash and address redirects. Existing rows are not changed, and every news post stays published | Yes |
 
 The new application version needs all of them.
 

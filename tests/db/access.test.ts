@@ -21,6 +21,9 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   admin_users: 'ownerOnly',
   contact_messages: 'ownerOnly',
   contact_submission_limits: 'serverOnly',
+  content_items: 'ownerOnly',
+  content_redirects: { published: "slug = 'old-project'" },
+  content_revisions: 'ownerOnly',
   entry_comments: { published: "status = 'published'" },
   entry_reactions: 'ownerOnly',
   experiences: { published: "status = 'published'" },
@@ -29,7 +32,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   journey_categories: 'open',
   journey_threads: { published: "status = 'published'" },
   journey_updates: { published: "thread_id = '10000000-0000-4000-8000-0000000000e1'" },
-  manual_news: 'open',
+  manual_news: { published: "status = 'published'" },
   project_blocks: { published: "project_id = '10000000-0000-4000-8000-0000000000a3'" },
   project_dev_logs: { published: "id = '10000000-0000-4000-8000-0000000000d1'" },
   project_devlog_blocks: { published: "devlog_id = '10000000-0000-4000-8000-0000000000d1'" },
@@ -56,6 +59,15 @@ let db: pg.Client;
 
 const count = async (table: string, condition = 'true') =>
   Number((await db.query(`select count(*) from public.${table} where ${condition}`)).rows[0].count);
+
+async function firstColumn(table: string): Promise<string> {
+  const { rows } = await db.query(
+    `select column_name from information_schema.columns
+     where table_schema = 'public' and table_name = $1 order by ordinal_position limit 1`,
+    [table],
+  );
+  return rows[0].column_name;
+}
 
 async function visibleRows(table: string) {
   try {
@@ -113,12 +125,7 @@ describe.each(outsiders)('$name', ({ caller }) => {
   });
 
   it.each(names)('cannot insert, update or delete in %s', async (table) => {
-    const { rows } = await db.query(
-      `select column_name from information_schema.columns
-       where table_schema = 'public' and table_name = $1 order by ordinal_position limit 1`,
-      [table],
-    );
-    const column = rows[0].column_name;
+    const column = await firstColumn(table);
 
     expect(await actingAs(db, caller, () => affected(db, `insert into public.${table} default values`))).toBe('denied');
     expect([0, 'denied']).toContain(
@@ -168,7 +175,7 @@ describe.each(outsiders)('$name', ({ caller }) => {
 describe('owner', () => {
   const editable = names.filter((name) =>
     typeof tables[name] === 'object'
-    || ['about_content', 'about_sections', 'contact_messages', 'manual_news', 'public_contact_settings', 'site_footer_settings', 'site_profile'].includes(name));
+    || ['about_content', 'about_sections', 'contact_messages', 'public_contact_settings', 'site_footer_settings', 'site_profile'].includes(name));
 
   it.each(names.filter((name) => tables[name] !== 'serverOnly'))('reads every row in %s', async (table) => {
     expect(await actingAs(db, ADMIN, () => visibleRows(table))).toBe(await count(table));
@@ -179,15 +186,10 @@ describe('owner', () => {
   });
 
   it.each(editable)('updates %s', async (table) => {
-    const column = table === 'entry_comments' ? 'status' : 'updated_at';
-    const target = table === 'contact_messages' ? 'read_at' : column;
-    const { rowCount } = await db.query(
-      `select 1 from information_schema.columns where table_schema = 'public' and table_name = $1 and column_name = $2`,
-      [table, target],
-    );
-    const safeColumn = rowCount ? target : 'sort_order';
+    // Comments and messages only allow changes to the columns that the inbox uses.
+    const column = { entry_comments: 'status', contact_messages: 'read_at' }[table] ?? await firstColumn(table);
     const changed = await actingAs(db, ADMIN, () =>
-      affected(db, `update public.${table} set ${safeColumn} = ${safeColumn}`));
+      affected(db, `update public.${table} set ${column} = ${column}`));
     expect(changed).toBe(await count(table));
   });
 });
