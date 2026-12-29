@@ -20,6 +20,9 @@ site_url = "http://127.0.0.1:3111"
 additional_redirect_urls = ["http://admin.fadialhazim.com:3111/**"]
 enable_signup = false
 
+[auth.rate_limit]
+email_sent = 100
+
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true

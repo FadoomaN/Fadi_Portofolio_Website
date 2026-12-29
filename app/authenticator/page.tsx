@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation';
 import AuthenticatorGate from './authenticator-gate';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-export default async function AuthenticatorPage() {
+export default async function AuthenticatorPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const destination = (await searchParams).next === '/reset-password' ? '/reset-password' : '/';
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -22,12 +23,12 @@ export default async function AuthenticatorPage() {
   ]);
   const verifiedFactor = factors?.totp.find((factor) => factor.status === 'verified');
 
-  if (verifiedFactor && assurance?.currentLevel === 'aal2') redirect('/');
+  if (verifiedFactor && assurance?.currentLevel === 'aal2') redirect(destination);
 
   return (
     <>
       <main className="security-canvas">
-        <AuthenticatorGate factorId={verifiedFactor?.id ?? null} />
+        <AuthenticatorGate factorId={verifiedFactor?.id ?? null} destination={destination} />
       </main>
     </>
   );

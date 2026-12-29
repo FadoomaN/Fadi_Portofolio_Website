@@ -11,7 +11,7 @@ type Enrollment = {
   secret: string;
 };
 
-export default function AuthenticatorGate({ factorId }: { factorId: string | null }) {
+export default function AuthenticatorGate({ factorId, destination }: { factorId: string | null; destination: string }) {
   const router = useRouter();
   const supabase = useMemo(() => createBrowserSupabaseClient(), []);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
@@ -77,7 +77,7 @@ export default function AuthenticatorGate({ factorId }: { factorId: string | nul
       });
       if (verifyError) throw verifyError;
 
-      router.replace('/admin');
+      router.replace(destination);
       router.refresh();
     } catch {
       setError('That code was not accepted. Wait for a new code and try again.');

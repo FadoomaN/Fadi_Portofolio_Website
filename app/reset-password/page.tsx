@@ -17,6 +17,10 @@ export default async function ResetPasswordPage() {
 
   if (!membership) redirect('/login');
 
+  // The link proves access to the mailbox. An account with an authenticator needs that too.
+  const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (!assurance || assurance.currentLevel !== assurance.nextLevel) redirect('/authenticator?next=/reset-password');
+
   return (
     <>
       <SiteHeader revealImmediately />

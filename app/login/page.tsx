@@ -2,7 +2,10 @@ import LoginForm from './login-form';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 
-export default async function LoginPage() {
+type SearchParams = Promise<{ password?: string; recovery?: string }>;
+
+export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
+  const { password, recovery } = await searchParams;
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -117,7 +120,10 @@ export default async function LoginPage() {
               <span>001</span>
             </div>
             <h1>Welcome back.</h1>
-            <LoginForm />
+            <LoginForm
+              initialNotice={password === 'updated' ? 'Password updated. Sign in with the new one.' : ''}
+              initialError={recovery === 'invalid' ? 'That reset link has expired or was opened in another browser. Request a new one here and open it in this browser.' : ''}
+            />
             <p className="login-footnote">No public registration. Authorized access only.</p>
           </div>
         </section>
