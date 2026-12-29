@@ -44,7 +44,6 @@
 
 .experience-index-heading h1 {
   margin: 0;
-  white-space: nowrap;
   font:
     900 clamp(1.9rem, 2.8vw, 3.1rem)/0.9 'Arial Black',
     Arial,
