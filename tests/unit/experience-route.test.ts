@@ -44,6 +44,11 @@ test('a new experience belongs to the owner', async () => {
   });
 });
 
+test('an empty sort order counts as 0', async () => {
+  await send(saveExperience, { ...form, sortOrder: '' });
+  expect(query.insert).toHaveBeenCalledWith(expect.objectContaining({ sort_order: 0 }));
+});
+
 test('a current experience has no end date', async () => {
   await send(saveExperience, { ...form, id, isCurrent: true, endDate: '2025-01-01' });
   expect(query.update).toHaveBeenCalledWith(expect.objectContaining({ end_date: null, is_current: true }));

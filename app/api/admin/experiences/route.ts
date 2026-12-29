@@ -36,7 +36,7 @@ function readRecord(body: Body) {
     end_date: endDate,
     is_current: isCurrent,
     status: oneOf('status', 'status', STATUSES),
-    sort_order: readInteger(body, 'sortOrder', 'Sort order', -9999, 9999) ?? 0,
+    sort_order: body.sortOrder === '' ? 0 : readInteger(body, 'sortOrder', 'Sort order', -9999, 9999) ?? 0,
   };
 }
 
