@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./env-g1h0DZh0.js";import{n}from"./server-B0ZhABuo.js";async function r(r){let{url:i,publishableKey:a}=e(),o=n.redirect(new URL(`/login`,r.url),303);return await t(i,a,{cookies:{getAll:()=>r.cookies.getAll(),setAll:e=>{e.forEach(({name:e,value:t,options:n})=>{o.cookies.set(e,t,n)})}}}).auth.signOut(),o}export{r as POST};

@@ -1,0 +1,104 @@
+{
+  "hash": "dad924a9",
+  "configHash": "5efc97fc",
+  "lockfileHash": "713b3860",
+  "browserHash": "edcee085",
+  "optimized": {
+    "@supabase/ssr": {
+      "src": "../../../node_modules/@supabase/ssr/dist/module/index.js",
+      "file": "@supabase_ssr.js",
+      "fileHash": "87b1efe1",
+      "needsInterop": false
+    },
+    "@supabase/supabase-js": {
+      "src": "../../../node_modules/@supabase/supabase-js/dist/index.mjs",
+      "file": "@supabase_supabase-js.js",
+      "fileHash": "088f7b82",
+      "needsInterop": false
+    },
+    "@tiptap/extension-link": {
+      "src": "../../../node_modules/@tiptap/extension-link/dist/index.js",
+      "file": "@tiptap_extension-link.js",
+      "fileHash": "02907ddb",
+      "needsInterop": false
+    },
+    "@tiptap/starter-kit": {
+      "src": "../../../node_modules/@tiptap/starter-kit/dist/index.js",
+      "file": "@tiptap_starter-kit.js",
+      "fileHash": "16898e62",
+      "needsInterop": false
+    },
+    "prismjs": {
+      "src": "../../../node_modules/prismjs/prism.js",
+      "file": "prismjs.js",
+      "fileHash": "d63735c9",
+      "needsInterop": true
+    },
+    "prismjs/components/index": {
+      "src": "../../../node_modules/prismjs/components/index.js",
+      "file": "prismjs_components_index.js",
+      "fileHash": "b706414d",
+      "needsInterop": true
+    },
+    "react-dom": {
+      "src": "../../../node_modules/react-dom/index.js",
+      "file": "react-dom.js",
+      "fileHash": "c8887e78",
+      "needsInterop": true
+    },
+    "react-dom/server.edge": {
+      "src": "../../../node_modules/react-dom/server.edge.js",
+      "file": "react-dom_server__edge.js",
+      "fileHash": "028ebfb0",
+      "needsInterop": true
+    },
+    "react-dom/static.edge": {
+      "src": "../../../node_modules/react-dom/static.edge.js",
+      "file": "react-dom_static__edge.js",
+      "fileHash": "07ec52a1",
+      "needsInterop": true
+    },
+    "react-server-dom-webpack/client.edge": {
+      "src": "../../../node_modules/react-server-dom-webpack/client.edge.js",
+      "file": "react-server-dom-webpack_client__edge.js",
+      "fileHash": "9ecaa3a6",
+      "needsInterop": true
+    },
+    "react": {
+      "src": "../../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "e36b17d7",
+      "needsInterop": true
+    },
+    "react/jsx-dev-runtime": {
+      "src": "../../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "5696de47",
+      "needsInterop": true
+    },
+    "react/jsx-runtime": {
+      "src": "../../../node_modules/react/jsx-runtime.js",
+      "file": "react_jsx-runtime.js",
+      "fileHash": "b0631124",
+      "needsInterop": true
+    }
+  },
+  "chunks": {
+    "chunk-CegL5Rro": {
+      "file": "chunk-CegL5Rro.js",
+      "isDynamicEntry": false
+    },
+    "dist-CHUtPxGu": {
+      "file": "dist-CHUtPxGu.js",
+      "isDynamicEntry": false
+    },
+    "dist-CcDXQ5od": {
+      "file": "dist-CcDXQ5od.js",
+      "isDynamicEntry": false
+    },
+    "react-dom-server.edge.development-NCgT-M_M": {
+      "file": "react-dom-server.edge.development-NCgT-M_M.js",
+      "isDynamicEntry": false
+    }
+  }
+}

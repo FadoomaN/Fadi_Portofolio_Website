@@ -1,0 +1,1 @@
+function e(e){if(!(!e||/[\u0000-\u0020\u007f\\]/.test(e))){if(e.startsWith(`/`)&&!e.startsWith(`//`))return e;try{return new URL(e).protocol===`https:`?e:void 0}catch{return}}}export{e as t};
