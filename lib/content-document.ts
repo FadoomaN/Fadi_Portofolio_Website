@@ -1,8 +1,17 @@
 import { safeReference } from './content';
 import { InputError } from './input-error';
 import {
-  isSafeAlignment, isSafeCodeLanguage, isSafeLink, legacyParagraphs, normalizeColor, normalizeFontFamily, normalizeFontSize,
-  parseRichText, type RichTextDocument, type RichTextMark, type RichTextNode,
+  isSafeAlignment,
+  isSafeCodeLanguage,
+  isSafeLink,
+  legacyParagraphs,
+  normalizeColor,
+  normalizeFontFamily,
+  normalizeFontSize,
+  parseRichText,
+  type RichTextDocument,
+  type RichTextMark,
+  type RichTextNode,
 } from './rich-text';
 import { REPOSITORY, type ProjectBlock } from './projects';
 
@@ -45,32 +54,47 @@ function blockToNodes({ type, data }: Block): RichTextNode[] {
     case 'text':
       return parseRichText(data.richText)?.content ?? legacyParagraphs(text(data.text)).map(paragraph);
     case 'code':
-      return [{
-        type: 'codeBlock',
-        attrs: {
-          language: text(data.language), filename: text(data.filename), caption: text(data.caption),
-          lineNumbers: data.lineNumbers === true,
+      return [
+        {
+          type: 'codeBlock',
+          attrs: {
+            language: text(data.language),
+            filename: text(data.filename),
+            caption: text(data.caption),
+            lineNumbers: data.lineNumbers === true,
+          },
+          content: plainNode(text(data.code)),
         },
-        content: plainNode(text(data.code)),
-      }];
+      ];
     case 'image':
-      return [{
-        type: 'image',
-        attrs: {
-          src: text(data.mediaReference), alt: text(data.alt), caption: text(data.caption),
-          fit: data.fit === 'cover' ? 'cover' : 'contain',
-          focalX: percentage(data.positionX), focalY: percentage(data.positionY),
+      return [
+        {
+          type: 'image',
+          attrs: {
+            src: text(data.mediaReference),
+            alt: text(data.alt),
+            caption: text(data.caption),
+            fit: data.fit === 'cover' ? 'cover' : 'contain',
+            focalX: percentage(data.positionX),
+            focalY: percentage(data.positionY),
+          },
         },
-      }];
+      ];
     case 'milestone':
       return [{ type: 'milestone', attrs: known('milestone', data) }];
     case 'divider':
       return [{ type: 'horizontalRule', attrs: { label: text(data.label) } }];
     case 'github_code':
-      return [{
-        type: 'githubCode',
-        attrs: { ...known('githubCode', data), startLine: Number(data.startLine) || undefined, endLine: Number(data.endLine) || undefined },
-      }];
+      return [
+        {
+          type: 'githubCode',
+          attrs: {
+            ...known('githubCode', data),
+            startLine: Number(data.startLine) || undefined,
+            endLine: Number(data.endLine) || undefined,
+          },
+        },
+      ];
     case 'github_activity':
       return [{ type: 'githubActivity', attrs: known('githubActivity', data) }];
   }
@@ -115,7 +139,8 @@ function nodeToBlock(node: RichTextNode): Block | null {
   switch (node.type) {
     case 'heading': {
       // A heading with its own formatting stays rich text, so that the formatting shows.
-      const isPlain = !attrs.textAlign && (node.content ?? []).every((child) => child.type === 'text' && !child.marks?.length);
+      const isPlain =
+        !attrs.textAlign && (node.content ?? []).every((child) => child.type === 'text' && !child.marks?.length);
       return isPlain ? { type: 'title', data: { title: plainText(node), size: sizeOfLevel(attrs.level) } } : null;
     }
     case 'codeBlock':
@@ -124,8 +149,12 @@ function nodeToBlock(node: RichTextNode): Block | null {
       return {
         type: 'image',
         data: {
-          mediaReference: attrs.src, alt: attrs.alt, caption: attrs.caption, fit: attrs.fit,
-          positionX: attrs.focalX, positionY: attrs.focalY,
+          mediaReference: attrs.src,
+          alt: attrs.alt,
+          caption: attrs.caption,
+          fit: attrs.fit,
+          positionX: attrs.focalX,
+          positionY: attrs.focalY,
         },
       };
     case 'horizontalRule':
@@ -142,15 +171,18 @@ function nodeToBlock(node: RichTextNode): Block | null {
 }
 
 type Reader = (value: unknown, name: string) => unknown;
-const optional = (max: number): Reader => (value, name) => {
-  if (value === undefined || value === null) return '';
-  if (typeof value !== 'string') throw new InputError(`${name} must be text.`);
-  if (value.length > max) throw new InputError(`${name} can be up to ${max.toLocaleString('en')} characters.`);
-  return value;
-};
+const optional =
+  (max: number): Reader =>
+  (value, name) => {
+    if (value === undefined || value === null) return '';
+    if (typeof value !== 'string') throw new InputError(`${name} must be text.`);
+    if (value.length > max) throw new InputError(`${name} can be up to ${max.toLocaleString('en')} characters.`);
+    return value;
+  };
 const position: Reader = (value, name) => {
   const number = value ?? 50;
-  if (typeof number !== 'number' || !(number >= 0 && number <= 100)) throw new InputError(`${name} must be between 0 and 100.`);
+  if (typeof number !== 'number' || !(number >= 0 && number <= 100))
+    throw new InputError(`${name} must be between 0 and 100.`);
   return number;
 };
 const line: Reader = (value, name) => {
@@ -163,15 +195,18 @@ const flag: Reader = (value, name) => {
   return value === true;
 };
 const image: Reader = (value) => {
-  if (typeof value !== 'string' || !safeReference(value)) throw new InputError('An image needs an https:// address or a local path.');
+  if (typeof value !== 'string' || !safeReference(value))
+    throw new InputError('An image needs an https:// address or a local path.');
   return value;
 };
 const fit: Reader = (value) => {
-  if (isSet(value) && value !== 'cover' && value !== 'contain') throw new InputError('An image must either fill its frame or fit inside it.');
+  if (isSet(value) && value !== 'cover' && value !== 'contain')
+    throw new InputError('An image must either fill its frame or fit inside it.');
   return value === 'cover' ? 'cover' : 'contain';
 };
 /** A path from the root of a repository. `.` and `..` would change the GitHub address. */
-export const isFilePath = (path: string) => !path.includes('\\') && !path.split('/').some((part) => part === '.' || part === '..');
+export const isFilePath = (path: string) =>
+  !path.includes('\\') && !path.split('/').some((part) => part === '.' || part === '..');
 const filePath: Reader = (value, name) => {
   const path = optional(500)(value, name) as string;
   if (!isFilePath(path)) {
@@ -193,8 +228,13 @@ const BLOCK_NODES: Record<string, Record<string, Reader>> = {
   horizontalRule: { label: optional(120) },
   milestone: { title: optional(180), description: optional(2000), status: optional(40), targetDate: optional(40) },
   githubCode: {
-    repo: repository, path: filePath, ref: optional(200), startLine: line, endLine: line,
-    language: optional(30), lineNumbers: flag,
+    repo: repository,
+    path: filePath,
+    ref: optional(200),
+    startLine: line,
+    endLine: line,
+    language: optional(30),
+    lineNumbers: flag,
   },
   githubActivity: { repo: repository },
 };
@@ -203,20 +243,33 @@ const BLOCK_NODES: Record<string, Record<string, Reader>> = {
 const INLINE = ['text', 'hardBreak'];
 const TEXT_BLOCKS = ['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'horizontalRule'];
 const TEXT_CHILDREN: Record<string, readonly string[]> = {
-  paragraph: INLINE, heading: INLINE, codeBlock: ['text'], bulletList: ['listItem'], orderedList: ['listItem'],
-  listItem: TEXT_BLOCKS, blockquote: TEXT_BLOCKS, horizontalRule: [], text: [], hardBreak: [],
+  paragraph: INLINE,
+  heading: INLINE,
+  codeBlock: ['text'],
+  bulletList: ['listItem'],
+  orderedList: ['listItem'],
+  listItem: TEXT_BLOCKS,
+  blockquote: TEXT_BLOCKS,
+  horizontalRule: [],
+  text: [],
+  hardBreak: [],
 };
 const MAX_DEPTH = 20;
 
-const isObject = (value: unknown): value is Attributes => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const isObject = (value: unknown): value is Attributes =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const isSet = (value: unknown) => value !== undefined && value !== null && value !== '' && value !== false;
 const quote = (value: unknown) => String(value).slice(0, 40);
-const unsupported = (what: string, value: unknown) => new InputError(`The text contains unsupported ${what}: ${quote(value)}.`);
+const unsupported = (what: string, value: unknown) =>
+  new InputError(`The text contains unsupported ${what}: ${quote(value)}.`);
 
 /** Converts a value to the form that the page shows, or returns null when it cannot. */
 const TEXT_ATTRIBUTES: Record<string, Record<string, (value: unknown) => unknown>> = {
   paragraph: { textAlign: (value) => (isSafeAlignment(value) ? value : null) },
-  heading: { textAlign: (value) => (isSafeAlignment(value) ? value : null), level: (value) => (Number.isInteger(value) ? value : null) },
+  heading: {
+    textAlign: (value) => (isSafeAlignment(value) ? value : null),
+    level: (value) => (Number.isInteger(value) ? value : null),
+  },
   orderedList: { start: (value) => (Number.isSafeInteger(value) && Number(value) > 0 ? value : null) },
   codeBlock: { language: (value) => (isSafeCodeLanguage(value) ? value : null) },
   textStyle: { fontFamily: normalizeFontFamily, fontSize: normalizeFontSize, color: normalizeColor },
@@ -244,7 +297,8 @@ function readMark(mark: unknown): RichTextMark {
     return { type, attrs: { href } };
   }
   if (type === 'textStyle') return { type, attrs: readAttributes(type, attrs) };
-  if (typeof type !== 'string' || !['bold', 'italic', 'underline', 'strike', 'code'].includes(type)) throw unsupported('formatting', type);
+  if (typeof type !== 'string' || !['bold', 'italic', 'underline', 'strike', 'code'].includes(type))
+    throw unsupported('formatting', type);
   return { type };
 }
 
@@ -269,7 +323,8 @@ function readTextNode(node: unknown, allowed: readonly string[], depth = 0): Ric
 
 export function readDocument(value: unknown): RichTextDocument {
   const document = value as RichTextDocument | null;
-  if (document?.type !== 'doc' || !Array.isArray(document.content)) throw new InputError('The text is not a valid document.');
+  if (document?.type !== 'doc' || !Array.isArray(document.content))
+    throw new InputError('The text is not a valid document.');
   return { type: 'doc', content: document.content.map(readNode) };
 }
 
@@ -287,7 +342,8 @@ function readNode(node: RichTextNode): RichTextNode {
   );
   if (node.type !== 'codeBlock') return { type: node.type, attrs };
   for (const child of node.content ?? []) {
-    if (child?.type !== 'text' || typeof child.text !== 'string') throw new InputError('A code block can only contain text.');
+    if (child?.type !== 'text' || typeof child.text !== 'string')
+      throw new InputError('A code block can only contain text.');
   }
   const code = plainText(node);
   if (code.length > 50_000) throw new InputError('A code block can be up to 50,000 characters.');

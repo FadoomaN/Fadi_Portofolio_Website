@@ -5,9 +5,14 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const json = (ok: boolean, status: number) => NextResponse.json({ ok }, {
-  status, headers: { 'Cache-Control': 'private, no-store' },
-});
+const json = (ok: boolean, status: number) =>
+  NextResponse.json(
+    { ok },
+    {
+      status,
+      headers: { 'Cache-Control': 'private, no-store' },
+    },
+  );
 const digest = (value: string) => createHash('sha256').update(value).digest();
 
 export async function GET(request: Request) {

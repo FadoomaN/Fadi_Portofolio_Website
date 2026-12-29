@@ -22,8 +22,19 @@ afterEach(() => {
 });
 
 const experience = {
-  id: 'e1', organization: 'Lab', role: 'Engineer', employment_type: '', location: '', summary: '', start_date: '2025-01-01',
-  end_date: null, is_current: true, status: 'draft', sort_order: 0, image: null, updated_at: '',
+  id: 'e1',
+  organization: 'Lab',
+  role: 'Engineer',
+  employment_type: '',
+  location: '',
+  summary: '',
+  start_date: '2025-01-01',
+  end_date: null,
+  is_current: true,
+  status: 'draft',
+  sort_order: 0,
+  image: null,
+  updated_at: '',
 };
 const STORED: Record<string, unknown> = {
   '/api/admin/experiences': { experiences: [experience, { ...experience, id: 'e2', organization: 'Factory' }] },
@@ -32,13 +43,16 @@ const STORED: Record<string, unknown> = {
 function openPanel(path: string, changes: Partial<Parameters<typeof AdminWorkspace>[0]> = {}) {
   pathname = path;
   const props = {
-    threads: [], categories: [],
-    publicContact: { id: 1, email: 'old@example.com' }, footer: null,
+    threads: [],
+    categories: [],
+    publicContact: { id: 1, email: 'old@example.com' },
+    footer: null,
   } as unknown as Parameters<typeof AdminWorkspace>[0];
   return render(<AdminWorkspace {...props} {...changes} />);
 }
 
-const retype = (from: string, to: string) => fireEvent.change(screen.getByDisplayValue(from), { target: { value: to } });
+const retype = (from: string, to: string) =>
+  fireEvent.change(screen.getByDisplayValue(from), { target: { value: to } });
 
 test('leaving an unchanged editor does not ask anything', () => {
   openPanel('/contact');
@@ -74,9 +88,13 @@ test('closing the tab and pressing Back are guarded', () => {
   vi.stubGlobal('navigation', navigation);
   openPanel('/contact');
   const close = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
-  const back = () => !navigation.dispatchEvent(Object.assign(new Event('navigate', { cancelable: true }), {
-    navigationType: 'traverse', destination: { sameDocument: true },
-  }));
+  const back = () =>
+    !navigation.dispatchEvent(
+      Object.assign(new Event('navigate', { cancelable: true }), {
+        navigationType: 'traverse',
+        destination: { sameDocument: true },
+      }),
+    );
   expect([close(), back()]).toEqual([false, false]);
   retype('old@example.com', 'new@example.com');
   expect([close(), back()]).toEqual([true, true]);
@@ -85,7 +103,11 @@ test('closing the tab and pressing Back are guarded', () => {
 });
 
 test.each([
-  ['the server refuses', () => respond({ error: 'Enter a valid public email address.' }, 400), 'Enter a valid public email address.'],
+  [
+    'the server refuses',
+    () => respond({ error: 'Enter a valid public email address.' }, 400),
+    'Enter a valid public email address.',
+  ],
   ['the connection drops', () => Promise.reject(new TypeError('Failed to fetch')), /changes were not saved/],
 ])('contact settings show an error when %s', async (_, answer, message) => {
   request.mockImplementation(answer);
@@ -103,7 +125,8 @@ test.each(['/about', '/career'])('clicking inside the text on %s does not press 
   const { container } = openPanel(path);
   await vi.waitFor(() => expect(container.querySelector('.tiptap')).not.toBeNull());
   const pressed = vi.fn();
-  for (const button of container.querySelectorAll('.rich-text-toolbar button')) button.addEventListener('click', pressed);
+  for (const button of container.querySelectorAll('.rich-text-toolbar button'))
+    button.addEventListener('click', pressed);
   fireEvent.click(container.querySelector('.tiptap')!);
   expect(pressed).not.toHaveBeenCalled();
 });

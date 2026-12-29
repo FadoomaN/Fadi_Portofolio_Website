@@ -34,6 +34,8 @@ export function useAction() {
     run,
     fail: (error: string) => setState({ ...IDLE, error }),
     /** Removes the last message, for example when the owner continues to edit. */
-    clear: () => { if (!running.current) setState(IDLE); },
+    clear: () => {
+      if (!running.current) setState(IDLE);
+    },
   };
 }

@@ -32,7 +32,11 @@ export class AdminRequestError extends Error {
  * Calls an admin API route and returns its answer. Every failure is thrown as an AdminRequestError.
  * `failure` says what did not happen, such as "The profile was not saved."
  */
-export async function adminRequest<T>(path: string, failure: string, { method = 'POST', body, signal, expects, keepalive }: Options = {}): Promise<T> {
+export async function adminRequest<T>(
+  path: string,
+  failure: string,
+  { method = 'POST', body, signal, expects, keepalive }: Options = {},
+): Promise<T> {
   const isFile = body instanceof FormData;
   let response: Response;
   try {
@@ -40,17 +44,24 @@ export async function adminRequest<T>(path: string, failure: string, { method = 
       method,
       signal,
       keepalive,
-      ...(isFile ? { body } : body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      ...(isFile
+        ? { body }
+        : body === undefined
+          ? {}
+          : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     });
   } catch (reason) {
     if (signal?.aborted) throw reason;
     throw new AdminRequestError(`Connection unavailable. ${failure}`);
   }
   // A proxy or a crashed server answers with a page instead of JSON.
-  const result = await response.json().catch(() => null) as (T & Record<string, unknown>) | null;
+  const result = (await response.json().catch(() => null)) as (T & Record<string, unknown>) | null;
   const { status } = response;
   if (status === 401) {
-    throw new AdminRequestError(`Your sign-in has ended. ${failure} Sign in again in another tab, then try once more here.`, { status, code: 'session' });
+    throw new AdminRequestError(
+      `Your sign-in has ended. ${failure} Sign in again in another tab, then try once more here.`,
+      { status, code: 'session' },
+    );
   }
   if (!response.ok || !result || (expects && !result[expects])) {
     const { error, ...details } = (result ?? {}) as Details & { error?: string };
@@ -63,8 +74,12 @@ export async function adminRequest<T>(path: string, failure: string, { method = 
 export async function uploadMedia(file: File) {
   const body = new FormData();
   body.set('file', file);
-  const { url } = await adminRequest<{ url: string }>('/api/admin/media', 'The image could not be uploaded.', { body, expects: 'url' });
+  const { url } = await adminRequest<{ url: string }>('/api/admin/media', 'The image could not be uploaded.', {
+    body,
+    expects: 'url',
+  });
   return url;
 }
 
-export const errorMessage = (reason: unknown) => reason instanceof Error ? reason.message : 'Something went wrong. Try again.';
+export const errorMessage = (reason: unknown) =>
+  reason instanceof Error ? reason.message : 'Something went wrong. Try again.';

@@ -12,17 +12,33 @@ describe('readProjectInput', () => {
 
   test('converts a complete editor form', () => {
     const { fields } = readProjectInput({
-      id: '', title: 'Robot', slug: 'robot', status: 'archived', tags: ['C', ' '], progress: '40',
-      repository: 'owner/robot', startedOn: '2026-01-31', coverPositionX: 0, coverPositionY: 100,
+      id: '',
+      title: 'Robot',
+      slug: 'robot',
+      status: 'archived',
+      tags: ['C', ' '],
+      progress: '40',
+      repository: 'owner/robot',
+      startedOn: '2026-01-31',
+      coverPositionX: 0,
+      coverPositionY: 100,
     });
     expect(fields).toMatchObject({
-      status: 'archived', tags: ['C'], project_progress: 40, project_repository: 'owner/robot',
-      github_url: 'https://github.com/owner/robot', project_started_on: '2026-01-31', cover_position_x: 0,
+      status: 'archived',
+      tags: ['C'],
+      project_progress: 40,
+      project_repository: 'owner/robot',
+      github_url: 'https://github.com/owner/robot',
+      project_started_on: '2026-01-31',
+      cover_position_x: 0,
     });
   });
 
   test('clearing the repository clears its link', () => {
-    expect(readProjectInput({ id, repository: '' }).fields).toMatchObject({ project_repository: null, github_url: null });
+    expect(readProjectInput({ id, repository: '' }).fields).toMatchObject({
+      project_repository: null,
+      github_url: null,
+    });
   });
 
   test('the stage can be set and cleared', () => {

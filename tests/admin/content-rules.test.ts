@@ -2,8 +2,12 @@ import { expect, test } from 'vitest';
 import { prepareAboutSections } from '@/lib/about';
 
 const section = {
-  id: '3f0c7f4e-0d0c-4a57-9d0e-0a4f0f3d2b11', label: '01', heading: 'Heading', body: '',
-  media_position: 'left', media_shape: 'square',
+  id: '3f0c7f4e-0d0c-4a57-9d0e-0a4f0f3d2b11',
+  label: '01',
+  heading: 'Heading',
+  body: '',
+  media_position: 'left',
+  media_shape: 'square',
 };
 const position = (x: unknown, y: unknown) => {
   const [saved] = prepareAboutSections([{ ...section, media_position_x: x, media_position_y: y }]);

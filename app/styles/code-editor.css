@@ -3,7 +3,10 @@
   border: 1px solid var(--panel-border);
   background: var(--paper);
   color: var(--ink);
-  font: 500 0.88rem/1.65 Consolas, 'Courier New', monospace;
+  font:
+    500 0.88rem/1.65 Consolas,
+    'Courier New',
+    monospace;
 }
 
 .codemirror-code-editor .cm-scroller {
@@ -35,5 +38,8 @@
   place-items: center;
   background: var(--paper);
   color: var(--muted-ink);
-  font: 400 0.875rem/1 Arial, Helvetica, sans-serif;
+  font:
+    400 0.875rem/1 Arial,
+    Helvetica,
+    sans-serif;
 }

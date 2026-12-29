@@ -7,12 +7,18 @@ const SAVE_LOG = 'select public.save_project_dev_log($1, $2, $3::jsonb, $4::json
 const text = (value: string) => ({ type: 'text', data: { text: value } });
 const invalidBlock = { type: 'not-a-block', data: {} };
 const publishable = {
-  status: 'published', description: 'A robot', category: 'Embedded', tags: ['C', 'STM32'],
-  project_version: '1.0', project_started_on: '2026-01-31',
+  status: 'published',
+  description: 'A robot',
+  category: 'Embedded',
+  tags: ['C', 'STM32'],
+  project_version: '1.0',
+  project_started_on: '2026-01-31',
 };
 
 let client: pg.Client;
-beforeAll(async () => { client = await connect(); });
+beforeAll(async () => {
+  client = await connect();
+});
 afterAll(() => client.end());
 beforeEach(async () => {
   await client.query('begin');
@@ -30,7 +36,10 @@ async function saveLog(id: string | null, projectId: string, fields: object, blo
   return rows[0].saved;
 }
 async function projectTexts(id: string) {
-  const { rows } = await client.query("select data->>'text' as text from project_blocks where project_id = $1 order by sort_order", [id]);
+  const { rows } = await client.query(
+    "select data->>'text' as text from project_blocks where project_id = $1 order by sort_order",
+    [id],
+  );
   return rows.map((row) => row.text);
 }
 const createProject = () => saveProject(null, { title: 'Robot', slug: 'robot' }, [text('one'), text('two')]);
@@ -38,17 +47,33 @@ const createProject = () => saveProject(null, { title: 'Robot', slug: 'robot' },
 describe('save_project', () => {
   test('creates a draft with its blocks in order', async () => {
     const project = await createProject();
-    expect(project).toMatchObject({ title: 'Robot', status: 'draft', destination: 'projects', created_by: ADMIN.userId });
+    expect(project).toMatchObject({
+      title: 'Robot',
+      status: 'draft',
+      destination: 'projects',
+      created_by: ADMIN.userId,
+    });
     expect(await projectTexts(project.id)).toEqual(['one', 'two']);
   });
 
   test('fields and blocks that are not sent keep their value', async () => {
     const { id } = await createProject();
-    await saveProject(id, { project_license: 'MIT', project_team: 'Two people', live_url: 'https://example.com', featured: true, sort_order: 4 });
+    await saveProject(id, {
+      project_license: 'MIT',
+      project_team: 'Two people',
+      live_url: 'https://example.com',
+      featured: true,
+      sort_order: 4,
+    });
     const saved = await saveProject(id, { title: 'Robot arm' });
     expect(saved).toMatchObject({
-      title: 'Robot arm', slug: 'robot', project_license: 'MIT', project_team: 'Two people',
-      live_url: 'https://example.com', featured: true, sort_order: 4,
+      title: 'Robot arm',
+      slug: 'robot',
+      project_license: 'MIT',
+      project_team: 'Two people',
+      live_url: 'https://example.com',
+      featured: true,
+      sort_order: 4,
     });
     expect(await projectTexts(id)).toEqual(['one', 'two']);
   });
@@ -62,7 +87,11 @@ describe('save_project', () => {
 
   test('a failure while saving blocks leaves the project and its blocks unchanged', async () => {
     const { id } = await createProject();
-    const code = await errorCode(client, SAVE_PROJECT, [id, { title: 'Lost' }, JSON.stringify([text('lost'), invalidBlock])]);
+    const code = await errorCode(client, SAVE_PROJECT, [
+      id,
+      { title: 'Lost' },
+      JSON.stringify([text('lost'), invalidBlock]),
+    ]);
     expect(code).toBe('23514');
     expect((await client.query('select title from threads where id = $1', [id])).rows).toEqual([{ title: 'Robot' }]);
     expect(await projectTexts(id)).toEqual(['one', 'two']);
@@ -80,12 +109,16 @@ describe('save_project', () => {
     const other = await saveProject(null, { title: 'Other', slug: 'other' });
     const saved = await saveProject(id, { id: other.id, destination: 'journey', created_by: null, title: 'Robot 2' });
     expect(saved).toMatchObject({ id, destination: 'projects', created_by: ADMIN.userId, title: 'Robot 2' });
-    expect((await client.query('select title from threads where id = $1', [other.id])).rows).toEqual([{ title: 'Other' }]);
+    expect((await client.query('select title from threads where id = $1', [other.id])).rows).toEqual([
+      { title: 'Other' },
+    ]);
   });
 
   test('a Journey thread or a missing project is not found', async () => {
     await actAsOwner(client);
-    const { rows } = await client.query("insert into threads (title, slug, destination) values ('Trip', 'trip', 'journey') returning id");
+    const { rows } = await client.query(
+      "insert into threads (title, slug, destination) values ('Trip', 'trip', 'journey') returning id",
+    );
     await actAs(client, ADMIN);
     expect(await errorCode(client, SAVE_PROJECT, [rows[0].id, { title: 'Changed' }, null])).toBe('P0002');
   });
@@ -99,7 +132,10 @@ describe('save_project', () => {
 describe('save_project_dev_log', () => {
   test('creates, partly edits and reorders a dev log', async () => {
     const { id: projectId } = await createProject();
-    const log = await saveLog(null, projectId, { title: 'First run', slug: 'first-run', summary: 'It moves' }, [text('a'), text('b')]);
+    const log = await saveLog(null, projectId, { title: 'First run', slug: 'first-run', summary: 'It moves' }, [
+      text('a'),
+      text('b'),
+    ]);
     const saved = await saveLog(log.id, projectId, { title: 'Second run' }, [text('b'), text('a')]);
     expect(saved).toMatchObject({ id: log.id, title: 'Second run', slug: 'first-run', summary: 'It moves' });
     expect(saved.blocks.map((block: { data: { text: string } }) => block.data.text)).toEqual(['b', 'a']);
@@ -108,7 +144,9 @@ describe('save_project_dev_log', () => {
   test('a failure while saving blocks leaves the dev log unchanged', async () => {
     const { id: projectId } = await createProject();
     const log = await saveLog(null, projectId, { title: 'First run', slug: 'first-run' }, [text('kept')]);
-    expect(await errorCode(client, SAVE_LOG, [log.id, projectId, { title: 'Lost' }, JSON.stringify([invalidBlock])])).toBe('23514');
+    expect(
+      await errorCode(client, SAVE_LOG, [log.id, projectId, { title: 'Lost' }, JSON.stringify([invalidBlock])]),
+    ).toBe('23514');
     const { blocks, title } = await saveLog(log.id, projectId, {});
     expect([title, blocks.length, blocks[0].data.text]).toEqual(['First run', 1, 'kept']);
   });
@@ -121,7 +159,10 @@ describe('save_project_dev_log', () => {
   });
 });
 
-test.each([['a visitor', VISITOR], ['an admin without MFA', ADMIN_WITHOUT_MFA]])('%s cannot save', async (_, caller) => {
+test.each([
+  ['a visitor', VISITOR],
+  ['an admin without MFA', ADMIN_WITHOUT_MFA],
+])('%s cannot save', async (_, caller) => {
   const { id } = await createProject();
   await actAs(client, caller);
   expect(await errorCode(client, SAVE_PROJECT, [id, { title: 'Changed' }, null])).toBe('42501');

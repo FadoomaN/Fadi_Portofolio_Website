@@ -12,10 +12,22 @@ type Props = {
   cover: Cover | null;
 };
 
-const formatMonth = (value: string) => new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }).format(new Date(value));
+const formatMonth = (value: string) =>
+  new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }).format(new Date(value));
 
 /** The top of a project page, as visitors see it and as the admin preview shows it. */
-export default function ProjectHeader({ title, domain, status, version, startedOn, updatedAt, tags, progress, repository, cover }: Props) {
+export default function ProjectHeader({
+  title,
+  domain,
+  status,
+  version,
+  startedOn,
+  updatedAt,
+  tags,
+  progress,
+  repository,
+  cover,
+}: Props) {
   const facts: Array<[string, string]> = [
     ['STATUS', status.toUpperCase()],
     ['VERSION', version || '—'],
@@ -31,11 +43,29 @@ export default function ProjectHeader({ title, domain, status, version, startedO
         <p>PROJECT / {domain || 'OTHER'}</p>
         <h1>{title}</h1>
         <dl>
-          {facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
-          {repository && <div><dt>REPOSITORY</dt><dd><a href={`https://github.com/${repository}`} target="_blank" rel="noreferrer">GitHub ↗</a></dd></div>}
+          {facts.map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+          {repository && (
+            <div>
+              <dt>REPOSITORY</dt>
+              <dd>
+                <a href={`https://github.com/${repository}`} target="_blank" rel="noreferrer">
+                  GitHub ↗
+                </a>
+              </dd>
+            </div>
+          )}
         </dl>
       </header>
-      {cover && <figure className="project-cover"><img src={cover.src} alt={cover.alt} style={{ objectPosition: `${cover.focalX}% ${cover.focalY}%` }} /></figure>}
+      {cover && (
+        <figure className="project-cover">
+          <img src={cover.src} alt={cover.alt} style={{ objectPosition: `${cover.focalX}% ${cover.focalY}%` }} />
+        </figure>
+      )}
     </>
   );
 }

@@ -35,62 +35,33 @@ export default function SearchableCards(props: Props) {
   const isThreads = props.kind === 'threads';
 
   const threadMatches =
-    props.kind === 'threads'
-      ? filterContent(props.threads, query, item => [
-          item.title,
-          item.description,
-        ])
-      : [];
+    props.kind === 'threads' ? filterContent(props.threads, query, (item) => [item.title, item.description]) : [];
 
   const subthreadMatches =
-    props.kind === 'subthreads'
-      ? filterContent(props.subthreads, query, item => [
-          item.title,
-          item.description,
-        ])
-      : [];
+    props.kind === 'subthreads' ? filterContent(props.subthreads, query, (item) => [item.title, item.description]) : [];
 
-  const count =
-    props.kind === 'threads'
-      ? props.threads.length
-      : props.subthreads.length;
+  const count = props.kind === 'threads' ? props.threads.length : props.subthreads.length;
 
   return (
     <>
       {count > 0 && (
         <label className="journey-search">
-          <span>
-            {isThreads ? 'FIND A THREAD' : 'FIND A SUBTHREAD'}
-          </span>
+          <span>{isThreads ? 'FIND A THREAD' : 'FIND A SUBTHREAD'}</span>
 
           <input
             type="search"
             value={query}
-            onChange={event => setQuery(event.target.value)}
-            placeholder={
-              isThreads
-                ? 'Search threads…'
-                : 'Search subthreads…'
-            }
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={isThreads ? 'Search threads…' : 'Search subthreads…'}
           />
         </label>
       )}
 
       {threadMatches.length + subthreadMatches.length > 0 ? (
-        <div
-          className={
-            isThreads
-              ? 'journey-thread-list'
-              : 'journey-subthread-list'
-          }
-        >
+        <div className={isThreads ? 'journey-thread-list' : 'journey-subthread-list'}>
           {props.kind === 'threads'
             ? threadMatches.map((thread, index) => (
-                <a
-                  className="journey-thread"
-                  href={`/journey/${thread.slug}`}
-                  key={thread.id}
-                >
+                <a className="journey-thread" href={`/journey/${thread.slug}`} key={thread.id}>
                   <JourneyThumbnail
                     kind="thread"
                     reference={thread.cover_media_reference}
@@ -100,30 +71,21 @@ export default function SearchableCards(props: Props) {
 
                   <div className="journey-thread-copy">
                     <span className="journey-thread-label">
-                      {String(index + 1).padStart(2, '0')} /{' '}
-                      {thread.category || 'THREAD'}
+                      {String(index + 1).padStart(2, '0')} / {thread.category || 'THREAD'}
                     </span>
 
                     <h3>{thread.title}</h3>
                     <p>{thread.description}</p>
 
-                    <small>
-                      {String(
-                        props.childCounts[thread.id] ?? 0
-                      ).padStart(2, '0')}{' '}
-                      SUBTHREADS
-                    </small>
+                    <small>{String(props.childCounts[thread.id] ?? 0).padStart(2, '0')} SUBTHREADS</small>
                   </div>
 
-                  <span
-                    className="journey-thread-view"
-                    aria-hidden="true"
-                  >
+                  <span className="journey-thread-view" aria-hidden="true">
                     VIEW THREAD ↗
                   </span>
                 </a>
               ))
-            : subthreadMatches.map(subthread => (
+            : subthreadMatches.map((subthread) => (
                 <a
                   className="journey-subthread"
                   href={`/journey/${props.threadSlug}/${subthread.slug}`}
@@ -141,20 +103,14 @@ export default function SearchableCards(props: Props) {
                     <p>{subthread.description}</p>
                   </div>
 
-                  <span
-                    className="journey-subthread-view"
-                    aria-hidden="true"
-                  >
+                  <span className="journey-subthread-view" aria-hidden="true">
                     OPEN STORY ↗
                   </span>
                 </a>
               ))}
         </div>
       ) : (
-        <div
-          className="journey-subthreads-empty"
-          role="status"
-        >
+        <div className="journey-subthreads-empty" role="status">
           {count
             ? isThreads
               ? 'NO THREADS FOUND'

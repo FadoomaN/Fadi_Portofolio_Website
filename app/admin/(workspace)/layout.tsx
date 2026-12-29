@@ -10,7 +10,9 @@ export const dynamic = 'force-dynamic';
  */
 export default async function AdminLayout() {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) redirect('/login');
 
@@ -33,14 +35,20 @@ export default async function AdminLayout() {
     redirect('/authenticator');
   }
 
-  const [
-    contactResult,
-    threadResult,
-    categoryResult,
-    footerResult,
-  ] = await Promise.all([
-    supabase.from('public_contact_settings').select('id, email, phone_number, show_email, show_phone, github_url, linkedin_url, cv_url, updated_at').eq('id', 1).maybeSingle(),
-    supabase.from('threads').select('id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, updated_at').eq('destination','journey').order('sort_order').order('created_at'),
+  const [contactResult, threadResult, categoryResult, footerResult] = await Promise.all([
+    supabase
+      .from('public_contact_settings')
+      .select('id, email, phone_number, show_email, show_phone, github_url, linkedin_url, cv_url, updated_at')
+      .eq('id', 1)
+      .maybeSingle(),
+    supabase
+      .from('threads')
+      .select(
+        'id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, updated_at',
+      )
+      .eq('destination', 'journey')
+      .order('sort_order')
+      .order('created_at'),
     supabase.from('journey_categories').select('id,name').order('sort_order').order('name'),
     supabase.from('site_footer_settings').select('id, links, updated_at').eq('id', 1).maybeSingle(),
   ]);
@@ -52,14 +60,14 @@ export default async function AdminLayout() {
   ];
 
   return (
-      <main className="admin-canvas">
-        <AdminWorkspace
-          threads={threadResult.data ?? []}
-          categories={categoryResult.data ?? []}
-          unavailable={unavailable}
-          publicContact={contactResult.data}
-          footer={footerResult.data}
-        />
-      </main>
+    <main className="admin-canvas">
+      <AdminWorkspace
+        threads={threadResult.data ?? []}
+        categories={categoryResult.data ?? []}
+        unavailable={unavailable}
+        publicContact={contactResult.data}
+        footer={footerResult.data}
+      />
+    </main>
   );
 }

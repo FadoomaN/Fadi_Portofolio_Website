@@ -11,13 +11,19 @@ export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ threadSlug: string; subthreadSlug: string }> };
 async function content(params: Props['params']) {
   const { threadSlug, subthreadSlug } = await params;
-  const thread = await getThread('journey',threadSlug);
-  const subthread = thread ? await getSubthread(thread.id,subthreadSlug) : null;
+  const thread = await getThread('journey', threadSlug);
+  const subthread = thread ? await getSubthread(thread.id, subthreadSlug) : null;
   return { thread, subthread };
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { thread, subthread } = await content(params);
-  return { title: subthread && thread ? `${subthread.title} — ${thread.title} — Journey — Fadi Al Hazim` : 'Journey — Fadi Al Hazim', description: subthread?.description };
+  return {
+    title:
+      subthread && thread
+        ? `${subthread.title} — ${thread.title} — Journey — Fadi Al Hazim`
+        : 'Journey — Fadi Al Hazim',
+    description: subthread?.description,
+  };
 }
 export default async function SubthreadPage({ params }: Props) {
   const { thread, subthread } = await content(params);
@@ -27,7 +33,13 @@ export default async function SubthreadPage({ params }: Props) {
     notFound();
   }
   if (!subthread) {
-    await followRedirect(await createServerSupabaseClient(), 'journey', subthreadSlug, (current) => `/journey/${thread.slug}/${current}`, thread.id);
+    await followRedirect(
+      await createServerSupabaseClient(),
+      'journey',
+      subthreadSlug,
+      (current) => `/journey/${thread.slug}/${current}`,
+      thread.id,
+    );
     notFound();
   }
   const post = await getSubthreadPost(subthread.id);

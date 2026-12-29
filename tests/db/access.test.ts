@@ -2,9 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { EXPORTED, NOT_EXPORTED } from '@/lib/server/export';
-import {
-  ADMIN, ADMIN_WITHOUT_MFA, OTHER_USER, VISITOR, actingAs, affected, connect, createAdmin,
-} from './support';
+import { ADMIN, ADMIN_WITHOUT_MFA, OTHER_USER, VISITOR, actingAs, affected, connect, createAdmin } from './support';
 
 /**
  * Every public table must be listed here, so a new table cannot ship without a
@@ -100,9 +98,7 @@ afterAll(async () => {
 
 describe('coverage', () => {
   it('lists every public table', async () => {
-    const { rows } = await db.query(
-      "select tablename from pg_tables where schemaname = 'public' order by tablename",
-    );
+    const { rows } = await db.query("select tablename from pg_tables where schemaname = 'public' order by tablename");
     const found = rows.map((row) => row.tablename);
     expect(found).toEqual([...names].sort());
   });
@@ -112,9 +108,7 @@ describe('coverage', () => {
   });
 
   it('has row-level security on every public table', async () => {
-    const { rows } = await db.query(
-      "select tablename from pg_tables where schemaname = 'public' and not rowsecurity",
-    );
+    const { rows } = await db.query("select tablename from pg_tables where schemaname = 'public' and not rowsecurity");
     expect(rows).toEqual([]);
   });
 
@@ -142,9 +136,7 @@ describe.each(outsiders)('$name', ({ caller }) => {
     expect([0, 'denied']).toContain(
       await actingAs(db, caller, () => affected(db, `update public.${table} set ${column} = ${column}`)),
     );
-    expect([0, 'denied']).toContain(
-      await actingAs(db, caller, () => affected(db, `delete from public.${table}`)),
-    );
+    expect([0, 'denied']).toContain(await actingAs(db, caller, () => affected(db, `delete from public.${table}`)));
   });
 
   it('cannot save About', async () => {
@@ -156,14 +148,13 @@ describe.each(outsiders)('$name', ({ caller }) => {
     await db.query("insert into storage.objects (bucket_id, name) values ('media', 'test.png') on conflict do nothing");
     expect(
       await actingAs(db, caller, () =>
-        affected(db, "insert into storage.objects (bucket_id, name) values ('media', 'mine.png')")),
+        affected(db, "insert into storage.objects (bucket_id, name) values ('media', 'mine.png')"),
+      ),
     ).toBe('denied');
     expect([0, 'denied']).toContain(
       await actingAs(db, caller, () => affected(db, "update storage.objects set name = 'mine.png'")),
     );
-    expect([0, 'denied']).toContain(
-      await actingAs(db, caller, () => affected(db, 'delete from storage.objects')),
-    );
+    expect([0, 'denied']).toContain(await actingAs(db, caller, () => affected(db, 'delete from storage.objects')));
   });
 
   it('cannot list media files', async () => {
@@ -173,21 +164,36 @@ describe.each(outsiders)('$name', ({ caller }) => {
 
   it('cannot publish a comment without the server', async () => {
     const publish = actingAs(db, caller, () =>
-      affected(db, `select public.publish_checked_comment(
-        '10000000-0000-4000-8000-0000000000c1', gen_random_uuid(), 'Reader', 'Hello', gen_random_uuid())`));
+      affected(
+        db,
+        `select public.publish_checked_comment(
+        '10000000-0000-4000-8000-0000000000c1', gen_random_uuid(), 'Reader', 'Hello', gen_random_uuid())`,
+      ),
+    );
     expect(await publish).toBe('denied');
   });
 
   it('cannot see who wrote a comment', async () => {
-    expect(await actingAs(db, caller, () => affected(db, 'select visitor_hash from public.entry_comments'))).toBe('denied');
+    expect(await actingAs(db, caller, () => affected(db, 'select visitor_hash from public.entry_comments'))).toBe(
+      'denied',
+    );
   });
 });
 
 describe('owner', () => {
-  const editable = names.filter((name) =>
-    // Only a trigger writes the activity.
-    (typeof tables[name] === 'object' && name !== 'journey_activity')
-    || ['about_content', 'about_sections', 'contact_messages', 'public_contact_settings', 'site_footer_settings', 'site_profile'].includes(name));
+  const editable = names.filter(
+    (name) =>
+      // Only a trigger writes the activity.
+      (typeof tables[name] === 'object' && name !== 'journey_activity') ||
+      [
+        'about_content',
+        'about_sections',
+        'contact_messages',
+        'public_contact_settings',
+        'site_footer_settings',
+        'site_profile',
+      ].includes(name),
+  );
 
   it.each(names.filter((name) => tables[name] !== 'serverOnly'))('reads every row in %s', async (table) => {
     expect(await actingAs(db, ADMIN, () => visibleRows(table))).toBe(await count(table));
@@ -199,9 +205,8 @@ describe('owner', () => {
 
   it.each(editable)('updates %s', async (table) => {
     // Comments and messages only allow changes to the columns that the inbox uses.
-    const column = { entry_comments: 'status', contact_messages: 'read_at' }[table] ?? await firstColumn(table);
-    const changed = await actingAs(db, ADMIN, () =>
-      affected(db, `update public.${table} set ${column} = ${column}`));
+    const column = { entry_comments: 'status', contact_messages: 'read_at' }[table] ?? (await firstColumn(table));
+    const changed = await actingAs(db, ADMIN, () => affected(db, `update public.${table} set ${column} = ${column}`));
     expect(changed).toBe(await count(table));
   });
 });

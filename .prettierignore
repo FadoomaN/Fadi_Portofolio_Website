@@ -1,0 +1,12 @@
+# Written by tools
+package-lock.json
+next-env.d.ts
+.next
+test-results
+playwright-report
+
+# Personal scratch folder
+work
+
+# Text, with line breaks chosen by the writer
+*.md

@@ -49,7 +49,10 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body>{children}<SiteFooter settings={footer} /></body>
+      <body>
+        {children}
+        <SiteFooter settings={footer} />
+      </body>
     </html>
   );
 }

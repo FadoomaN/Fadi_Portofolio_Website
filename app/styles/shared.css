@@ -46,7 +46,11 @@
 .placeholder-kicker,
 .placeholder-status {
   color: var(--muted-ink);
-  font: 900 0.78rem/1.2 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 0.78rem/1.2 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -54,7 +58,11 @@
 .placeholder-shell h1 {
   max-width: 12ch;
   margin: 1.5rem 0;
-  font: 900 clamp(3rem, 9vw, 7rem)/0.9 'Arial Black', Arial, Helvetica, sans-serif;
+  font:
+    900 clamp(3rem, 9vw, 7rem)/0.9 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
   letter-spacing: -0.06em;
   text-transform: uppercase;
 }
@@ -93,5 +101,3 @@
   border-color: var(--current);
   color: var(--current);
 }
-
-

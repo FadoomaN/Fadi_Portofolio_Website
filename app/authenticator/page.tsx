@@ -5,7 +5,9 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 export default async function AuthenticatorPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const destination = (await searchParams).next === '/reset-password' ? '/reset-password' : '/';
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) redirect('/login');
 

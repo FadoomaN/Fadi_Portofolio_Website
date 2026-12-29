@@ -35,14 +35,27 @@ const READ_AT: Record<string, () => { read_at?: string | null }> = {
 
 export const PATCH = adminRoute(async ({ db, readBody }) => {
   const { id, status } = await readBody();
-  if (typeof status !== 'string' || !Object.hasOwn(READ_AT, status)) throw new InputError('Choose a valid status.', 'status');
-  const message = result(await db.from('contact_messages').update({ status, ...READ_AT[status]() })
-    .eq('id', readId(id)).select(COLUMNS).maybeSingle());
-  if (!message) throw new RouteError(404, { error: 'This message no longer exists. Refresh the list.', code: 'not_found' });
+  if (typeof status !== 'string' || !Object.hasOwn(READ_AT, status))
+    throw new InputError('Choose a valid status.', 'status');
+  const message = result(
+    await db
+      .from('contact_messages')
+      .update({ status, ...READ_AT[status]() })
+      .eq('id', readId(id))
+      .select(COLUMNS)
+      .maybeSingle(),
+  );
+  if (!message)
+    throw new RouteError(404, { error: 'This message no longer exists. Refresh the list.', code: 'not_found' });
   return { message };
 });
 
 export const DELETE = adminRoute(async ({ request, db }) => {
-  result(await db.from('contact_messages').delete().eq('id', readId(request.nextUrl.searchParams.get('id'))));
+  result(
+    await db
+      .from('contact_messages')
+      .delete()
+      .eq('id', readId(request.nextUrl.searchParams.get('id'))),
+  );
   return { ok: true };
 });

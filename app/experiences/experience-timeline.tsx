@@ -29,7 +29,10 @@ function formatMonth(value: string) {
 }
 
 function formatType(value: string) {
-  return value.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('-');
+  return value
+    .split('-')
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join('-');
 }
 
 const circuitTypes = ['D', 'JK', 'T', 'SR'] as const;
@@ -53,30 +56,29 @@ function ExperienceDetails({
       </div>
       <div className="experience-popout-topline">
         <span>{formatType(experience.employment_type)}</span>
-        {experience.is_current && <span className="is-current"><i /> Current</span>}
+        {experience.is_current && (
+          <span className="is-current">
+            <i /> Current
+          </span>
+        )}
       </div>
       <h2>{experience.role}</h2>
-      <div className="experience-summary"><RichTextRenderer value={experience.summary} fallback={experience.summary} /></div>
+      <div className="experience-summary">
+        <RichTextRenderer value={experience.summary} fallback={experience.summary} />
+      </div>
       <footer>
         <span>{experience.organization}</span>
         <span>{experience.location || 'Location not specified'}</span>
         <time>
-          {formatMonth(experience.start_date)} / {experience.is_current
-            ? 'Present'
-            : experience.end_date
-              ? formatMonth(experience.end_date)
-              : 'Open'}
+          {formatMonth(experience.start_date)} /{' '}
+          {experience.is_current ? 'Present' : experience.end_date ? formatMonth(experience.end_date) : 'Open'}
         </time>
       </footer>
     </article>
   );
 }
 
-export default function ExperienceTimeline({
-  experiences,
-}: {
-  experiences: ExperienceRecord[];
-}) {
+export default function ExperienceTimeline({ experiences }: { experiences: ExperienceRecord[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [boardTrace, setBoardTrace] = useState<BoardTrace | null>(null);
@@ -94,9 +96,7 @@ export default function ExperienceTimeline({
 
     if (moveFocus) {
       window.requestAnimationFrame(() => {
-        boardRef.current
-          ?.querySelector<HTMLButtonElement>(`[data-experience-index="${nextIndex}"]`)
-          ?.focus();
+        boardRef.current?.querySelector<HTMLButtonElement>(`[data-experience-index="${nextIndex}"]`)?.focus();
       });
     }
   };
@@ -105,7 +105,7 @@ export default function ExperienceTimeline({
     setActiveIndex(index);
 
     if (window.matchMedia('(max-width: 48rem)').matches) {
-      setExpandedId((currentId) => currentId === experienceId ? null : experienceId);
+      setExpandedId((currentId) => (currentId === experienceId ? null : experienceId));
     }
   };
 
@@ -141,9 +141,11 @@ export default function ExperienceTimeline({
     const middleX = startX + (endX - startX) * 0.5;
 
     const path = `M ${startX} ${startY} H ${middleX} V ${endY} H ${endX}`;
-    setBoardTrace((current) => current?.experienceId === activeExperience.id && current.path === path
-      ? current
-      : { experienceId: activeExperience.id, path });
+    setBoardTrace((current) =>
+      current?.experienceId === activeExperience.id && current.path === path
+        ? current
+        : { experienceId: activeExperience.id, path },
+    );
   }, [activeExperience, activeIndex]);
 
   useLayoutEffect(() => {
@@ -231,11 +233,7 @@ export default function ExperienceTimeline({
           </svg>
         )}
 
-        <div
-          className="experience-component-grid"
-          role="tablist"
-          aria-label="Choose an experience"
-        >
+        <div className="experience-component-grid" role="tablist" aria-label="Choose an experience">
           {experiences.map((experience, index) => {
             const isActive = activeIndex === index;
             const isExpanded = isActive && expandedId === experience.id;
@@ -271,8 +269,12 @@ export default function ExperienceTimeline({
                     {String(index + 1).padStart(2, '0')}
                   </span>
 
-                  <span className="experience-chip-type" aria-hidden="true">{circuitType}</span>
-                  <span className="experience-chip-output" aria-hidden="true">Q</span>
+                  <span className="experience-chip-type" aria-hidden="true">
+                    {circuitType}
+                  </span>
+                  <span className="experience-chip-output" aria-hidden="true">
+                    Q
+                  </span>
                   <span className="experience-clock-port" aria-hidden="true">
                     <svg viewBox="0 0 32 32" focusable="false">
                       <path d="M31 4 15 16 31 28M31 16H32" />
@@ -283,7 +285,9 @@ export default function ExperienceTimeline({
                   {experience.is_current && (
                     <>
                       <span className="experience-current-aura" aria-hidden="true" />
-                      <span className="experience-current-badge"><i aria-hidden="true" /> Current</span>
+                      <span className="experience-current-badge">
+                        <i aria-hidden="true" /> Current
+                      </span>
                     </>
                   )}
 
@@ -291,7 +295,7 @@ export default function ExperienceTimeline({
                     <span className="experience-tab-date">
                       {experience.start_date.slice(0, 4)}
                       <i aria-hidden="true">—</i>
-                      {experience.is_current ? 'Now' : experience.end_date?.slice(0, 4) ?? 'Open'}
+                      {experience.is_current ? 'Now' : (experience.end_date?.slice(0, 4) ?? 'Open')}
                     </span>
                     <strong>{experience.role}</strong>
                     <small>{experience.organization}</small>

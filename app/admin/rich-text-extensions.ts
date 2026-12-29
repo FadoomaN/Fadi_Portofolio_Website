@@ -26,10 +26,15 @@ const ArticleHeading = Heading.extend({
 }).configure({ levels: [...HEADING_LEVELS] });
 
 // Values are normalized while parsing, so pasted text shows only formatting that can be saved.
-const styleAttribute = (name: string, property: 'fontFamily' | 'fontSize' | 'color', normalize: (value: unknown) => string | null) => ({
+const styleAttribute = (
+  name: string,
+  property: 'fontFamily' | 'fontSize' | 'color',
+  normalize: (value: unknown) => string | null,
+) => ({
   default: null,
   parseHTML: (element: HTMLElement) => normalize(element.style[property]),
-  renderHTML: (attributes: Record<string, unknown>) => attributes[property] ? { style: `${name}: ${String(attributes[property])}` } : {},
+  renderHTML: (attributes: Record<string, unknown>) =>
+    attributes[property] ? { style: `${name}: ${String(attributes[property])}` } : {},
 });
 
 const ArticleTextStyle = TextStyle.extend({
@@ -49,7 +54,11 @@ const FormattingShortcuts = Extension.create({
     const changeSize = (delta: number) => {
       const current = Number.parseInt(String(this.editor.getAttributes('textStyle').fontSize ?? '16'), 10);
       const next = Math.max(8, Math.min(96, (Number.isFinite(current) ? current : 16) + delta));
-      return this.editor.chain().focus().setMark('textStyle', { fontSize: `${next}px` }).run();
+      return this.editor
+        .chain()
+        .focus()
+        .setMark('textStyle', { fontSize: `${next}px` })
+        .run();
     };
     return {
       'Mod-Shift-.': () => changeSize(2),
@@ -66,7 +75,12 @@ const FormattingShortcuts = Extension.create({
 export const richTextExtensions = [
   StarterKit.configure({ heading: false, link: false }),
   ArticleHeading,
-  Link.configure({ openOnClick: false, autolink: true, defaultProtocol: 'https', isAllowedUri: (url) => isSafeLink(url) }),
+  Link.configure({
+    openOnClick: false,
+    autolink: true,
+    defaultProtocol: 'https',
+    isAllowedUri: (url) => isSafeLink(url),
+  }),
   TextAlign.configure({ types: ['heading', 'paragraph'] }),
   ArticleTextStyle,
   FormattingShortcuts,

@@ -40,8 +40,13 @@ export const EXPORTED: Record<string, Table> = {
 
 /** Messages and accounts, and records that only limit how often a visitor may act. */
 export const NOT_EXPORTED = [
-  'admin_contact_settings', 'admin_users', 'contact_messages', 'contact_submission_limits', 'entry_reactions',
-  'feedback_rate_limits', 'request_limits',
+  'admin_contact_settings',
+  'admin_users',
+  'contact_messages',
+  'contact_submission_limits',
+  'entry_reactions',
+  'feedback_rate_limits',
+  'request_limits',
 ];
 
 // The API answers with at most this many rows.
@@ -50,7 +55,10 @@ const PAGE = 1000;
 async function readAll(db: AdminDatabase, name: string, { key, columns = '*' }: Table) {
   const rows: unknown[] = [];
   for (;;) {
-    let query = db.from(name).select(columns).range(rows.length, rows.length + PAGE - 1);
+    let query = db
+      .from(name)
+      .select(columns)
+      .range(rows.length, rows.length + PAGE - 1);
     for (const column of key.split(',')) query = query.order(column);
     const page = result(await query) ?? [];
     rows.push(...page);
@@ -59,9 +67,13 @@ async function readAll(db: AdminDatabase, name: string, { key, columns = '*' }: 
 }
 
 export async function exportContent(db: AdminDatabase) {
-  const tables = await Promise.all(Object.entries(EXPORTED).map(async ([name, table]) => [name, await readAll(db, name, table)] as const));
+  const tables = await Promise.all(
+    Object.entries(EXPORTED).map(async ([name, table]) => [name, await readAll(db, name, table)] as const),
+  );
   const content = Object.fromEntries(tables);
-  const files = (content.media_assets as { path: string; name: string }[]).map(({ path, name }) =>
-    ({ name, address: db.storage.from('media').getPublicUrl(path).data.publicUrl }));
+  const files = (content.media_assets as { path: string; name: string }[]).map(({ path, name }) => ({
+    name,
+    address: db.storage.from('media').getPublicUrl(path).data.publicUrl,
+  }));
   return { exportedAt: new Date().toISOString(), files, tables: content };
 }

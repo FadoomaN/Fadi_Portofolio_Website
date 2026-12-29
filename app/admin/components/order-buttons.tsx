@@ -3,8 +3,24 @@ type Props = { name: string; index: number; count: number; onMove: (direction: -
 export default function OrderButtons({ name, index, count, onMove }: Props) {
   return (
     <>
-      <button type="button" className="admin-button is-square" aria-label={`Move ${name} up`} disabled={index === 0} onClick={() => onMove(-1)}>↑</button>
-      <button type="button" className="admin-button is-square" aria-label={`Move ${name} down`} disabled={index === count - 1} onClick={() => onMove(1)}>↓</button>
+      <button
+        type="button"
+        className="admin-button is-square"
+        aria-label={`Move ${name} up`}
+        disabled={index === 0}
+        onClick={() => onMove(-1)}
+      >
+        ↑
+      </button>
+      <button
+        type="button"
+        className="admin-button is-square"
+        aria-label={`Move ${name} down`}
+        disabled={index === count - 1}
+        onClick={() => onMove(1)}
+      >
+        ↓
+      </button>
     </>
   );
 }

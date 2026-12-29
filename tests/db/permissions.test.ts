@@ -40,19 +40,49 @@ it('lets visitors call only the public functions', async () => {
 
 it('lets a signed-in session call only the public and owner functions', async () => {
   expect(await callableBy('authenticated')).toEqual([
-    'add_content_revision', 'admin_entry_stats', 'archive_live_content', 'delete_content', 'discard_content_draft',
-    'get_entry_feedback', 'get_public_contact', 'is_admin', 'last_schedule_run', 'lock_content_item', 'media_usage',
-    'publish_content', 'publish_content_update', 'publish_journey_story', 'publish_scheduled_item',
-    'recover_content', 'remove_content', 'rename_category', 'save_about', 'save_about_version', 'save_admin_profile', 'save_content_draft', 'save_journey_subthread',
-    'save_project', 'save_project_dev_log', 'save_thread_entry', 'schedule_content', 'set_content_aside', 'sort_categories', 'trash_content',
+    'add_content_revision',
+    'admin_entry_stats',
+    'archive_live_content',
+    'delete_content',
+    'discard_content_draft',
+    'get_entry_feedback',
+    'get_public_contact',
+    'is_admin',
+    'last_schedule_run',
+    'lock_content_item',
+    'media_usage',
+    'publish_content',
+    'publish_content_update',
+    'publish_journey_story',
+    'publish_scheduled_item',
+    'recover_content',
+    'remove_content',
+    'rename_category',
+    'save_about',
+    'save_about_version',
+    'save_admin_profile',
+    'save_content_draft',
+    'save_journey_subthread',
+    'save_project',
+    'save_project_dev_log',
+    'save_thread_entry',
+    'schedule_content',
+    'set_content_aside',
+    'sort_categories',
+    'trash_content',
     'unpublish_content',
   ]);
 });
 
 it('lets the server record feedback and contact attempts', async () => {
-  expect(await callableBy('service_role')).toEqual(expect.arrayContaining([
-    'publish_checked_comment', 'reserve_comment_check', 'reserve_contact_submission', 'submit_entry_feedback',
-  ]));
+  expect(await callableBy('service_role')).toEqual(
+    expect.arrayContaining([
+      'publish_checked_comment',
+      'reserve_comment_check',
+      'reserve_contact_submission',
+      'submit_entry_feedback',
+    ]),
+  );
 });
 
 it('gives browsers no table permissions beyond reading and the owner’s edits', async () => {
@@ -63,7 +93,9 @@ it('gives browsers no table permissions beyond reading and the owner’s edits',
 it('keeps a new table closed until its migration grants access', async () => {
   await db.query('create table public.new_table (id uuid primary key)');
   expect((await tablesWith('anon', ['SELECT', 'INSERT'])).filter((item) => item.startsWith('new_table'))).toEqual([]);
-  expect((await tablesWith('authenticated', ['SELECT', 'INSERT'])).filter((item) => item.startsWith('new_table'))).toEqual([]);
+  expect(
+    (await tablesWith('authenticated', ['SELECT', 'INSERT'])).filter((item) => item.startsWith('new_table')),
+  ).toEqual([]);
 });
 
 it('keeps a new function closed until its migration grants access', async () => {
@@ -73,7 +105,9 @@ it('keeps a new function closed until its migration grants access', async () => 
 });
 
 it('limits media uploads to images of 8 MB', async () => {
-  const { rows } = await db.query("select public, file_size_limit::int as size, allowed_mime_types as types from storage.buckets where id = 'media'");
+  const { rows } = await db.query(
+    "select public, file_size_limit::int as size, allowed_mime_types as types from storage.buckets where id = 'media'",
+  );
   expect(rows).toEqual([
     { public: true, size: 8 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] },
   ]);

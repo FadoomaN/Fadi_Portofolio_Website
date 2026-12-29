@@ -3,7 +3,14 @@ import { AdminRequestError } from '@/app/admin/admin-request';
 import type { Snapshot } from '@/app/admin/content/content-api';
 import { DraftSaver, type SaveState } from '@/app/admin/content/draft-saver';
 
-const text = (title: string): Snapshot => ({ title, slug: '', summary: '', cover: null, body: { type: 'doc', content: [] }, fields: {} });
+const text = (title: string): Snapshot => ({
+  title,
+  slug: '',
+  summary: '',
+  cover: null,
+  body: { type: 'doc', content: [] },
+  fields: {},
+});
 
 function setup() {
   const write = vi.fn(async (_snapshot: Snapshot, baseVersion: number) => ({ version: baseVersion + 1 }));
@@ -16,12 +23,19 @@ function setup() {
 function pending() {
   let answer!: (value: { version: number }) => void;
   let fail!: (reason: unknown) => void;
-  const request = new Promise<{ version: number }>((resolve, reject) => { answer = resolve; fail = reject; });
+  const request = new Promise<{ version: number }>((resolve, reject) => {
+    answer = resolve;
+    fail = reject;
+  });
   return { request, answer, fail };
 }
 
-beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 test('saves the newest text once, after a pause', async () => {
   const { saver, write, backup, last } = setup();
@@ -96,7 +110,10 @@ test('a newer version on the server stops saving until one is chosen', async () 
 
 test('a conflict with the same text means that an earlier answer got lost', async () => {
   const { saver, write, last } = setup();
-  const current = { version: 2, snapshot: { ...text('Mine'), body: { type: 'doc', content: [{ type: 'paragraph' }] }, fields: { tag: null } } };
+  const current = {
+    version: 2,
+    snapshot: { ...text('Mine'), body: { type: 'doc', content: [{ type: 'paragraph' }] }, fields: { tag: null } },
+  };
   write.mockRejectedValueOnce(new AdminRequestError('Changed.', { status: 409, code: 'conflict', current }));
   saver.edit({ ...text('Mine'), body: { type: 'doc', content: [{ type: 'paragraph', attrs: { textAlign: null } }] } });
   await vi.advanceTimersByTimeAsync(1_000);

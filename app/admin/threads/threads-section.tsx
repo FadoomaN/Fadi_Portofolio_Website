@@ -24,17 +24,29 @@ export default function ThreadsSection({ path: [view], initialThreads, initialCa
     return (
       <div className="admin-unavailable" role="alert">
         <h2>This thread no longer exists</h2>
-        <button type="button" className="admin-button" onClick={() => openPath('/threads')}>Back to threads</button>
+        <button type="button" className="admin-button" onClick={() => openPath('/threads')}>
+          Back to threads
+        </button>
       </div>
     );
   }
   return (
     <ThreadEditor
-      key={view === createdId ? 'new' : view} thread={thread} nextOrder={threads.length} categories={categories}
+      key={view === createdId ? 'new' : view}
+      thread={thread}
+      nextOrder={threads.length}
+      categories={categories}
       onCategory={(category) => setCategories((all) => [...all, category].sort((a, b) => a.name.localeCompare(b.name)))}
       onSaved={(saved) => {
-        setThreads((all) => (all.some(({ id }) => id === saved.id) ? all.map((item) => (item.id === saved.id ? saved : item)) : [...all, saved]));
-        if (!thread) { setCreatedId(saved.id); window.history.replaceState(null, '', `/threads/${saved.id}`); }
+        setThreads((all) =>
+          all.some(({ id }) => id === saved.id)
+            ? all.map((item) => (item.id === saved.id ? saved : item))
+            : [...all, saved],
+        );
+        if (!thread) {
+          setCreatedId(saved.id);
+          window.history.replaceState(null, '', `/threads/${saved.id}`);
+        }
         // The other sections read the threads from the server.
         router.refresh();
       }}

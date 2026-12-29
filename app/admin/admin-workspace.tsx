@@ -24,10 +24,38 @@ import type { FooterSettings } from '@/lib/footer';
 import type { Thread } from '@/lib/content';
 
 const MENU = [
-  { name: '', panels: [{ id: 'overview', label: 'Overview' }, { id: 'messages', label: 'Messages' }] },
-  { name: 'Publish', panels: [{ id: 'content', label: 'Content' }, { id: 'threads', label: 'Journey threads' }, { id: 'media', label: 'Media' }] },
-  { name: 'Pages', panels: [{ id: 'home', label: 'Home page' }, { id: 'profile', label: 'Profile' }, { id: 'about', label: 'About' }, { id: 'career', label: 'Career' }, { id: 'contact', label: 'Contact' }] },
-  { name: 'Owner', panels: [{ id: 'website', label: 'Website' }, { id: 'security', label: 'Security' }] },
+  {
+    name: '',
+    panels: [
+      { id: 'overview', label: 'Overview' },
+      { id: 'messages', label: 'Messages' },
+    ],
+  },
+  {
+    name: 'Publish',
+    panels: [
+      { id: 'content', label: 'Content' },
+      { id: 'threads', label: 'Journey threads' },
+      { id: 'media', label: 'Media' },
+    ],
+  },
+  {
+    name: 'Pages',
+    panels: [
+      { id: 'home', label: 'Home page' },
+      { id: 'profile', label: 'Profile' },
+      { id: 'about', label: 'About' },
+      { id: 'career', label: 'Career' },
+      { id: 'contact', label: 'Contact' },
+    ],
+  },
+  {
+    name: 'Owner',
+    panels: [
+      { id: 'website', label: 'Website' },
+      { id: 'security', label: 'Security' },
+    ],
+  },
 ] as const;
 const PANELS = MENU.flatMap(({ panels }) => [...panels]);
 
@@ -49,16 +77,26 @@ function LoadedPanel({ name, isUnavailable, onRetry, children }: LoadedPanelProp
   const [opened, setOpened] = useState<ReactNode>(null);
   if (!isUnavailable && opened !== children) setOpened(children);
   if (!isUnavailable) return children;
-  return opened ?? (
-    <div className="admin-unavailable" role="alert">
-      <h2>{name} could not be loaded</h2>
-      <p>Your content is unchanged. The editor stays closed so that nothing is saved over it.</p>
-      <button type="button" className="admin-button is-primary" onClick={onRetry}>Try again</button>
-    </div>
+  return (
+    opened ?? (
+      <div className="admin-unavailable" role="alert">
+        <h2>{name} could not be loaded</h2>
+        <p>Your content is unchanged. The editor stays closed so that nothing is saved over it.</p>
+        <button type="button" className="admin-button is-primary" onClick={onRetry}>
+          Try again
+        </button>
+      </div>
+    )
   );
 }
 
-export default function AdminWorkspace({ threads, categories, unavailable = [], publicContact, footer }: AdminWorkspaceProps) {
+export default function AdminWorkspace({
+  threads,
+  categories,
+  unavailable = [],
+  publicContact,
+  footer,
+}: AdminWorkspaceProps) {
   const router = useRouter();
   const [section = 'overview', ...path] = usePathname().split('/').filter(Boolean);
   const active = PANELS.find(({ id }) => id === section) ?? PANELS[0];
@@ -68,7 +106,9 @@ export default function AdminWorkspace({ threads, categories, unavailable = [], 
   const address = path.join('/');
   useNavigationGuard();
   // Another page starts at its top.
-  useEffect(() => { view.current?.scrollTo?.(0, 0); }, [active.id, address]);
+  useEffect(() => {
+    view.current?.scrollTo?.(0, 0);
+  }, [active.id, address]);
 
   const choose = (event: MouseEvent, target: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -83,12 +123,27 @@ export default function AdminWorkspace({ threads, categories, unavailable = [], 
   return (
     <section className="admin-workspace" aria-label="Administrator workspace">
       <header className="admin-topbar">
-        <button ref={menuButton} type="button" className="admin-button" aria-expanded={isMenuOpen} aria-controls="admin-menu" onClick={() => setMenuOpen(!isMenuOpen)}>Menu</button>
+        <button
+          ref={menuButton}
+          type="button"
+          className="admin-button"
+          aria-expanded={isMenuOpen}
+          aria-controls="admin-menu"
+          onClick={() => setMenuOpen(!isMenuOpen)}
+        >
+          Menu
+        </button>
         <strong>{active.label}</strong>
       </header>
       <aside
-        id="admin-menu" className={`admin-sidebar${isMenuOpen ? ' is-open' : ''}`}
-        onKeyDown={(event) => { if (event.key === 'Escape' && isMenuOpen) { setMenuOpen(false); menuButton.current?.focus(); } }}
+        id="admin-menu"
+        className={`admin-sidebar${isMenuOpen ? ' is-open' : ''}`}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && isMenuOpen) {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+          }
+        }}
       >
         <p className="admin-brand">Fadi Al Hazim</p>
         <QuickSearch pages={PANELS} threads={threads} />
@@ -99,8 +154,14 @@ export default function AdminWorkspace({ threads, categories, unavailable = [], 
               {panels.map(({ id, label }) => {
                 const target = id === 'overview' ? '/' : `/${id}`;
                 return (
-                  <a key={id} href={target} aria-current={active.id === id ? 'page' : undefined} onClick={(event) => choose(event, target)}>
-                    <MenuIcon name={id} />{label}
+                  <a
+                    key={id}
+                    href={target}
+                    aria-current={active.id === id ? 'page' : undefined}
+                    onClick={(event) => choose(event, target)}
+                  >
+                    <MenuIcon name={id} />
+                    {label}
                   </a>
                 );
               })}
@@ -108,15 +169,21 @@ export default function AdminWorkspace({ threads, categories, unavailable = [], 
           ))}
         </nav>
         <footer>
-          <a href="https://fadialhazim.com" target="_blank" rel="noreferrer">View the website</a>
+          <a href="https://fadialhazim.com" target="_blank" rel="noreferrer">
+            View the website
+          </a>
           <ThemeSwitch />
-          <form action="/api/auth/logout" method="post"><button type="submit">Sign out</button></form>
+          <form action="/api/auth/logout" method="post">
+            <button type="submit">Sign out</button>
+          </form>
         </footer>
       </aside>
 
       <div className="admin-view" ref={view} key={active.id}>
         {active.id === 'overview' && unavailable.length > 0 && (
-          <p role="alert" className="admin-unavailable">Could not be loaded: {unavailable.map((id) => PANELS.find((panel) => panel.id === id)?.label).join(', ')}.</p>
+          <p role="alert" className="admin-unavailable">
+            Could not be loaded: {unavailable.map((id) => PANELS.find((panel) => panel.id === id)?.label).join(', ')}.
+          </p>
         )}
         {active.id === 'overview' && <Overview />}
         {active.id === 'messages' && <MessagesPanel />}
@@ -128,8 +195,14 @@ export default function AdminWorkspace({ threads, categories, unavailable = [], 
         {active.id === 'career' && <CareerPanel />}
         {active.id === 'website' && <WebsitePanel />}
         {active.id === 'security' && <SecurityPanel />}
-        <LoadedPanel name={active.label} isUnavailable={unavailable.includes(active.id)} onRetry={() => router.refresh()}>
-          {active.id === 'threads' && <ThreadsSection path={path} initialThreads={threads} initialCategories={categories} />}
+        <LoadedPanel
+          name={active.label}
+          isUnavailable={unavailable.includes(active.id)}
+          onRetry={() => router.refresh()}
+        >
+          {active.id === 'threads' && (
+            <ThreadsSection path={path} initialThreads={threads} initialCategories={categories} />
+          )}
           {active.id === 'contact' && <ContactPanel contact={publicContact} footer={footer} />}
         </LoadedPanel>
       </div>

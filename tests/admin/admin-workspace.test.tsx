@@ -11,13 +11,23 @@ vi.mock('next/navigation', () => ({
 afterEach(cleanup);
 
 const contact = {
-  id: 1, email: 'old@example.test', phone_number: '', show_email: true, show_phone: false,
-  github_url: null, linkedin_url: null, cv_url: null, updated_at: '2026-01-01T00:00:00Z',
+  id: 1,
+  email: 'old@example.test',
+  phone_number: '',
+  show_email: true,
+  show_phone: false,
+  github_url: null,
+  linkedin_url: null,
+  cv_url: null,
+  updated_at: '2026-01-01T00:00:00Z',
 };
 const workspace = (unavailable: PanelId[] = []) => (
   <AdminWorkspace
-    threads={[]} categories={[]} footer={null}
-    publicContact={unavailable.length ? null : contact} unavailable={unavailable}
+    threads={[]}
+    categories={[]}
+    footer={null}
+    publicContact={unavailable.length ? null : contact}
+    unavailable={unavailable}
   />
 );
 const email = () => screen.getByDisplayValue(/@example\.test$/);

@@ -17,7 +17,10 @@ async function github(repository: string, path: string) {
   if (!REPOSITORY.test(repository) || /(^|\/)\.{1,2}(\/|$)/.test(path)) return null;
   try {
     const headers = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : undefined;
-    const response = await fetch(`https://api.github.com/repos/${repository}/${path}`, { next: { revalidate: 900 }, headers });
+    const response = await fetch(`https://api.github.com/repos/${repository}/${path}`, {
+      next: { revalidate: 900 },
+      headers,
+    });
     return response.ok ? await response.json() : null;
   } catch {
     return null;
@@ -44,24 +47,38 @@ async function drawBlock({ id, type, data }: Block, index: number, repository: s
   if (type === 'title') {
     const size = ['large', 'medium', 'small'].includes(text(data.size)) ? text(data.size) : 'large';
     const Heading = size === 'large' ? 'h2' : size === 'medium' ? 'h3' : 'h4';
-    return <section className={`project-block project-block-title is-${size}`} key={key}>
-      {label}<Heading>{text(data.title)}</Heading>{Boolean(data.subtitle) && <p>{text(data.subtitle)}</p>}
-    </section>;
+    return (
+      <section className={`project-block project-block-title is-${size}`} key={key}>
+        {label}
+        <Heading>{text(data.title)}</Heading>
+        {Boolean(data.subtitle) && <p>{text(data.subtitle)}</p>}
+      </section>
+    );
   }
 
   if (type === 'text') {
     if (plain) return <RichTextRenderer key={key} value={data.richText} fallback={text(data.text)} />;
-    return <section className="project-block project-block-text" key={key}>
-      {label}<ProjectRichText document={data.richText} fallback={text(data.text)} />
-    </section>;
+    return (
+      <section className="project-block project-block-text" key={key}>
+        {label}
+        <ProjectRichText document={data.richText} fallback={text(data.text)} />
+      </section>
+    );
   }
 
   if (type === 'code') {
-    return <section className="project-block project-block-code" key={key}>
-      {label}
-      <ProjectCode code={text(data.code)} language={text(data.language ?? 'Other')} filename={text(data.filename)} lineNumbers={data.lineNumbers === true} />
-      {Boolean(data.caption) && <p>{text(data.caption)}</p>}
-    </section>;
+    return (
+      <section className="project-block project-block-code" key={key}>
+        {label}
+        <ProjectCode
+          code={text(data.code)}
+          language={text(data.language ?? 'Other')}
+          filename={text(data.filename)}
+          lineNumbers={data.lineNumbers === true}
+        />
+        {Boolean(data.caption) && <p>{text(data.caption)}</p>}
+      </section>
+    );
   }
 
   if (type === 'image') {
@@ -71,43 +88,73 @@ async function drawBlock({ id, type, data }: Block, index: number, repository: s
       objectFit: data.fit === 'cover' ? 'cover' : 'contain',
       objectPosition: `${percentage(data.positionX)}% ${percentage(data.positionY)}%`,
     } as const;
-    return <figure className="project-block project-block-image" key={key}>
-      {label}<img src={src} alt={text(data.alt)} style={style} />{Boolean(data.caption) && <figcaption>{text(data.caption)}</figcaption>}
-    </figure>;
+    return (
+      <figure className="project-block project-block-image" key={key}>
+        {label}
+        <img src={src} alt={text(data.alt)} style={style} />
+        {Boolean(data.caption) && <figcaption>{text(data.caption)}</figcaption>}
+      </figure>
+    );
   }
 
   if (type === 'milestone') {
-    return <section className="project-block project-block-milestone" key={key}>
-      <small>MILESTONE / {text(data.status || 'PLANNED')}</small>
-      <h2>{text(data.title)}</h2>
-      <p>{text(data.description)}</p>
-      {Boolean(data.targetDate) && <b>TARGET / {text(data.targetDate)}</b>}
-    </section>;
+    return (
+      <section className="project-block project-block-milestone" key={key}>
+        <small>MILESTONE / {text(data.status || 'PLANNED')}</small>
+        <h2>{text(data.title)}</h2>
+        <p>{text(data.description)}</p>
+        {Boolean(data.targetDate) && <b>TARGET / {text(data.targetDate)}</b>}
+      </section>
+    );
   }
 
-  if (type === 'divider') return <div className="project-block-divider" key={key}><span>{text(data.label)}</span></div>;
+  if (type === 'divider')
+    return (
+      <div className="project-block-divider" key={key}>
+        <span>{text(data.label)}</span>
+      </div>
+    );
 
   if (type === 'github_code') {
     const file = text(data.path);
     const code = await githubFile(text(data.repo || repository), file, text(data.ref || 'main'));
     const lines = code?.split('\n') ?? [];
-    const shown = lines.slice(Math.max(0, Number(data.startLine ?? 1) - 1), Number(data.endLine ?? lines.length)).join('\n');
-    return <section className="project-block project-block-code" key={key}>
-      <small>{plain ? file : `${name} / ${file}`}</small>
-      {code
-        ? <ProjectCode code={shown} language={text(data.language || 'Other')} filename={text(data.filename ?? file)} lineNumbers={data.lineNumbers === true} />
-        : <p>GitHub code is temporarily unavailable.</p>}
-    </section>;
+    const shown = lines
+      .slice(Math.max(0, Number(data.startLine ?? 1) - 1), Number(data.endLine ?? lines.length))
+      .join('\n');
+    return (
+      <section className="project-block project-block-code" key={key}>
+        <small>{plain ? file : `${name} / ${file}`}</small>
+        {code ? (
+          <ProjectCode
+            code={shown}
+            language={text(data.language || 'Other')}
+            filename={text(data.filename ?? file)}
+            lineNumbers={data.lineNumbers === true}
+          />
+        ) : (
+          <p>GitHub code is temporarily unavailable.</p>
+        )}
+      </section>
+    );
   }
 
   if (type === 'github_activity') {
     const commits = await github(text(data.repo || repository), 'commits?per_page=5');
-    return <section className="project-block project-block-log" key={key}>
-      <small>GITHUB ACTIVITY</small>
-      {Array.isArray(commits)
-        ? commits.map((commit) => <p key={commit.sha}><b>{text(commit.sha).slice(0, 7)}</b> {commit.commit?.message?.split('\n')[0]}</p>)
-        : <p>GitHub activity is temporarily unavailable.</p>}
-    </section>;
+    return (
+      <section className="project-block project-block-log" key={key}>
+        <small>GITHUB ACTIVITY</small>
+        {Array.isArray(commits) ? (
+          commits.map((commit) => (
+            <p key={commit.sha}>
+              <b>{text(commit.sha).slice(0, 7)}</b> {commit.commit?.message?.split('\n')[0]}
+            </p>
+          ))
+        ) : (
+          <p>GitHub activity is temporarily unavailable.</p>
+        )}
+      </section>
+    );
   }
 
   return null;

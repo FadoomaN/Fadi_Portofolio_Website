@@ -7,11 +7,23 @@ export function draftBackup(kind: ContentKind, id: string) {
   const key = `admin-draft:${kind}:${id}`;
   return {
     read(): Backup | null {
-      try { return JSON.parse(localStorage.getItem(key) ?? 'null') as Backup | null; } catch { return null; }
+      try {
+        return JSON.parse(localStorage.getItem(key) ?? 'null') as Backup | null;
+      } catch {
+        return null;
+      }
     },
     // Storage can be full or blocked. The server copy is the one that counts, so that is not an error.
-    keep(backup: Backup) { try { localStorage.setItem(key, JSON.stringify(backup)); } catch {} },
-    clear() { try { localStorage.removeItem(key); } catch {} },
+    keep(backup: Backup) {
+      try {
+        localStorage.setItem(key, JSON.stringify(backup));
+      } catch {}
+    },
+    clear() {
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+    },
   };
 }
 
@@ -19,6 +31,16 @@ export type BackupStore = ReturnType<typeof draftBackup>;
 
 /** An item gets its ID here and exists on the server after the first save. This remembers it over a reload. */
 const newKey = (id: string) => `admin-new:${id}`;
-export const markAsNew = (id: string, parentId = '') => { try { sessionStorage.setItem(newKey(id), parentId); } catch {} };
+export const markAsNew = (id: string, parentId = '') => {
+  try {
+    sessionStorage.setItem(newKey(id), parentId);
+  } catch {}
+};
 /** The project or thread that a new item starts in, an empty text when it has none, or null when the item is not new. */
-export const readNewMark = (id: string) => { try { return sessionStorage.getItem(newKey(id)); } catch { return null; } };
+export const readNewMark = (id: string) => {
+  try {
+    return sessionStorage.getItem(newKey(id));
+  } catch {
+    return null;
+  }
+};

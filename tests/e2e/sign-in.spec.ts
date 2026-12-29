@@ -1,19 +1,41 @@
 import { expect, test, type Page } from './fixtures';
 import { enterCode, enterPassword, signIn, workspace } from './owner';
 
-const adminPages = ['/', '/home', '/website', '/profile', '/content', '/media', '/preview/news/x', '/threads', '/career', '/contact', '/messages', '/security'];
+const adminPages = [
+  '/',
+  '/home',
+  '/website',
+  '/profile',
+  '/content',
+  '/media',
+  '/preview/news/x',
+  '/threads',
+  '/career',
+  '/contact',
+  '/messages',
+  '/security',
+];
 const adminReads = ['/api/admin/contact-messages', '/api/admin/items?kind=project', '/api/admin/media'];
-const adminWrites = ['categories', 'content', 'experiences', 'footer', 'items/project/x/publish', 'media', 'profile', 'threads']
-  .map((name) => `/api/admin/${name}`);
+const adminWrites = [
+  'categories',
+  'content',
+  'experiences',
+  'footer',
+  'items/project/x/publish',
+  'media',
+  'profile',
+  'threads',
+].map((name) => `/api/admin/${name}`);
 
 /**
  * Sends the request from inside the page. Playwright's own request client ignores the
  * browser's host mapping and would contact the real admin address instead.
  */
-const apiStatus = (page: Page, path: string, method: 'GET' | 'POST') => page.evaluate(
-  async ([url, verb]) => (await fetch(url, { method: verb, body: verb === 'POST' ? '{}' : undefined })).status,
-  [path, method],
-);
+const apiStatus = (page: Page, path: string, method: 'GET' | 'POST') =>
+  page.evaluate(
+    async ([url, verb]) => (await fetch(url, { method: verb, body: verb === 'POST' ? '{}' : undefined })).status,
+    [path, method],
+  );
 
 async function expectApiRefusal(page: Page, status: number) {
   for (const path of adminReads) expect(await apiStatus(page, path, 'GET'), `GET ${path}`).toBe(status);

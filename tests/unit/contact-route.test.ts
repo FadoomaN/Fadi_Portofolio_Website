@@ -11,28 +11,53 @@ vi.mock('@/lib/supabase/service', () => ({
   }),
 }));
 vi.mock('@/lib/comment-moderation', async (original) => ({
-  ...(await original<typeof import('@/lib/comment-moderation')>()), verifyHuman: vi.fn(),
+  ...(await original<typeof import('@/lib/comment-moderation')>()),
+  verifyHuman: vi.fn(),
 }));
 
 const { POST } = await import('@/app/api/contact/route');
 const COOKIE = 'portfolio-contact-visitor';
-const send = (cookie?: string) => POST(new NextRequest('https://example.test/api/contact', {
-  method: 'POST',
-  headers: { Origin: 'https://example.test', Host: 'example.test', ...(cookie && { Cookie: `${COOKIE}=${cookie}` }) },
-  body: JSON.stringify({ name: 'Reader', email: 'reader@example.test', subject: 'Hello', message: 'A message that is long enough.' }),
-}));
+const send = (cookie?: string) =>
+  POST(
+    new NextRequest('https://example.test/api/contact', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://example.test',
+        Host: 'example.test',
+        ...(cookie && { Cookie: `${COOKIE}=${cookie}` }),
+      },
+      body: JSON.stringify({
+        name: 'Reader',
+        email: 'reader@example.test',
+        subject: 'Hello',
+        message: 'A message that is long enough.',
+      }),
+    }),
+  );
 
 beforeEach(() => {
-  for (const name of ['TURNSTILE_SECRET_KEY', 'NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY']) {
+  for (const name of [
+    'TURNSTILE_SECRET_KEY',
+    'NEXT_PUBLIC_TURNSTILE_SITE_KEY',
+    'SUPABASE_SERVICE_ROLE_KEY',
+    'RESEND_API_KEY',
+  ]) {
     vi.stubEnv(name, 'placeholder');
   }
   vi.stubEnv('CONTACT_RECIPIENT_EMAIL', 'owner@example.test');
-  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('{}', { status: 500 })),
+  );
   withinLimit.mockResolvedValue(true);
   database.rpc.mockResolvedValue({ error: null });
   database.insert.mockResolvedValue({ data: { id: 'message' }, error: null });
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
 
 test('a retry after a failure counts for the same visitor', async () => {
   const first = await send();

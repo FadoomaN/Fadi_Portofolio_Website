@@ -48,7 +48,10 @@ export default function ResetPasswordForm() {
         <i />
       </div>
       <div className="security-content">
-        <div className="security-heading"><span>Recovery verified</span><span>PASSWORD</span></div>
+        <div className="security-heading">
+          <span>Recovery verified</span>
+          <span>PASSWORD</span>
+        </div>
         <h1 id="reset-title">Create a new key.</h1>
         <p className="security-description">Use a unique password with at least 12 characters.</p>
 
@@ -87,7 +90,9 @@ export default function ResetPasswordForm() {
             <span aria-hidden="true">→</span>
           </button>
         </form>
-        <p className="security-error" role="alert" aria-live="polite">{error}</p>
+        <p className="security-error" role="alert" aria-live="polite">
+          {error}
+        </p>
       </div>
     </section>
   );

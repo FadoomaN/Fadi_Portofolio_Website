@@ -19,7 +19,7 @@ export type AboutSectionRecord = {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const percentage = (value: unknown) => {
   const number = value === null || value === undefined || value === '' ? NaN : Number(value);
   return Number.isFinite(number) ? Math.max(0, Math.min(100, Math.round(number))) : 50;
@@ -43,17 +43,26 @@ export function prepareAboutSections(value: unknown) {
       throw new InputError('Choose a valid image format and position.');
     }
     if (reference && !safeReference(reference)) throw new InputError('Use an HTTPS address or a local image path.');
-    const label = text(section.label), heading = text(section.heading), body = text(section.body);
+    const label = text(section.label),
+      heading = text(section.heading),
+      body = text(section.body);
     if (!label || !heading || label.length > 300 || heading.length > 500 || body.length > 100000) {
       throw new InputError('Every section needs a label and heading within the allowed length.');
     }
     return {
-      id, about_id: 1, label, heading, body,
-      media_reference: reference || null, media_alt: text(section.media_alt),
-      media_position: position, media_shape: shape,
+      id,
+      about_id: 1,
+      label,
+      heading,
+      body,
+      media_reference: reference || null,
+      media_alt: text(section.media_alt),
+      media_position: position,
+      media_shape: shape,
       media_position_x: percentage(section.media_position_x),
       media_position_y: percentage(section.media_position_y),
-      meta: text(section.meta), sort_order: index,
+      meta: text(section.meta),
+      sort_order: index,
     };
   });
 }

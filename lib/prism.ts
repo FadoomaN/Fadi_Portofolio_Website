@@ -16,10 +16,36 @@ import 'prismjs/components/prism-rust';
 import 'prismjs/components/prism-go';
 import 'prismjs/components/prism-nasm';
 
-const prismGrammar: Record<string,string> = { c:'c', cpp:'cpp', 'c++':'cpp', csharp:'csharp', 'c#':'csharp', java:'java', javascript:'javascript', js:'javascript', typescript:'typescript', ts:'typescript', python:'python', sql:'sql', bash:'bash', shell:'bash', json:'json', html:'markup', markup:'markup', css:'css', rust:'rust', go:'go', assembly:'nasm', asm:'nasm' };
+const prismGrammar: Record<string, string> = {
+  c: 'c',
+  cpp: 'cpp',
+  'c++': 'cpp',
+  csharp: 'csharp',
+  'c#': 'csharp',
+  java: 'java',
+  javascript: 'javascript',
+  js: 'javascript',
+  typescript: 'typescript',
+  ts: 'typescript',
+  python: 'python',
+  sql: 'sql',
+  bash: 'bash',
+  shell: 'bash',
+  json: 'json',
+  html: 'markup',
+  markup: 'markup',
+  css: 'css',
+  rust: 'rust',
+  go: 'go',
+  assembly: 'nasm',
+  asm: 'nasm',
+};
 
 export function highlightCode(code: string, language: string) {
   const key = prismGrammar[language.toLowerCase()];
   if (key && Prism.languages[key]) return Prism.highlight(code, Prism.languages[key], key);
-  return code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\u00a0/g, ' ');
+  return code
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/\u00a0/g, ' ');
 }

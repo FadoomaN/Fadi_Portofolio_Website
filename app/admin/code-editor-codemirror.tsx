@@ -33,7 +33,15 @@ export function languageExtension(language: string) {
   return [];
 }
 
-export default function CodeEditorCodeMirror({ value, language, onChange }: { value: string; language: string; onChange: (value: string) => void }) {
+export default function CodeEditorCodeMirror({
+  value,
+  language,
+  onChange,
+}: {
+  value: string;
+  language: string;
+  onChange: (value: string) => void;
+}) {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   useEffect(() => {
     const update = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
@@ -43,14 +51,25 @@ export default function CodeEditorCodeMirror({ value, language, onChange }: { va
     return () => observer.disconnect();
   }, []);
   const extensions = useMemo(() => [languageExtension(language)], [language]);
-  return <CodeMirror
-    value={value}
-    minHeight="9rem"
-    maxHeight="36rem"
-    theme={theme === 'dark' ? oneDark : undefined}
-    extensions={extensions}
-    onChange={onChange}
-    basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightSelectionMatches: true, bracketMatching: true, closeBrackets: true, autocompletion: false, syntaxHighlighting: true }}
-    className="codemirror-code-editor"
-  />;
+  return (
+    <CodeMirror
+      value={value}
+      minHeight="9rem"
+      maxHeight="36rem"
+      theme={theme === 'dark' ? oneDark : undefined}
+      extensions={extensions}
+      onChange={onChange}
+      basicSetup={{
+        lineNumbers: true,
+        foldGutter: true,
+        highlightActiveLine: true,
+        highlightSelectionMatches: true,
+        bracketMatching: true,
+        closeBrackets: true,
+        autocompletion: false,
+        syntaxHighlighting: true,
+      }}
+      className="codemirror-code-editor"
+    />
+  );
 }

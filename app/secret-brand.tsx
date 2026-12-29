@@ -12,9 +12,7 @@ export default function SecretBrand({ label }: { label: string }) {
     const now = performance.now();
 
     // Keep a rolling two-second window so slow or accidental clicks reset naturally.
-    recentClicks.current = recentClicks.current
-      .filter((clickTime) => now - clickTime <= CLICK_WINDOW_MS)
-      .concat(now);
+    recentClicks.current = recentClicks.current.filter((clickTime) => now - clickTime <= CLICK_WINDOW_MS).concat(now);
 
     if (recentClicks.current.length >= REQUIRED_CLICKS) {
       recentClicks.current = [];
@@ -23,12 +21,7 @@ export default function SecretBrand({ label }: { label: string }) {
   };
 
   return (
-    <button
-      className="header-brand"
-      type="button"
-      aria-label="Fadi Al Hazim"
-      onClick={handleBrandClick}
-    >
+    <button className="header-brand" type="button" aria-label="Fadi Al Hazim" onClick={handleBrandClick}>
       <span className="brand-mark" aria-hidden="true" />
       <span>{label}</span>
     </button>

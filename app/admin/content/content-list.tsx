@@ -33,46 +33,97 @@ export default function ContentList({ view }: { view: ListView }) {
   useEffect(() => {
     const request = new AbortController();
     listItems(isTrash ? 'state=trashed' : '', request.signal).then(
-      ({ items }) => { setError(''); setLoaded({ isTrash, items }); },
-      (reason) => { if (!request.signal.aborted) setError(errorMessage(reason)); },
+      ({ items }) => {
+        setError('');
+        setLoaded({ isTrash, items });
+      },
+      (reason) => {
+        if (!request.signal.aborted) setError(errorMessage(reason));
+      },
     );
     return () => request.abort();
   }, [isTrash, attempt]);
 
   const query = search.trim().toLowerCase();
-  const listed = loaded?.isTrash === isTrash
-    ? loaded.items.filter(({ kind, title, slug }) => (view === 'all' || isTrash || kind === view) && (!query || title.toLowerCase().includes(query) || slug.includes(query)))
-    : null;
+  const listed =
+    loaded?.isTrash === isTrash
+      ? loaded.items.filter(
+          ({ kind, title, slug }) =>
+            (view === 'all' || isTrash || kind === view) &&
+            (!query || title.toLowerCase().includes(query) || slug.includes(query)),
+        )
+      : null;
 
   return (
     <div className="content-list">
       <header>
         <h1>Content</h1>
-        {view === 'all' || isTrash
-          ? (
-            <ToolbarMenu label="New" title="New item" className="is-right">
-              {(close) => KIND_NAMES.map((kind) => <MenuItem key={kind} onSelect={() => { close(); openNew(kind); }}>{KINDS[kind].name}</MenuItem>)}
-            </ToolbarMenu>
-          )
-          : <button type="button" className="admin-button is-primary" onClick={() => openNew(view)}>New {KINDS[view].name.toLowerCase()}</button>}
+        {view === 'all' || isTrash ? (
+          <ToolbarMenu label="New" title="New item" className="is-right">
+            {(close) =>
+              KIND_NAMES.map((kind) => (
+                <MenuItem
+                  key={kind}
+                  onSelect={() => {
+                    close();
+                    openNew(kind);
+                  }}
+                >
+                  {KINDS[kind].name}
+                </MenuItem>
+              ))
+            }
+          </ToolbarMenu>
+        ) : (
+          <button type="button" className="admin-button is-primary" onClick={() => openNew(view)}>
+            New {KINDS[view].name.toLowerCase()}
+          </button>
+        )}
       </header>
       <div className="content-filters">
         <nav aria-label="Kind of content">
-          {VIEWS.map((entry) => <a key={entry.view} href={pathOf(entry.view)} aria-current={entry.view === view ? 'page' : undefined} onClick={(event) => follow(event, pathOf(entry.view))}>{entry.name}</a>)}
+          {VIEWS.map((entry) => (
+            <a
+              key={entry.view}
+              href={pathOf(entry.view)}
+              aria-current={entry.view === view ? 'page' : undefined}
+              onClick={(event) => follow(event, pathOf(entry.view))}
+            >
+              {entry.name}
+            </a>
+          ))}
         </nav>
-        <input type="search" value={search} placeholder="Search titles" aria-label="Search titles" onChange={(event) => setSearch(event.target.value)} />
+        <input
+          type="search"
+          value={search}
+          placeholder="Search titles"
+          aria-label="Search titles"
+          onChange={(event) => setSearch(event.target.value)}
+        />
       </div>
       {error && (
         <div className="content-message is-problem" role="alert">
           <p>{error}</p>
-          <button type="button" className="admin-button" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+          <button type="button" className="admin-button" onClick={() => setAttempt(attempt + 1)}>
+            Try again
+          </button>
         </div>
       )}
-      {!listed && !error && <p className="content-quiet" role="status">Loading…</p>}
-      {listed && !listed.length && <p className="content-quiet">{query ? `Nothing with “${search.trim()}” in the title.` : isTrash ? 'The trash is empty.' : 'Nothing here yet.'}</p>}
-      {listed && listed.length > 0 && (
-        <ItemRows items={listed} />
+      {!listed && !error && (
+        <p className="content-quiet" role="status">
+          Loading…
+        </p>
       )}
+      {listed && !listed.length && (
+        <p className="content-quiet">
+          {query
+            ? `Nothing with “${search.trim()}” in the title.`
+            : isTrash
+              ? 'The trash is empty.'
+              : 'Nothing here yet.'}
+        </p>
+      )}
+      {listed && listed.length > 0 && <ItemRows items={listed} />}
     </div>
   );
 }

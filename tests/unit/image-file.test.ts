@@ -3,18 +3,29 @@ import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 import { readImage } from '@/lib/server/image-file';
 
-const canvas = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: '#336699' } });
-const file = (data: Buffer | string, type = 'image/png') => new File([typeof data === 'string' ? data : new Uint8Array(data)], 'picture', { type });
+const canvas = (width: number, height: number) =>
+  sharp({ create: { width, height, channels: 3, background: '#336699' } });
+const file = (data: Buffer | string, type = 'image/png') =>
+  new File([typeof data === 'string' ? data : new Uint8Array(data)], 'picture', { type });
 
 describe('an uploaded image', () => {
   test('without hidden details is stored unchanged', async () => {
     const data = await canvas(4, 2).png().toBuffer();
-    expect(await readImage(file(data))).toMatchObject({ data, type: 'image/png', extension: 'png', width: 4, height: 2 });
+    expect(await readImage(file(data))).toMatchObject({
+      data,
+      type: 'image/png',
+      extension: 'png',
+      width: 4,
+      height: 2,
+    });
   });
 
   test('loses the location and is turned the right way up', async () => {
-    const data = await canvas(40, 20).jpeg()
-      .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '59/1 19/1 0/1' } }).withMetadata({ orientation: 6 }).toBuffer();
+    const data = await canvas(40, 20)
+      .jpeg()
+      .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '59/1 19/1 0/1' } })
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
     expect((await sharp(data).metadata()).exif).toBeDefined();
     const image = await readImage(file(data, 'image/jpeg'));
     expect(image).toMatchObject({ width: 20, height: 40 });
@@ -29,7 +40,9 @@ describe('an uploaded image', () => {
 
   test('keeps its animation', async () => {
     const frames = Buffer.concat([Buffer.alloc(12, 0), Buffer.alloc(12, 255)]);
-    const data = await sharp(frames, { raw: { width: 2, height: 4, channels: 3, pageHeight: 2 } }).gif({ delay: [100, 100] }).toBuffer();
+    const data = await sharp(frames, { raw: { width: 2, height: 4, channels: 3, pageHeight: 2 } })
+      .gif({ delay: [100, 100] })
+      .toBuffer();
     expect(await readImage(file(data, 'image/gif'))).toMatchObject({ data, type: 'image/gif', width: 2, height: 2 });
   });
 

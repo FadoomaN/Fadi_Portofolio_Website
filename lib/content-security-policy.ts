@@ -8,7 +8,10 @@ export function contentSecurityPolicy(nonce: string, supabaseUrl: string, isDeve
     'default-src': ["'self'"],
     // Browsers that know 'strict-dynamic' ignore the listed addresses; older ones use them.
     'script-src': [
-      "'self'", `'nonce-${nonce}'`, "'strict-dynamic'", 'https://challenges.cloudflare.com',
+      "'self'",
+      `'nonce-${nonce}'`,
+      "'strict-dynamic'",
+      'https://challenges.cloudflare.com',
       ...(isDevelopment ? ["'unsafe-eval'"] : []),
     ],
     // Formatted text and the image position editor use style attributes, which cannot carry a nonce.
@@ -25,5 +28,7 @@ export function contentSecurityPolicy(nonce: string, supabaseUrl: string, isDeve
     'base-uri': ["'none'"],
     'form-action': ["'self'"],
   };
-  return Object.entries(directives).map(([name, values]) => [name, ...values].join(' ')).join('; ');
+  return Object.entries(directives)
+    .map(([name, values]) => [name, ...values].join(' '))
+    .join('; ');
 }

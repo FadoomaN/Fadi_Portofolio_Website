@@ -10,6 +10,7 @@ test('scripts need the nonce of this response', () => {
 });
 
 test('the browser may only talk to this site and its Supabase project', () => {
-  expect(directive(contentSecurityPolicy('abc', 'https://project.supabase.co/path'), 'connect-src'))
-    .toBe("connect-src 'self' https://project.supabase.co");
+  expect(directive(contentSecurityPolicy('abc', 'https://project.supabase.co/path'), 'connect-src')).toBe(
+    "connect-src 'self' https://project.supabase.co",
+  );
 });

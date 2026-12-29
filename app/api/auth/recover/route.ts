@@ -14,16 +14,22 @@ export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
 
   let username: unknown;
-  try { ({ username } = await readJsonObject(request)); }
-  catch { return NextResponse.json({ error: 'Enter your username first.' }, { status: 400 }); }
+  try {
+    ({ username } = await readJsonObject(request));
+  } catch {
+    return NextResponse.json({ error: 'Enter your username first.' }, { status: 400 });
+  }
 
   try {
-    if (!await withinLimit(request, LIMIT)) {
+    if (!(await withinLimit(request, LIMIT))) {
       return NextResponse.json({ error: 'Too many reset requests. Try again in an hour.' }, { status: 429 });
     }
   } catch (reason) {
     console.error('Password recovery refused.', reason);
-    return NextResponse.json({ error: 'Password recovery is unavailable right now. Check the server log.' }, { status: 503 });
+    return NextResponse.json(
+      { error: 'Password recovery is unavailable right now. Check the server log.' },
+      { status: 503 },
+    );
   }
 
   const response = NextResponse.json({ ok: true });
@@ -33,9 +39,10 @@ export async function POST(request: NextRequest) {
       getAll: () => request.cookies.getAll(),
       // The reset link only works in the browser that holds this cookie. Supabase takes it back when it
       // refuses a mail, which it never does for an unknown username, so removals are left out.
-      setAll: (cookiesToSet) => cookiesToSet
-        .filter(({ value }) => value)
-        .forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
+      setAll: (cookiesToSet) =>
+        cookiesToSet
+          .filter(({ value }) => value)
+          .forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
     },
   });
 

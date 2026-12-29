@@ -3,7 +3,14 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { DELETE as deleteExperience, POST as saveExperience } from '@/app/api/admin/experiences/route';
 
 const { authorizeAdmin, query } = vi.hoisted(() => {
-  const chain = { update: vi.fn(), insert: vi.fn(), delete: vi.fn(), eq: vi.fn(), select: vi.fn(), maybeSingle: vi.fn() };
+  const chain = {
+    update: vi.fn(),
+    insert: vi.fn(),
+    delete: vi.fn(),
+    eq: vi.fn(),
+    select: vi.fn(),
+    maybeSingle: vi.fn(),
+  };
   return { authorizeAdmin: vi.fn(), query: chain };
 });
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
@@ -15,13 +22,27 @@ vi.mock('@/lib/admin-auth', () => ({
 const id = '11111111-1111-4111-8111-111111111111';
 const owner = '22222222-2222-4222-8222-222222222222';
 const form = {
-  id: null, organization: ' Lab ', role: 'Engineer', employmentType: 'full-time', location: '', summary: 'Boards',
-  startDate: '2026-01-01', endDate: '', isCurrent: false, status: 'draft', sortOrder: '3',
+  id: null,
+  organization: ' Lab ',
+  role: 'Engineer',
+  employmentType: 'full-time',
+  location: '',
+  summary: 'Boards',
+  startDate: '2026-01-01',
+  endDate: '',
+  isCurrent: false,
+  status: 'draft',
+  sortOrder: '3',
 };
-const send = (handler: typeof saveExperience, body: unknown, origin = 'https://admin.test') => handler(
-  new NextRequest('https://admin.test/api/admin/experiences', { method: 'POST', headers: { origin }, body: JSON.stringify(body) }),
-  { params: Promise.resolve({}) },
-);
+const send = (handler: typeof saveExperience, body: unknown, origin = 'https://admin.test') =>
+  handler(
+    new NextRequest('https://admin.test/api/admin/experiences', {
+      method: 'POST',
+      headers: { origin },
+      body: JSON.stringify(body),
+    }),
+    { params: Promise.resolve({}) },
+  );
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -30,7 +51,10 @@ beforeEach(() => {
   authorizeAdmin.mockResolvedValue({ supabase: { from: () => query }, user: { id: owner } });
 });
 
-test.each([['saving', saveExperience], ['deleting', deleteExperience]])('%s from another site is refused before the session is read', async (_, handler) => {
+test.each([
+  ['saving', saveExperience],
+  ['deleting', deleteExperience],
+])('%s from another site is refused before the session is read', async (_, handler) => {
   expect((await send(handler, { ...form, id }, 'https://other.test')).status).toBe(403);
   expect(authorizeAdmin).not.toHaveBeenCalled();
 });
@@ -39,16 +63,30 @@ test('a new experience belongs to the owner', async () => {
   const response = await send(saveExperience, form);
   expect(await response.json()).toEqual({ ok: true, experience: { id, image: null } });
   expect(query.insert).toHaveBeenCalledWith({
-    organization: 'Lab', role: 'Engineer', employment_type: 'full-time', location: '', summary: 'Boards',
-    start_date: '2026-01-01', end_date: null, is_current: false, status: 'draft', sort_order: 3, created_by: owner,
+    organization: 'Lab',
+    role: 'Engineer',
+    employment_type: 'full-time',
+    location: '',
+    summary: 'Boards',
+    start_date: '2026-01-01',
+    end_date: null,
+    is_current: false,
+    status: 'draft',
+    sort_order: 3,
+    created_by: owner,
   });
 });
 
 test('an image is stored with its focal point, and cleared with null', async () => {
   await send(saveExperience, { ...form, id, image: { src: '/lab.jpg', alt: 'The lab', focalX: 20, focalY: 80 } });
-  expect(query.update).toHaveBeenLastCalledWith(expect.objectContaining({
-    image_reference: '/lab.jpg', image_alt: 'The lab', image_focal_x: 20, image_focal_y: 80,
-  }));
+  expect(query.update).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      image_reference: '/lab.jpg',
+      image_alt: 'The lab',
+      image_focal_x: 20,
+      image_focal_y: 80,
+    }),
+  );
   await send(saveExperience, { ...form, id, image: null });
   expect(query.update).toHaveBeenLastCalledWith(expect.objectContaining({ image_reference: null, image_alt: '' }));
 });
@@ -80,7 +118,10 @@ test.each([
   expect(query.maybeSingle).not.toHaveBeenCalled();
 });
 
-test.each([['saving', saveExperience], ['deleting', deleteExperience]])('%s an experience that is gone is a failure', async (_, handler) => {
+test.each([
+  ['saving', saveExperience],
+  ['deleting', deleteExperience],
+])('%s an experience that is gone is a failure', async (_, handler) => {
   query.maybeSingle.mockResolvedValue({ data: null, error: null });
   expect((await send(handler, { ...form, id })).status).toBe(404);
 });

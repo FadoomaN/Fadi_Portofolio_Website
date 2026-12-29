@@ -64,7 +64,9 @@ export default function LoginForm({ initialNotice, initialError }: { initialNoti
         setError(result.error ?? 'Unable to start password recovery.');
         return;
       }
-      setNotice('If the username is valid, a reset link has been sent. Open it in this browser and keep your authenticator ready.');
+      setNotice(
+        'If the username is valid, a reset link has been sent. Open it in this browser and keep your authenticator ready.',
+      );
     } catch {
       setError('Unable to start password recovery. Try again later.');
     } finally {
@@ -108,12 +110,7 @@ export default function LoginForm({ initialNotice, initialError }: { initialNoti
         </div>
       </div>
 
-      <button
-        className="login-recovery"
-        type="button"
-        disabled={isSubmitting || isRecovering}
-        onClick={handleRecovery}
-      >
+      <button className="login-recovery" type="button" disabled={isSubmitting || isRecovering} onClick={handleRecovery}>
         {isRecovering ? 'Sending secure link…' : 'Forgot password?'}
       </button>
 
@@ -127,7 +124,9 @@ export default function LoginForm({ initialNotice, initialError }: { initialNoti
 
       <button className="login-submit" type="submit" disabled={isSubmitting}>
         <span>{isSubmitting ? 'Authenticating' : 'Enter system'}</span>
-        <span className="login-submit-arrow" aria-hidden="true">→</span>
+        <span className="login-submit-arrow" aria-hidden="true">
+          →
+        </span>
       </button>
     </form>
   );
