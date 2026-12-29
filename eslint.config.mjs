@@ -9,6 +9,7 @@ const eslintConfig = defineConfig([
     '.next/**',
     '.vinext/**',
     'dist/**',
+    'work/**',
     'next-env.d.ts',
     'test-results/**',
     'playwright-report/**',
