@@ -9,25 +9,32 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  align-items: center;
+  gap: 0.15rem;
   padding: 0.45rem;
   background: var(--menu-surface);
 }
 
 .rich-text-toolbar button {
-  min-height: 1.9rem;
-  border: 1px solid var(--panel-border);
-  border-radius: 0;
-  padding: 0.35rem 0.48rem;
+  min-width: 2.1rem;
+  min-height: 2.1rem;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 0 0.55rem;
   background: transparent;
   color: var(--ink);
-  font: 800 0.62rem/1 Consolas, 'Courier New', monospace;
+  font: 600 0.8125rem/1 Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+  cursor: pointer;
 }
 
+.rich-text-toolbar button:hover:not(:disabled) { background: var(--menu-hover); }
+.rich-text-toolbar button:disabled { cursor: default; opacity: 0.4; }
+.rich-text-toolbar button:focus-visible { outline: 2px solid var(--current); outline-offset: 1px; }
+
 .rich-text-toolbar button.is-active {
-  border-color: var(--current);
-  background: color-mix(in srgb, var(--current) 12%, transparent);
-  color: var(--current);
+  border-color: var(--panel-border);
+  background: var(--menu-hover);
 }
 
 .rich-text-popover { position: relative; }
@@ -48,14 +55,21 @@
   box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 24%);
 }
 
-.rich-text-menu button { width: 100%; border: 0; text-align: left; }
+/* Beside the toolbar, such as a menu of actions, the button looks like the others. */
+:not(.rich-text-toolbar) > .rich-text-popover > .rich-text-menu-button { min-height: var(--admin-control); border: 1px solid var(--panel-border); border-radius: 2px; padding: 0 1.1rem; background: transparent; color: var(--ink); font: 600 0.875rem/1.2 Arial, Helvetica, sans-serif; cursor: pointer; }
+.rich-text-popover.is-right .rich-text-menu { right: 0; left: auto; }
+.rich-text-menu button { width: 100%; min-height: 2.25rem; border: 0; border-radius: 2px; padding: 0 0.7rem; background: none; color: var(--ink); font: 400 0.875rem/1.2 Arial, Helvetica, sans-serif; text-align: left; cursor: pointer; }
 .rich-text-menu button:hover,
-.rich-text-menu button:focus-visible { background: color-mix(in srgb, var(--current) 12%, transparent); color: var(--current); }
+.rich-text-menu button:focus-visible { background: var(--menu-hover); }
 .rich-text-size-menu { grid-template-columns: repeat(3, minmax(3.2rem, 1fr)); min-width: 13rem; }
 .rich-text-size-menu > div { display: flex; grid-column: 1 / -1; gap: 0.3rem; }
-.rich-text-size-menu input { min-width: 0; width: 100%; border: 1px solid var(--panel-border); background: var(--paper); color: var(--ink); padding: 0.35rem; font: 800 0.64rem/1 Consolas, 'Courier New', monospace; }
+.rich-text-size-menu input { min-width: 0; width: 100%; border: 1px solid var(--panel-border); background: var(--paper); color: var(--ink); padding: 0.45rem; font: 400 0.875rem/1.2 Arial, Helvetica, sans-serif; }
 .rich-text-size-menu > div button { width: auto; }
-.rich-text-color { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 1.9rem; border: 1px solid var(--panel-border); padding: 0.2rem 0.35rem; color: var(--ink); font: 800 0.68rem/1 Arial, sans-serif; }
+.rich-text-link-menu { width: 18rem; }
+.rich-text-link-menu input { width: 100%; min-height: 2.25rem; border: 1px solid var(--panel-border); border-radius: 2px; padding: 0 0.6rem; background: var(--paper); color: var(--ink); font: 400 0.875rem/1.2 Arial, Helvetica, sans-serif; }
+.rich-text-link-menu p { margin: 0; padding: 0 0.3rem; font: 400 0.8125rem/1.4 Arial, Helvetica, sans-serif; }
+.rich-text-link-menu > div { display: flex; }
+.rich-text-color { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.1rem; padding: 0 0.45rem; color: var(--ink); font: 600 0.8125rem/1 Arial, Helvetica, sans-serif; }
 .rich-text-color input { width: 1.2rem; height: 1.2rem; border: 0; padding: 0; background: transparent; }
 
 .rich-text-editor .tiptap {
@@ -110,8 +124,5 @@
 .about-story-body > ol { margin: 0 0 1rem; padding-left: 1.25rem; }
 
 @media (max-width: 42rem) {
-  .rich-text-toolbar { gap: 0.2rem; }
-  .rich-text-toolbar button,
-  .rich-text-menu-button { min-height: 1.8rem; padding: 0.3rem; font-size: 0.58rem; }
   .rich-text-editor .tiptap { min-height: 10rem; padding: 0.75rem; }
 }

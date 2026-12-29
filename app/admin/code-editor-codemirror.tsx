@@ -45,7 +45,8 @@ export default function CodeEditorCodeMirror({ value, language, onChange }: { va
   const extensions = useMemo(() => [languageExtension(language)], [language]);
   return <CodeMirror
     value={value}
-    height="28rem"
+    minHeight="9rem"
+    maxHeight="36rem"
     theme={theme === 'dark' ? oneDark : undefined}
     extensions={extensions}
     onChange={onChange}

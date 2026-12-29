@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../../../site-header";
+import DevLogHeader from "../../../dev-log-header";
 import ProjectBlocks from "../../../project-blocks";
 import { documentToBlocks } from "@/lib/content-document";
 import { followRedirect } from "@/lib/content-redirects";
@@ -37,5 +38,5 @@ export default async function DevLogEntry({ params }: { params: Promise<{ slug: 
   }
   const { data: savedBlocks } = await db.from("project_devlog_blocks").select("*").eq("devlog_id", log.id).order("sort_order").order("created_at");
   const blocks = log.document ? documentToBlocks(log.document) : (savedBlocks ?? []) as ProjectBlock[];
-  return <><SiteHeader revealImmediately activeHref="/projects"/><div className="engineering-surface"><main className="project-page"><Link className="project-back" href={`/projects/${slug}/devlog`}>← DEV LOG</Link><article className="devlog-detail"><small>{log.entry_date}{log.version ? ` / ${log.version}` : ""}{log.tag ? ` / ${log.tag}` : ""}</small><h1>{log.title}</h1>{log.github_url && <a href={log.github_url} target="_blank" rel="noreferrer">GITHUB REFERENCE ↗</a>}<p>{log.summary}</p>{log.document || blocks.length ? <ProjectBlocks blocks={blocks} repository={project.project_repository} /> : String(log.content).split(/\r?\n+/).filter(Boolean).map((paragraph: string,index: number) => <p key={index}>{paragraph}</p>)}</article></main></div></>;
+  return <><SiteHeader revealImmediately activeHref="/projects"/><div className="engineering-surface"><main className="project-page"><Link className="project-back" href={`/projects/${slug}/devlog`}>← DEV LOG</Link><article className="devlog-detail"><DevLogHeader title={log.title} entryDate={log.entry_date} version={log.version} tag={log.tag} githubUrl={log.github_url} summary={log.summary} />{log.document || blocks.length ? <ProjectBlocks blocks={blocks} repository={project.project_repository} /> : String(log.content).split(/\r?\n+/).filter(Boolean).map((paragraph: string,index: number) => <p key={index}>{paragraph}</p>)}</article></main></div></>;
 }

@@ -12,6 +12,7 @@ import { adminRequest, errorMessage, uploadMedia } from './admin-request';
 import RichTextEditor from './rich-text-editor';
 import { confirmDiscard, useUnsavedChanges } from './unsaved-changes';
 import { serializeRichText } from '@/lib/rich-text';
+import { slugify } from '@/lib/slug';
 
 type Category = { id: string; name: string };
 type SubthreadWithPost = Subthread & { thread_entries: Entry[] };
@@ -28,8 +29,6 @@ const blank = (): Draft => ({
   status: 'draft', sort_order: 0, featured: false, cover_media_reference: '',
   cover_position_x: 50, cover_position_y: 50, published_on: today(), comments_enabled: true,
 });
-const slugify = (value: string) => value.toLowerCase().normalize('NFKD')
-  .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function draftFrom(record: Partial<Thread | SubthreadWithPost>): Draft {
   const post = 'thread_entries' in record ? record.thread_entries?.[0] : undefined;
   return {
@@ -168,7 +167,6 @@ export default function ContentManager({initialThreads,initialCategories}:{initi
   const preview=kind==='thread'?`/journey/${draft.slug}`:`/journey/${thread?.slug}/${draft.slug}`;
   return <div className="journey-admin">
     <div className="journey-admin-toolbar">
-      <nav aria-label="Threads sections"><button type="button" aria-current="page" onClick={home}>Journey</button><button type="button" className="journey-admin-projects-link" aria-disabled={false} onClick={()=>window.dispatchEvent(new Event('open-projects'))}>Projects</button></nav>
       {thread&&<div className="journey-admin-location"><button type="button" onClick={()=>openThread(thread)}>{thread.title}</button>{kind==='subthread'&&<><span>/</span><span>{draft.title||'New subthread'}</span></>}</div>}
       {kind&&<button type="button" onClick={home}>All threads</button>}
     </div>
