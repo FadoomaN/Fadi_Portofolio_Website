@@ -1,4 +1,4 @@
--- One hash per kind of object in the public schema. Read-only.
+-- One hash per kind of object in the public schema, plus the storage buckets. Read-only.
 -- Two databases with the same hashes have the same structure and permissions.
 with items as (
   select 'column' as kind,
@@ -19,6 +19,9 @@ with items as (
     || md5(regexp_replace(p.prosrc, '\s+', '', 'g'))
   from pg_proc p where pronamespace = 'public'::regnamespace
   union all
+  select 'fnconfig', p.oid::regprocedure::text || ' ' || coalesce(array_to_string(proconfig, ','), '-')
+  from pg_proc p where pronamespace = 'public'::regnamespace
+  union all
   select 'fnacl', p.oid::regprocedure::text || ' ' || r || ' ' || has_function_privilege(r, p.oid, 'execute')
   from pg_proc p, unnest(array['anon', 'authenticated', 'service_role']) r
   where pronamespace = 'public'::regnamespace
@@ -31,6 +34,14 @@ with items as (
   from pg_class c, unnest(array['anon', 'authenticated']) r,
     unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) p
   where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+  union all
+  select 'serviceacl', c.relname || ' ' || p || ' ' || has_table_privilege('service_role', c.oid, p)
+  from pg_class c, unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) p
+  where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+  union all
+  select 'bucket', concat_ws(' ', id, name, public, coalesce(file_size_limit::text, '-'),
+    coalesce(array_to_string(allowed_mime_types, ','), '-'))
+  from storage.buckets
   union all
   select 'rls', relname || ' ' || relrowsecurity
   from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
