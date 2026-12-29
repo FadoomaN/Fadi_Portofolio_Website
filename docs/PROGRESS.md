@@ -22,6 +22,7 @@
 - Verified task commit `213e6ce05ad2536b9653498512e50bb7c195aac4` was pushed to `origin/fadooman-security-qa-test-hardening`.
 - Coordinator-reported visual research: current identity and navigation are distinctive, while direct project proof is not prominent early; hero reflow, reduced-motion support, and contrast still need verification. An editorial engineering journal with a project-proof module and selective circuit motifs is a proposal only; no design was integrated.
 - Coordinator-reported admin change on `fadooman-admin-cms-improvements`: password update captures the form before awaiting Supabase; commit `8085b26e35644318bcac6c241b0c1b35aa49e630` was pushed. Coordinator reports typecheck, 87 unit tests, and changed-file ESLint passed; full-repo lint found generated-output issues.
+- Coordinator-reported API change on `fadooman-backend-api-follow-up`: login and recovery handlers now parse JSON `null` bodies safely via the shared object-body parser while preserving endpoint response contracts. Commit `c8982ab0027fdb437221166f73810ffa88f4d867` was pushed; coordinator reports two route tests, typecheck, targeted ESLint, and diff check passed.
 
 ### Migration state
 
