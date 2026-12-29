@@ -138,6 +138,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229210000_scheduled_publishing` | Turns on the `pg_cron` extension with three jobs: publish what is due, every minute; delete what has been in the trash for 30 days, every night; shorten the job history. To stop them: `select cron.unschedule(jobname) from cron.job;` | Yes |
 | `20261229220000_page_texts` | Adds a place for the owner's own texts on the public pages. It starts empty, so every page keeps its present text | Yes |
 | `20261229230000_sharing_texts` | Adds an own title and description for search results and shared links to every item. They start empty | Yes |
+| `20261229240000_content_templates` | Adds a table for templates, and counts the images in them as used | Yes |
 
 The new application version needs all of them.
 
