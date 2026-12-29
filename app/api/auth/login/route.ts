@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
+import { readJsonObject } from '@/lib/http';
 import { getAdminLoginEnv, getSupabaseEnv } from '@/lib/supabase/env';
 
 const GENERIC_AUTH_ERROR = 'Incorrect username or password.';
@@ -20,10 +21,10 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  let body: { username?: unknown; password?: unknown };
+  let body: Record<string, unknown>;
 
   try {
-    body = await request.json();
+    body = await readJsonObject(request);
   } catch {
     return NextResponse.json({ error: GENERIC_AUTH_ERROR }, { status: 400 });
   }

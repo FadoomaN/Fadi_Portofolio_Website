@@ -1,14 +1,15 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
+import { readJsonObject } from '@/lib/http';
 import { getAdminLoginEnv, getSupabaseEnv } from '@/lib/supabase/env';
 
 const GENERIC_RESPONSE = { ok: true };
 
 export async function POST(request: NextRequest) {
-  let body: { username?: unknown };
+  let body: Record<string, unknown>;
 
   try {
-    body = await request.json();
+    body = await readJsonObject(request);
   } catch {
     return NextResponse.json(GENERIC_RESPONSE);
   }
