@@ -3,7 +3,7 @@ import { prepareAboutSections, type AboutSectionRecord } from '@/lib/about';
 import { InputError } from '@/lib/input-error';
 import { adminRoute, conflict, type AdminDatabase } from '@/lib/server/admin-route';
 import { readImageInput, storedImage } from '@/lib/server/image-input';
-import { readText, readUpdatedAt, requireFields } from '@/lib/server/project-input';
+import { readText, readUpdatedAt, requireFields } from '@/lib/server/form-fields';
 import { result } from '@/lib/server/query';
 
 function present({ intro, updated_at }: { intro: string; updated_at: string }, sections: AboutSectionRecord[]) {

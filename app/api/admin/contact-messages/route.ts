@@ -1,6 +1,6 @@
 import { InputError } from '@/lib/input-error';
 import { adminRoute, RouteError } from '@/lib/server/admin-route';
-import { isUuid } from '@/lib/server/project-input';
+import { isUuid } from '@/lib/uuid';
 import { result } from '@/lib/server/query';
 
 const COLUMNS = 'id,name,email,subject,message,status,created_at,read_at';

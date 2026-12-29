@@ -3,9 +3,10 @@ import { InputError } from '@/lib/input-error';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, type ContentKind } from './content-snapshot';
 import { readImageInput } from './image-input';
-import { isUuid, readText, readUpdatedAt, requireFields } from './project-input';
+import { readText, readUpdatedAt, requireFields } from './form-fields';
 import { result } from './query';
 import type { SiteDetails } from '@/lib/site-settings';
+import { isUuid } from '@/lib/uuid';
 
 type Body = Record<string, unknown>;
 export type HomeSettings = {

@@ -2,9 +2,9 @@ import { revalidatePath } from 'next/cache';
 import type { ProjectBlock } from '@/lib/projects';
 import { InputError } from '@/lib/input-error';
 import { paragraphs } from '@/lib/content-document';
+import { isUuid } from '@/lib/uuid';
 import { RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, fromLiveRow, toLiveFields, type ContentKind, type Snapshot } from './content-snapshot';
-import { isUuid } from './project-input';
 import { result } from './query';
 
 type ContentItem = {

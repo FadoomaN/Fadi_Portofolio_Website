@@ -1,7 +1,8 @@
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from './supabase/server';
-import { commentChecksReady } from './comment-moderation';
+import { isUuid } from './uuid';
+import { commentSettings } from './server/form-checks';
 import type { Entry, Feedback, Subthread, Thread } from './content';
 
 export const getThread = cache(async (destination: 'journey' | 'projects', slug: string) => {
@@ -53,17 +54,11 @@ export async function getSubthreadPost(subthreadId: string) {
 }
 export async function getFeedbackSnapshot(postId: string): Promise<Feedback | null> {
   const db = await createServerSupabaseClient();
-  const visitor = (await cookies()).get('portfolio-visitor')?.value ?? '';
-  const validVisitor = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitor);
+  const visitor = (await cookies()).get('portfolio-visitor')?.value;
   const { data, error } = await db.rpc('get_entry_feedback', {
     p_entry: postId,
-    p_visitor: validVisitor ? visitor : null,
+    p_visitor: isUuid(visitor) ? visitor : null,
   });
   if (error || !data) return null;
-  const ready = commentChecksReady();
-  return {
-    ...data,
-    commentChecksReady: ready,
-    turnstileSiteKey: ready ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined,
-  } as Feedback;
+  return { ...data, ...commentSettings() } as Feedback;
 }

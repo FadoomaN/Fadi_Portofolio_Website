@@ -43,6 +43,18 @@ Protect existing content, data, access controls, and the work of all collaborati
 
 Record test results and decisions in the pull request. Keep only the task, owner, branch and state in `docs/PROGRESS.md`.
 
+## Readable code
+
+The owner wants code that reads as if a careful person wrote it.
+
+- One file has one purpose, and its name says which. Split a file when it does two things, not because it is long.
+- A route reads the request, calls a module in `lib/server/` and answers. The rules live in the module.
+- Name things after what they mean to the owner or the visitor. A reader should not need a comment to follow the steps.
+- Write one step per line. Do not pack several statements, conditions or nested calls into one.
+- Comment on why, not on what. Leave out comments that repeat the code.
+- Reuse what exists, such as `adminRoute`, `readPublicForm` and `readImageInput`, before writing another version.
+- When you work on an older, dense file, make it readable in the same pull request, with tests that show it behaves as before.
+
 ## Architecture
 
 - Next.js App Router, React, and TypeScript under `app/`
