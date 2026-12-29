@@ -11,21 +11,15 @@ export const metadata: Metadata = {
   description: 'Contact Fadi Al Hazim.',
 };
 
+type PublicContact = Record<'email' | 'phone_number' | 'github_url' | 'linkedin_url' | 'cv_url', string | null>;
+
 export default async function ContactPage() {
   const host = (await headers()).get('host')?.split(':')[0];
   if (host === 'admin.fadialhazim.com') return <AdminScreen />;
   const { data } = await (await createServerSupabaseClient())
-    .from('public_contact_settings')
-    .select('email, phone_number, show_email, show_phone, github_url, linkedin_url, cv_url')
-    .eq('id', 1)
-    .maybeSingle();
-  const hasContactLinks = Boolean(
-    (data?.show_email && data.email)
-    || (data?.show_phone && data.phone_number)
-    || data?.github_url
-    || data?.linkedin_url
-    || data?.cv_url,
-  );
+    .rpc('get_public_contact')
+    .maybeSingle<PublicContact>();
+  const hasContactLinks = Boolean(data && Object.values(data).some(Boolean));
   return (
     <>
       <SiteHeader revealImmediately activeHref="/contact" />
@@ -37,8 +31,8 @@ export default async function ContactPage() {
             <h1 id="contact-title">CONTACT</h1>
             <p className="placeholder-copy">Have a project, technical question, or professional opportunity in mind? Send a message and I will get back to you.</p>
             {hasContactLinks && <div className="placeholder-links" aria-label="Contact links">
-              {data?.show_email && data.email && <a href={`mailto:${data.email}`}>{data.email}</a>}
-              {data?.show_phone && data.phone_number && <a href={`tel:${data.phone_number}`}>{data.phone_number}</a>}
+              {data?.email && <a href={`mailto:${data.email}`}>{data.email}</a>}
+              {data?.phone_number && <a href={`tel:${data.phone_number}`}>{data.phone_number}</a>}
               {data?.github_url && <a href={data.github_url}>GitHub</a>}
               {data?.linkedin_url && <a href={data.linkedin_url}>LinkedIn</a>}
               {data?.cv_url && <a href={data.cv_url}>CV / Resume</a>}

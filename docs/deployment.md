@@ -1,0 +1,93 @@
+# Deployment
+
+The owner deploys. Nothing in this repository deploys to the server or applies migrations by itself.
+
+Steps marked **assumed** describe the server from the outside. Nobody working on this repository has seen its setup, so check them before the first release and correct this page.
+
+## Environment
+
+| Name | Needed for | Secret |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Everything | No |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Everything | No |
+| `NEXT_PUBLIC_SITE_URL` | Page metadata, password recovery and contact mail. `https://fadialhazim.com` | No |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Contact form and comments | No |
+| `TURNSTILE_SECRET_KEY` | Contact form and comments | Yes |
+| `SUPABASE_SERVICE_ROLE_KEY` | Contact form, comments and reactions | Yes |
+| `ADMIN_LOGIN_USERNAME`, `ADMIN_AUTH_EMAIL` | Admin sign-in | Yes |
+| `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, `CONTACT_FROM_EMAIL` | Contact mail | Key only |
+| `KEEPALIVE_SECRET` | [Database keep-alive](supabase-keepalive.md) | Yes |
+| `GITHUB_TOKEN` | Optional. A higher GitHub limit for project blocks. Use a token without any permissions | Yes |
+
+`NEXT_PUBLIC_` values are fixed when the application is built. Changing one needs a new build. Never give a secret that prefix.
+
+## Release
+
+Each release is built in its own folder next to the running one. The live site keeps running until the switch in step 6, and the previous folder stays ready for rollback.
+
+The database commands run on any computer with this repository, Docker, and `npm ci` done. Link it once with `npx supabase link --project-ref <ref>`. **Keep `--remote` on every command.** Without it, this version of the Supabase CLI works on a local test database instead of production.
+
+1. **Check.** The commit is on `develop` and its checks passed. Merge `develop` into `master`.
+2. **Back up the database.**
+
+   ```sh
+   npx supabase db dump --remote -f ../backup-schema.sql
+   npx supabase db dump --remote --data-only --use-copy -f ../backup-data.sql
+   ```
+
+   The data file includes private messages and the sign-in accounts with their password hashes and authenticator secrets, so store it encrypted and never in the repository. The schema file covers `public` only. Uploaded media files are in neither.
+3. **Note how the site runs now** (assumed: PM2). `pm2 list`, then `pm2 describe <name>`. Write down the folder (`exec cwd`), script, arguments and port.
+4. **Build in a new folder** on the server (assumed: the running folder is a Git checkout, with Node 22.13 or newer). From the running folder:
+
+   ```sh
+   git fetch origin
+   release=../site-$(git rev-parse --short origin/master)
+   git worktree add --detach "$release" origin/master
+   cp -p .env.local "$release/"   # assumed: values are in .env.local
+   cd "$release"
+   npm ci
+   npm run build
+   ```
+
+   If anything fails here, stop. The live site has not changed. Each folder needs about 1 GB.
+5. **Apply migrations.** Read the list first; it must match the table below.
+
+   ```sh
+   npx supabase db push --remote --dry-run
+   npx supabase db push --remote
+   ```
+6. **Switch** straight after the migrations. A plain `pm2 restart` keeps using the old folder, so start the process again from the new one, with the script, arguments and port from step 3:
+
+   ```sh
+   pm2 delete <name>
+   pm2 start npm --name <name> --cwd "$PWD" -- run start -- -p <port>   # assumed: started through npm
+   pm2 save
+   ```
+
+   Run a single process, because each one keeps its own page cache. The site is down for the few seconds between the two commands.
+7. **Verify.** Open the public pages, sign in to the admin panel, save a project without changing it, open the contact page, and check `pm2 logs <name>` for errors.
+8. **Move the keep-alive job** to the new folder by running the cron command in [supabase-keepalive.md](supabase-keepalive.md#cron) there.
+9. **Record.** Run `scripts/db/schema-fingerprint.sql` in the Supabase SQL editor and update `supabase/production-schema.json`.
+
+Keep the previous folder until the next release. Remove older ones with `git worktree remove <folder>`, but never the original checkout, which holds the Git data.
+
+## Pending migrations
+
+Production has every migration up to `20261118123000`. These are waiting, in this order:
+
+| Migration | Effect | Works with the previous application version |
+| --- | --- | --- |
+| `20261229100000_drop_unused_videos` | None, the table is already absent | Yes |
+| `20261229101000_experiences_updated_at` | Career entries record when they change | Yes |
+| `20261229110000_atomic_project_saves` | Adds two functions | Yes |
+| `20261229120000_public_contact` | Contact page reads through a function | Yes, but its contact links are hidden until the new version runs |
+
+The new application version needs all of them.
+
+## Rollback
+
+**Application:** repeat step 6 from the previous folder, with the values noted in step 3. Nothing needs to be rebuilt. Then move the keep-alive job back.
+
+**Database:** leave the migrations in place. They only add to what the previous version uses, apart from the contact links noted above. The two save functions can be removed once the previous version runs again, but keeping them is harmless. If a migration itself fails, it is not applied; fix it in the repository instead of editing the database by hand.
+
+**Data:** restore from the backup only when content was lost, and restore single rows rather than the whole file. The data file also holds old sessions and sign-in data.

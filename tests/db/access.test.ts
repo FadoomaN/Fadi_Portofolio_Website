@@ -35,7 +35,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   project_devlog_blocks: { published: "devlog_id = '10000000-0000-4000-8000-0000000000d1'" },
   project_updates: { published: "project_id = '10000000-0000-4000-8000-0000000000f1'" },
   projects: { published: "status = 'published'" },
-  public_contact_settings: 'open',
+  public_contact_settings: 'ownerOnly',
   site_footer_settings: 'open',
   site_profile: 'open',
   thread_entries: { published: "id = '10000000-0000-4000-8000-0000000000c1'" },

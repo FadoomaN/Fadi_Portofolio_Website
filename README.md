@@ -118,22 +118,11 @@ Admin access requires an authenticated Supabase user, membership in `admin_users
 
 ## Environment variables
 
-Create `.env.local` from the project’s environment template and provide these names without committing their values:
-
-```text
-NEXT_PUBLIC_SUPABASE_URL
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-SUPABASE_SERVICE_ROLE_KEY
-NEXT_PUBLIC_TURNSTILE_SITE_KEY
-TURNSTILE_SECRET_KEY
-KEEPALIVE_SECRET
-```
+Copy `.env.example` to `.env.local` and fill it in. [docs/deployment.md](docs/deployment.md#environment) explains each value. Never commit `.env.local`.
 
 ## Deployment
 
-Build with `npm run build`, then run the generated Vinext server in the production environment. Supabase schema changes must be committed as migrations before deployment. Host and reverse-proxy configuration is managed outside this repository.
-
-Apply pending migrations before deploying the application code that uses them, with the owner's approval. See [docs/database.md](docs/database.md).
+The release steps, pending migrations and rollback are in [docs/deployment.md](docs/deployment.md). Database rules are in [docs/database.md](docs/database.md).
 
 See [VPS Supabase keep-alive setup](docs/supabase-keepalive.md) for secret generation,
 the server environment, the helper command, and the Monday/Wednesday/Saturday cron.
