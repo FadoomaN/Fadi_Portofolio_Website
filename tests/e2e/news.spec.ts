@@ -22,6 +22,7 @@ test('a post can be created, edited, reloaded, read by visitors and deleted', as
   await page.locator('.admin-news-manager textarea').fill('First body.');
   await save.click();
   await expect.poll(async () => (await visitor.goto(publicUrl(`/news/${slug}`)))?.status()).toBe(200);
+  await expect(visitor).toHaveTitle('First title — News — Fadi Al Hazim');
   await expect(visitor.getByRole('heading', { name: 'First title' })).toBeVisible();
 
   await page.reload();
