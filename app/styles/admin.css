@@ -292,33 +292,6 @@
   letter-spacing: -0.08em;
 }
 
-.admin-system-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-top: 1px solid var(--panel-border);
-  padding: 0.85rem 1.4rem;
-  color: var(--muted-ink);
-  font: 800 0.58rem/1 Arial, Helvetica, sans-serif;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.admin-system-strip span:first-child {
-  color: var(--ink);
-}
-
-.admin-system-strip i {
-  display: inline-block;
-  width: 0.42rem;
-  height: 0.42rem;
-  margin-right: 0.4rem;
-  border-radius: 50%;
-  background: var(--current);
-  box-shadow: 0 0 0.65rem var(--current);
-}
-
 .admin-module-window {
   grid-template-rows: auto 1fr;
 }

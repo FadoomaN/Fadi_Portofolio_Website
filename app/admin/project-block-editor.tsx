@@ -3,6 +3,7 @@
 import { ChangeEvent, DragEvent, useEffect, useRef, useState } from "react";
 import type { ProjectBlock, ProjectBlockType } from "@/lib/projects";
 import ProjectCodeEditor from "./project-code-editor";
+import { errorMessage, uploadMedia } from "./admin-request";
 import ProjectRichTextEditor from "./project-rich-text-editor";
 
 export const DEVLOG_BLOCK_TYPES: readonly ProjectBlockType[] = [
@@ -43,16 +44,13 @@ export default function ProjectBlockEditor({ blocks, onChange, types, ariaLabel 
     const input=event.target,file=input.files?.[0]; if(!file)return;
     const target=blocks[index]; setUploadError("");
     try {
-      const payload=new FormData(); payload.set("file",file);
-      const response=await fetch("/api/admin/media",{method:"POST",body:payload});
-      const result=await response.json() as { url?: string; error?: string };
-      if(!response.ok || !result.url) throw new Error(result.error ?? "The image could not be uploaded.");
+      const url=await uploadMedia(file);
       // The owner may have edited other blocks while the file was uploading.
       const current=latest.current;
       const moved=current.blocks.indexOf(target), position=moved<0 ? index : moved;
       if(current.blocks[position]?.type!=="image") throw new Error("The image was uploaded, but its block has moved. Upload it again.");
-      current.onChange(current.blocks.map((b,i)=>i===position ? {...b,data:{...b.data,mediaReference:result.url}} : b));
-    } catch(reason) { setUploadError(reason instanceof Error ? reason.message : "The image could not be uploaded."); }
+      current.onChange(current.blocks.map((b,i)=>i===position ? {...b,data:{...b.data,mediaReference:url}} : b));
+    } catch(reason) { setUploadError(errorMessage(reason)); }
     finally { input.value=""; }
   };
   const fields = (b:ProjectBlock,i:number) => {

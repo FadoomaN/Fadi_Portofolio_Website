@@ -56,7 +56,6 @@
 .admin-contact-inbox section header { border-bottom: 1px solid var(--panel-border); padding-bottom: 1rem; }
 .admin-contact-message { max-width: 52rem; white-space: pre-wrap; line-height: 1.7; }
 .admin-inbox-empty { display: grid; min-height: 21rem; place-content: center; justify-items: center; gap: 0.5rem; text-align: center; }
-.admin-inbox-empty span { color: color-mix(in srgb, var(--ink) 10%, transparent); font: 900 clamp(4rem, 8vw, 7rem)/0.8 'Arial Black', Arial, sans-serif; }
 .admin-inbox-empty strong { font: 900 1rem/1 'Arial Black', Arial, sans-serif; text-transform: uppercase; }
 .admin-inbox-empty p { margin: 0; color: var(--muted-ink); font-size: 0.75rem; }
 
