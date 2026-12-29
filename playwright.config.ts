@@ -22,7 +22,7 @@ export default defineConfig({
     { name: 'chromium', testMatch: '*.spec.ts', dependencies: ['setup'] },
   ],
   webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
+    command: `npm run build && npm run start -- -p ${PORT} -H 127.0.0.1`,
     url: `http://127.0.0.1:${PORT}/login`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

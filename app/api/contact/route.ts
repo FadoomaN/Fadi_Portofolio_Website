@@ -1,4 +1,5 @@
 import { NextRequest,NextResponse } from "next/server";
+import { requestHostname } from '@/lib/hosts';
 import { sameOrigin } from "@/lib/admin-auth";
 import { CommentCheckError,looksLikeSpam,verifyHuman } from "@/lib/comment-moderation";
 import { readJsonObject } from "@/lib/http";
@@ -22,7 +23,7 @@ export async function POST(request:NextRequest){
   const existing=request.cookies.get(COOKIE)?.value;
   const visitor=existing&&UUID.test(existing)?existing:crypto.randomUUID();
   try{
-    await verifyHuman(body.turnstileToken,request.nextUrl.hostname,"contact");
+    await verifyHuman(body.turnstileToken,requestHostname(request),"contact");
     const db=createServiceSupabaseClient();
     const {error:limitError}=await db.rpc("reserve_contact_submission",{p_visitor:visitor});
     if(limitError)return json({error:limitError.code==="P0001"?"Too many messages. Please try again later.":"The contact service is temporarily unavailable."},limitError.code==="P0001"?429:503);

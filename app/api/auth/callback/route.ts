@@ -1,17 +1,17 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
+import { localPath } from '@/lib/hosts';
 import { getSupabaseEnv } from '@/lib/supabase/env';
+
+/** Relative, because request.url holds the server's own address behind a reverse proxy. */
+const redirectTo = (path: string) => new NextResponse(null, { status: 307, headers: { Location: path } });
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get('code');
-  const requestedNext = request.nextUrl.searchParams.get('next') ?? '/';
-  const safeNext = requestedNext.startsWith('/') && !requestedNext.startsWith('//')
-    ? requestedNext
-    : '/';
-  const response = NextResponse.redirect(new URL(safeNext, request.url));
+  const response = redirectTo(localPath(request.nextUrl.searchParams.get('next')));
 
   if (!code) {
-    return NextResponse.redirect(new URL('/login?recovery=invalid', request.url));
+    return redirectTo('/login?recovery=invalid');
   }
 
   const { url, publishableKey } = getSupabaseEnv();
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    return NextResponse.redirect(new URL('/login?recovery=invalid', request.url));
+    return redirectTo('/login?recovery=invalid');
   }
 
   return response;

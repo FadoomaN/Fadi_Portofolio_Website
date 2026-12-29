@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requestHostname } from '@/lib/hosts';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createServiceSupabaseClient } from '@/lib/supabase/service';
 import { sameOrigin } from '@/lib/admin-auth';
@@ -42,7 +43,7 @@ export async function POST(request:NextRequest){
   try{
     if(body.action==='comment'){
       if(!commentChecksReady())return reply({error:'Comments are temporarily unavailable. Please try again later.'},503);
-      await verifyHuman(body.turnstileToken,request.nextUrl.hostname);
+      await verifyHuman(body.turnstileToken,requestHostname(request));
       const service=createServiceSupabaseClient();
       const {error:limit}=await service.rpc('reserve_comment_check',{p_entry:body.entry,p_visitor:visitor});
       if(limit)return reply({error:limit.code==='P0001'?'Please wait before sending more comments.':'Comments are unavailable for this entry.'},limit.code==='P0001'?429:400);

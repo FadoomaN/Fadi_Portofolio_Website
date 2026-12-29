@@ -132,7 +132,7 @@ export default function AboutBasicsEditor({ about, sections }: { about: AboutRec
     <fieldset className="about-basics-editor admin-editor-fieldset" disabled={busy} inert={busy} aria-busy={busy}>
       <header className="about-admin-header">
         <div><span>Content management / 03</span><h2>About editor</h2><p>Manage the About Me page and its introduction.</p></div>
-        <a href="/about" target="_blank" rel="noreferrer">Preview page ↗</a>
+        <a href="https://fadialhazim.com/about" target="_blank" rel="noreferrer">Preview page ↗</a>
       </header>
 
       <form id="about-settings-form" className="about-settings-panel" onSubmit={saveAbout}>
