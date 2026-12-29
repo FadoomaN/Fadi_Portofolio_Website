@@ -1,0 +1,1 @@
+import{t as e}from"./rsc-Bu6Orj98.js";var t=e(()=>{throw Error(`Unexpectedly client reference export 'default' is called on server`)},`c7f1939bc360`,`default`);export{t as default};
