@@ -8,10 +8,12 @@ export default defineConfig({
     projects: [
       {
         resolve: { alias },
+        // tsconfig.json leaves JSX to the framework, so the tests compile it here.
+        oxc: { jsx: { runtime: 'automatic' } },
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['tests/unit/**/*.test.ts', 'tests/admin/**/*.test.ts'],
+          include: ['tests/unit/**/*.test.ts', 'tests/admin/**/*.test.{ts,tsx}'],
         },
       },
       {

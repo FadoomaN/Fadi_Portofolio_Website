@@ -40,9 +40,10 @@ function block(node: RichTextNode, index: number): ReactNode {
     return <h4 key={index} style={style}>{inline(children)}</h4>;
   }
   if (node.type === 'bulletList') return <ul key={index}>{children.map(block)}</ul>;
-  if (node.type === 'orderedList') return <ol key={index}>{children.map(block)}</ol>;
+  if (node.type === 'orderedList') return <ol key={index} start={typeof node.attrs?.start === 'number' ? node.attrs.start : undefined}>{children.map(block)}</ol>;
   if (node.type === 'listItem') return <li key={index}>{children.map(block)}</li>;
   if (node.type === 'blockquote') return <blockquote key={index}>{children.map(block)}</blockquote>;
+  if (node.type === 'codeBlock') return <pre key={index} className="rich-text-code"><code>{children.map((child) => child.text ?? '').join('')}</code></pre>;
   if (node.type === 'horizontalRule') return <hr key={index} />;
   return null;
 }
