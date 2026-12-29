@@ -1,5 +1,5 @@
 import { permanentRedirect } from 'next/navigation';
-import type { createServerSupabaseClient } from './supabase/server';
+import { createServerSupabaseClient } from './supabase/server';
 
 type Database = Awaited<ReturnType<typeof createServerSupabaseClient>>;
 const TABLES = { journey: 'thread_subthreads', project: 'threads', devlog: 'project_dev_logs', news: 'manual_news' } as const;
@@ -14,4 +14,14 @@ export async function followRedirect(
   const { data: item } = await db.from(TABLES[kind]).select('slug')
     .eq('id', redirect.item_id).eq('status', 'published').maybeSingle();
   if (item) permanentRedirect(addressOf(item.slug));
+}
+
+/** Sends a visitor from a thread's earlier address to its present one, with the rest of the path. */
+export async function followThreadRedirect(slug: string, rest = '') {
+  const db = await createServerSupabaseClient();
+  const { data: redirect } = await db.from('thread_redirects').select('thread_id').eq('slug', slug).maybeSingle();
+  if (!redirect) return;
+  const { data: thread } = await db.from('threads').select('slug')
+    .eq('id', redirect.thread_id).eq('status', 'published').maybeSingle();
+  if (thread) permanentRedirect(`/journey/${thread.slug}${rest}`);
 }

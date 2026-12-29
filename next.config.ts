@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import type { NextConfig } from 'next';
 import { ADMIN_ORIGIN } from './lib/hosts';
 
@@ -5,7 +6,17 @@ import { ADMIN_ORIGIN } from './lib/hosts';
 const onAdminHost = [{ type: 'host' as const, value: 'admin\\..+' }];
 const onPublicHost = [{ type: 'host' as const, value: '(?:www\\.)?fadialhazim\\.com' }];
 
+/** The commit being built, for the diagnostics page. Empty when it is built outside a Git checkout. */
+function readCommit() {
+  try {
+    return execFileSync('git', ['rev-parse', '--short=10', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
 const nextConfig: NextConfig = {
+  env: { BUILD_COMMIT: readCommit() },
   poweredByHeader: false,
 
   // The content security policy is set in proxy.ts, because it differs per request.

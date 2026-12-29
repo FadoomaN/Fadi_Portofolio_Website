@@ -79,3 +79,9 @@ insert into public.media_assets (path, type, bytes) values ('admin/fixture.png',
 insert into public.content_events (kind, item_id, event) values
   ('project', '10000000-0000-4000-8000-0000000000a3', 'published'),
   ('project', '10000000-0000-4000-8000-0000000000a4', 'published');
+insert into public.thread_redirects (slug, thread_id) values
+  ('old-journey', '10000000-0000-4000-8000-0000000000a1'),
+  ('old-journey-draft', '10000000-0000-4000-8000-0000000000a2');
+insert into public.admin_notes (id, text) values (gen_random_uuid(), 'Remember this');
+insert into public.content_schedule (item_id, publish_at, base_version, snapshot, fields, document, scheduled_by) values
+  ('10000000-0000-4000-8000-0000000000a4', '2099-01-01', 0, '{}', '{}', '{}', '99999999-9999-4999-8999-999999999999');

@@ -41,6 +41,16 @@ All writes go through the functions in `20261229150000_content_items.sql` and `2
 
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
 
+`delete_content` removes an item in the trash with its history, and cannot be undone. A project stays until all its dev logs are in the trash. Items keep their earlier addresses in `content_redirects`, and journey threads in `thread_redirects`, which a trigger on `threads` fills.
+
+## Scheduled publishing
+
+`schedule_content` stores what will be published and tests it at once, by publishing and taking it back. The item cannot change until its time or until the owner cancels. A job in the database calls `publish_due_content` every minute. It publishes in the name of the user who chose the time, and `is_admin()` still checks that user. No API role may call it. A failure is kept in `content_schedule.failure`, and the owner can edit the item again.
+
+`purge_trash` deletes items for good after 30 days in the trash. The diagnostics route says when the publishing job last ran.
+
+A new table with content belongs in `EXPORTED` in `lib/server/export.ts`. A test fails when a table is in neither of its two lists.
+
 ## What is new
 
 `content_events` has one `published` event per item, with the date it first went public. Publishing again never moves it. An edit gets an `updated` event only when the owner shares it, which the publish route accepts as `announce: true`. Order a list of news by `happened_at`, not by `updated_at`, and read titles and addresses from the item. The home page still uses `journey_activity` and `manual_news`.
