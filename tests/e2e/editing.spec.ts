@@ -72,13 +72,15 @@ test('an archived project stays archived after an edit', async ({ page }) => {
   await page.goto('/threads/projects');
   await page.getByText('Archived robot').click();
   await page.locator('.project-admin-essentials').getByLabel('Title', { exact: true }).fill('Archived robot 2');
-  await page.getByRole('button', { name: 'SAVE PROJECT' }).click();
-  await expect(page.getByRole('status').filter({ hasText: /^SAVED$/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Save project' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /^Saved/ })).toBeVisible();
   const { data } = await service.from('threads').select('title,status').eq('slug', 'e2e-archived').single();
   expect(data).toEqual({ title: 'Archived robot 2', status: 'archived' });
 });
 
 test('a Career summary can be edited and saved', async ({ page }) => {
+  const { error } = await serviceClient().from('experiences').update({ summary: 'Before' }).like('summary', '%Built sensor boards.%');
+  if (error) throw error;
   await page.goto('/career');
   const editor = page.locator('.admin-experience-summary .tiptap');
   await editor.click();

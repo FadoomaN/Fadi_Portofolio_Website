@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import './admin-ui.css';
 import AboutBasicsEditor from './about-editor';
 import ContactInbox from './contact-inbox';
 import ContentManager from './content-manager';
@@ -19,14 +20,15 @@ import type { FooterSettings } from '@/lib/footer';
 import type { Thread } from '@/lib/content';
 import type { Project } from '@/lib/projects';
 
-type PanelId = 'overview' | 'news' | 'profile' | 'about' | 'threads' | 'career' | 'contact' | 'security';
+export type PanelId = 'overview' | 'news' | 'profile' | 'about' | 'threads' | 'career' | 'contact' | 'security';
 
 type AdminWorkspaceProps = {
   experiences: ExperienceRecord[];
   threads: Thread[];
   categories: {id:string;name:string}[];
   threadCount: number;
-  loadError?: string;
+  /** Panels whose content could not be loaded. */
+  unavailable?: PanelId[];
   about: AboutRecord | null;
   aboutSections: AboutSectionRecord[];
   publicContact: PublicContactRecord | null;
@@ -53,7 +55,7 @@ export default function AdminWorkspace({
   threads,
   categories,
   threadCount,
-  loadError,
+  unavailable = [],
   about,
   aboutSections,
   publicContact,
@@ -82,6 +84,7 @@ export default function AdminWorkspace({
     return () => { window.removeEventListener('open-projects', openProjects); window.removeEventListener('open-journey', openJourney); };
   }, [router]);
   const activeItem = menuItems.find((item) => item.id === activePanel) ?? menuItems[0];
+  const isUnavailable = unavailable.includes(activePanel);
   const choosePanel = (id: PanelId) => {
     if (id === activePanel ? id === 'threads' && !confirmDiscard() : !confirmDiscard()) return;
     router.push(id === 'overview' ? '/' : `/${id}`);
@@ -144,24 +147,33 @@ export default function AdminWorkspace({
         </header>
 
         <div className="admin-window-view" key={`${activePanel}-${threadsView}`}>
-          {loadError && <p role="alert" className="admin-profile-error">{loadError}</p>}
+          {isUnavailable && (
+            <div className="admin-unavailable" role="alert">
+              <h2>{activeItem.label} could not be loaded</h2>
+              <p>Your content is unchanged. The editor stays closed so that nothing is saved over it.</p>
+              <button type="button" className="admin-button is-primary" onClick={() => router.refresh()}>Try again</button>
+            </div>
+          )}
+          {activePanel === 'overview' && unavailable.length > 0 && (
+            <p role="alert" className="admin-unavailable">Could not be loaded: {unavailable.map((id) => menuItems.find((item) => item.id === id)?.label).join(', ')}. The numbers below may be incomplete.</p>
+          )}
           {activePanel === 'overview' && <Overview experienceCount={experienceCount} threads={threads} threadCount={threadCount} />}
 
-          {activePanel === 'news' && <NewsManager news={news} />}
+          {!isUnavailable && activePanel === 'news' && <NewsManager news={news} />}
 
-          {activePanel === 'profile' && (
+          {!isUnavailable && activePanel === 'profile' && (
             <div className="admin-module-window admin-profile-window"><div className="admin-module-heading"><div><span>Public identity / 03</span><h2>Profile</h2></div><strong>03</strong></div><ProfileEditor profile={profile} /><FooterEditor settings={footer} /></div>
           )}
 
-          {activePanel === 'about' && (
+          {!isUnavailable && activePanel === 'about' && (
             <div className="admin-module-window admin-about-window"><AboutBasicsEditor about={about} sections={aboutSections} /></div>
           )}
 
-          {activePanel === 'threads' && (
+          {!isUnavailable && activePanel === 'threads' && (
             <div className="admin-module-window admin-journey-window">{threadsView === 'journey' ? <ContentManager initialThreads={threads} initialCategories={categories} /> : <ProjectManager initialProjects={projects} />}</div>
           )}
 
-          {activePanel === 'career' && (
+          {!isUnavailable && activePanel === 'career' && (
             <div className="admin-module-window admin-experience-window">
               <div className="admin-module-heading">
                 <div><span>Career module / 06</span><h2>Career</h2></div>
@@ -171,7 +183,7 @@ export default function AdminWorkspace({
             </div>
           )}
 
-          {activePanel === 'contact' && (
+          {!isUnavailable && activePanel === 'contact' && (
             <div className="admin-module-window admin-contact-window"><div className="admin-module-heading"><div><span>Public channel / 07</span><h2>Contact</h2></div><strong>07</strong></div><ContactEditor contact={publicContact} /><ContactInbox /></div>
           )}
 

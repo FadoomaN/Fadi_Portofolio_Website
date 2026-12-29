@@ -30,7 +30,6 @@
 
 .admin-footer-editor { display: grid; gap: 1rem; margin-top: 1px; border: 1px solid var(--panel-border); padding: clamp(1rem, 2vw, 2rem); background: var(--hero-surface); }
 .admin-footer-editor header,
-.admin-footer-editor footer { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .admin-footer-editor header span { color: var(--current); font: 800 0.68rem/1.3 Consolas, 'Courier New', monospace; letter-spacing: 0.08em; }
 .admin-footer-editor h3 { margin: 0.3rem 0 0; font-size: clamp(1.25rem, 2vw, 1.8rem); }
 .admin-footer-editor header p { margin: 0.4rem 0 0; color: var(--muted-ink); font-size: 0.8rem; }

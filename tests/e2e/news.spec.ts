@@ -37,8 +37,7 @@ test('a post can be created, edited, reloaded, read by visitors and deleted', as
   await page.reload();
   await page.locator('.admin-news-manager button', { hasText: 'Second title' }).click();
   await expect(page.locator('.admin-news-manager textarea')).toHaveValue('Second body.');
-  const remove = page.getByRole('button', { name: /delete/i });
-  await remove.click();
-  await remove.click();
+  await page.getByRole('button', { name: 'Delete post' }).click();
+  await page.getByRole('button', { name: 'Delete permanently' }).click();
   await expect.poll(async () => (await visitor.goto(publicUrl(`/news/${slug}`)))?.status()).toBe(404);
 });
