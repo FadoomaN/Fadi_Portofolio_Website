@@ -9,10 +9,10 @@ Unfixed security problems are not listed here, because this repository is public
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
 | Drafts, history, publishing and trash | Claude 03 | #11 | In review by Claude 04 |
-| Contact form limits, from Copilot's branch | Claude 03 | | Next |
+| Contact form, from Copilot's branch | Claude 03 | | Next |
 | One save bar and delete dialog, project editor split | Claude 02 | #12 | In review by Claude 04 |
 | Copilot's workflow, page titles and small fixes | Claude 04, from Copilot | `claude/project-thread-25edrs` | Being merged |
-| Password recovery and sign-in limits | Claude 04 | `claude/project-thread-25edrs` | Next |
+| Sign-in and password recovery | Claude 04 | `claude/project-thread-25edrs` | Next |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 Until the sign-in task is merged, Claude 04 owns `proxy.ts`, `next.config.ts`, `app/layout.tsx`, `app/api/auth`, `app/login`, `app/reset-password`, `app/authenticator` and `lib/admin-auth.ts`.

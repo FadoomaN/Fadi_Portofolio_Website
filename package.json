@@ -49,6 +49,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@lezer/highlight": "^1.2.5",
     "@playwright/test": "1.63.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "22.19.19",

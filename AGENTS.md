@@ -24,7 +24,7 @@ Protect existing content, data, access controls, and the work of all collaborati
 - Run the smallest relevant checks, then the full applicable suite before completion.
 - Make meaningful commits and push task branches for remote visibility.
 - Open a pull request to `develop`.
-- Update shared progress and handover documentation.
+- Update your row in `docs/PROGRESS.md`.
 - Never force-push shared branches.
 - Never commit secrets, `.env.local`, generated build output, or unrelated local changes.
 - Do not apply production migrations or alter production infrastructure without approval.
@@ -40,7 +40,7 @@ Protect existing content, data, access controls, and the work of all collaborati
 - `npm run test:e2e` when routes or user workflows change
 - `npm run build`
 
-For complex tasks, record exact commands and results in `docs/PROGRESS.md` and `docs/HANDOVER.md`.
+Record test results and decisions in the pull request. Keep only the task, owner, branch and state in `docs/PROGRESS.md`.
 
 ## Architecture
 
