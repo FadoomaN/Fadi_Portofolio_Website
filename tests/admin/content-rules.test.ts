@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import { prepareAboutSections } from '@/lib/about';
-import { validProjectBlocks } from '@/lib/projects';
 
 const section = {
   id: '3f0c7f4e-0d0c-4a57-9d0e-0a4f0f3d2b11', label: '01', heading: 'Heading', body: '',
@@ -19,16 +18,4 @@ test('an About image can sit at the left or top edge', () => {
 test('a missing About image position is centred', () => {
   expect(position(undefined, null)).toEqual([50, 50]);
   expect(position('', 'left')).toEqual([50, 50]);
-});
-
-const image = (alt?: unknown) => [{ type: 'image', sort_order: 0, data: { mediaReference: '/images/rover.png', alt } }];
-
-test('project images accept a written description', () => {
-  expect(validProjectBlocks(image('Rover on the test track'))).toBe(true);
-  expect(validProjectBlocks(image('x'.repeat(300)))).toBe(true);
-  expect(validProjectBlocks(image())).toBe(true);
-});
-
-test('project image descriptions are limited to 300 characters', () => {
-  expect(validProjectBlocks(image('x'.repeat(301)))).toBe(false);
 });

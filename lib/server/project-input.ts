@@ -1,6 +1,6 @@
 import { safeReference } from '@/lib/content';
 import { InputError } from '@/lib/input-error';
-import { PROJECT_STATUSES, REPOSITORY, validProjectBlocks, type ProjectBlock } from '@/lib/projects';
+import { PROJECT_STATUSES, REPOSITORY } from '@/lib/projects';
 
 export { InputError };
 
@@ -8,7 +8,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 type Body = Record<string, unknown>;
-type SavedBlock = Pick<ProjectBlock, 'type' | 'data'>;
 
 export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID.test(value);
@@ -74,25 +73,6 @@ function readTags(body: Body) {
   return tags;
 }
 
-function readBlocks(body: Body): SavedBlock[] | null {
-  const { blocks } = body;
-  if (blocks === undefined) return null;
-  if (!Array.isArray(blocks)) throw new InputError('The content blocks are invalid.');
-  // Name the incomplete block, so that it can be found in a long project.
-  blocks.forEach((block, index) => {
-    const data = block?.data ?? {};
-    const isEmpty = (value: unknown) => typeof value !== 'string' || !value.trim();
-    if (block?.type === 'code' && (isEmpty(data.code) || isEmpty(data.language))) {
-      throw new InputError(`CODE block #${index + 1} is incomplete.`);
-    }
-    if (block?.type === 'image' && !safeReference(data.mediaReference)) {
-      throw new InputError(`IMAGE block #${index + 1} is incomplete.`);
-    }
-  });
-  if (!validProjectBlocks(blocks)) throw new InputError('One or more content blocks have invalid data.');
-  return blocks.map(({ type, data }) => ({ type, data }));
-}
-
 function readIdentity(body: Body, titleLength: number) {
   const id = body.id || null;
   if (id !== null && !isUuid(id)) throw new InputError('The selected record is invalid.');
@@ -142,7 +122,7 @@ export function readProjectInput(body: Body) {
     project_milestone: readOptionalText(body, 'milestone', 'Milestone', 180),
     project_team: readOptionalText(body, 'team', 'Team', 300),
   };
-  return { id, fields, blocks: readBlocks(body) };
+  return { id, fields };
 }
 
 /** Converts a journey story to columns of `thread_subthreads` and its `thread_entries` row. */
@@ -181,5 +161,5 @@ export function readDevLogInput(body: Body) {
     content: readText(body, 'content', 'Content', 30_000),
     github_url: readHttpsUrl(body, 'githubUrl', 'GitHub link'),
   };
-  return { id, projectId: body.projectId, fields, blocks: readBlocks(body) };
+  return { id, projectId: body.projectId, fields };
 }
