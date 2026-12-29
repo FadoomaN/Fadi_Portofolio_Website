@@ -1,0 +1,61 @@
+# Repository Agent Guide
+
+## Purpose
+
+This repository is the shared source of truth for fadialhazim.com and admin.fadialhazim.com.
+Protect existing content, data, access controls, and the work of all collaborating agents.
+
+## Synchronize before work
+
+1. Run `git fetch --prune --tags`.
+2. Inspect `git status`, `develop`, recent commits, open pull requests, and active task branches.
+3. Read `.github/copilot-instructions.md`, this file, and the canonical project documents in `docs/`.
+4. Do not assume another agent's in-progress branch is abandoned.
+5. Choose only an available, independent task. If ownership is uncertain, stop and coordinate.
+6. Create a dedicated task branch from `origin/develop`.
+
+## Permanent workflow
+
+- `master` is production. Never merge or push to `master` without explicit owner approval.
+- `develop` is shared integration.
+- Use isolated task branches for implementation.
+- Keep changes focused and preserve unrelated local work.
+- Add or update relevant tests with every behavior or database change.
+- Run the smallest relevant checks, then the full applicable suite before completion.
+- Make meaningful commits and push task branches for remote visibility.
+- Open a pull request to `develop`.
+- Update your row in `docs/PROGRESS.md`.
+- Never force-push shared branches.
+- Never commit secrets, `.env.local`, generated build output, or unrelated local changes.
+- Do not apply production migrations or alter production infrastructure without approval.
+- Do not merge to `develop` or make final public design decisions without qualified independent review.
+
+## Quality gates
+
+- `npm run typecheck`
+- `npm run lint`
+- `npm test`
+- `npm run check`
+- `npm run test:db` when migrations or database behavior change
+- `npm run test:e2e` when routes or user workflows change
+- `npm run build`
+
+Record test results and decisions in the pull request. Keep only the task, owner, branch and state in `docs/PROGRESS.md`.
+
+## Architecture
+
+- Next.js App Router, React, and TypeScript under `app/`
+- Shared logic under `lib/`
+- Supabase Auth, PostgreSQL, RLS, and storage under `supabase/`
+- Public host: `fadialhazim.com`
+- Admin host: `admin.fadialhazim.com`
+- Route-specific components stay beside their routes.
+- Shared project data and validation belong in `lib/projects.ts`.
+- Database changes require ordered migrations and database tests.
+
+## Product and security
+
+Preserve existing content and behavior. Do not invent personal facts.
+Do not begin or integrate unapproved public visual direction or expensive motion systems.
+Technical, security, database, and administration work may continue independently.
+Follow the OWASP practices documented in the repository and preserve MFA, RLS, same-origin checks, and least-privilege access.

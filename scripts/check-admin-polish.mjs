@@ -23,7 +23,6 @@ const content = load('lib/content.ts');
 const about = load('lib/about.ts', { './content': content });
 const projects = load('lib/projects.ts', { './content': content });
 const id = '11111111-1111-4111-8111-111111111111';
-const secondId = '22222222-2222-4222-8222-222222222222';
 const request = (body, method = 'POST', origin = 'http://localhost') => new Request('http://localhost/api/admin/projects', {
   method, headers: { 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) }, body: JSON.stringify(body),
 });

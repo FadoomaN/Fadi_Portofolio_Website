@@ -64,6 +64,7 @@ test('a project and its dev log survive editing and reach visitors', async ({ pa
   expect(blocks.data).toEqual([{ type: 'divider' }]);
 
   expect((await visitor.goto(publicPage))?.status()).toBe(200);
+  await expect(visitor).toHaveTitle('Test robot — Projects — Fadi Al Hazim');
   await expect(visitor.getByRole('heading', { name: 'Test robot' }).first()).toBeVisible();
   expect((await visitor.goto(`${publicPage}/devlog/first-steps`))?.status()).toBe(200);
   await expect(visitor.getByRole('heading', { name: 'First steps' }).first()).toBeVisible();
