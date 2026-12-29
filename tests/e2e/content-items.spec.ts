@@ -92,6 +92,51 @@ test('draft, publish, edit, move, unpublish, trash and recover', async ({ page, 
   expect(await listed('q=second')).toMatchObject([{ state: 'archived' }]);
 });
 
+test('a journey story shows its lead image, text and comments, and keeps its old address', async ({ page, browser }) => {
+  const db = serviceClient();
+  const threadId = randomUUID();
+  const storyId = randomUUID();
+  const { error } = await db.from('threads')
+    .insert({ id: threadId, title: 'E2E thread', slug: `e2e-${threadId}`, destination: 'journey', status: 'published' });
+  if (error) throw error;
+  try {
+    const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
+    const address = (story: string) => publicUrl(`/journey/e2e-${threadId}/${story}`);
+    const story = (title: string, address: string) => {
+      const { body, ...rest } = snapshot(title, address);
+      const image = { type: 'image', attrs: { src: '/fadi-gray-suit.jpg', alt: 'Lead image' } };
+      return { ...rest, body: { ...body, content: [image, ...body.content] }, fields: { threadId, publishedOn: '2026-01-31' } };
+    };
+    await page.goto('/');
+    await call(page, 'PUT', `/journey/${storyId}/draft`, { snapshot: story('First story', 'first'), baseVersion: 0 });
+    expect((await visitor.goto(address('first')))?.status()).toBe(404);
+    const listed = async () => (await call(page, 'GET', '?kind=journey')).items.find((item: { id: string }) => item.id === storyId);
+    expect(await listed()).toMatchObject({ state: 'draft', threadId });
+    expect(await call(page, 'POST', `/journey/${storyId}/publish`, { baseVersion: 1 })).toMatchObject({ status: 200, slug: 'first' });
+    expect(await listed()).toMatchObject({ state: 'live', threadId });
+    await visitor.goto(address('first'));
+    await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('First story');
+    await expect(visitor.locator('.journey-subthread-content.has-media .journey-entry-media').getByAltText('Lead image')).toBeVisible();
+    await expect(visitor.locator('.journey-article-body strong')).toHaveText('and bold');
+    await expect(visitor.locator('.journey-article-body').getByAltText('Lead image')).toHaveCount(0);
+
+    expect(await call(page, 'GET', `/journey/${storyId}`)).toMatchObject({
+      state: 'live', draft: null, live: { title: 'First story', fields: { threadId, publishedOn: '2026-01-31', commentsEnabled: true } },
+    });
+    await call(page, 'PUT', `/journey/${storyId}/draft`, { snapshot: story('Second story', 'second'), baseVersion: 2 });
+    expect(await call(page, 'POST', `/journey/${storyId}/publish`, { baseVersion: 3 })).toMatchObject({ status: 200, redirectedFrom: 'first' });
+    await visitor.goto(address('first'));
+    expect(visitor.url()).toBe(address('second'));
+    await call(page, 'POST', `/journey/${storyId}/unpublish`, { baseVersion: 4 });
+    expect((await visitor.goto(address('second')))?.status()).toBe(404);
+    await visitor.goto(publicUrl('/'));
+    await expect(visitor.getByText('story added to E2E thread')).toHaveCount(0);
+  } finally {
+    await db.from('threads').delete().eq('id', threadId);
+    await db.from('content_items').delete().eq('id', storyId);
+  }
+});
+
 test('a draft with unsupported content is refused with the reason', async ({ page }) => {
   await page.goto('/');
   const broken = { ...snapshot('Broken'), body: { type: 'doc', content: [{ type: 'iframe' }] } };

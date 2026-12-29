@@ -27,6 +27,9 @@ export function plainText(node: RichTextNode): string {
   return (node.content ?? []).map(plainText).join(separator);
 }
 
+/** The text of an article without formatting, one paragraph for each part. */
+export const paragraphs = (document: RichTextDocument) => document.content.map(plainText).filter(Boolean).join('\n\n');
+
 /** Converts the blocks of the earlier editors to one document. */
 export function blocksToDocument(blocks: Block[]): RichTextDocument {
   return { type: 'doc', content: blocks.flatMap(blockToNodes) };

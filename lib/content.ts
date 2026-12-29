@@ -1,3 +1,5 @@
+import type { RichTextDocument } from './rich-text';
+
 export type ContentStatus = 'draft' | 'published' | 'archived';
 export type Thread = {
   id: string; title: string; slug: string; destination: 'journey' | 'projects';
@@ -18,7 +20,7 @@ export type EntryMedia = {
 export type Entry = {
   id: string; thread_id: string; subthread_id: string | null; title: string; published_on: string;
   content: string; status: ContentStatus; sort_order: number; comments_enabled: boolean;
-  updated_at: string; thread_media: EntryMedia[];
+  document: RichTextDocument | null; updated_at: string; thread_media: EntryMedia[];
   stats?: {likes:number;dislikes:number;comments:number;pending:number};
 };
 export type PublicComment = { id: string; author_name: string; body: string; created_at: string };

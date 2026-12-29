@@ -8,6 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
+| Media library | Claude 03 | | Built, follows #17 |
 | Contact form, from Copilot's branch | Claude 03 | | Next |
 | Journey stories | Claude 03 | #17 | In review by Claude 04 |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
