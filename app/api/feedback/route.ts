@@ -52,8 +52,7 @@ export async function POST(request:NextRequest){
       if(error)return reply({error:error.code==='22023'?'This comment was already posted or comments are closed.':error.code==='P0001'?'Please wait before sending more comments.':'The comment could not be saved. Please try again.'},error.code==='P0001'?429:error.code==='22023'?400:503);
       return reply({...data,...settings()});
     }
-    const db=await createServerSupabaseClient();
-    const {data,error}=await db.rpc('submit_entry_feedback',{p_entry:body.entry,p_visitor:visitor,p_action:'reaction',p_value:body.value});
+    const {data,error}=await createServiceSupabaseClient().rpc('submit_entry_feedback',{p_entry:body.entry,p_visitor:visitor,p_action:'reaction',p_value:body.value});
     if(error)return reply({error:error.code==='P0001'?'Please wait before sending more feedback.':'Feedback could not be saved. Please try again.'},error.code==='P0001'?429:error.code==='P0002'?404:503);
     return reply({...data,...settings()});
   }catch(error){

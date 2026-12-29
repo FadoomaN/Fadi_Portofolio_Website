@@ -1,0 +1,1 @@
+import{t as e}from"./admin-screen-LYhwvBjL.js";export{e as default};

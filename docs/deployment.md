@@ -113,6 +113,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229101000_experiences_updated_at` | Career entries record when they change | Yes |
 | `20261229110000_atomic_project_saves` | Adds two functions | Yes |
 | `20261229120000_public_contact` | Contact page reads through a function | Yes, but its contact links are hidden until the new version runs |
+| `20261229140000_least_privilege` | Removes unused database permissions, limits uploads to 8 MB images | Yes, but likes and dislikes fail until the new version runs |
 
 The new application version needs all of them.
 
@@ -120,6 +121,6 @@ The new application version needs all of them.
 
 **Application:** repeat step 6 from the previous folder, with the values noted in step 3. Nothing needs to be rebuilt. When going back to the vinext version, use its own start command. Then move the keep-alive job back.
 
-**Database:** leave the migrations in place. They only add to what the previous version uses, apart from the contact links noted above. The two save functions can be removed once the previous version runs again, but keeping them is harmless. If a migration itself fails, it is not applied; fix it in the repository instead of editing the database by hand.
+**Database:** leave the migrations in place. They only add to what the previous version uses, apart from the contact links and reactions noted above. The two save functions can be removed once the previous version runs again, but keeping them is harmless. If a migration itself fails, it is not applied; fix it in the repository instead of editing the database by hand.
 
 **Data:** restore from the backup only when content was lost, and restore single rows rather than the whole file. The data file also holds old sessions and sign-in data.
