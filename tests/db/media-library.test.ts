@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { ADMIN, VISITOR, actAs, actAsOwner, connect, createAdmin, errorCode } from './support';
@@ -20,7 +21,10 @@ afterEach(() => db.query('rollback'));
 const usage = async (name: string) =>
   (await db.query('select state, kind, title from public.media_usage() where path = $1 order by state desc, kind', [`admin/${name}.jpg`])).rows;
 
+const addFile = (path: string) => db.query("insert into public.media_assets (path, type, bytes) values ($1, 'image/jpeg', 1)", [path]);
+
 test('finds images in every kind of content', async () => {
+  for (const name of ['thread', 'cover', 'document', 'body', 'about', 'draft', 'old', 'unused']) await addFile(`admin/${name}.jpg`);
   const image = (name: string) => ({ type: 'doc', content: [{ type: 'image', attrs: { src: address(name) } }] });
   const richText = JSON.stringify({ type: 'doc', content: [{ type: 'image', attrs: { src: address('body') } }] });
   await db.query("insert into public.threads (id, title, slug, destination, cover_media_reference, status) values ($1, 'Karate', 'karate', 'journey', $2, 'published')", [THREAD, address('thread')]);
@@ -38,6 +42,55 @@ test('finds images in every kind of content', async () => {
   expect(await usage('draft')).toEqual([{ state: 'draft', kind: 'news', title: 'Draft' }]);
   expect(await usage('old')).toEqual([{ state: 'history', kind: 'news', title: 'Old' }]);
   expect(await usage('unused')).toEqual([]);
+});
+
+test.each([
+  ['a full stop', 'admin/dot.jpg', `See ${address('dot')}. End`],
+  ['an encoded space', 'admin/my photo.jpg', address('my%20photo')],
+  ['no address around it', 'admin/bare.jpg', 'admin/bare.jpg'],
+])('finds a file with %s', async (_, path, text) => {
+  await addFile(path);
+  await db.query("insert into public.manual_news (title, slug, body) values ('Hello', 'hello', $1)", [text]);
+  expect((await db.query('select path from public.media_usage()')).rows).toEqual([{ path }]);
+});
+
+// Tables that never show a file of the owner. A new table must be added here or to media_usage().
+// The kind of an item and the state of a version hold one of a few fixed words.
+const WITHOUT_FILES = [
+  'admin_contact_settings', 'admin_users', 'contact_messages', 'contact_submission_limits', 'content_redirects', 'entry_comments',
+  'entry_reactions', 'feedback_rate_limits', 'journey_activity', 'media_assets', 'request_limits',
+];
+
+test('searches every text column of the content', async () => {
+  await actAsOwner(db);
+  await db.query(await readFile(new URL('./fixtures.sql', import.meta.url), 'utf8'));
+  await db.query("insert into public.journey_categories (name, slug) values ('Category', 'test-category') on conflict do nothing");
+  const { rows: columns } = await db.query(`
+    select c.table_name as table, c.column_name as column, c.data_type as type
+    from information_schema.columns c join information_schema.tables t using (table_schema, table_name)
+    where c.table_schema = 'public' and t.table_type = 'BASE TABLE' and c.data_type in ('text', 'character varying', 'jsonb', 'json', 'ARRAY')
+      and c.table_name <> all ($1) and (c.table_name, c.column_name) not in (('content_items', 'kind'), ('content_revisions', 'state'))`, [WITHOUT_FILES]);
+  expect(columns.length).toBeGreaterThan(80);
+  // The rules of each column do not matter here, only whether it is searched.
+  const { rows: rules } = await db.query(`
+    select conrelid::regclass::text as table, quote_ident(conname) as name from pg_constraint
+    where connamespace = 'public'::regnamespace and contype = 'c'`);
+  for (const rule of rules) await db.query(`alter table ${rule.table} drop constraint ${rule.name}`);
+  await db.query('set local session_replication_role = replica');
+
+  // Every column names a file of its own.
+  for (const { table, column, type } of columns) {
+    const file = `${table}.${column}`;
+    await addFile(`admin/${file}.jpg`);
+    const value = type === 'jsonb' ? "jsonb_build_object('src', $1::text)" : type === 'ARRAY' ? 'array[$1::text]' : '$1';
+    const { rowCount } = await db.query(`update public.${table} set ${column} = ${value} where ctid = (select min(ctid) from public.${table})`, [address(file)]);
+    expect(rowCount, file).toBeGreaterThan(0);
+  }
+  await actAs(db, ADMIN);
+  const { rows } = await db.query('select distinct path from public.media_usage()');
+  const found = rows.map(({ path }) => path);
+  const missed = columns.map(({ table, column }) => `admin/${table}.${column}.jpg`).filter((path) => !found.includes(path));
+  expect(missed).toEqual([]);
 });
 
 test('the home page feed drops an image that was deleted', async () => {

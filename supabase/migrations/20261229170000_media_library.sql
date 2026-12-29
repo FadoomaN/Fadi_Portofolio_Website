@@ -27,50 +27,71 @@ select name, coalesce(metadata->>'mimetype', 'application/octet-stream'),
 from storage.objects where bucket_id = 'media' and name is not null
 on conflict (path) do nothing;
 
--- Every place that names an uploaded file. The state says whether visitors or a draft depend on it,
--- or only an earlier version. An unpublished item counts as live, because it can return as it was.
+-- Every place that names an uploaded file. Whole rows are searched, so a new column is covered too, and
+-- a doubtful match counts as a use, because deleting a file is final. The state says whether a live item
+-- or a draft depends on it, or only an earlier version. An unpublished item counts as live, because it
+-- can return as it was. The kind `archive` is content from the tables before the thread model.
 create function public.media_usage()
 returns table (path text, state text, kind text, item_id uuid, title text)
 language sql stable security invoker set search_path = '' as $$
   with places (state, kind, item_id, title, content) as (
-    select 'live', case t.destination when 'projects' then 'project' else 'thread' end, t.id, t.title,
-      concat_ws(' ', t.cover_media_reference, t.document::text,
-        (select string_agg(b.data::text, ' ') from public.project_blocks b where b.project_id = t.id))
+    select 'live', case t.destination when 'projects' then 'project' else 'thread' end, t.id, t.title, to_jsonb(t)
     from public.threads t
     union all
-    select 'live', 'journey', s.id, s.title,
-      concat_ws(' ', s.cover_media_reference,
-        (select string_agg(concat_ws(' ', e.content, e.document::text), ' ')
-         from public.thread_entries e where e.subthread_id = s.id),
-        (select string_agg(m.media_reference, ' ')
-         from public.thread_media m join public.thread_entries e on e.id = m.entry_id where e.subthread_id = s.id))
-    from public.thread_subthreads s
+    select 'live', case t.destination when 'projects' then 'project' else 'thread' end, t.id, t.title, to_jsonb(b)
+    from public.project_blocks b join public.threads t on t.id = b.project_id
+    union all
+    select 'live', 'journey', s.id, s.title, to_jsonb(s) from public.thread_subthreads s
+    union all
+    select 'live', case when s.id is null then 'thread' else 'journey' end, coalesce(s.id, t.id), coalesce(s.title, t.title),
+      jsonb_build_array(to_jsonb(e), (select jsonb_agg(to_jsonb(m)) from public.thread_media m where m.entry_id = e.id))
+    from public.thread_entries e
+    join public.threads t on t.id = e.thread_id
+    left join public.thread_subthreads s on s.id = e.subthread_id
     union all
     select 'live', 'devlog', l.id, l.title,
-      concat_ws(' ', l.media::text, l.content, l.document::text,
-        (select string_agg(b.data::text, ' ') from public.project_devlog_blocks b where b.devlog_id = l.id))
+      jsonb_build_array(to_jsonb(l), (select jsonb_agg(to_jsonb(b)) from public.project_devlog_blocks b where b.devlog_id = l.id))
     from public.project_dev_logs l
     union all
-    select 'live', 'news', n.id, n.title, concat_ws(' ', n.media_reference, n.body, n.document::text)
-    from public.manual_news n
+    select 'live', 'news', n.id, n.title, to_jsonb(n) from public.manual_news n
     union all
-    select 'live', 'profile', null, 'Profile', to_jsonb(p)::text from public.site_profile p
+    select 'live', 'career', x.id, x.organization, to_jsonb(x) from public.experiences x
     union all
-    select 'live', 'about', null, 'About', to_jsonb(a)::text from public.about_content a
+    select 'live', 'profile', null, 'Profile', to_jsonb(p) from public.site_profile p
     union all
-    select 'live', 'about', null, 'About', to_jsonb(a)::text from public.about_sections a
+    select 'live', 'about', null, 'About', to_jsonb(a) from public.about_content a
     union all
-    select 'draft', i.kind, i.id, coalesce(i.draft->>'title', ''), i.draft::text
+    select 'live', 'about', null, 'About', to_jsonb(a) from public.about_sections a
+    union all
+    select 'live', 'footer', null, 'Footer', to_jsonb(f) from public.site_footer_settings f
+    union all
+    select 'live', 'contact', null, 'Contact details', to_jsonb(c) from public.public_contact_settings c
+    union all
+    select 'live', 'archive', o.id, o.title, to_jsonb(o) from public.journey_threads o
+    union all
+    select 'live', 'archive', o.id, o.title, to_jsonb(o) from public.journey_updates o
+    union all
+    select 'live', 'archive', o.id, o.title, to_jsonb(o) from public.projects o
+    union all
+    select 'live', 'archive', o.id, o.title, to_jsonb(o) from public.project_updates o
+    union all
+    select 'live', 'archive', null, o.name, to_jsonb(o) from public.journey_categories o
+    union all
+    select 'draft', i.kind, i.id, coalesce(i.draft->>'title', ''), i.draft
     from public.content_items i where i.draft is not null
     union all
-    select 'history', i.kind, i.id, coalesce(r.snapshot->>'title', ''), r.snapshot::text
+    select 'history', i.kind, i.id, coalesce(r.snapshot->>'title', ''), r.snapshot
     from public.content_revisions r join public.content_items i on i.id = r.item_id
+  ), texts as materialized (
+    select p.state, p.kind, p.item_id, p.title, p.content::text as content from places p
   )
-  select distinct found.parts[1], places.state, places.kind, places.item_id, places.title
-  from places
-  cross join lateral regexp_matches(
-    places.content, '/storage/v1/object/public/media/([A-Za-z0-9._/-]+)', 'g'
-  ) as found (parts);
+  select distinct m.path, t.state, t.kind, t.item_id, t.title
+  from public.media_assets m
+  join texts t on case
+    when m.path ~ '^[A-Za-z0-9._/-]+$' then strpos(t.content, '/' || m.path) > 0 or strpos(t.content, '"' || m.path) > 0
+    -- An address can write characters such as spaces in another way, so those match anything.
+    else t.content like '%' || regexp_replace(m.path, '[^A-Za-z0-9./-]+', '%', 'g') || '%'
+  end;
 $$;
 revoke all on function public.media_usage() from public;
 grant execute on function public.media_usage() to authenticated;
