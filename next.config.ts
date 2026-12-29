@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
     beforeFiles: [
       { source: '/', has: onAdminHost, destination: '/admin' },
       {
-        source: '/:section(content|preview|profile|about|threads|career|contact|security)/:rest*',
+        source: '/:section(content|media|preview|profile|about|threads|career|contact|security)/:rest*',
         has: onAdminHost,
         destination: '/admin/:section/:rest*',
       },

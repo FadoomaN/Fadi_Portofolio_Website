@@ -8,10 +8,9 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Media library | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 | Contact form, from Copilot's branch | Claude 03 | | Next |
 | Remove generated files | Claude 03 | #16 | Waits for the owner's approval |
-| Media library screen | Claude 02 | | After #20 |
+| Media library screen | Claude 02 | `claude/project-thread-zs9dzs` | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -37,6 +36,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Drafts, history and publishing for journey stories | #17 |
 | Career entries through the shared admin route | #19 |
 | Journey threads and stories in the new editor | #21 |
+| Media library: checked uploads and safe deletion | #20 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

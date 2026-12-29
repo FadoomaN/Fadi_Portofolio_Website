@@ -7,6 +7,7 @@ import AboutBasicsEditor from './about-editor';
 import ContactInbox from './contact-inbox';
 import ContentSection from './content/content-section';
 import FooterEditor from './footer-editor';
+import MediaSection from './media/media-section';
 import ExperienceEditor, { type ExperienceRecord } from './panels/career';
 import ContactEditor, { type PublicContactRecord } from './panels/contact';
 import Overview from './panels/overview';
@@ -18,7 +19,7 @@ import type { AboutRecord, AboutSectionRecord } from '@/lib/about';
 import type { FooterSettings } from '@/lib/footer';
 import type { Thread } from '@/lib/content';
 
-export type PanelId = 'overview' | 'content' | 'profile' | 'about' | 'threads' | 'career' | 'contact' | 'security';
+export type PanelId = 'overview' | 'content' | 'media' | 'profile' | 'about' | 'threads' | 'career' | 'contact' | 'security';
 
 type AdminWorkspaceProps = {
   experiences: ExperienceRecord[];
@@ -35,16 +36,18 @@ type AdminWorkspaceProps = {
   footer: FooterSettings | null;
 };
 
-const menuItems: Array<{ id: PanelId; index: string; label: string }> = [
-  { id: 'overview', index: '01', label: 'Overview' },
-  { id: 'content', index: '02', label: 'Content' },
-  { id: 'profile', index: '03', label: 'Profile' },
-  { id: 'about', index: '04', label: 'About' },
-  { id: 'threads', index: '05', label: 'Threads' },
-  { id: 'career', index: '06', label: 'Career' },
-  { id: 'contact', index: '07', label: 'Contact' },
-  { id: 'security', index: '08', label: 'Security' },
+const panels: Array<{ id: PanelId; label: string }> = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'content', label: 'Content' },
+  { id: 'media', label: 'Media' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'about', label: 'About' },
+  { id: 'threads', label: 'Threads' },
+  { id: 'career', label: 'Career' },
+  { id: 'contact', label: 'Contact' },
+  { id: 'security', label: 'Security' },
 ];
+const menuItems = panels.map((panel, position) => ({ ...panel, index: String(position + 1).padStart(2, '0') }));
 
 type LoadedPanelProps = { name: string; isUnavailable: boolean; onRetry: () => void; children: ReactNode };
 
@@ -156,7 +159,7 @@ export default function AdminWorkspace({
           <LoadedPanel name={activeItem.label} isUnavailable={unavailable.includes(activePanel)} onRetry={() => router.refresh()}>
 
             {activePanel === 'profile' && (
-              <div className="admin-module-window admin-profile-window"><div className="admin-module-heading"><div><span>Public identity / 03</span><h2>Profile</h2></div><strong>03</strong></div><ProfileEditor profile={profile} /><FooterEditor settings={footer} /></div>
+              <div className="admin-module-window admin-profile-window"><div className="admin-module-heading"><div><span>Public identity</span><h2>Profile</h2></div></div><ProfileEditor profile={profile} /><FooterEditor settings={footer} /></div>
             )}
 
             {activePanel === 'about' && (
@@ -170,7 +173,7 @@ export default function AdminWorkspace({
             {activePanel === 'career' && (
               <div className="admin-module-window admin-experience-window">
                 <div className="admin-module-heading">
-                  <div><span>Career module / 06</span><h2>Career</h2></div>
+                  <div><span>Career module</span><h2>Career</h2></div>
                   <strong>{String(experienceCount).padStart(2, '0')}</strong>
                 </div>
                 <ExperienceEditor experiences={experiences} />
@@ -178,14 +181,16 @@ export default function AdminWorkspace({
             )}
 
             {activePanel === 'contact' && (
-              <div className="admin-module-window admin-contact-window"><div className="admin-module-heading"><div><span>Public channel / 07</span><h2>Contact</h2></div><strong>07</strong></div><ContactEditor contact={publicContact} /><ContactInbox /></div>
+              <div className="admin-module-window admin-contact-window"><div className="admin-module-heading"><div><span>Public channel</span><h2>Contact</h2></div></div><ContactEditor contact={publicContact} /><ContactInbox /></div>
             )}
           </LoadedPanel>
 
           {activePanel === 'content' && <ContentSection path={pathSegments.slice(1)} threads={threads} />}
 
+          {activePanel === 'media' && <MediaSection />}
+
           {activePanel === 'security' && (
-            <div className="admin-module-window admin-security-window"><div className="admin-module-heading"><div><span>Security module / 08</span><h2>Security</h2></div><strong>08</strong></div><SecurityCenter /></div>
+            <div className="admin-module-window admin-security-window"><div className="admin-module-heading"><div><span>Security module</span><h2>Security</h2></div></div><SecurityCenter /></div>
           )}
         </div>
       </div>

@@ -123,7 +123,7 @@ function CoverField({ cover, problem, onChange }: { cover: Snapshot['cover']; pr
       <MediaPositionEditor
         src={cover?.src ?? ''} x={cover?.focalX ?? 50} y={cover?.focalY ?? 50} alt={cover?.alt} label="Cover image"
         onChange={(focalX, focalY) => { if (cover) onChange({ ...cover, focalX, focalY }); }}
-        onUpload={upload} onRemove={() => onChange(null)}
+        onUpload={upload} onChoose={({ src, alt }) => onChange({ focalX: 50, focalY: 50, src, alt: cover?.alt || alt })} onRemove={() => onChange(null)}
       />
       {cover && (
         <FieldFrame label="Description for screen readers">
