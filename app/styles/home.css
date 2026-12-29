@@ -1384,6 +1384,12 @@
   animation: intro-exit var(--intro-duration) linear forwards;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
+
 /* The entrance belongs to the visit, not to every click on Home. */
 html[data-home-intro='seen'] .intro {
   display: none;
