@@ -43,7 +43,7 @@ I have also used AI-assisted development along the way. For me, it is another op
 flowchart TD
     V["Public visitors"] --> A["Public website"]
     O["Site owner"] --> B["Private admin workspace"]
-    A --> C["Shared Vinext / React application"]
+    A --> C["Next.js application"]
     B --> C
     C --> D["Supabase Auth"]
     C --> E["PostgreSQL and RLS"]
@@ -64,12 +64,11 @@ The following sections cover the existing application architecture, setup and de
 
 ## Stack
 
-- React 19 with Next-compatible routing through Vinext and Vite
+- Next.js 16 and React 19
 - TypeScript
 - Supabase Auth, PostgreSQL, Row Level Security, and media storage
 - TipTap for project rich text
 - Prism for public and Admin code highlighting
-- Cloudflare/Vite production integration
 
 ## Local development
 
@@ -112,7 +111,11 @@ The same application serves two hostnames:
 - `fadialhazim.com` — public portfolio
 - `admin.fadialhazim.com` — private Admin and auth UI
 
-Admin sections use root-level paths on the Admin hostname, such as `/profile` and `/threads/projects`. Host checks prevent the Admin catch-all from exposing those views on the public hostname. The source route under `app/admin/` is an implementation detail, not the browser-facing Admin namespace.
+Admin sections use root-level paths on the Admin hostname, such as `/profile` and `/threads/projects`. `next.config.ts` maps them to the pages under `app/admin/` and sends `/admin` on the public hostname to the Admin hostname. `proxy.ts` renews an expired admin session. That is routing only: every admin page and API checks access itself.
+
+For local development, open `http://localhost:3000` for the public site and `http://admin.localhost:3000` for the Admin.
+
+Behind a reverse proxy, `request.url` holds the server's own address. Use the helpers in `lib/hosts.ts` for the address a visitor used, and relative redirects in API routes.
 
 Admin access requires an authenticated Supabase user, membership in `admin_users`, and an AAL2 MFA session. Mutating Admin APIs also enforce same-origin requests.
 

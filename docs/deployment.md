@@ -21,6 +21,36 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 
 `NEXT_PUBLIC_` values are fixed when the application is built. Changing one needs a new build. Never give a secret that prefix.
 
+## Reverse proxy
+
+The application listens on one port for both hostnames. It trusts the `Host` header to tell the public site from the admin panel, to check where a request came from, and to match the bot check to the site. It trusts `X-Forwarded-Proto` to know that a visitor uses HTTPS. It ignores `X-Forwarded-Host`.
+
+Nginx must therefore set both headers itself, answer only for the known names, and be the only way in (assumed: check the current configuration):
+
+```nginx
+server {
+    server_name fadialhazim.com www.fadialhazim.com admin.fadialhazim.com;
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:<port>;
+    }
+}
+```
+
+- Give any other name a default server that closes the connection (`return 444;`).
+- Keep the application's port closed to the internet, with the firewall or by adding `-H 127.0.0.1` to the start command.
+
+The host name only selects pages. Admin pages and APIs check the signed-in account and its authenticator every time.
+
+## First release on Next.js
+
+Production still runs the version built with vinext. This release changes how the site is built and started:
+
+- The build is in `.next/` instead of `dist/`. Remove or change any Nginx rule that serves files from `dist/`.
+- The start command is `npm run start -- -p <port> -H 127.0.0.1`. If the process manager starts vinext or a file in `dist/` directly, use the command in step 6 instead. Keep the old one for rollback.
+- The Cloudflare Workers integration connected to this repository can no longer build it. It does not serve fadialhazim.com and can be disconnected.
+
 ## Release
 
 Each release is built in its own folder next to the running one. The live site keeps running until the switch in step 6, and the previous folder stays ready for rollback.
@@ -60,7 +90,7 @@ The database commands run on any computer with this repository, Docker, and `npm
 
    ```sh
    pm2 delete <name>
-   pm2 start npm --name <name> --cwd "$PWD" -- run start -- -p <port>   # assumed: started through npm
+   pm2 start npm --name <name> --cwd "$PWD" -- run start -- -p <port> -H 127.0.0.1   # assumed: started through npm
    pm2 save
    ```
 
@@ -86,7 +116,7 @@ The new application version needs all of them.
 
 ## Rollback
 
-**Application:** repeat step 6 from the previous folder, with the values noted in step 3. Nothing needs to be rebuilt. Then move the keep-alive job back.
+**Application:** repeat step 6 from the previous folder, with the values noted in step 3. Nothing needs to be rebuilt. When going back to the vinext version, use its own start command. Then move the keep-alive job back.
 
 **Database:** leave the migrations in place. They only add to what the previous version uses, apart from the contact links noted above. The two save functions can be removed once the previous version runs again, but keeping them is harmless. If a migration itself fails, it is not applied; fix it in the repository instead of editing the database by hand.
 

@@ -4,7 +4,8 @@ import { getSupabaseEnv } from '@/lib/supabase/env';
 
 export async function POST(request: NextRequest) {
   const { url, publishableKey } = getSupabaseEnv();
-  const response = NextResponse.redirect(new URL('/login', request.url), 303);
+  // Relative, because request.url holds the server's own address behind a reverse proxy.
+  const response = new NextResponse(null, { status: 303, headers: { Location: '/login' } });
   const supabase = createServerClient(url, publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),

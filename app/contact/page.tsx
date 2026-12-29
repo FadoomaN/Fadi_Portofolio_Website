@@ -3,8 +3,6 @@ import SiteHeader from '../site-header';
 import CircuitDivider from '../circuit-divider';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import ContactForm from './contact-form';
-import { headers } from 'next/headers';
-import AdminScreen from '../admin/admin-screen';
 
 export const metadata: Metadata = {
   title: 'Contact — Fadi Al Hazim',
@@ -14,8 +12,6 @@ export const metadata: Metadata = {
 type PublicContact = Record<'email' | 'phone_number' | 'github_url' | 'linkedin_url' | 'cv_url', string | null>;
 
 export default async function ContactPage() {
-  const host = (await headers()).get('host')?.split(':')[0];
-  if (host === 'admin.fadialhazim.com') return <AdminScreen />;
   const { data } = await (await createServerSupabaseClient())
     .rpc('get_public_contact')
     .maybeSingle<PublicContact>();
