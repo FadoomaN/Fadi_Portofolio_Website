@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { adminRequest, errorMessage } from './admin-request';
+import DeleteButton from './components/delete-button';
 
 type Message = {
   id: string;
@@ -33,9 +34,9 @@ export default function ContactInbox() {
   }, []);
 
   const removeFromList = (id: string) => {
-    const next = messages.filter((item) => item.id !== id);
-    setMessages(next);
-    setSelected(next[0] ?? null);
+    // Another message may have been opened while the request ran.
+    setMessages((current) => current.filter((item) => item.id !== id));
+    setSelected((current) => current?.id === id ? messages.find((item) => item.id !== id) ?? null : current);
   };
 
   const run = async (action: () => Promise<void>) => {
@@ -57,7 +58,6 @@ export default function ContactInbox() {
   };
 
   const remove = (item: Message) => {
-    if (!window.confirm('Permanently delete this message?')) return;
     void run(async () => {
       await adminRequest(`${PATH}?id=${item.id}`, 'The message was not deleted.', { method: 'DELETE' });
       removeFromList(item.id);
@@ -94,7 +94,7 @@ export default function ContactInbox() {
             <div>
               {selected.status === 'new' && <button type="button" disabled={busy} onClick={() => void setStatus(selected, 'read')}>MARK READ</button>}
               <button type="button" disabled={busy} onClick={() => void setStatus(selected, 'archived')}>ARCHIVE</button>
-              <button type="button" disabled={busy} className="project-delete" onClick={() => remove(selected)}>DELETE</button>
+              <DeleteButton kind="message" title={selected.subject} consequence={`from ${selected.name} will be removed. This can’t be undone.`} disabled={busy} onDelete={() => remove(selected)} />
             </div>
           </>
         )}

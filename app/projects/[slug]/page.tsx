@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import SiteHeader from '../../site-header';
@@ -6,6 +7,18 @@ import { followRedirect } from '@/lib/content-redirects';
 import { documentToBlocks } from '@/lib/content-document';
 import type { Project, ProjectBlock } from '@/lib/projects';
 import ProjectBlocks from '../project-blocks';
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const db = await createServerSupabaseClient();
+  const { data } = await db.from('threads').select('title,description').eq('destination', 'projects').eq('slug', slug).eq('status', 'published').maybeSingle();
+  return {
+    title: data ? `${data.title} — Projects — Fadi Al Hazim` : 'Projects — Fadi Al Hazim',
+    description: data?.description || 'Engineering project and technical development log.',
+  };
+}
 
 export default async function ProjectPage({params}:{params:Promise<{slug:string}>}){
   const {slug}=await params;const db=await createServerSupabaseClient();const {data}=await db.from('threads').select('*').eq('destination','projects').eq('slug',slug).eq('status','published').maybeSingle();if(!data){await followRedirect(db,'project',slug,(current)=>`/projects/${current}`);notFound();}const project=data as Project;const [{data:blocks},{data:logs}]=await Promise.all([db.from('project_blocks').select('*').eq('project_id',project.id).order('sort_order').order('created_at'),db.from('project_dev_logs').select('id,slug,title,entry_date,version,tag,summary').eq('project_id',project.id).eq('status','published').order('entry_date',{ascending:false}).limit(3)]);

@@ -1,17 +1,12 @@
+import { newsExcerpt, newsText } from '@/lib/news';
 import SiteHeader from './site-header';
 import LifeCpu from './life-cpu';
 import { siteContent } from './site-content';
-import { plainText } from '@/lib/content-document';
 import type { RichTextDocument } from '@/lib/rich-text';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 type Activity = { id:string; event_type:'thread_updated'|'subthread_updated'|'subthread_published'; thread_title:string; thread_slug:string; subthread_title:string|null; subthread_slug:string|null; media_reference:string|null; media_position_x:number; media_position_y:number; created_at:string };
 type News = { id:string; slug:string; title:string; summary:string; body:string; document:RichTextDocument|null; media_reference:string|null; media_alt:string|null; published_at:string };
-
-function newsExcerpt(body: string, limit = 140) {
-  const compact = body.replace(/\s+/g, ' ').trim();
-  return compact.length > limit ? `${compact.slice(0, limit).trimEnd()}…` : compact;
-}
 
 export default async function Home() {
   const supabase = await createServerSupabaseClient();
@@ -37,7 +32,7 @@ export default async function Home() {
       href:item.subthread_slug?`/journey/${item.thread_slug}/${item.subthread_slug}`:`/journey/${item.thread_slug}`,
       action:item.subthread_slug?'VIEW SUBTHREAD':'VIEW THREAD', body:null, mediaAlt:null,
     })),
-    ...((newsRows ?? []) as News[]).map((item) => ({ ...item, kind:'news' as const, date:item.published_at, label:'NEWS', href:`/news/${item.slug}`, action:'READ NOTE', excerpt:newsExcerpt(item.summary || (item.document ? plainText(item.document) : item.body)), mediaAlt:item.media_alt })),
+    ...((newsRows ?? []) as News[]).map((item) => ({ ...item, kind:'news' as const, date:item.published_at, label:'NEWS', href:`/news/${item.slug}`, action:'READ NOTE', excerpt:newsExcerpt(newsText(item)), mediaAlt:item.media_alt })),
   ].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,8);
 
   return (

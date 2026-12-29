@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../../../site-header";
@@ -6,6 +7,20 @@ import { documentToBlocks } from "@/lib/content-document";
 import { followRedirect } from "@/lib/content-redirects";
 import type { ProjectBlock } from "@/lib/projects";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+
+type Props = { params: Promise<{ slug: string; entrySlug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug, entrySlug } = await params;
+  const db = await createServerSupabaseClient();
+  const { data: project } = await db.from("threads").select("id,title").eq("destination", "projects").eq("slug", slug).eq("status", "published").maybeSingle();
+  if (!project) return { title: "Development log — Fadi Al Hazim" };
+  const { data: log } = await db.from("project_dev_logs").select("title,summary").eq("project_id", project.id).eq("slug", entrySlug).eq("status", "published").maybeSingle();
+  return {
+    title: log ? `${log.title} — ${project.title} — Fadi Al Hazim` : "Development log — Fadi Al Hazim",
+    description: log?.summary || `Development log for ${project.title}.`,
+  };
+}
 
 export default async function DevLogEntry({ params }: { params: Promise<{ slug: string; entrySlug: string }> }) {
   const { slug, entrySlug } = await params;

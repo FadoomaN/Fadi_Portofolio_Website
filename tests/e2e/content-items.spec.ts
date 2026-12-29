@@ -49,6 +49,8 @@ test('draft, publish, edit, move, unpublish, trash and recover', async ({ page, 
   expect(await call(page, 'POST', `${item}/publish`, { baseVersion: 1 })).toMatchObject({ status: 200, version: 2, slug });
   expect(await visit()).toBe(200);
   await expect(visitor.getByRole('heading', { name: 'First', level: 1 })).toBeVisible();
+  await expect(visitor).toHaveTitle('First — News — Fadi Al Hazim');
+  await expect(visitor.locator('meta[name=description]')).toHaveAttribute('content', 'A short summary');
   await expect(visitor.getByRole('heading', { name: 'Section', level: 2 })).toBeVisible();
   await expect(visitor.locator('.news-detail strong')).toHaveText('and bold');
   await expect(visitor.locator('.project-code code')).toHaveText('int main(void) {}');

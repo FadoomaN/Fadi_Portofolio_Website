@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SiteHeader from '../../site-header';
@@ -5,7 +6,20 @@ import RichTextRenderer from '../../rich-text-renderer';
 import ProjectBlocks from '../../projects/project-blocks';
 import { documentToBlocks } from '@/lib/content-document';
 import { followRedirect } from '@/lib/content-redirects';
+import { newsExcerpt, newsText } from '@/lib/news';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const db = await createServerSupabaseClient();
+  const { data } = await db.from('manual_news').select('title,summary,body,document').eq('slug', slug).eq('status', 'published').maybeSingle();
+  return {
+    title: data ? `${data.title} — News — Fadi Al Hazim` : 'News — Fadi Al Hazim',
+    description: data ? newsExcerpt(newsText(data), 157) || 'News and updates from Fadi Al Hazim.' : 'News and updates from Fadi Al Hazim.',
+  };
+}
 
 export default async function NewsPage({params}:{params:Promise<{slug:string}>}){
   const {slug}=await params; const db=await createServerSupabaseClient();

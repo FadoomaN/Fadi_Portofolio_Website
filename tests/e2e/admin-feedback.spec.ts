@@ -1,9 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 test.use({ storageState: SESSION_FILE });
 
 test('a save after the sign-in has ended keeps the text and says how to continue', async ({ page, context }) => {
+  const { error } = await serviceClient().from('public_contact_settings').update({ github_url: null }).eq('id', 1);
+  if (error) throw error;
   await page.goto('/contact');
   const github = page.getByLabel('GitHub');
   await github.fill('https://github.com/example');

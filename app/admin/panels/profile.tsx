@@ -2,9 +2,10 @@
 
 import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { adminRequest, errorMessage, uploadMedia } from '../admin-request';
-import { formatDate } from '../format-date';
+import { adminRequest, uploadMedia } from '../admin-request';
+import SaveBar from '../components/save-bar';
 import { useUnsavedChanges } from '../unsaved-changes';
+import { useAction } from '../use-action';
 
 export type ProfileRecord = {
   first_name: string;
@@ -44,10 +45,7 @@ export default function ProfileEditor({ profile }: { profile: ProfileRecord | nu
   }), [profile]);
   const [savedForm, setSavedForm] = useState(initialForm);
   const [form, setForm] = useState(initialForm);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const action = useAction();
   const hasChanges = (Object.keys(form) as Array<keyof ProfileFormState>)
     .some((key) => form[key] !== savedForm[key]);
   useUnsavedChanges(hasChanges);
@@ -55,54 +53,38 @@ export default function ProfileEditor({ profile }: { profile: ProfileRecord | nu
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const key = event.target.name as keyof ProfileFormState;
     setForm((current) => ({ ...current, [key]: event.target.value }));
-    setError('');
-    setNotice('');
+    action.clear();
   };
 
   const handleReset = () => {
     setForm(savedForm);
-    setError('');
-    setNotice('');
+    action.clear();
   };
 
   const handlePortraitUpload = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
-    setIsUploading(true);
-    try {
+    await action.run(async () => {
       const url = await uploadMedia(file);
       setForm((current) => ({ ...current, portraitMediaReference: url }));
-      setNotice('Portrait uploaded. Save profile to persist it.');
-    } catch (reason) {
-      setError(errorMessage(reason));
-    } finally {
-      setIsUploading(false);
-    }
+      return 'Portrait uploaded. Save the profile to keep it.';
+    });
+    input.value = '';
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError('');
-    setNotice('');
-    setIsSaving(true);
-
-    try {
+    void action.run(async () => {
       await adminRequest('/api/admin/profile', 'Your changes were not saved.', { body: form });
-
       setSavedForm(form);
-      setNotice('Profile saved. Public changes are now live.');
       router.refresh();
-    } catch (reason) {
-      setError(errorMessage(reason));
-    } finally {
-      setIsSaving(false);
-    }
+      return 'Profile saved. Public changes are now live.';
+    });
   };
-
-  const lastUpdated = profile?.updated_at;
 
   return (
-    <form className="admin-profile-form" onSubmit={handleSubmit} inert={isSaving} noValidate>
+    <form className="admin-profile-form" onSubmit={handleSubmit} inert={action.busy} noValidate>
       <fieldset className="admin-profile-section">
         <legend>
           <span>01</span>
@@ -137,10 +119,10 @@ export default function ProfileEditor({ profile }: { profile: ProfileRecord | nu
                 ) : <span>No portrait selected.</span>}
               </div>
               <label className="admin-upload-button">
-                {isUploading ? 'Uploading…' : 'Choose image'}
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handlePortraitUpload} disabled={isUploading} />
+                {action.busy ? 'Working…' : 'Choose image'}
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handlePortraitUpload} />
               </label>
-              <button type="button" className="admin-profile-reset" onClick={() => setForm((current) => ({ ...current, portraitMediaReference: '' }))}>
+              <button type="button" className="admin-profile-reset" onClick={() => { setForm((current) => ({ ...current, portraitMediaReference: '' })); action.clear(); }}>
                 Remove image
               </button>
               <input name="portraitMediaReference" value={form.portraitMediaReference} onChange={handleChange} aria-label="Portrait media reference" />
@@ -159,22 +141,7 @@ export default function ProfileEditor({ profile }: { profile: ProfileRecord | nu
         </div>
       </fieldset>
 
-      <div className="admin-profile-actions">
-        <div>
-          <p className="admin-profile-error" role="alert" aria-live="polite">{error}</p>
-          <p className="admin-profile-notice" role="status" aria-live="polite">{notice}</p>
-          {!error && !notice && (
-            <small>{lastUpdated ? `Last saved ${formatDate(lastUpdated)}` : 'Not saved yet'}</small>
-          )}
-        </div>
-        <button className="admin-profile-reset" type="button" onClick={handleReset} disabled={!hasChanges || isSaving}>
-          Reset changes
-        </button>
-        <button className="admin-profile-save" type="submit" disabled={!hasChanges || isSaving}>
-          <span>{isSaving ? 'Saving profile…' : 'Save profile'}</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </div>
+      <SaveBar action={action} dirty={hasChanges} label="Save profile" onReset={handleReset} />
     </form>
   );
 }
