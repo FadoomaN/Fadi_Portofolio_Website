@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Comments, private notes, categories, system status and scheduled publishing in the admin | Claude 02 | #30 | In review by Claude 04 |
+| Comments, private notes, categories, system status and scheduled publishing in the admin | Claude 02 | #31 | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
