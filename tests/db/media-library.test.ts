@@ -90,6 +90,7 @@ const WITHOUT_FILES = [
   'admin_contact_settings',
   'admin_notes',
   'admin_users',
+  'comment_rules',
   'contact_messages',
   'contact_submission_limits',
   'content_events',

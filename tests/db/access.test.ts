@@ -20,6 +20,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   admin_contact_settings: 'ownerOnly',
   admin_notes: 'ownerOnly',
   admin_users: 'ownerOnly',
+  comment_rules: 'ownerOnly',
   contact_messages: 'ownerOnly',
   contact_submission_limits: 'serverOnly',
   content_events: { published: "item_id = '10000000-0000-4000-8000-0000000000a3'" },

@@ -111,6 +111,36 @@ test('comments are listed in pages, hidden, marked and deleted', async ({ page }
     expect((await call(page, 'PATCH', 'comments', body)).status).toBe(400);
 });
 
+test('the owner chooses which comments wait, and lets a waiting one through', async ({ page }) => {
+  const rules = await call(page, 'GET', 'comment-rules');
+  expect(rules).toMatchObject({ status: 200, holdAll: false, holdLinks: false, words: [] });
+  const choice = { holdAll: false, holdLinks: true, words: ['casino'] };
+  const saved = await call(page, 'PUT', 'comment-rules', { ...choice, updatedAt: rules.updatedAt });
+  expect(saved).toMatchObject({ status: 200, ...choice });
+  expect((await call(page, 'PUT', 'comment-rules', { ...choice, updatedAt: rules.updatedAt })).status).toBe(409);
+  const reset = { holdAll: false, holdLinks: false, words: [], updatedAt: saved.updatedAt };
+  expect((await call(page, 'PUT', 'comment-rules', reset)).status).toBe(200);
+
+  const id = randomUUID();
+  await must(
+    serviceClient().from('entry_comments').insert({
+      id,
+      entry_id: ids.entry,
+      visitor_hash: mark,
+      request_id: randomUUID(),
+      author_name: 'Reader',
+      body: 'Waiting',
+      status: 'pending',
+    }),
+  );
+  const held = await call(page, 'GET', 'comments?state=held');
+  expect(held.comments).toEqual([expect.objectContaining({ id, state: 'held' })]);
+  expect(await call(page, 'PATCH', 'comments', { ids: [id], state: 'published' })).toMatchObject({
+    status: 200,
+    comments: [{ id, state: 'published' }],
+  });
+});
+
 test('messages can be searched, archived, brought back and marked as new', async ({ page }) => {
   const message = { name: 'Reader', email: 'reader@example.test', message: 'It says 100% "sure", (really)' };
   await must(
@@ -280,12 +310,13 @@ test('a project is deleted for good only from the trash, and after its dev logs'
 test('visitors cannot use these routes', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   await visitor.goto(new URL('/', page.url()).href);
-  for (const path of ['comments', 'contact-messages', 'categories', 'notes', 'templates', 'activity'])
+  for (const path of ['comments', 'contact-messages', 'categories', 'notes', 'templates', 'activity', 'comment-rules'])
     expect((await call(visitor, 'GET', path)).status).toBe(401);
   for (const [method, path] of [
     ['PATCH', 'comments'],
     ['DELETE', 'comments'],
     ['PUT', 'categories'],
+    ['PUT', 'comment-rules'],
     ['PUT', `notes/${ids.note}`],
     ['PUT', `templates/${ids.template}`],
     ['DELETE', `templates/${ids.template}`],

@@ -9,6 +9,7 @@ export const EXPORTED: Record<string, Table> = {
   about_sections: { key: 'id' },
   admin_activity: { key: 'id' },
   admin_notes: { key: 'id' },
+  comment_rules: { key: 'id' },
   content_events: { key: 'id' },
   content_items: { key: 'id' },
   content_redirects: { key: 'kind,scope,slug' },
