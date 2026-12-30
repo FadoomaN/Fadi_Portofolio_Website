@@ -28,7 +28,7 @@ test('a planned post is in the calendar on its day', async ({ page }) => {
   await page.getByRole('button', { name: 'Schedule', exact: true }).click();
   await page.getByRole('button', { name: 'Back to content' }).click();
 
-  await page.getByRole('link', { name: 'Calendar' }).click();
+  await page.getByRole('link', { name: 'Calendar', exact: true }).click();
   const planned = page.getByRole('link', { name: /E2E calendar post/ });
   await expect(page.getByRole('button', { name: 'Today' })).toBeVisible();
   await expect(planned).toHaveCount(0);
