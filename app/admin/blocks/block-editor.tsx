@@ -76,7 +76,7 @@ export default function BlockEditor({ id, stored }: { id: string; stored: Shared
             <DeleteButton
               kind="block"
               title={saved.name}
-              consequence="is deleted. This can’t be undone."
+              consequence="is deleted, and this can’t be undone. An earlier version of a page that had it comes back without it."
               disabled={action.busy || usedOn.length > 0}
               onDelete={remove}
             />
