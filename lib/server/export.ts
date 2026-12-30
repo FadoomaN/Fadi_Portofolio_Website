@@ -33,6 +33,7 @@ export const EXPORTED: Record<string, Table> = {
   project_updates: { key: 'id' },
   projects: { key: 'id' },
   public_contact_settings: { key: 'id' },
+  shared_blocks: { key: 'id' },
   site_footer_settings: { key: 'id' },
   site_profile: { key: 'id' },
   site_settings: { key: 'name' },

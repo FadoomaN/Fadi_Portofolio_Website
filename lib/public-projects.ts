@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { documentToBlocks } from './content-document';
 import type { DevLog, Project, ProjectBlock } from './projects';
+import { fillSharedBlocks } from './shared-blocks';
 import { createServerSupabaseClient } from './supabase/server';
 
 type StoredText = Pick<Project, 'document'>;
@@ -82,8 +83,11 @@ export async function loadEntryText(entry: DevLog) {
 
 /** Texts from before the present editor are stored as blocks in a table of their own. */
 async function textBlocks({ document }: StoredText, earlier: { table: string; owner: string; id: string }) {
-  if (document) return documentToBlocks(document);
   const db = await createServerSupabaseClient();
+  if (document) {
+    const [filled] = await fillSharedBlocks(db, [{ document }]);
+    return documentToBlocks(filled.document);
+  }
   const { data, error } = await db
     .from(earlier.table)
     .select('*')

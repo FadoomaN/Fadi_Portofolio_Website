@@ -47,6 +47,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   projects: { published: "status = 'published'" },
   public_contact_settings: 'ownerOnly',
   request_limits: 'serverOnly',
+  shared_blocks: { published: "name = 'On a public page'" },
   site_footer_settings: 'open',
   site_profile: 'open',
   site_settings: 'open',

@@ -44,6 +44,7 @@ it('lets visitors call only the public functions', async () => {
     'project_entry_neighbours',
     'project_progress',
     'public_updates',
+    'shows_block',
   ]);
 });
 
@@ -85,6 +86,8 @@ it('lets a signed-in session call only the public and owner functions', async ()
     'save_thread_entry',
     'schedule_content',
     'set_content_aside',
+    'shared_block_usage',
+    'shows_block',
     'site_today',
     'sort_categories',
     'sort_experiences',

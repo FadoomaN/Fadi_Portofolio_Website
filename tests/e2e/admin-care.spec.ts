@@ -435,6 +435,7 @@ test('visitors cannot use these routes', async ({ page, browser }) => {
     ['PUT', `notes/${ids.note}`],
     ['PUT', `templates/${ids.template}`],
     ['DELETE', `templates/${ids.template}`],
+    ['DELETE', `blocks/${ids.template}`],
     ['DELETE', `items/project/${ids.project}`],
   ]) {
     expect((await call(visitor, method, path, {})).status, `${method} ${path}`).toBe(401);

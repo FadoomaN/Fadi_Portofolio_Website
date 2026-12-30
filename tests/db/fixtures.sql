@@ -87,3 +87,10 @@ insert into public.content_schedule (item_id, publish_at, base_version, snapshot
   ('10000000-0000-4000-8000-0000000000a4', '2099-01-01', 0, '{}', '{}', '{}', '99999999-9999-4999-8999-999999999999');
 insert into public.content_templates (id, kind, name, snapshot) values (gen_random_uuid(), 'news', 'Weekly news', '{}');
 insert into public.page_views (day, path, title) values ('2026-01-01', '/', 'Home');
+
+insert into public.shared_blocks (id, name, document) values
+  ('10000000-0000-4000-8000-0000000000ab', 'On a public page', '{"type": "doc", "content": []}'),
+  ('10000000-0000-4000-8000-0000000000ac', 'Only in a draft', '{"type": "doc", "content": []}');
+update public.manual_news set document =
+  '{"type": "doc", "content": [{"type": "sharedBlock", "attrs": {"id": "10000000-0000-4000-8000-0000000000ab"}}]}'
+  where slug = 'test-news';
