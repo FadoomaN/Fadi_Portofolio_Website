@@ -66,7 +66,7 @@ grant select, insert, update, delete on public.polls to authenticated;
 grant select (id, poll_id, choice, author_name, body, status, created_at), update (status), delete
   on public.poll_answers to authenticated;
 grant select on public.polls to service_role;
-grant select, insert on public.poll_answers to service_role;
+grant select on public.poll_answers to service_role;
 create policy "Admins manage their polls" on public.polls for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 create policy "Admins manage the answers" on public.poll_answers for all to authenticated
@@ -131,17 +131,21 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(public.read_poll(p.id, p_visitor) order by p.created_at desc, p.id), '[]')
   from public.polls p
   where p.status = 'published'
-    and case when p_thread is null then p.on_home else p.thread_id = p_thread end;
+    and case
+      when p_thread is null then p.on_home
+      else p.thread_id = (select t.id from public.threads t where t.id = p_thread and t.status = 'published')
+    end;
 $$;
 
 -- Stores the one answer of a visitor. HC001 means that the check for people comes first.
 create function public.save_poll_answer(p_id uuid, p_visitor uuid, p_choice uuid, p_name text, p_body text)
-returns jsonb language plpgsql security invoker set search_path = '' as $$
+returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   visitor text := md5(p_visitor::text);
   poll public.polls;
 begin
-  select * into poll from public.polls where id = p_id and status = 'published';
+  -- The lock keeps the owner from removing a choice while a vote for it is being stored.
+  select * into poll from public.polls where id = p_id and status = 'published' for share;
   if not found then
     raise exception 'Poll not found' using errcode = 'P0002';
   end if;
