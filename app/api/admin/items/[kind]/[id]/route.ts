@@ -1,9 +1,11 @@
 import { adminRoute } from '@/lib/server/admin-route';
 import { callForItem, loadItem, readBaseVersion, readTarget } from '@/lib/server/content-items';
+import { publicPathOf } from '@/lib/server/public-path';
 
 export const GET = adminRoute<{ kind: string; id: string }>(async ({ db, params }) => {
   const { kind, id } = readTarget(params);
-  return loadItem(db, kind, id);
+  const [item, publicPath] = await Promise.all([loadItem(db, kind, id), publicPathOf(db, kind, id)]);
+  return { ...item, publicPath };
 });
 
 /** Deletes an item in the trash, with its history. It cannot be undone. */

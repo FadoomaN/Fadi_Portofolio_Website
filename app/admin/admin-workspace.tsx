@@ -113,6 +113,8 @@ export default function AdminWorkspace({
   const router = useRouter();
   const [section = 'overview', ...path] = usePathname().split('/').filter(Boolean);
   const active = PANELS.find(({ id }) => id === section) ?? PANELS[0];
+  // A project and its logs are edited under Content, but belong to Projects.
+  const chosen = section === 'content' && ['project', 'devlog'].includes(path[0]) && path[1] ? 'projects' : active.id;
   const [isMenuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const view = useRef<HTMLDivElement>(null);
@@ -146,7 +148,7 @@ export default function AdminWorkspace({
         >
           Menu
         </button>
-        <strong>{active.label}</strong>
+        <strong>{PANELS.find(({ id }) => id === chosen)?.label}</strong>
       </header>
       <aside
         id="admin-menu"
@@ -170,7 +172,7 @@ export default function AdminWorkspace({
                   <a
                     key={id}
                     href={target}
-                    aria-current={active.id === id ? 'page' : undefined}
+                    aria-current={chosen === id ? 'page' : undefined}
                     onClick={(event) => choose(event, target)}
                   >
                     <MenuIcon name={id} />

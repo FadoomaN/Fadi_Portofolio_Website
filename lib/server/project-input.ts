@@ -59,7 +59,7 @@ export function readProjectInput(body: Body) {
     title,
     slug,
     status: readStatus(body, PROJECT_STATUSES),
-    category: readText(body, 'domain', 'Domain', 80),
+    category: readText(body, 'domain', 'Area', 80),
     description: readText(body, 'description', 'Description', 1000),
     cover_media_reference: cover,
     cover_position_x: readInteger(body, 'coverPositionX', 'Cover focal position', 0, 100),
@@ -75,7 +75,7 @@ export function readProjectInput(body: Body) {
     github_url: repository === undefined ? undefined : repository && `https://github.com/${repository}`,
     live_url: readHttpsUrl(body, 'liveUrl', 'Live site'),
     project_license: readOptionalText(body, 'license', 'License', 120),
-    project_milestone: readOptionalText(body, 'milestone', 'Milestone', 180),
+    project_milestone: readOptionalText(body, 'milestone', 'What comes next', 180),
     project_team: readOptionalText(body, 'team', 'Team', 300),
     project_stage: readStage(body),
   };

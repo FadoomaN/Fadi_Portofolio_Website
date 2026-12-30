@@ -6,12 +6,26 @@ import type { SaveState } from './draft-saver';
 import type { ItemEditor } from './use-item-editor';
 
 /** What needs an answer before it happens. */
-export type Question = 'schedule' | 'template' | 'discard' | 'trash';
+export type Question = 'schedule' | 'template' | 'discard' | 'trash' | 'publish' | 'publish-update';
+
+type Props = { editor: ItemEditor; onAsk: (question: Question) => void; onPublish: (announce: boolean) => void };
 
 /** The bar above the text: where the item stands, and what can be done with it. */
-export default function ContentBar({ editor, onAsk }: { editor: ItemEditor; onAsk: (question: Question) => void }) {
-  const { state, save, action, panel, isStored, isPublic, home, togglePanel, preview, publish, unpublish, duplicate } =
-    editor;
+export default function ContentBar({ editor, onAsk, onPublish }: Props) {
+  const {
+    state,
+    save,
+    action,
+    panel,
+    isStored,
+    isPublic,
+    publicPath,
+    home,
+    togglePanel,
+    preview,
+    unpublish,
+    duplicate,
+  } = editor;
   const isBlocked = action.busy || save.status === 'conflict';
   const publishLabel = state === 'changed' ? 'Publish changes' : 'Publish';
   return (
@@ -21,6 +35,11 @@ export default function ContentBar({ editor, onAsk }: { editor: ItemEditor; onAs
       </button>
       <p className="content-state">
         <strong>{STATES[state]}</strong> <SaveStatus save={save} isStored={isStored} />
+        {isPublic && publicPath && (
+          <a href={`https://fadialhazim.com${publicPath}`} target="_blank" rel="noreferrer">
+            See the page
+          </a>
+        )}
       </p>
       <div className="content-actions">
         <button
@@ -51,7 +70,7 @@ export default function ContentBar({ editor, onAsk }: { editor: ItemEditor; onAs
                   disabled={isBlocked}
                   onSelect={() => {
                     close();
-                    void publish(true);
+                    onPublish(true);
                   }}
                 >
                   Publish and share as an update
@@ -121,7 +140,7 @@ export default function ContentBar({ editor, onAsk }: { editor: ItemEditor; onAs
           type="button"
           className="admin-button is-primary"
           disabled={isBlocked || state === 'live'}
-          onClick={() => void publish()}
+          onClick={() => onPublish(false)}
         >
           {action.busy ? 'Working…' : publishLabel}
         </button>

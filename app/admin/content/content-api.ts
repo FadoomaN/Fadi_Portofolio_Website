@@ -36,6 +36,8 @@ export type LoadedItem = {
   state: ContentState;
   trashedAt: string | null;
   schedule: Schedule | null;
+  /** Where visitors read it, or null when they can't. */
+  publicPath: string | null;
 };
 export type Revision = { id: string; state: 'published' | 'set_aside'; title: string | null; createdAt: string };
 
@@ -72,10 +74,14 @@ export function itemApi(kind: ContentKind, id: string) {
       }),
     /** `announce` lists a change to a public page as an update. A first publication is listed anyway. */
     publish: (baseVersion: number, announce: boolean) =>
-      adminRequest<{ version: number; slug: string }>(`${path}/publish`, 'Nothing was published.', {
-        body: { baseVersion, announce },
-        expects: 'version',
-      }),
+      adminRequest<{ version: number; slug: string; publicPath?: string | null }>(
+        `${path}/publish`,
+        'Nothing was published.',
+        {
+          body: { baseVersion, announce },
+          expects: 'version',
+        },
+      ),
     unpublish: (baseVersion: number) =>
       adminRequest<{ version: number }>(`${path}/unpublish`, 'The page is still public.', {
         body: { baseVersion },

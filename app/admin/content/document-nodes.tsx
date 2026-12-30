@@ -10,7 +10,7 @@ import { NodeViewContent, ReactNodeViewRenderer } from '@tiptap/react';
 import { useState } from 'react';
 import { safeReference } from '@/lib/content';
 import { isFilePath } from '@/lib/content-document';
-import { PROJECT_CODE_LANGUAGES, REPOSITORY } from '@/lib/projects';
+import { PROJECT_CODE_LANGUAGES, REPOSITORY, repositoryFrom } from '@/lib/projects';
 import { SelectField } from '../components/field';
 import ImageField from '../components/image-field';
 import ProjectCodeEditor from '../project-code-editor';
@@ -75,12 +75,7 @@ function RepositoryField({ value, onChange }: { value: unknown; onChange: (value
       hint="Write it as owner/repository."
       isValid={(address) => REPOSITORY.test(address)}
       onChange={onChange}
-      clean={(typed) =>
-        typed
-          .trim()
-          .replace(/^https:\/\/github\.com\//, '')
-          .replace(/\/$/, '')
-      }
+      clean={repositoryFrom}
     />
   );
 }

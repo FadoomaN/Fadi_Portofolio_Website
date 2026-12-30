@@ -24,11 +24,15 @@ test('a project is made, gets a log and a release, and says where it stands', as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/projects');
   await page.getByRole('button', { name: 'New project' }).click();
+  await expect(page.locator('.admin-topbar')).toContainText('Projects');
+  await expect(page.getByRole('button', { name: '← Projects' })).toBeVisible();
   await page.getByLabel('Title', { exact: true }).fill('E2E workshop');
   await page.getByRole('button', { name: 'Details' }).click();
   await page.getByLabel(/^Summary/).fill('A project for the test.');
-  await page.getByLabel(/^Domain/).fill('Testing');
+  await page.getByLabel(/^Area/).fill('Testing');
   await page.getByLabel(/^Technologies/).fill('TypeScript');
+  await page.getByLabel(/^GitHub repository/).fill('https://github.com/example/workshop/');
+  await expect(page.getByLabel(/^GitHub repository/)).toHaveValue('example/workshop');
   await saved(page);
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
   await expect(page.getByText('Published.')).toBeVisible();

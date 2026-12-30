@@ -119,4 +119,11 @@ test('a dev log starts with the headings of its kind', async ({ page }) => {
   await expect(page.getByText('All changes saved')).toBeVisible();
   await page.reload();
   await expect(text.getByRole('heading')).toHaveCount(4);
+
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
+  const question = page.getByRole('alertdialog', { name: 'Publish anyway' });
+  await expect(question).toContainText('no text under “What happened”');
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(question).toHaveCount(0);
+  await expect(page.getByText('Draft', { exact: true })).toBeVisible();
 });

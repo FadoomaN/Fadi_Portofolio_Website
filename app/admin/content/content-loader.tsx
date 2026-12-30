@@ -7,7 +7,7 @@ import DeleteButton from '../components/delete-button';
 import { useAction } from '../use-action';
 import { itemApi, type ContentKind, type LoadedItem, type Schedule, type Snapshot } from './content-api';
 import ContentEditor from './content-editor';
-import { blankSnapshot, formatMoment, KINDS, openPath } from './content-kinds';
+import { blankSnapshot, formatMoment, homeOf, KINDS, openPath } from './content-kinds';
 import { draftBackup, readNewMark, type Backup } from './draft-backup';
 import { sameSnapshot } from './draft-saver';
 
@@ -40,7 +40,15 @@ async function open(kind: ContentKind, id: string, signal: AbortSignal): Promise
     if (!(reason instanceof AdminRequestError) || reason.status !== 404) throw reason;
     const newFields = readNewMark(id);
     if (newFields === null && !backup) return null;
-    const item: LoadedItem = { version: 0, draft: null, live: null, state: 'draft', trashedAt: null, schedule: null };
+    const item: LoadedItem = {
+      version: 0,
+      draft: null,
+      live: null,
+      state: 'draft',
+      trashedAt: null,
+      schedule: null,
+      publicPath: null,
+    };
     return { item, snapshot: blankSnapshot(kind, newFields ?? {}), backup: backup && { ...backup, baseVersion: 0 } };
   }
 }
@@ -110,6 +118,7 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
       <TrashedItem
         title={snapshot.title}
         trashedAt={item.trashedAt}
+        home={homeOf(kind, id, snapshot, kind !== 'project')}
         onRecover={async () => {
           await api.recover(item.version);
           reload();
@@ -154,12 +163,14 @@ export default function ContentLoader({ kind, id, threads }: { kind: ContentKind
 
 type TrashedProps = {
   title: string;
+  /** Where the owner goes from here. */
+  home: { name: string; path: string };
   trashedAt: string | null;
   onRecover: () => Promise<void>;
   onDestroy: () => Promise<unknown>;
 };
 
-function TrashedItem({ title, trashedAt, onRecover, onDestroy }: TrashedProps) {
+function TrashedItem({ title, trashedAt, home, onRecover, onDestroy }: TrashedProps) {
   const action = useAction();
   const destroy = () =>
     void action.run(async () => {
@@ -194,8 +205,8 @@ function TrashedItem({ title, trashedAt, onRecover, onDestroy }: TrashedProps) {
           disabled={action.busy}
           onDelete={destroy}
         />
-        <button type="button" className="admin-button" onClick={() => openPath('/content')}>
-          Back to content
+        <button type="button" className="admin-button" onClick={() => openPath(home.path)}>
+          Back to {home.name.toLowerCase()}
         </button>
       </div>
     </div>
