@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { menuLinks, type MenuLink } from './menu';
+import { namedPages, type SitePage } from './menu';
 import { shownTexts, type PageTexts } from './page-texts';
 import type { Image } from './server/image-input';
 import { createServerSupabaseClient } from './supabase/server';
@@ -47,7 +47,8 @@ export function currentAnnouncement(site: SiteDetails | null, now = Date.now()) 
 
 export const loadPageTexts = cache(async (): Promise<PageTexts> => shownTexts(await loadValue('pages')));
 
-export const loadMenu = cache(async (): Promise<MenuLink[]> => {
+/** Every page, in the order of the menu, also the ones that the menu hides. */
+export const loadPages = cache(async (): Promise<SitePage[]> => {
   const { items = [] } = (await loadValue('menu')) ?? {};
-  return menuLinks(items);
+  return namedPages(items);
 });

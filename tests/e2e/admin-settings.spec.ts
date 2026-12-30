@@ -82,11 +82,40 @@ test('the menu of the website has the order and names that the owner chose', asy
     await visitor.goto(PUBLIC);
     await expect(links).toHaveText(['Say hello', 'Home', 'Journey', 'Projects', 'Experience']);
     expect((await visitor.goto(`${PUBLIC}/about`))?.status()).toBe(200);
+    await expect(async () => {
+      await visitor.getByRole('button', { name: 'Search' }).click({ timeout: 1_000 });
+      await expect(visitor.getByRole('option', { name: 'About' })).toBeVisible({ timeout: 1_000 });
+    }).toPass();
   } finally {
     await restore();
   }
   await visitor.goto(PUBLIC);
   await expect(links.first()).toHaveText('Home');
+});
+
+test('the longest names in the menu do not cover the rest of the header', async ({ page, browser }) => {
+  await page.goto('/');
+  const names = ['home', 'about', 'journey', 'projects', 'experiences', 'news', 'contact'];
+  const items = names.map((name) => ({ page: name, label: 'M'.repeat(16), visible: true }));
+  const { saved, restore } = await change(page, 'settings/menu', { items });
+  expect(saved.status).toBe(200);
+  const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
+  try {
+    for (const width of [390, 961, 1131, 1440]) {
+      await visitor.setViewportSize({ width, height: 800 });
+      await visitor.goto(PUBLIC);
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBe(width);
+      // On a phone the menu is closed until it is asked for.
+      if (width < 961) continue;
+      const menu = await visitor.getByRole('navigation', { name: 'Main' }).boundingBox();
+      const logo = await visitor.getByRole('link', { name: 'Fadi Al Hazim, home' }).boundingBox();
+      const tools = await visitor.getByRole('button', { name: 'Switch between light and dark' }).boundingBox();
+      expect(menu!.x, `${width}`).toBeGreaterThanOrEqual(logo!.x + logo!.width);
+      expect(menu!.x + menu!.width, `${width}`).toBeLessThanOrEqual(tools!.x);
+    }
+  } finally {
+    await restore();
+  }
 });
 
 test('site title, description and image reach the public pages', async ({ page, browser }) => {

@@ -4,7 +4,7 @@ import { readText } from './form-fields';
 
 type Body = Record<string, unknown>;
 
-const MAX_LABEL = 24;
+const MAX_LABEL = 16;
 
 function readItem(item: Body | null): MenuItem {
   if (!isMenuPage(item?.page) || typeof item.label !== 'string' || typeof item.visible !== 'boolean') {

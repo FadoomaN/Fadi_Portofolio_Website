@@ -40,6 +40,8 @@
   position: absolute;
   left: 49%;
   display: flex;
+  /* Leaves room for the logo and the buttons when the owner chooses long names. */
+  max-width: calc(96% - 22rem);
   height: 100%;
   align-items: center;
   gap: clamp(20px, 2.4vw, 47px);
@@ -53,6 +55,8 @@
   font-size: 0.955rem;
   font-weight: 600;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-align: center;
   transition: color 0.22s;
 }
 
@@ -200,6 +204,7 @@
     left: calc(50% - 50vw);
     display: none;
     width: 100vw;
+    max-width: none;
     height: auto;
     max-height: calc(100dvh - var(--header-height));
     align-items: stretch;
@@ -220,6 +225,7 @@
     padding: 0.9rem 0;
     border-bottom: 1px solid var(--line);
     font-size: 1.15rem;
+    text-align: start;
   }
 
   .navigation a[aria-current] {

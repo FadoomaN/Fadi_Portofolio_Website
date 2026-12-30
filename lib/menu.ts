@@ -12,7 +12,7 @@ export const SITE_MENU = [
 export type MenuPage = (typeof SITE_MENU)[number]['page'];
 /** An empty label means the site's own name for the page. */
 export type MenuItem = { page: MenuPage; label: string; visible: boolean };
-export type MenuLink = { href: string; label: string };
+export type SitePage = { href: string; label: string; visible: boolean };
 
 const sitePage = (page: unknown) => SITE_MENU.find((candidate) => candidate.page === page);
 
@@ -25,12 +25,10 @@ export function completeMenu(chosen: MenuItem[]): MenuItem[] {
   return [...known, ...added.map(({ page, visible }) => ({ page, label: '', visible }))];
 }
 
-/** What visitors see in the header. */
-export function menuLinks(chosen: MenuItem[]): MenuLink[] {
-  return completeMenu(chosen)
-    .filter(({ visible }) => visible)
-    .map(({ page, label }) => {
-      const own = sitePage(page)!;
-      return { href: own.href, label: label || own.label };
-    });
+/** Every page with the name that visitors see. The header shows the visible ones. */
+export function namedPages(chosen: MenuItem[]): SitePage[] {
+  return completeMenu(chosen).map(({ page, label, visible }) => {
+    const own = sitePage(page)!;
+    return { href: own.href, label: label || own.label, visible };
+  });
 }

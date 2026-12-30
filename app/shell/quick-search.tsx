@@ -6,7 +6,7 @@ import Dialog, { DialogClose } from '@/app/components/dialog';
 import Icon from '@/app/components/icons';
 import { switchTheme } from '@/app/theme';
 import { findEntries } from '@/lib/find-entries';
-import type { MenuLink } from '@/lib/menu';
+import type { SitePage } from '@/lib/menu';
 import type { SearchEntry } from '@/lib/search-entries';
 import styles from './quick-search.module.css';
 import headerStyles from './site-header.module.css';
@@ -17,7 +17,7 @@ const MAX_SHOWN = 40;
 const ACTIONS: Choice[] = [{ title: 'Switch between light and dark', kind: 'Appearance', run: switchTheme }];
 
 /** The button in the header, and the search that it and Ctrl K open. */
-export default function QuickSearch({ pages, onOpen }: { pages: MenuLink[]; onOpen: () => void }) {
+export default function QuickSearch({ pages, onOpen }: { pages: SitePage[]; onOpen: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const isApple = useSyncExternalStore(
     () => () => {},
@@ -59,7 +59,7 @@ export default function QuickSearch({ pages, onOpen }: { pages: MenuLink[]; onOp
   );
 }
 
-function Search({ pages, onClose }: { pages: MenuLink[]; onClose: () => void }) {
+function Search({ pages, onClose }: { pages: SitePage[]; onClose: () => void }) {
   const router = useRouter();
   const [typed, setTyped] = useState('');
   const [marked, setMarked] = useState(0);

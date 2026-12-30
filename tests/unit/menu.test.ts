@@ -1,12 +1,15 @@
 import { describe, expect, test } from 'vitest';
-import { completeMenu, menuLinks, type MenuItem } from '@/lib/menu';
+import { completeMenu, namedPages, type MenuItem } from '@/lib/menu';
 import { readMenu } from '@/lib/server/menu-input';
 
 const contact: MenuItem = { page: 'contact', label: 'Say hello', visible: true };
 const home: MenuItem = { page: 'home', label: '', visible: true };
 const news: MenuItem = { page: 'news', label: '', visible: true };
 
-const labels = (chosen: MenuItem[]) => menuLinks(chosen).map(({ label }) => label);
+const labels = (chosen: MenuItem[]) =>
+  namedPages(chosen)
+    .filter(({ visible }) => visible)
+    .map(({ label }) => label);
 
 describe('the menu of the website', () => {
   test("is the site's own until the owner changes it", () => {
@@ -14,9 +17,9 @@ describe('the menu of the website', () => {
   });
 
   test("has the owner's order and names first, and the other pages after them", () => {
-    expect(menuLinks([contact, home]).slice(0, 2)).toEqual([
-      { href: '/contact', label: 'Say hello' },
-      { href: '/', label: 'Home' },
+    expect(namedPages([contact, home]).slice(0, 2)).toEqual([
+      { href: '/contact', label: 'Say hello', visible: true },
+      { href: '/', label: 'Home', visible: true },
     ]);
     expect(labels([contact, home]).slice(2)).toEqual(['About', 'Journey', 'Projects', 'Experience']);
   });
@@ -48,7 +51,7 @@ describe('the menu of the website', () => {
     ['something that is not a page', [null]],
     ['a page that does not exist', [{ ...home, page: 'shop' }]],
     ['a page twice', [home, home]],
-    ['a name that is too long', [{ ...home, label: 'a'.repeat(25) }]],
+    ['a name that is too long', [{ ...home, label: 'a'.repeat(17) }]],
     ['a name that is not text', [{ ...home, label: 5 }]],
     ['a missing choice of shown or not', [{ page: 'home', label: '' }]],
     ['a menu without any page', completeMenu([]).map((item) => ({ ...item, visible: false }))],

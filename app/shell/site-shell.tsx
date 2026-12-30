@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { fontVariables } from '@/app/fonts';
-import { currentAnnouncement, loadMenu, loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
+import { currentAnnouncement, loadPages, loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
 import { loadFooterLinks } from '@/lib/footer-links';
 import Announcement from './announcement';
 import SiteFooter from './site-footer';
@@ -8,11 +8,11 @@ import SiteHeader from './site-header';
 
 /** What surrounds every public page. */
 export default async function SiteShell({ children }: { children: ReactNode }) {
-  const [site, texts, links, menu] = await Promise.all([
+  const [site, texts, links, pages] = await Promise.all([
     loadSiteDetails(),
     loadPageTexts(),
     loadFooterLinks(),
-    loadMenu(),
+    loadPages(),
   ]);
   const announcement = currentAnnouncement(site);
   const github = links.find(({ icon }) => icon === 'github');
@@ -23,7 +23,7 @@ export default async function SiteShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       {announcement && <Announcement {...announcement} />}
-      <SiteHeader menu={menu} githubUrl={github?.url ?? null} />
+      <SiteHeader pages={pages} githubUrl={github?.url ?? null} />
       <main id="content" tabIndex={-1}>
         {children}
       </main>
