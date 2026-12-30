@@ -58,22 +58,23 @@ language sql security definer set search_path = '' as $$
   on conflict (day, path) do update set views = stored.views + 1, title = excluded.title;
 $$;
 
--- The last p_days days, today included, and how many views there were in as many days before them.
+-- The last p_days days (1 to 365), today included, and how many views there were in as many days before them.
 create function public.page_view_summary(p_days integer) returns jsonb
 language sql stable set search_path = '' as $$
   with period as (
-    select public.site_today() - p_days + 1 as first_day, public.site_today() as last_day
+    select length, public.site_today() - length + 1 as first_day, public.site_today() as last_day
+    from (select least(greatest(p_days, 1), 365) as length) as chosen
   ), viewed as (
     select v.* from public.page_views v, period where v.day between first_day and last_day
   )
   select jsonb_build_object(
     'total', (select coalesce(sum(views), 0) from viewed),
     'before', (select coalesce(sum(v.views), 0) from public.page_views v, period
-      where v.day between first_day - p_days and first_day - 1),
+      where v.day between first_day - length and first_day - 1),
     'days', (select jsonb_agg(jsonb_build_object('day', d.day, 'views', d.views) order by d.day) from (
       select first_day + step as day,
         (select coalesce(sum(views), 0) from viewed where viewed.day = first_day + step) as views
-      from period, generate_series(0, p_days - 1) as step
+      from period, generate_series(0, length - 1) as step
     ) d),
     'pages', (select coalesce(jsonb_agg(p order by p.views desc, p.path), '[]'::jsonb) from (
       select path, (array_agg(title order by day desc))[1] as title, sum(views) as views

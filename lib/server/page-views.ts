@@ -8,7 +8,7 @@ import { withinLimit } from './request-limit';
 
 // Several visitors can share one address. More than this is not somebody reading.
 const VIEWS = { action: 'view', limit: 200, seconds: 10 * 60 };
-const LONGEST_PATH = 400;
+const PAGE_ADDRESS = /^\/[a-z0-9/-]{0,400}$/;
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse/i;
 const PERIODS = [7, 30, 90, 365];
 
@@ -21,7 +21,7 @@ type PageViews = {
 
 /** Counts that a public page was opened. The visitor is not told when a view is left out. */
 export async function countView(request: NextRequest, path: unknown) {
-  if (typeof path !== 'string' || path.length > LONGEST_PATH) return;
+  if (typeof path !== 'string' || !PAGE_ADDRESS.test(path)) return;
   if (isAdminHost(requestHostname(request)) || BOT.test(request.headers.get('user-agent') ?? 'bot')) return;
   if (!(await withinLimit(request, VIEWS))) return;
   const { error } = await createServiceSupabaseClient().rpc('count_page_view', { p_path: path });

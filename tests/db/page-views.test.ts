@@ -72,6 +72,11 @@ describe('page views', () => {
     expect((await summary(7)).total).toBe(0);
   });
 
+  test('are shown for a year at most', async () => {
+    expect((await summary(1_000_000)).days).toHaveLength(365);
+    expect((await summary(-5)).days).toHaveLength(1);
+  });
+
   test('are summed per day and compared with the days before', async () => {
     await open('/about');
     await db.query(

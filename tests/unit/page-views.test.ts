@@ -36,7 +36,9 @@ describe('a view', () => {
     ['a search engine', { agent: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }],
     ['the admin', { host: 'admin.fadialhazim.com' }],
     ['an address that is not text', { path: ['/about'] }],
-    ['an address that is too long', { path: `/${'a'.repeat(400)}` }],
+    ['an address that is too long', { path: `/${'a'.repeat(401)}` }],
+    ['an address with a null character', { path: '/about\u0000' }],
+    ['an address without a slash', { path: 'about' }],
   ])('is left out for %s', async (_, request) => {
     expect((await open(request)).status).toBe(204);
     expect(counted()).toEqual([]);
