@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { errorMessage } from '../admin-request';
 import { MenuItem, ToolbarMenu } from '../components/menu';
 import { listItems, type ContentKind, type ListedItem } from './content-api';
-import { confirmDiscard } from '../unsaved-changes';
-import { formatMoment, itemPath, KIND_NAMES, KINDS, openNew, openPath, STATES } from './content-kinds';
+import { KIND_NAMES, KINDS, openNew } from './content-kinds';
+import { follow, ItemRows } from './item-rows';
+import SeveralItems from './several-items';
 
 export type ListView = 'all' | ContentKind | 'trash';
 
@@ -16,18 +17,14 @@ const VIEWS: Array<{ view: ListView; name: string }> = [
 ];
 const pathOf = (view: ListView) => (view === 'all' ? '/content' : `/content/${view}`);
 
-/** Follows a link inside the workspace. New tabs and copied addresses keep working. */
-export const follow = (event: MouseEvent, path: string) => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  if (confirmDiscard()) openPath(path);
-};
-
 export default function ContentList({ view }: { view: ListView }) {
   const [loaded, setLoaded] = useState<{ isTrash: boolean; items: ListedItem[] } | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
+  // Null while the owner is not choosing several items.
+  const [chosen, setChosen] = useState<ReadonlySet<string> | null>(null);
+  const [isChanging, setChanging] = useState(false);
   const isTrash = view === 'trash';
 
   useEffect(() => {
@@ -44,6 +41,12 @@ export default function ContentList({ view }: { view: ListView }) {
     return () => request.abort();
   }, [isTrash, attempt]);
 
+  const toggle = (id: string) => {
+    const next = new Set(chosen);
+    if (!next.delete(id)) next.add(id);
+    setChosen(next);
+  };
+
   const query = search.trim().toLowerCase();
   const listed =
     loaded?.isTrash === isTrash
@@ -58,6 +61,14 @@ export default function ContentList({ view }: { view: ListView }) {
     <div className="content-list">
       <header>
         <h1>Content</h1>
+        <button
+          type="button"
+          className="admin-button"
+          aria-pressed={Boolean(chosen)}
+          onClick={() => setChosen(chosen ? null : new Set())}
+        >
+          {chosen ? 'Stop choosing' : 'Choose several'}
+        </button>
         {view === 'all' || isTrash ? (
           <ToolbarMenu label="New" title="New item" className="is-right">
             {(close) =>
@@ -101,6 +112,18 @@ export default function ContentList({ view }: { view: ListView }) {
           onChange={(event) => setSearch(event.target.value)}
         />
       </div>
+      {chosen && (
+        <SeveralItems
+          key={String(isTrash)}
+          isTrash={isTrash}
+          items={listed ?? []}
+          chosen={(listed ?? []).filter(({ id }) => chosen.has(id))}
+          busy={isChanging}
+          onBusy={setChanging}
+          onChoose={(ids) => setChosen(new Set(ids))}
+          onChanged={() => setAttempt((current) => current + 1)}
+        />
+      )}
       {error && (
         <div className="content-message is-problem" role="alert">
           <p>{error}</p>
@@ -126,30 +149,9 @@ export default function ContentList({ view }: { view: ListView }) {
       {isTrash && listed && listed.length > 0 && (
         <p className="content-quiet">Items are deleted for good 30 days after they were moved here.</p>
       )}
-      {listed && listed.length > 0 && <ItemRows items={listed} />}
+      {listed && listed.length > 0 && (
+        <ItemRows items={listed} chosen={chosen ?? undefined} isFixed={isChanging} onToggle={toggle} />
+      )}
     </div>
-  );
-}
-
-export function ItemRows({ items }: { items: ListedItem[] }) {
-  return (
-    <ul className="content-rows">
-      {items.map(({ kind, id, title, state, editedAt, schedule }) => (
-        <li key={`${kind}-${id}`}>
-          <a href={itemPath(kind, id)} onClick={(event) => follow(event, itemPath(kind, id))}>
-            <strong>{title || 'Untitled'}</strong>
-            <span>{KINDS[kind].name}</span>
-            <span className={`content-item-state is-${state}`}>
-              {!schedule
-                ? STATES[state]
-                : schedule.error
-                  ? 'Not published, see why'
-                  : `Public on ${formatMoment(schedule.publishAt)}`}
-            </span>
-            <time dateTime={editedAt}>{formatMoment(editedAt)}</time>
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }

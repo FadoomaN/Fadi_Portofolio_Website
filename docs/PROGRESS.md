@@ -8,7 +8,6 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Title and description for search and sharing, and templates | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 | The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base in review by Claude 04 |
 
 ## Merged
@@ -47,6 +46,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Comments, private notes, categories, system status and scheduled publishing in the admin | #31 |
 | Texts on the public pages that the owner can change | #32 |
 | Item editor and security page divided into smaller files | #33 |
+| Title and description for search and sharing, and templates | #34 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

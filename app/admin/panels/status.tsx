@@ -2,7 +2,7 @@
 
 import { Screen, Section } from '../components/screen';
 import { formatMoment, isKind, itemPath } from '../content/content-kinds';
-import { follow } from '../content/content-list';
+import { follow } from '../content/item-rows';
 import { Loading, useLoaded } from '../use-loaded';
 
 type Part<Found = object> = ({ ok: true; ms: number } & Found) | { ok: false; ms: number };

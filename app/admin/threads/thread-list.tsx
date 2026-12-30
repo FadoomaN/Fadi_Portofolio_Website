@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Thread } from '@/lib/content';
 import { filterContent } from '@/lib/filter-content';
 import { formatMoment, openPath, STATES } from '../content/content-kinds';
-import { follow } from '../content/content-list';
+import { follow } from '../content/item-rows';
 
 const STATE_OF = { draft: 'draft', published: 'live', archived: 'archived' } as const;
 

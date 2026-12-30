@@ -17,6 +17,7 @@ import HomePanel from './panels/home';
 import MessagesPanel from './panels/messages';
 import NotesPanel from './panels/notes';
 import Overview from './panels/overview';
+import PageTextsPanel from './panels/page-texts';
 import ProfileEditor from './panels/profile';
 import SecurityPanel from './security/security-panel';
 import StatusPanel from './panels/status';
@@ -48,6 +49,7 @@ const MENU = [
     name: 'Pages',
     panels: [
       { id: 'home', label: 'Home page' },
+      { id: 'texts', label: 'Page texts' },
       { id: 'profile', label: 'Profile' },
       { id: 'about', label: 'About' },
       { id: 'career', label: 'Career' },
@@ -199,6 +201,7 @@ export default function AdminWorkspace({
         {active.id === 'notes' && <NotesPanel />}
         {active.id === 'status' && <StatusPanel />}
         {active.id === 'home' && <HomePanel />}
+        {active.id === 'texts' && <PageTextsPanel />}
         {active.id === 'profile' && <ProfileEditor />}
         {active.id === 'about' && <AboutEditor />}
         {active.id === 'career' && <CareerPanel />}
