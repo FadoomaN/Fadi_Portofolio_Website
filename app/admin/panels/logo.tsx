@@ -13,7 +13,7 @@ type Website = { logo: Logo | null; updatedAt: string };
 
 export default function LogoPanel() {
   return (
-    <Screen title="Logo" description="At the top of every page, and on every processor.">
+    <Screen title="Logo" description="At the top of every page, on every processor and in the browser tab.">
       <StoredForm<Website> path="/api/admin/settings/site" label="Save logo">
         {({ value: { logo }, change, problemOf }) => {
           const adjust = (changes: Partial<Logo>) => {
@@ -30,7 +30,7 @@ export default function LogoPanel() {
                     emptyText="The letters FAH"
                     removeLabel="Use the letters FAH again"
                     problem={problemOf('logo')}
-                    hint="A wide PNG or WebP with a transparent background works best."
+                    hint="A wide PNG or WebP with a transparent background works best. The browser tab is very small, so a long logo is hard to read there."
                     onChange={(image) => change({ logo: image && { followsTheme: false, ...logo, src: image.src } })}
                   />
                 </div>

@@ -82,6 +82,11 @@ export type Feedback = {
 const STORAGE =
   process.env.NEXT_PUBLIC_SUPABASE_URL && `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
 
+/** Whether an address leads to a file in the site's own media library. */
+export function isUploadedFile(address: string) {
+  return Boolean(STORAGE && address.startsWith(STORAGE) && new URL(address).href.startsWith(STORAGE));
+}
+
 export function safeReference(value: string | null | undefined): string | undefined {
   if (!value || /[\u0000-\u0020\u007f\\]/.test(value)) return undefined;
   if (value.startsWith('/') && !value.startsWith('//')) return value;
