@@ -1,0 +1,15 @@
+.introduction {
+  max-width: 40rem;
+  margin: 1.4rem 0 clamp(2rem, 3.8vw, 3.8rem);
+  color: var(--quiet);
+  font-size: 1.05rem;
+}
+
+.list {
+  display: grid;
+  gap: 1rem;
+}
+
+.empty {
+  color: var(--quiet);
+}

@@ -8,8 +8,6 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Order, names and hidden pages for the menu of the website | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
-| The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base merged (#38), the pages come next |
 
 ## Merged
 
@@ -57,6 +55,8 @@ Unfixed security problems are not listed here, because this repository is public
 | Projects and Journey in the approved public design | #41 |
 | Views per page and day without cookies, a picture for the home page, a sitemap and a feed | #42 |
 | Page views, a calendar and the picture of the home page in the admin | #43 |
+| Home, News, About, Experience and Contact in the approved public design | #44 |
+| Order, names and hidden pages for the menu of the website | #45 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

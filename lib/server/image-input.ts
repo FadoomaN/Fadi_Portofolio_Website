@@ -23,7 +23,8 @@ export function readImageInput(value: unknown, name: string, label: string): Ima
 
 /** An image from the columns of a table. */
 export function storedImage(src: unknown, alt: unknown, x: unknown, y: unknown): Image | null {
-  return typeof src === 'string' && src
-    ? { src, alt: typeof alt === 'string' ? alt : '', focalX: Number(x ?? 50), focalY: Number(y ?? 50) }
+  const address = typeof src === 'string' ? safeReference(src) : undefined;
+  return address
+    ? { src: address, alt: typeof alt === 'string' ? alt : '', focalX: Number(x ?? 50), focalY: Number(y ?? 50) }
     : null;
 }

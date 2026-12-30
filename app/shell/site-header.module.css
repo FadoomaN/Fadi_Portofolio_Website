@@ -131,6 +131,11 @@
   transform-origin: 0 50%;
 }
 
+/* Over the dark picture, a see-through light header would look grey. */
+:global(:root[data-theme='light']) .header[data-over-image] {
+  background: var(--background);
+}
+
 @supports (animation-timeline: scroll()) {
   .progress {
     animation: read linear both;

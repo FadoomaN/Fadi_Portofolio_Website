@@ -1,0 +1,50 @@
+.about {
+  display: grid;
+  align-items: start;
+  gap: 9%;
+  grid-template-columns: 41% minmax(0, 1fr);
+}
+
+/* Without any section, the words have the page to themselves. */
+.words:only-child {
+  max-width: 52rem;
+  grid-column: 1 / -1;
+}
+
+.introduction {
+  margin: 1.6rem 0 2rem;
+}
+
+.panel {
+  min-height: 15rem;
+  margin-top: 1.45rem;
+}
+
+.panel > :global(.label) {
+  margin-bottom: 0.7rem;
+}
+
+.meta {
+  margin-top: 1.4rem;
+  color: var(--faint);
+  font: 500 0.82rem/1.6 var(--font-mono);
+}
+
+@media (max-width: 960px) {
+  .about {
+    gap: 5%;
+    grid-template-columns: 39% minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 740px) {
+  .about {
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 2.5rem;
+  }
+
+  .panel {
+    min-height: 0;
+  }
+}

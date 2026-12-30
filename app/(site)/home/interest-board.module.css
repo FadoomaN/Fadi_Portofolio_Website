@@ -1,0 +1,309 @@
+.board {
+  --graph-width: min(53vw, 836px);
+  --graph-height: clamp(265px, 20vw, 304px);
+  --padding-top: 2.6rem;
+  --wire: #47706f;
+  --lit: #57f3d9;
+
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  padding: var(--padding-top) 0 1.2rem;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgb(29 228 202 / 4%) 0%, transparent 68%),
+    linear-gradient(to bottom, #05080a 0%, #070a0d 100%);
+  color: #e3eff2;
+  isolation: isolate;
+  justify-items: center;
+}
+
+.board::before {
+  position: absolute;
+  z-index: -2;
+  background-image: radial-gradient(rgb(128 203 205 / 19%) 0.75px, transparent 1px);
+  background-size: 18px 18px;
+  content: '';
+  inset: 0;
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 73%), transparent);
+}
+
+.graph {
+  position: relative;
+  width: var(--graph-width);
+  max-width: 100%;
+  height: var(--graph-height);
+}
+
+.copper {
+  position: absolute;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copper :is(path, circle) {
+  vector-effect: non-scaling-stroke;
+}
+
+.unused {
+  opacity: 0.68;
+  stroke: #305251;
+  stroke-width: 1.2;
+}
+
+.unused circle {
+  fill: #070e11;
+}
+
+.wire {
+  stroke: var(--wire);
+  stroke-width: 1.65;
+  transition: stroke 0.25s;
+}
+
+.spark {
+  animation: hop 5.3s linear var(--phase) infinite;
+  filter: drop-shadow(0 0 4px #50f4d2);
+  opacity: 0;
+  stroke: var(--lit);
+  stroke-dasharray: 6 94;
+  stroke-dashoffset: 5;
+  stroke-width: 2.5;
+}
+
+.wire[data-charged] {
+  stroke: #4dbfaf;
+  filter: drop-shadow(0 0 3px rgb(57 232 206 / 40%));
+}
+
+.wire[data-charged] .spark {
+  animation: hop 2.45s linear infinite;
+  stroke: #e4fffc;
+}
+
+@keyframes hop {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 6;
+  }
+  4%,
+  24% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+}
+
+/* The processor answers on all six wires at once. */
+.graph[data-pulsing] .spark {
+  animation: answer 1.05s ease-out both;
+  stroke: #acfff2;
+  stroke-dasharray: 38 62;
+}
+
+@keyframes answer {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+  17%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 39;
+  }
+}
+
+.interest,
+.processor {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+
+.interest {
+  width: clamp(48px, 3.8vw, 60px);
+  aspect-ratio: 1;
+  border: 1px solid #3c6062;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #102329, #0c161b);
+  box-shadow:
+    0 0 0 4px #081012,
+    inset 0 1px 5px rgb(129 255 240 / 4%);
+  color: #bfced1;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    color 0.3s;
+}
+
+.interest svg {
+  width: 45%;
+  height: 45%;
+}
+
+.interest span {
+  position: absolute;
+  top: calc(100% + 6px);
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #070c0e;
+  font: 500 0.84rem var(--font-mono);
+}
+
+.interest:hover,
+.interest:focus-visible,
+.interest[aria-pressed='true'] {
+  border-color: var(--lit);
+  box-shadow:
+    0 0 0 4px #071114,
+    0 0 23px rgb(84 243 216 / 22%),
+    inset 0 0 14px rgb(44 245 205 / 10%);
+  color: var(--lit);
+}
+
+/* An input that has been switched on stays on. */
+.interest[data-tried]::after {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lit);
+  box-shadow: 0 0 6px var(--lit);
+  content: '';
+}
+
+.interest:focus-visible,
+.processor:focus-visible {
+  border-radius: 50%;
+}
+
+.processor {
+  top: 50%;
+  left: 50%;
+  border-radius: 12px;
+}
+
+.processor > * {
+  width: clamp(80px, 6.65vw, 105px);
+  transition: box-shadow 0.28s;
+}
+
+.processor:hover > *,
+.processor:focus-visible > * {
+  box-shadow:
+    0 0 0 3px #327670,
+    0 0 38px rgb(57 232 205 / 45%);
+}
+
+.processor[data-ready] > * {
+  animation: ready 1.6s ease-in-out infinite;
+}
+
+@keyframes ready {
+  50% {
+    box-shadow:
+      0 0 0 3px var(--lit),
+      0 0 58px rgb(80 239 202 / 60%);
+  }
+}
+
+.graph[data-pulsing] .processor > * {
+  animation: flash 0.7s ease-out;
+}
+
+@keyframes flash {
+  35% {
+    box-shadow:
+      0 0 0 3px #33716b,
+      0 0 22px #42feda,
+      0 0 58px rgb(80 239 202 / 44%);
+  }
+}
+
+.caption {
+  display: grid;
+  min-height: 5.6rem;
+  align-items: center;
+  justify-items: center;
+}
+
+.caption p {
+  max-width: 44rem;
+  animation: say 0.3s var(--ease);
+  color: var(--quiet);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.caption a {
+  display: inline-block;
+  margin-left: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent), transparent 60%);
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.caption a:hover {
+  border-color: var(--accent);
+}
+
+@keyframes say {
+  from {
+    opacity: 0.4;
+  }
+}
+
+@media (max-width: 1110px) {
+  .board {
+    --graph-width: min(72vw, 705px);
+  }
+}
+
+@media (max-width: 740px) {
+  .board {
+    --graph-width: 88vw;
+    --padding-top: 1.7rem;
+
+    padding-bottom: 0.6rem;
+  }
+
+  .interest {
+    width: 46px;
+  }
+
+  .interest span {
+    font-size: 0.77rem;
+  }
+
+  .processor > * {
+    width: 62px;
+  }
+
+  .unused {
+    opacity: 0.32;
+  }
+
+  .unused circle {
+    display: none;
+  }
+
+  .caption {
+    min-height: 7.4rem;
+  }
+}

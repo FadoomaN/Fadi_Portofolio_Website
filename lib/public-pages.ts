@@ -4,7 +4,7 @@ import { createServerSupabaseClient } from './supabase/server';
 type Page = { path: string; changedAt?: string };
 type Parent = { slug: string; destination: 'journey' | 'projects'; status: string };
 
-const FIXED = ['/', '/about', '/journey', '/projects', '/experiences', '/contact'];
+const FIXED = ['/', '/news', '/about', '/journey', '/projects', '/experiences', '/contact'];
 
 /** Every page that visitors can open, for search engines. */
 export async function listPublicPages(): Promise<Page[]> {

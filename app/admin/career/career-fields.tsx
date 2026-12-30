@@ -96,10 +96,7 @@ export default function CareerFields({ form, isNew, problemOf, onChange: change 
           <RichTextEditor value={form.summary} onChange={(value) => change({ summary: serializeRichText(value) })} />
         </RichField>
       </Section>
-      <Section
-        title="Image"
-        description="A logo or a photo from the place. Visitors can’t see it yet: it appears together with the new design."
-      >
+      <Section title="Image" description="A logo or a photo from the place, shown with the text of this entry.">
         <div className="is-wide">
           <ImageField
             label="Image"

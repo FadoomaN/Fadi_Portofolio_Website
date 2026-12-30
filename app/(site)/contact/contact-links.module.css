@@ -1,0 +1,17 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links li {
+  min-width: 0;
+}
+
+.links a {
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}

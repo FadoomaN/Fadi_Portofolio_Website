@@ -1,10 +1,3 @@
-.explanation {
-  max-width: 34rem;
-  margin: 1.6rem 0 2.2rem;
-  color: var(--quiet);
-  font-size: 1.1rem;
-}
-
 .admin {
   display: grid;
   min-height: 100svh;

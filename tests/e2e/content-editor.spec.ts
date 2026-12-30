@@ -68,13 +68,13 @@ test('a post is written, reloaded, previewed, published, changed and moved to th
   ]);
   await expect(preview.getByRole('heading', { name: 'E2E first title' })).toBeVisible();
   await expect(preview.getByText('Only you can see this page.')).toBeVisible();
-  await expect(preview.locator('.news-detail-body')).toContainText('First body.');
+  await expect(preview.getByRole('article')).toContainText('First body.');
   await preview.close();
 
   await publish(page);
   expect(await visit()).toBe(200);
   await expect(visitor).toHaveTitle('E2E first title — News — Fadi Al Hazim');
-  await expect(visitor.locator('.news-detail-body')).toContainText('First body.');
+  await expect(visitor.getByRole('article')).toContainText('First body.');
 
   // Changes stay private until they are published, and the address no longer follows the title.
   await title(page).fill('E2E second title');

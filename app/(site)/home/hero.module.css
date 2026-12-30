@@ -1,0 +1,318 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  /* The picture reaches the top of the window, behind the header. */
+  margin-top: calc(var(--header-height) * -1);
+  background: #030608;
+  color: var(--ink);
+  isolation: isolate;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  min-height: clamp(675px, 100svh, 1120px);
+  align-items: center;
+  padding: calc(var(--header-height) + 52px) 0 124px;
+  /* The mouse moves the picture behind this, so only the words and links take part themselves. */
+  pointer-events: none;
+}
+
+.words,
+.base > * {
+  pointer-events: auto;
+}
+
+.words {
+  max-width: 59%;
+}
+
+.words > * {
+  animation: appear 0.72s var(--ease) backwards;
+}
+
+.words > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.words > :nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.words > :nth-child(4) {
+  animation-delay: 155ms;
+}
+
+.words > :nth-child(5) {
+  animation-delay: 205ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.greeting {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 1.12rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.15em;
+}
+
+.greeting svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 2.2;
+}
+
+.name {
+  margin-left: -0.045em;
+  font-size: clamp(4rem, 7.14vw, 7.35rem);
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.role {
+  margin-top: 0.62rem;
+  color: var(--accent);
+  font: 500 clamp(1.86rem, 3vw, 3rem) / 1.12 var(--font-heading);
+  letter-spacing: -0.032em;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.055em;
+  height: 0.88em;
+  margin-left: 0.15em;
+  animation: blink 1.4s steps(2, end) infinite;
+  background: currentColor;
+  vertical-align: -0.08em;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.introduction {
+  max-width: min(25em, 43vw);
+  margin-top: 1.6rem;
+  color: #bbc4cd;
+  font-size: clamp(1.1rem, 1.34vw, 1.32rem);
+  letter-spacing: -0.01em;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2.3rem;
+}
+
+.base {
+  position: absolute;
+  bottom: 2.7rem;
+  left: 0;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  color: #acb7bd;
+  font: 500 0.8rem/1.35 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.scroll,
+.place {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.scroll:hover {
+  color: var(--ink);
+}
+
+.scroll i {
+  display: grid;
+  width: 17px;
+  height: 26px;
+  padding-top: 5px;
+  border: 1.5px solid rgb(255 255 255 / 53%);
+  border-radius: 10px;
+  justify-items: center;
+}
+
+.scroll i::after {
+  width: 2.5px;
+  height: 5px;
+  animation: roll 2.2s ease-in-out infinite;
+  border-radius: 1px;
+  background: var(--accent);
+  content: '';
+}
+
+@keyframes roll {
+  0%,
+  90%,
+  100% {
+    transform: none;
+  }
+  55% {
+    transform: translateY(6px);
+  }
+}
+
+.place {
+  gap: 0.55rem;
+}
+
+.place > svg:first-child {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.divider {
+  width: 1px;
+  height: 12px;
+  margin: 0 0.45rem;
+  background: rgb(255 255 255 / 26%);
+}
+
+.wave {
+  width: 69px;
+  margin-left: 0.5rem;
+  color: var(--accent);
+}
+
+@media (max-width: 960px) {
+  .content {
+    min-height: clamp(635px, 87svh, 810px);
+  }
+
+  .words {
+    max-width: 62%;
+  }
+
+  .name {
+    font-size: 7.45vw;
+  }
+
+  .role {
+    font-size: 2rem;
+  }
+
+  .introduction {
+    max-width: 43vw;
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 740px) {
+  .content {
+    min-height: 0;
+    align-items: flex-start;
+    padding: calc(var(--header-height) + clamp(32px, 6svh, 78px)) 0 clamp(364px, 88vw, 580px);
+  }
+
+  .words {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .greeting {
+    gap: 0.45rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.84rem;
+  }
+
+  .greeting svg {
+    width: 21px;
+  }
+
+  .name {
+    font-size: clamp(2.7rem, 12.8vw, 5.3rem);
+  }
+
+  .role {
+    margin-top: 0.65rem;
+    font-size: clamp(1.63rem, 6.45vw, 2.4rem);
+  }
+
+  .introduction {
+    max-width: 30em;
+    margin-top: 1.15rem;
+    font-size: 1.02rem;
+    line-height: 1.58;
+  }
+
+  .actions {
+    gap: 0.7rem;
+    margin-top: 1.65rem;
+  }
+
+  .base {
+    bottom: 1.4rem;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+
+  .scroll,
+  .place {
+    gap: 0.35rem;
+  }
+
+  .scroll i {
+    width: 14px;
+    height: 21px;
+  }
+
+  .divider {
+    margin: 0 0.2rem;
+  }
+
+  .wave {
+    display: none;
+  }
+}
+
+@media (max-width: 460px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions a {
+    padding-inline: 0.45rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 365px) {
+  .actions {
+    gap: 0.45rem;
+  }
+
+  .actions a {
+    gap: 0.35rem;
+    font-size: 0.84rem;
+  }
+
+  .scroll i {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .scroll {
+    display: none;
+  }
+}
