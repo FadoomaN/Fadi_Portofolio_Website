@@ -44,18 +44,18 @@ test.afterAll(async () => {
 });
 
 const PAGES = [
-  { on: 'story', id: entryId },
-  { on: 'thread', id: threadId },
-  { on: 'project', id: projectId },
+  { on: 'story', id: entryId, path: `/journey/e2e-${threadId}/e2e-${storyId}` },
+  { on: 'thread', id: threadId, path: `/journey/e2e-${threadId}` },
+  { on: 'project', id: projectId, path: `/projects/e2e-${projectId}` },
 ];
 
-for (const page of PAGES) {
-  test(`a visitor can like a ${page.on} and take it back`, async ({ request }) => {
+for (const { on, id } of PAGES) {
+  test(`a visitor can like a ${on} and take it back`, async ({ request }) => {
     const visitor = randomUUID();
     const react = async (value: number) => {
       const response = await request.post('http://127.0.0.1:3111/api/feedback', {
         headers: { Origin: 'http://127.0.0.1:3111', Cookie: `portfolio-visitor=${visitor}` },
-        data: { ...page, action: 'reaction', value },
+        data: { on, id, action: 'reaction', value },
       });
       return { status: response.status(), ...(await response.json()) };
     };
@@ -68,41 +68,43 @@ for (const page of PAGES) {
   });
 }
 
-test('the first reaction asks for the check, and counts once it is passed', async ({ page }) => {
-  await page.route('https://challenges.cloudflare.com/**', (route) =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: `window.turnstile = {
+for (const { on, path } of PAGES) {
+  test(`the first reaction on a ${on} asks for the check, and counts once it is passed`, async ({ page }) => {
+    await page.route('https://challenges.cloudflare.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `window.turnstile = {
         render: (element, { callback }) => (setTimeout(() => callback('token'), 50), 'widget'),
         remove() {}, reset() {},
       }`,
-    }),
-  );
-  // The server's side of the check needs Cloudflare. The page only has to act on its answers.
-  const sent: { value: number; turnstileToken?: string }[] = [];
-  await page.route('**/api/feedback', async (route) => {
-    const form = route.request().postDataJSON();
-    sent.push(form);
-    if (!form.turnstileToken) {
-      return route.fulfill({
-        status: 403,
-        json: { error: 'Please confirm that you are human.', code: 'check_needed' },
-      });
-    }
-    return route.fulfill({ json: { likes: 1, dislikes: 0, vote: 1 } });
-  });
+      }),
+    );
+    // The server's side of the check needs Cloudflare. The page only has to act on its answers.
+    const sent: { value: number; turnstileToken?: string }[] = [];
+    await page.route('**/api/feedback', async (route) => {
+      const form = route.request().postDataJSON();
+      sent.push(form);
+      if (!form.turnstileToken) {
+        return route.fulfill({
+          status: 403,
+          json: { error: 'Please confirm that you are human.', code: 'check_needed' },
+        });
+      }
+      return route.fulfill({ json: { likes: 1, dislikes: 0, vote: 1 } });
+    });
 
-  await page.goto(`http://127.0.0.1:3111/journey/e2e-${threadId}/e2e-${storyId}`);
-  const like = page.getByRole('button', { name: /^Like/ });
-  await like.click();
-  await expect(like).toHaveAttribute('aria-pressed', 'true');
-  await expect(like).toContainText('1');
-  await expect(page.getByText('One quick check')).toBeHidden();
-  expect(sent.map(({ value, turnstileToken }) => [value, turnstileToken])).toEqual([
-    [1, undefined],
-    [1, 'token'],
-  ]);
-});
+    await page.goto(`http://127.0.0.1:3111${path}`);
+    const like = page.getByRole('button', { name: /^Like/ });
+    await like.click();
+    await expect(like).toHaveAttribute('aria-pressed', 'true');
+    await expect(like).toContainText('1');
+    await expect(page.getByText('One quick check')).toBeHidden();
+    expect(sent.map(({ value, turnstileToken }) => [value, turnstileToken])).toEqual([
+      [1, undefined],
+      [1, 'token'],
+    ]);
+  });
+}
 
 test('reactions are only accepted through the website', async () => {
   const { url, publishableKey } = localSupabase();

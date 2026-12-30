@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { followThreadRedirect } from '@/lib/content-redirects';
 import { loadStories, pictureOf, threadAddress } from '@/lib/journey';
-import { getThread } from '@/lib/public-content';
+import { getFeedbackSnapshot, getThread } from '@/lib/public-content';
 import { sharingMetadata } from '@/lib/sharing-metadata';
+import PageFeedback from '../../feedback/page-feedback';
 import InnerPage from '../../inner-page';
 import StoryList from '../story-list';
 import ThreadHeader from '../thread-header';
@@ -31,7 +32,8 @@ export default async function ThreadPage({ params }: Props) {
     await followThreadRedirect(threadSlug);
     notFound();
   }
-  const stories = await loadStories(thread.id);
+  const feedbackPage = { kind: 'thread', id: thread.id } as const;
+  const [stories, feedback] = await Promise.all([loadStories(thread.id), getFeedbackSnapshot(feedbackPage)]);
   return (
     <InnerPage trail={[{ title: 'Journey', path: '/journey' }]} current={thread.title}>
       <ThreadHeader
@@ -41,6 +43,7 @@ export default async function ThreadPage({ params }: Props) {
         image={pictureOf(thread)}
       />
       <StoryList stories={stories} thread={{ slug: thread.slug, title: thread.title }} />
+      <PageFeedback key={thread.id} page={feedbackPage} initialFeedback={feedback} />
     </InnerPage>
   );
 }
