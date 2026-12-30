@@ -5,6 +5,7 @@ import { loadProjectProgress } from '@/lib/project-entries';
 import { loadProjects } from '@/lib/public-projects';
 import { sharingMetadata } from '@/lib/sharing-metadata';
 import { loadPageTexts } from '@/lib/site-settings';
+import { OverviewGrid } from '@/app/components/overview-card';
 import PageHeading from '@/app/components/page-heading';
 import ProjectCard from './project-card';
 import styles from './projects.module.css';
@@ -36,11 +37,11 @@ export default async function ProjectsPage() {
         </PageHeading>
         {texts.introduction && <p className={styles.introduction}>{texts.introduction}</p>}
         {projects.length ? (
-          <div className={styles.grid}>
+          <OverviewGrid>
             {projects.map((project) => (
               <ProjectCard project={project} progress={progress.get(project.id)} key={project.id} />
             ))}
-          </div>
+          </OverviewGrid>
         ) : (
           <p className={styles.empty}>No published projects yet.</p>
         )}

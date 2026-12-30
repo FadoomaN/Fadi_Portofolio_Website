@@ -1,0 +1,28 @@
+.cover {
+  overflow: hidden;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  aspect-ratio: 16 / 9;
+  background: var(--background);
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Never larger than the picture itself, so an icon stays sharp. */
+.cover .whole {
+  padding: 1.2rem;
+  object-fit: scale-down;
+}
+
+.withoutPicture {
+  display: grid;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--accent);
+  font: 600 3.4rem/1 var(--font-heading);
+  place-items: center;
+}

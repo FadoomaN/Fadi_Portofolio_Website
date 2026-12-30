@@ -1,14 +1,15 @@
-import Link from 'next/link';
 import { safeReference } from '@/lib/content';
 import { formatDay } from '@/lib/format-date';
 import type { ProjectProgress } from '@/lib/project-entries';
 import { entryPath, projectPath } from '@/lib/project-links';
 import type { ProjectSummary } from '@/lib/public-projects';
-import Icon from '@/app/components/icons';
+import OverviewCard, { CardActivity, CardLatest } from '@/app/components/overview-card';
 import { NewProjectMark } from './new-marks';
 import ProjectStage from './project-stage';
 import Technologies from './technologies';
-import styles from './project-card.module.css';
+
+/** The project page lists them all. */
+const TECHNOLOGIES_SHOWN = 3;
 
 type Props = { project: ProjectSummary; progress?: ProjectProgress };
 
@@ -16,41 +17,29 @@ type Props = { project: ProjectSummary; progress?: ProjectProgress };
 export default function ProjectCard({ project, progress }: Props) {
   const latest = progress?.latestEntry;
   return (
-    <article className={styles.card}>
-      <Cover project={project} />
-      <div className={styles.text}>
-        <p className={styles.category}>
-          {project.category || 'Project'}
-          {latest && <NewProjectMark projectId={project.id} publishedAt={latest.publishedAt} />}
-        </p>
-        <h2>
-          <Link href={projectPath(project.slug)}>
-            {project.title} <Icon name="arrowRight" />
-          </Link>
-        </h2>
-        <p className={styles.description}>{project.description}</p>
-        <Technologies names={project.tags} />
-        <Activity project={project} progress={progress} />
-      </div>
-    </article>
+    <OverviewCard
+      address={projectPath(project.slug)}
+      title={project.title}
+      category={project.category || 'Project'}
+      description={project.description}
+      picture={pictureOf(project)}
+      mark={latest && <NewProjectMark projectId={project.id} publishedAt={latest.publishedAt} />}
+    >
+      <Technologies names={project.tags.slice(0, TECHNOLOGIES_SHOWN)} />
+      <Activity project={project} progress={progress} />
+    </OverviewCard>
   );
 }
 
-function Cover({ project }: { project: ProjectSummary }) {
-  const source = safeReference(project.cover_media_reference);
-  if (!source) {
-    return (
-      <div className={`${styles.cover} ${styles.withoutPicture}`} aria-hidden="true">
-        {project.title.slice(0, 1)}
-      </div>
-    );
-  }
-  const position = `${project.cover_position_x}% ${project.cover_position_y}%`;
-  return (
-    <div className={styles.cover}>
-      <img src={source} alt={project.cover_alt ?? ''} style={{ objectPosition: position }} />
-    </div>
-  );
+function pictureOf(project: ProjectSummary) {
+  const src = safeReference(project.cover_media_reference);
+  if (!src) return null;
+  return {
+    src,
+    alt: project.cover_alt ?? '',
+    focalX: project.cover_position_x,
+    focalY: project.cover_position_y,
+  };
 }
 
 function Activity({ project, progress }: Props) {
@@ -58,18 +47,15 @@ function Activity({ project, progress }: Props) {
   const latest = progress?.latestEntry;
   if (!stage && !latest) return null;
   return (
-    <div className={styles.activity}>
-      {stage && (
-        <p>
-          <ProjectStage stage={stage} />
-        </p>
-      )}
+    <CardActivity>
+      {stage && <ProjectStage stage={stage} />}
       {latest && (
-        <Link className={styles.latest} href={entryPath(project.slug, latest.slug)}>
-          <time dateTime={latest.date}>{formatDay(latest.date)}</time>
-          <span>{latest.kind === 'release' ? `Released ${latest.version}` : latest.title}</span>
-        </Link>
+        <CardLatest
+          address={entryPath(project.slug, latest.slug)}
+          title={latest.kind === 'release' ? `Released ${latest.version}` : latest.title}
+          date={{ value: latest.date, text: formatDay(latest.date) }}
+        />
       )}
-    </div>
+    </CardActivity>
   );
 }
