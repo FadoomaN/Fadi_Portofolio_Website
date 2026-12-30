@@ -111,6 +111,8 @@ test('the owner can change the picture and hide a section', async ({ page }) => 
     expect((await save({ now: '', pinned: [], sections, image })).error).toBeNull();
     await page.goto('/');
     await expect(page.getByRole('img', { name: 'A chosen picture' })).toHaveCSS('object-position', '20% 70%');
+    // The processor stays beside it.
+    await expect(page.locator('section[aria-labelledby="hero-name"] img[alt=""]')).toBeVisible();
     await expect(board(page)).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'News & updates' })).toBeVisible();
   } finally {
@@ -150,4 +152,31 @@ test.describe('on a phone', () => {
     await game(page).getByRole('button', { name: 'Close' }).tap();
     await expect(game(page)).toBeHidden();
   });
+});
+
+test('the face in the chosen picture stays above the words', async ({ page }) => {
+  const db = serviceClient();
+  const save = (value: object) => db.from('site_settings').update({ value }).eq('name', 'home');
+  const image = { src: '/fadi-gray-suit.jpg', alt: 'A chosen picture', focalX: 50, focalY: 10 };
+  // The chin is this far down in this square picture.
+  const chin = 0.42;
+  try {
+    expect((await save({ now: '', pinned: [], sections: [], image })).error).toBeNull();
+    for (const [width, height] of [
+      [2560, 1300],
+      [1366, 680],
+      [768, 1024],
+      [1500, 844],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      const picture = (await page.getByRole('img', { name: 'A chosen picture' }).boundingBox())!;
+      const name = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+      expect(name.y, `${width} by ${height}`).toBeGreaterThan(picture.y + picture.height * chin);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  } finally {
+    await save({ now: '', pinned: [], sections: [], image: null });
+  }
 });
