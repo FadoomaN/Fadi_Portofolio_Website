@@ -123,6 +123,7 @@ export default function BlockEditor({ id, stored }: { id: string; stored: Shared
         <aside className="content-panel" aria-label="Where it is used">
           <h2>Where it is used</h2>
           <BlockUses uses={usedOn} />
+          <p className="content-quiet">Saving replaces the text everywhere. A block has no earlier versions.</p>
         </aside>
       </div>
     </div>

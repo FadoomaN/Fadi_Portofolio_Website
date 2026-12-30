@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { Thread } from '@/lib/content';
 import { errorMessage } from './admin-request';
+import { BLOCK_LIST } from './blocks/block-api';
 import { listItems, type ListedItem } from './content/content-api';
 import {
   itemPath,
@@ -68,6 +69,7 @@ function entriesOf({ pages, threads }: Props, items: ListedItem[]): Entry[] {
     { key: 'quick-post', name: 'Quick post', note: 'Start writing', open: () => openPath(QUICK_POST) },
     { key: 'site-menu', name: 'Menu of the website', note: 'Page', open: () => openPath(SITE_MENU_PATH) },
     { key: 'calendar', name: 'Calendar', note: 'Page', open: () => openPath(CALENDAR) },
+    { key: 'blocks', name: 'Reusable blocks', note: 'Page', open: () => openPath(BLOCK_LIST) },
     { key: 'templates', name: 'Templates', note: 'Page', open: () => openPath(TEMPLATE_LIST) },
     ...KIND_NAMES.map((kind) => ({
       key: `new-${kind}`,

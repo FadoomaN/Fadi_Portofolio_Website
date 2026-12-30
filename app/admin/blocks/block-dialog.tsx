@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Loading, useLoaded } from '../use-loaded';
 import { BLOCK_LIST, BLOCKS, type ListedBlock } from './block-api';
+import './blocks.css';
 
 type Props = { onChoose: (id: string) => void; onClose: () => void };
 
@@ -32,7 +33,7 @@ export default function BlockDialog({ onChoose, onClose }: Props) {
           .
         </p>
       )}
-      <ul className="admin-stack">
+      <ul className="block-choices">
         {result?.blocks.map(({ id, name }) => (
           <li key={id}>
             <button type="button" className="admin-button" onClick={() => choose(id)}>
