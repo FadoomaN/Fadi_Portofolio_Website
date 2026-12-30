@@ -21,6 +21,7 @@ export const STATES: Record<ContentState, string> = {
 };
 
 export const QUICK_POST = '/content/quick';
+export const TEMPLATE_LIST = '/content/templates';
 export const itemPath = (kind: ContentKind, id: string) => `/content/${kind}/${id}`;
 
 /** Changes the address without asking the server for the whole workspace again. */
@@ -52,6 +53,15 @@ export function blankSnapshot(kind: ContentKind, parentId = ''): Snapshot {
 }
 
 export const slugFrom = (title: string) => slugify(title.slice(0, 120));
+
+/** What a new item takes over from another one: all but the choices that were made for that item alone. */
+export function copyOf(kind: ContentKind, snapshot: Snapshot, title: string): Snapshot {
+  const fields = { ...snapshot.fields };
+  delete fields.shareTitle;
+  delete fields.shareDescription;
+  if (kind === 'project') fields.featured = false;
+  return { ...snapshot, title, slug: slugFrom(title), fields };
+}
 
 export const formatMoment = (value: string) =>
   new Intl.DateTimeFormat('en-GB', {

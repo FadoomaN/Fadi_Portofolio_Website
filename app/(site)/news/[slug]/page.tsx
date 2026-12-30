@@ -6,7 +6,7 @@ import RichTextRenderer from '@/app/rich-text-renderer';
 import ProjectBlocks from '../../projects/project-blocks';
 import { documentToBlocks } from '@/lib/content-document';
 import { followRedirect } from '@/lib/content-redirects';
-import { newsExcerpt, newsText } from '@/lib/news';
+import { newsDescription } from '@/lib/news';
 import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return sharingMetadata({
     title: data.share_title || data.title,
     within: ['News'],
-    description: data.share_description || newsExcerpt(newsText(data), 157) || DESCRIPTION,
+    description: data.share_description || newsDescription(data) || DESCRIPTION,
     path: `/news/${slug}`,
     image: { src: data.media_reference, alt: data.media_alt },
   });

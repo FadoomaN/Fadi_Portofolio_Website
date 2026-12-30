@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { errorMessage } from '../admin-request';
 import { MenuItem, ToolbarMenu } from '../components/menu';
 import { listItems, type ContentKind, type ListedItem } from './content-api';
-import { KIND_NAMES, KINDS, openNew } from './content-kinds';
+import { KIND_NAMES, KINDS, openNew, openPath, TEMPLATE_LIST } from './content-kinds';
 import { follow, ItemRows } from './item-rows';
 import SeveralItems from './several-items';
 
@@ -71,19 +71,29 @@ export default function ContentList({ view }: { view: ListView }) {
         </button>
         {view === 'all' || isTrash ? (
           <ToolbarMenu label="New" title="New item" className="is-right">
-            {(close) =>
-              KIND_NAMES.map((kind) => (
+            {(close) => (
+              <>
+                {KIND_NAMES.map((kind) => (
+                  <MenuItem
+                    key={kind}
+                    onSelect={() => {
+                      close();
+                      openNew(kind);
+                    }}
+                  >
+                    {KINDS[kind].name}
+                  </MenuItem>
+                ))}
                 <MenuItem
-                  key={kind}
                   onSelect={() => {
                     close();
-                    openNew(kind);
+                    openPath(TEMPLATE_LIST);
                   }}
                 >
-                  {KINDS[kind].name}
+                  From a template
                 </MenuItem>
-              ))
-            }
+              </>
+            )}
           </ToolbarMenu>
         ) : (
           <button type="button" className="admin-button is-primary" onClick={() => openNew(view)}>

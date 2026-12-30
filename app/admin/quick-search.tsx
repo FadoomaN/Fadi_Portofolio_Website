@@ -5,7 +5,16 @@ import { createPortal } from 'react-dom';
 import type { Thread } from '@/lib/content';
 import { errorMessage } from './admin-request';
 import { listItems, type ListedItem } from './content/content-api';
-import { itemPath, KIND_NAMES, KINDS, openNew, openPath, QUICK_POST, STATES } from './content/content-kinds';
+import {
+  itemPath,
+  KIND_NAMES,
+  KINDS,
+  openNew,
+  openPath,
+  QUICK_POST,
+  STATES,
+  TEMPLATE_LIST,
+} from './content/content-kinds';
 import { confirmDiscard } from './unsaved-changes';
 
 type Page = { id: string; label: string };
@@ -52,6 +61,7 @@ function entriesOf({ pages, threads }: Props, items: ListedItem[]): Entry[] {
       open: () => openPath(id === 'overview' ? '/' : `/${id}`),
     })),
     { key: 'quick-post', name: 'Quick post', note: 'Start writing', open: () => openPath(QUICK_POST) },
+    { key: 'templates', name: 'Templates', note: 'Page', open: () => openPath(TEMPLATE_LIST) },
     ...KIND_NAMES.map((kind) => ({
       key: `new-${kind}`,
       name: `New ${KINDS[kind].name.toLowerCase()}`,
