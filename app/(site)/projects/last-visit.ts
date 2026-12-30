@@ -9,6 +9,8 @@ type Visits = Record<string, Visit>;
 
 /** The entry exists only while the visitor wants the marks. */
 const STORAGE_KEY = 'marked-visits';
+/** An earlier version of the site saved visits here without asking. */
+const UNASKED_KEY = 'project-visits';
 /** Opening an entry and going back is still the same visit. */
 const VISIT_LENGTH = 30 * 60 * 1000;
 
@@ -17,6 +19,7 @@ const listeners = new Set<() => void>();
 
 function readVisits(): Visits | null {
   try {
+    localStorage.removeItem(UNASKED_KEY);
     return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
   } catch {
     return null;

@@ -34,11 +34,18 @@ const ON_THE_SITE: Item[] = [
   { when: 'You open a page', what: 'The page gets one more view, without anything about who opened it.' },
   {
     when: 'You open a page or send something',
-    what: 'A scrambled code made from your network address, to stop abuse. It is normally deleted within a few hours.',
+    what: 'A scrambled code made from your network address, to stop abuse. It is normally deleted within about a day.',
   },
   { when: 'You like or dislike', what: 'Your reaction, with a scrambled form of the code in your cookie.' },
+  {
+    when: 'You pass the check for people',
+    what: 'That this browser passed it, for a day, with the same scrambled code. Then you are not asked at every like.',
+  },
   { when: 'You comment', what: 'Your name and your comment, which everyone can read, with the same scrambled code.' },
-  { when: 'You send a message', what: 'Your name, your email address and the message. They go to Fadi.' },
+  {
+    when: 'You send a message',
+    what: 'Your name, your email address and the message. They go to Fadi. The code in your cookie is kept too, to count how many you send.',
+  },
   {
     when: 'You subscribe to the newsletter',
     what: 'Your email address. It is deleted when you leave, or after a week if you never confirm it.',
@@ -61,8 +68,8 @@ export default function PrivacyPage() {
         <li>Supabase holds the database and the pictures, so your browser fetches pictures from there.</li>
         <li>Resend delivers the mail.</li>
         <li>
-          Cloudflare checks that a person fills in a form. It is contacted when you start to write in one, and looks at
-          your browser and network address. Read{' '}
+          Cloudflare checks that a person, and not a program, sends something. It is contacted when you start to write
+          in a form, like or dislike, and looks at your browser and network address. Read{' '}
           <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noreferrer">
             what Cloudflare says about it
           </a>
