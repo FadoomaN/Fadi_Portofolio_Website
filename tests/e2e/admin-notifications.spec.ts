@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
+import { pretendMail } from './pretend-mail';
 
 const db = serviceClient();
 
 test.use({ storageState: SESSION_FILE });
 
 test('the owner chooses an address and turns the weekly summary off', async ({ page }) => {
+  await pretendMail(page, '/api/admin/notifications', false);
   try {
     await page.goto('/notifications');
     const email = page.getByLabel(/^Email/);
@@ -20,7 +22,6 @@ test('the owner chooses an address and turns the weekly summary off', async ({ p
     await page.reload();
     await expect(email).toHaveValue('owner@example.test');
     await expect(page.getByLabel('Send me the weekly summary')).not.toBeChecked();
-    // The test server has no key for the mail service.
     await expect(page.getByRole('button', { name: 'Send a test to the saved address' })).toBeDisabled();
   } finally {
     await db.from('owner_notifications').update({ email: null, weekly_summary: true }).eq('id', 1);
