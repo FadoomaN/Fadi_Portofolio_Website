@@ -96,7 +96,8 @@ export async function withOpenings(entries: ProjectEntry[]) {
     .order('sort_order', { referencedTable: 'project_devlog_blocks' })
     .order('created_at', { referencedTable: 'project_devlog_blocks' });
   if (error) throw new Error(UNAVAILABLE);
-  const openings = new Map(data.map((log) => [log.id, openingOf(log)]));
+  const logs = await fillSharedBlocks(db, data);
+  const openings = new Map(logs.map((log) => [log.id, openingOf(log)]));
   return entries.map((entry) => ({ ...entry, summary: entry.summary || openings.get(entry.id) || '' }));
 }
 
