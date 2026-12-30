@@ -3,7 +3,7 @@ import { InputError } from '@/lib/input-error';
 import { writtenTexts } from '@/lib/page-texts';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, type ContentKind } from './content-snapshot';
-import { readImageInput } from './image-input';
+import { readImageInput, type Image } from './image-input';
 import { readText, readUpdatedAt, requireFields } from './form-fields';
 import { readPageTexts } from './page-text-input';
 import { result } from './query';
@@ -15,6 +15,8 @@ export type HomeSettings = {
   now: string;
   pinned: { kind: ContentKind; id: string }[];
   sections: { name: string; visible: boolean }[];
+  /** The large picture. */
+  image: Image | null;
 };
 
 const isObject = (value: unknown): value is Body =>
@@ -26,7 +28,8 @@ function readList(body: Body, name: string, max: number, message: string) {
   return list as Body[];
 }
 
-export function readHome(body: Body): HomeSettings {
+/** A form from before the picture existed does not send it. Then it is left out here as well. */
+export function readHome(body: Body): Omit<HomeSettings, 'image'> & { image?: Image | null } {
   requireFields(body, ['now', 'pinned', 'sections']);
   const pinned = readList(body, 'pinned', 12, 'Pin up to 12 items.').map(({ kind, id }) => {
     const known = CONTENT_KINDS.find((candidate) => candidate === kind);
@@ -43,7 +46,12 @@ export function readHome(body: Body): HomeSettings {
   });
   if (new Set(sections.map(({ name }) => name)).size < sections.length)
     throw new InputError('A section can be listed once.', 'sections');
-  return { now: readText(body, 'now', 'The text', 280) ?? '', pinned, sections };
+  return {
+    now: readText(body, 'now', 'The text', 280) ?? '',
+    pinned,
+    sections,
+    ...(body.image !== undefined && { image: readImageInput(body.image, 'image', 'The picture') }),
+  };
 }
 
 export function readSite(body: Body): SiteDetails {
@@ -80,10 +88,11 @@ export function readSettingsName(name: string): Name {
 }
 
 type Row = { value: Body; updated_at: string };
-const present = (name: Name, { value, updated_at }: Row) => ({
-  ...(name === 'pages' ? writtenTexts(value) : value),
-  updatedAt: updated_at,
-});
+function present(name: Name, { value, updated_at }: Row) {
+  if (name === 'home') return { image: null, ...value, updatedAt: updated_at };
+  if (name === 'pages') return { ...writtenTexts(value), updatedAt: updated_at };
+  return { ...value, updatedAt: updated_at };
+}
 
 export async function loadSettings(db: AdminDatabase, name: Name) {
   const row = result(await db.from('site_settings').select('value,updated_at').eq('name', name).single()) as Row;
@@ -114,8 +123,9 @@ export async function saveSettings(db: AdminDatabase, name: Name, body: Body) {
   const updatedAt = readUpdatedAt(body);
   const value = READERS[name](body);
   if ('pinned' in value) {
-    const { pinned } = (await loadSettings(db, name)) as unknown as HomeSettings;
+    const { pinned, image } = (await loadSettings(db, name)) as unknown as HomeSettings;
     await requirePublished(db, value.pinned, pinned);
+    if (value.image === undefined) value.image = image;
   }
   const saved = result(
     await db

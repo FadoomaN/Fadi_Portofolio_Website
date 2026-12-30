@@ -176,13 +176,30 @@ test('an incomplete form is refused and clears nothing', async ({ page }) => {
   for (const path of PAGES) {
     const { status, updatedAt, ...before } = await call(page, 'GET', path);
     expect(status).toBe(200);
-    for (const field of Object.keys(before)) {
+    // Forms from before the home page had a picture leave it as it is. The next test covers that.
+    const required = Object.keys(before).filter((field) => !(path === 'settings/home' && field === 'image'));
+    for (const field of required) {
       expect(
         (await call(page, 'PUT', path, { ...before, [field]: undefined, updatedAt })).status,
         `${path} without ${field}`,
       ).toBe(400);
     }
     expect(await call(page, 'GET', path)).toMatchObject({ ...before, updatedAt });
+  }
+});
+
+test('the picture of the home page is kept by a form that does not know it', async ({ page }) => {
+  await page.goto('/');
+  const image = { src: '/og.png', alt: 'A board', focalX: 40, focalY: 10 };
+  const { saved, restore } = await change(page, 'settings/home', { image });
+  try {
+    expect(saved).toMatchObject({ status: 200, image });
+    const form = { ...saved, now: 'Building', image: undefined };
+    expect(await call(page, 'PUT', 'settings/home', form)).toMatchObject({ status: 200, now: 'Building', image });
+    const { saved: removed } = await change(page, 'settings/home', { image: null });
+    expect(removed).toMatchObject({ status: 200, image: null });
+  } finally {
+    await restore();
   }
 });
 
