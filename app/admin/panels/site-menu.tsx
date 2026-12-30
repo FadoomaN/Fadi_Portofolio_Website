@@ -1,6 +1,6 @@
 'use client';
 
-import { completeMenu, SITE_MENU, type MenuItem, type MenuPage } from '@/lib/menu';
+import { completeMenu, MAX_MENU_LABEL, SITE_MENU, type MenuItem, type MenuPage } from '@/lib/menu';
 import { CheckField, TextField } from '../components/field';
 import OrderButtons, { moved } from '../components/order-buttons';
 import { Screen } from '../components/screen';
@@ -10,15 +10,13 @@ import { confirmDiscard } from '../unsaved-changes';
 
 type StoredMenu = { items: MenuItem[]; updatedAt: string };
 
-const LABEL_MAX = 16;
-
 const ownPage = (page: MenuPage) => SITE_MENU.find((candidate) => candidate.page === page)!;
 
 export default function SiteMenuPanel() {
   return (
     <Screen
       title="Menu"
-      description="The names at the top of the website, in this order. A page that is not in the menu still opens for anyone who has its address, and the search and search engines still find it."
+      description="The names at the top of the website, in this order. Short names fit best. A page that is not in the menu still opens for anyone who has its address, and the search and search engines still find it."
       actions={
         <button
           type="button"
@@ -53,7 +51,7 @@ function MenuItems({ items, onChange }: Props) {
               <TextField
                 label={`Name of ${ownName}`}
                 value={label}
-                max={LABEL_MAX}
+                max={MAX_MENU_LABEL}
                 placeholder={ownName}
                 hint={`fadialhazim.com${href}`}
                 onChange={(next) => changeItem(page, { label: next })}

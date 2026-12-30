@@ -1,16 +1,14 @@
 import { InputError } from '@/lib/input-error';
-import { completeMenu, isMenuPage, SITE_MENU, type MenuItem } from '@/lib/menu';
+import { completeMenu, isMenuPage, MAX_MENU_LABEL, SITE_MENU, type MenuItem } from '@/lib/menu';
 import { readText } from './form-fields';
 
 type Body = Record<string, unknown>;
-
-const MAX_LABEL = 16;
 
 function readItem(item: Body | null): MenuItem {
   if (!isMenuPage(item?.page) || typeof item.label !== 'string' || typeof item.visible !== 'boolean') {
     throw new InputError('A page in the menu is invalid.', 'items');
   }
-  const label = readText({ items: item.label }, 'items', 'The name', MAX_LABEL) ?? '';
+  const label = readText({ items: item.label }, 'items', 'The name', MAX_MENU_LABEL) ?? '';
   return { page: item.page, label, visible: item.visible };
 }
 
