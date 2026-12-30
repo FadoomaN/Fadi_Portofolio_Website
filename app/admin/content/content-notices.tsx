@@ -68,15 +68,11 @@ export function Confirmation({ label, children, isDanger, onConfirm, onCancel }:
     <div className="content-message" role="alertdialog" aria-label={label}>
       <p>{children}</p>
       <div className="content-choices">
-        <button
-          type="button"
-          autoFocus
-          className={`admin-button ${isDanger ? 'is-danger' : 'is-primary'}`}
-          onClick={onConfirm}
-        >
+        <button type="button" className={`admin-button ${isDanger ? 'is-danger' : 'is-primary'}`} onClick={onConfirm}>
           {label}
         </button>
-        <button type="button" className="admin-button" onClick={onCancel}>
+        {/* A key that was meant for the text then changes nothing. */}
+        <button type="button" autoFocus className="admin-button" onClick={onCancel}>
           Cancel
         </button>
       </div>

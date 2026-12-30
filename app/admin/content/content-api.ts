@@ -36,8 +36,8 @@ export type LoadedItem = {
   state: ContentState;
   trashedAt: string | null;
   schedule: Schedule | null;
-  /** Where visitors read it, or null when they can't. */
-  publicPath: string | null;
+  /** Where visitors read it, or null when they can't. Left out when it could not be looked up. */
+  publicPath?: string | null;
 };
 export type Revision = { id: string; state: 'published' | 'set_aside'; title: string | null; createdAt: string };
 

@@ -4,7 +4,11 @@ import { publicPathOf } from '@/lib/server/public-path';
 
 export const GET = adminRoute<{ kind: string; id: string }>(async ({ db, params }) => {
   const { kind, id } = readTarget(params);
-  const [item, publicPath] = await Promise.all([loadItem(db, kind, id), publicPathOf(db, kind, id)]);
+  // Without its address, the item can still be edited.
+  const [item, publicPath] = await Promise.all([
+    loadItem(db, kind, id),
+    publicPathOf(db, kind, id).catch(() => undefined),
+  ]);
   return { ...item, publicPath };
 });
 

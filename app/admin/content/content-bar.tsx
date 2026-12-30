@@ -6,7 +6,7 @@ import type { SaveState } from './draft-saver';
 import type { ItemEditor } from './use-item-editor';
 
 /** What needs an answer before it happens. */
-export type Question = 'schedule' | 'template' | 'discard' | 'trash' | 'publish' | 'publish-update';
+export type Question = 'schedule' | 'template' | 'discard' | 'trash';
 
 type Props = { editor: ItemEditor; onAsk: (question: Question) => void; onPublish: (announce: boolean) => void };
 

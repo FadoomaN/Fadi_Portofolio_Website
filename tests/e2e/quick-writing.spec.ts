@@ -125,5 +125,17 @@ test('a dev log starts with the headings of its kind', async ({ page }) => {
   await expect(question).toContainText('no text under “What happened”');
   await question.getByRole('button', { name: 'Cancel' }).click();
   await expect(question).toHaveCount(0);
+
+  // Writing instead of answering ends the question. A new empty heading must not bring it back.
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
+  await expect(question.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await text.getByRole('heading').last().click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' from it all');
+  await expect(question).toHaveCount(0);
+  await page.keyboard.type(' in the end');
+  await expect(text.getByRole('heading').last()).toHaveText('What I learned from it all in the end');
+  await expect(question).toHaveCount(0);
+  await expect(page.getByText('All changes saved')).toBeVisible();
   await expect(page.getByText('Draft', { exact: true })).toBeVisible();
 });

@@ -130,7 +130,7 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
         published = newest.current;
         return api.publish(baseVersion, announce);
       });
-      setPublicPath(address ?? null);
+      setPublicPath(address);
       setState(newest.current === published ? 'live' : 'changed');
       setWasPublic(true);
       if (address === null)
