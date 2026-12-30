@@ -5,12 +5,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '@/app/components/icons';
 import { switchTheme } from '@/app/theme';
+import type { SitePage } from '@/lib/menu';
 import Brand from './brand';
-import { isWithin, NAVIGATION } from './navigation';
+import { isWithin } from './navigation';
 import QuickSearch from './quick-search';
 import styles from './site-header.module.css';
 
-export default function SiteHeader({ githubUrl }: { githubUrl: string | null }) {
+export default function SiteHeader({ pages, githubUrl }: { pages: SitePage[]; githubUrl: string | null }) {
+  const menu = pages.filter(({ visible }) => visible);
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -46,7 +48,7 @@ export default function SiteHeader({ githubUrl }: { githubUrl: string | null }) 
       <div className={`page-width ${styles.bar}`}>
         <Brand />
         <nav className={styles.navigation} id="navigation" aria-label="Main">
-          {NAVIGATION.map(({ href, label }) => (
+          {menu.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
@@ -73,7 +75,7 @@ export default function SiteHeader({ githubUrl }: { githubUrl: string | null }) 
             <Icon name="sun" className={styles.sun} />
             <Icon name="moon" className={styles.moon} />
           </button>
-          <QuickSearch onOpen={() => setIsMenuOpen(false)} />
+          <QuickSearch pages={pages} onOpen={() => setIsMenuOpen(false)} />
           <button
             ref={menuButton}
             className={`${styles.tool} ${styles.menuButton}`}

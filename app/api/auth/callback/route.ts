@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseEnv } from '@/lib/supabase/env';
+import { fetchInTime } from '@/lib/supabase/fetch-in-time';
 
 /** Relative, because request.url holds the server's own address behind a reverse proxy. */
 const redirectTo = (path: string) => new NextResponse(null, { status: 307, headers: { Location: path } });
@@ -13,6 +14,7 @@ export async function GET(request: NextRequest) {
   const response = redirectTo('/reset-password');
   const { url, publishableKey } = getSupabaseEnv();
   const supabase = createServerClient(url, publishableKey, {
+    global: { fetch: fetchInTime },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet) =>

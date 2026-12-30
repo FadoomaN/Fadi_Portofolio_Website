@@ -1,9 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { sameOrigin } from '@/lib/admin-auth';
-import { readJsonObject } from '@/lib/http';
+import { readJsonObject, TooLongError } from '@/lib/http';
 import { isUuid } from '@/lib/uuid';
 
-const MAX_BYTES = 12_000;
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 /** A form that cannot be accepted. The visitor reads the message. */
@@ -22,9 +21,9 @@ export const privateJson = (data: unknown, status = 200) =>
 /** Reads a form that a visitor sent from this website. */
 export async function readPublicForm(request: NextRequest) {
   if (!sameOrigin(request)) throw new FormError('Please use the form on this website.', 403);
-  if (Number(request.headers.get('content-length')) > MAX_BYTES) throw new FormError('The text is too long.', 413);
 
-  const form = await readJsonObject(request).catch(() => {
+  const form = await readJsonObject(request).catch((reason) => {
+    if (reason instanceof TooLongError) throw new FormError(reason.message, 413);
     throw new FormError('The form could not be read. Please try again.', 400);
   });
   // Visitors never see this field, so only a bot fills it in.
