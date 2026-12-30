@@ -10,6 +10,7 @@ Unfixed security problems are not listed here, because this repository is public
 | --- | --- | --- | --- |
 | The approved public design: Projects and Journey | Claude 05 | `claude/project-thread-8zs87z` | In progress |
 | Projects as threads of dev logs and releases, "What is new", order of the experiences | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
+| The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base reviewed, Home next |
 
 ## Merged
 
