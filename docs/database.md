@@ -47,6 +47,8 @@ Triggers write `admin_activity`: what the owner created, changed, published or d
 
 `comment_rules` says which comments wait for the owner. A waiting comment has the status `pending`, and visitors do not see it.
 
+A project is a thread of entries in `project_dev_logs`. `kind` says if one is a log or a release, and a release has a version and `changes`. Both are items of the kind `devlog`, so they share drafts, history, schedule and trash. The public pages read them through `lib/project-entries.ts`, and what is new on the site through `lib/public-updates.ts`. Their database functions run with the rights of the visitor and also filter on `published`, because the owner may read drafts.
+
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
 
 `delete_content` removes an item in the trash with its history, and cannot be undone. A project stays until all its dev logs are in the trash. Items keep their earlier addresses in `content_redirects`, and journey threads in `thread_redirects`, which a trigger on `threads` fills.

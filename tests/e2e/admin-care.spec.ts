@@ -307,6 +307,91 @@ test('a project is deleted for good only from the trash, and after its dev logs'
   expect((await call(page, 'GET', `items/devlog/${log}`)).status).toBe(404);
 });
 
+test('a release is published as an entry of its project, and gives the project its version', async ({ page }) => {
+  const project = randomUUID();
+  const release = randomUUID();
+  const body = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'It walks.' }] }] };
+  const base = { summary: 'Walks', cover: null, body };
+  const save = (kind: string, id: string, snapshot: object) =>
+    call(page, 'PUT', `items/${kind}/${id}/draft`, { baseVersion: 0, snapshot: { ...base, ...snapshot } });
+  await save('project', project, {
+    title: 'Walker',
+    slug: `walker-${mark}`,
+    fields: { domain: 'Robots', startedOn: '2026-01-01', tags: ['C'], stage: 'building' },
+  });
+  const changes = [
+    { type: 'added', text: 'Two legs' },
+    { type: 'fixed', text: '' },
+  ];
+  await save('devlog', release, {
+    title: 'First steps',
+    slug: 'first-steps',
+    fields: { projectId: project, kind: 'release', entryDate: '2026-02-01', changes },
+  });
+  const publish = (kind: string, id: string, baseVersion: number) =>
+    call(page, 'POST', `items/${kind}/${id}/publish`, { baseVersion });
+  expect(await publish('project', project, 1)).toMatchObject({ status: 200 });
+  expect(await publish('devlog', release, 1)).toMatchObject({ status: 400, field: 'version' });
+
+  const { draft } = await call(page, 'GET', `items/devlog/${release}`);
+  const snapshot = { ...draft, fields: { ...draft.fields, version: '0.2.0' } };
+  await call(page, 'PUT', `items/devlog/${release}/draft`, { baseVersion: 1, snapshot });
+  expect(await publish('devlog', release, 2)).toMatchObject({ status: 200 });
+  expect((await call(page, 'GET', `items/devlog/${release}`)).live.fields).toMatchObject({
+    kind: 'release',
+    version: '0.2.0',
+    changes: [changes[0]],
+  });
+
+  const listed = async (kind: string, id: string) =>
+    (await call(page, 'GET', `items?kind=${kind}`)).items.find((item: { id: string }) => item.id === id);
+  expect(await listed('devlog', release)).toMatchObject({
+    logKind: 'release',
+    version: '0.2.0',
+    entryDate: '2026-02-01',
+  });
+  expect(await listed('project', project)).toMatchObject({ stage: 'building', version: '0.2.0' });
+
+  const visitor = await (await page.context().browser()!.newContext({ storageState: undefined })).newPage();
+  await visitor.goto(`${PUBLIC}/projects/walker-${mark}/devlog/first-steps`);
+  await expect(visitor.getByText('It walks.')).toBeVisible();
+
+  for (const [kind, id, version] of [
+    ['devlog', release, 3],
+    ['project', project, 2],
+  ] as const) {
+    await call(page, 'POST', `items/${kind}/${id}/trash`, { baseVersion: version });
+    expect(await call(page, 'DELETE', `items/${kind}/${id}`, { baseVersion: version + 1 })).toMatchObject({
+      status: 200,
+    });
+  }
+});
+
+test('the experiences are kept in the order of the owner', async ({ page }) => {
+  const formOf = (role: string) => ({
+    organization: `Lab ${mark}`,
+    role,
+    employmentType: 'other',
+    startDate: '2020-01-01',
+    status: 'draft',
+  });
+  const add = async (role: string) => (await call(page, 'POST', 'experiences', formOf(role))).experience.id as string;
+  const added = [await add('First'), await add('Second')];
+  const idsOf = ({ experiences }: { experiences: { id: string }[] }) => experiences.map(({ id }) => id);
+  const before = idsOf(await call(page, 'GET', 'experiences'));
+  const chosen = [added[1], ...before.filter((id) => id !== added[1])];
+  expect(idsOf(await call(page, 'PUT', 'experiences', { ids: chosen }))).toEqual(chosen);
+  expect(idsOf(await call(page, 'GET', 'experiences'))).toEqual(chosen);
+  expect(await call(page, 'PUT', 'experiences', { ids: added })).toMatchObject({ status: 409, code: 'conflict' });
+
+  // Saving one leaves the order alone, and a new one comes first.
+  await call(page, 'POST', 'experiences', { ...formOf('Changed'), id: added[1] });
+  expect(idsOf(await call(page, 'GET', 'experiences'))).toEqual(chosen);
+  added.push(await add('Third'));
+  expect(idsOf(await call(page, 'GET', 'experiences'))).toEqual([added[2], ...chosen]);
+  for (const id of added) await call(page, 'DELETE', 'experiences', { id });
+});
+
 test('visitors cannot use these routes', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   await visitor.goto(new URL('/', page.url()).href);
@@ -316,6 +401,7 @@ test('visitors cannot use these routes', async ({ page, browser }) => {
     ['PATCH', 'comments'],
     ['DELETE', 'comments'],
     ['PUT', 'categories'],
+    ['PUT', 'experiences'],
     ['PUT', 'comment-rules'],
     ['PUT', `notes/${ids.note}`],
     ['PUT', `templates/${ids.template}`],
