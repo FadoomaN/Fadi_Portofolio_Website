@@ -36,4 +36,12 @@ export const loadHomeDetails = cache(async (): Promise<HomeDetails> => {
   return { now, image, sections };
 });
 
+/** The announcement, unless the owner gave it an end that has passed. */
+export function currentAnnouncement(site: SiteDetails | null, now = Date.now()) {
+  const announcement = site?.announcement;
+  if (!announcement) return null;
+  const { endsAt } = announcement;
+  return endsAt && Date.parse(endsAt) <= now ? null : announcement;
+}
+
 export const loadPageTexts = cache(async (): Promise<PageTexts> => shownTexts(await loadValue('pages')));

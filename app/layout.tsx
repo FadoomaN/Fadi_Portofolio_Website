@@ -1,14 +1,10 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import './globals.css';
-import SiteFooter from './site-footer';
-import ViewCounter from './view-counter';
-import { isAdminHost } from '@/lib/hosts';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { siteSharing } from '@/lib/sharing-metadata';
+import { loadSiteDetails } from '@/lib/site-settings';
 import { SITE_URL } from '@/lib/site-url';
-import { loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
-import { normalizeFooterLinks, type FooterSettings } from '@/lib/footer';
+import { THEME_SCRIPT } from './theme-script';
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await loadSiteDetails();
@@ -28,35 +24,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  let footer: FooterSettings | null = null;
-  try {
-    const db = await createServerSupabaseClient();
-    const { data } = await db.from('site_footer_settings').select('id, links, updated_at').eq('id', 1).maybeSingle();
-    if (data) footer = { id: data.id, links: normalizeFooterLinks(data.links), updated_at: data.updated_at };
-  } catch {
-    footer = null;
-  }
-  const { footer: texts } = await loadPageTexts();
-  const requested = await headers();
-  const nonce = requested.get('x-nonce') ?? undefined;
-  const isPublic = !isAdminHost(requested.get('host') ?? '');
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
-    <html lang="en" suppressHydrationWarning>
+    // The home page's own styles still ask whether its earlier intro was seen.
+    <html lang="en" data-theme="dark" data-home-intro="seen" suppressHydrationWarning>
       <head>
         <link rel="alternate" type="application/rss+xml" title="Fadi Al Hazim" href="/feed.xml" />
-        <script
-          nonce={nonce}
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var r=document.documentElement;var m=localStorage.getItem('portfolio-theme');m=m==='dark'||m==='light'?m:'system';var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'dark':'light';r.dataset.themeMode=m;if(location.pathname==='/'){var k='portfolio-home-intro-seen';var s=sessionStorage.getItem(k)||matchMedia('(prefers-reduced-motion: reduce)').matches;r.dataset.homeIntro=s?'seen':'show';if(!s)sessionStorage.setItem(k,'1');}}catch(e){}})();`,
-          }}
-        />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>
-        {children}
-        <SiteFooter settings={footer} texts={texts} />
-        {isPublic && <ViewCounter />}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

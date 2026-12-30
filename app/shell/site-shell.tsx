@@ -1,0 +1,28 @@
+import type { ReactNode } from 'react';
+import { fontVariables } from '@/app/fonts';
+import { currentAnnouncement, loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
+import { loadFooterLinks } from '@/lib/footer-links';
+import Announcement from './announcement';
+import SiteFooter from './site-footer';
+import SiteHeader from './site-header';
+
+/** What surrounds every public page. */
+export default async function SiteShell({ children }: { children: ReactNode }) {
+  const [site, texts, links] = await Promise.all([loadSiteDetails(), loadPageTexts(), loadFooterLinks()]);
+  const announcement = currentAnnouncement(site);
+  const github = links.find(({ icon }) => icon === 'github');
+
+  return (
+    <div className={`site ${fontVariables}`} id="top">
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
+      {announcement && <Announcement {...announcement} />}
+      <SiteHeader githubUrl={github?.url ?? null} />
+      <main id="content" tabIndex={-1}>
+        {children}
+      </main>
+      <SiteFooter links={links} texts={texts.footer} />
+    </div>
+  );
+}
