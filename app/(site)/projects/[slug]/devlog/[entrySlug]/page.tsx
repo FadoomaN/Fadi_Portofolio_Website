@@ -21,9 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = project && (await getProjectEntry(project.id, entrySlug));
   if (!entry) return { title: 'Projects — Fadi Al Hazim' };
   return sharingMetadata({
-    title: entry.title,
+    title: entry.share_title || entry.title,
     within: [project.title],
-    description: entry.summary,
+    description: entry.share_description || entry.summary,
     path: entryPath(slug, entrySlug),
     image: { src: project.cover_media_reference, alt: project.cover_alt },
   });

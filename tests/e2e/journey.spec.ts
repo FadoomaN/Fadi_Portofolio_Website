@@ -15,6 +15,7 @@ test.beforeAll(async () => {
     id: randomUUID(),
     thread_id: threadId,
     title: `Day ${index + 1}`,
+    share_title: `Travels, day ${index + 1}`,
     slug: `day-${index + 1}`,
     status: 'published',
     sort_order: index,
@@ -55,6 +56,7 @@ test('a visitor goes from Journey to a thread, a story and the next one', async 
   await page.getByRole('link', { name: 'Day 3' }).click();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Day 3');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Travels, day 3');
   await page.getByRole('button', { name: 'Like', exact: false }).first().click();
   await expect(page.getByRole('button', { name: /^Like 1/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('link', { name: 'Next Day 4' }).click();

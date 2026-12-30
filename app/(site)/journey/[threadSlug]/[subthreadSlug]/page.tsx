@@ -19,11 +19,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const story = thread && (await getSubthread(thread.id, subthreadSlug));
   if (!story) return { title: 'Journey — Fadi Al Hazim' };
   return sharingMetadata({
-    title: story.title,
+    title: story.share_title || story.title,
     within: [thread.title, 'Journey'],
-    description: story.description,
+    description: story.share_description || story.description,
     path: storyAddress(thread.slug, story.slug),
-    image: { src: story.cover_media_reference },
+    image: { src: story.cover_media_reference ?? thread.cover_media_reference, alt: story.cover_alt },
   });
 }
 

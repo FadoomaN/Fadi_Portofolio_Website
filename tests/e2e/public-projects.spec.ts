@@ -31,6 +31,8 @@ test.beforeAll(async () => {
     entry_date: '2026-02-01',
     kind: 'release',
     version: '1.0.0',
+    share_title: 'The robot walks',
+    share_description: 'The first release.',
     changes: [
       { type: 'added', text: 'Four legs' },
       { type: 'fixed', text: 'It no longer falls over' },
@@ -44,6 +46,8 @@ test.beforeAll(async () => {
     destination: 'projects',
     status: 'published',
     description: 'It walks.',
+    share_title: 'A robot on four legs',
+    share_description: 'Follow how it is built.',
     project_stage: 'building',
     project_repository: 'owner/robot',
     tags: [LONG_WORD],
@@ -105,6 +109,16 @@ test('a project shows its releases and logs, newest first and a page at a time',
 
   await page.getByRole('link', { name: 'Releases' }).click();
   await expect(entries(page)).toHaveCount(1);
+});
+
+test('shared links use the title and the description that the owner wrote for them', async ({ page }) => {
+  const shared = (property: string) => page.locator(`meta[property="og:${property}"]`);
+  await page.goto(address);
+  await expect(shared('title')).toHaveAttribute('content', 'A robot on four legs');
+  await expect(shared('description')).toHaveAttribute('content', 'Follow how it is built.');
+  await page.goto(`${address}/devlog/release-1`);
+  await expect(shared('title')).toHaveAttribute('content', 'The robot walks');
+  await expect(shared('description')).toHaveAttribute('content', 'The first release.');
 });
 
 test('an entry leads to the ones around it', async ({ page }) => {
