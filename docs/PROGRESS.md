@@ -57,6 +57,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Views per page and day without cookies, a picture for the home page, a sitemap and a feed | #42 |
 | Page views, a calendar and the picture of the home page in the admin | #43 |
 | Home, News, About, Experience and Contact in the approved public design | #44 |
+| Galleries in projects, dev logs, stories and news | #47 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

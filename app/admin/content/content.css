@@ -584,6 +584,41 @@
 .document-section-fields .is-wide {
   grid-column: 1 / -1;
 }
+.document-text ol.gallery-images {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gallery-images li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.9rem;
+  border-bottom: 1px solid var(--panel-border);
+  padding-block: 0.9rem;
+}
+.gallery-images li:first-child {
+  padding-top: 0;
+}
+.gallery-images img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--admin-radius);
+  object-fit: cover;
+}
+.gallery-images li > div:not(.admin-actions) {
+  display: grid;
+  gap: 0.6rem;
+}
+@media (max-width: 760px) {
+  .gallery-images li {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+  .gallery-images .admin-actions {
+    grid-column: 1 / -1;
+  }
+}
 .document-section .codemirror-code-editor {
   border-width: 1px 0 0;
 }

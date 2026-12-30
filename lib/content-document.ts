@@ -20,6 +20,10 @@ import { REPOSITORY, type ProjectBlock } from './projects';
  * The public page draws them with the same components as the earlier project blocks.
  */
 type Block = Pick<ProjectBlock, 'type' | 'data'>;
+/** What the public page draws. The earlier editors had no galleries. */
+export type ArticleBlock = { type: ProjectBlock['type'] | 'gallery'; data: Attributes };
+export type GalleryImage = { src: string; alt: string; caption: string };
+export const MAX_GALLERY_IMAGES = 30;
 type Attributes = Record<string, unknown>;
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
@@ -114,8 +118,8 @@ function percentage(value: unknown) {
  * Splits a document into the blocks that the public page draws. Projects draw
  * headings and dividers as blocks of their own; News keeps them in the text.
  */
-export function documentToBlocks(document: RichTextDocument, { headingBlocks = true } = {}): Block[] {
-  const blocks: Block[] = [];
+export function documentToBlocks(document: RichTextDocument, { headingBlocks = true } = {}): ArticleBlock[] {
+  const blocks: ArticleBlock[] = [];
   let run: RichTextNode[] = [];
   const endRun = () => {
     if (run.length) blocks.push({ type: 'text', data: { richText: { type: 'doc', content: run } } });
@@ -134,7 +138,7 @@ export function documentToBlocks(document: RichTextDocument, { headingBlocks = t
   return blocks;
 }
 
-function nodeToBlock(node: RichTextNode): Block | null {
+function nodeToBlock(node: RichTextNode): ArticleBlock | null {
   const attrs: Attributes = node.attrs ?? {};
   switch (node.type) {
     case 'heading': {
@@ -157,6 +161,8 @@ function nodeToBlock(node: RichTextNode): Block | null {
           positionY: attrs.focalY,
         },
       };
+    case 'gallery':
+      return { type: 'gallery', data: attrs };
     case 'horizontalRule':
       return { type: 'divider', data: { label: attrs.label } };
     case 'milestone':
@@ -204,6 +210,16 @@ const fit: Reader = (value) => {
     throw new InputError('An image must either fill its frame or fit inside it.');
   return value === 'cover' ? 'cover' : 'contain';
 };
+const gallery: Reader = (value) => {
+  if (!isSet(value)) return [];
+  if (!Array.isArray(value) || !value.every(isObject)) throw new InputError('A gallery must be a list of images.');
+  if (value.length > MAX_GALLERY_IMAGES) throw new InputError(`A gallery can have up to ${MAX_GALLERY_IMAGES} images.`);
+  return value.map(({ src, alt, caption }) => ({
+    src: image(src, 'src'),
+    alt: optional(300)(alt, 'alt'),
+    caption: optional(500)(caption, 'caption'),
+  }));
+};
 /** A path from the root of a repository. `.` and `..` would change the GitHub address. */
 export const isFilePath = (path: string) =>
   !path.includes('\\') && !path.split('/').some((part) => part === '.' || part === '..');
@@ -225,6 +241,7 @@ const repository: Reader = (value, name) => {
 const BLOCK_NODES: Record<string, Record<string, Reader>> = {
   codeBlock: { language: optional(30), filename: optional(200), caption: optional(500), lineNumbers: flag },
   image: { src: image, alt: optional(300), caption: optional(500), fit, focalX: position, focalY: position },
+  gallery: { images: gallery, caption: optional(500) },
   horizontalRule: { label: optional(120) },
   milestone: { title: optional(180), description: optional(2000), status: optional(40), targetDate: optional(40) },
   githubCode: {
