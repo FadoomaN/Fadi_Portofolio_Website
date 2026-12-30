@@ -67,11 +67,15 @@ test('on a phone, the details open under the chosen component, which stays where
     return box!.y;
   };
   const component = board(page).getByRole('tab', { name: roleOf(21) });
-  await component.scrollIntoViewIfNeeded();
-  const before = await topOf(21);
+  // The place at the moment of the press, because the test may scroll the page before it presses.
+  await component.evaluate((element) => {
+    const remember = () => element.setAttribute('data-pressed-at', String(element.getBoundingClientRect().top));
+    element.addEventListener('pointerdown', remember);
+  });
   await component.click();
   await expect(details(page)).toContainText('What role 21 was about.');
-  expect(Math.abs((await topOf(21)) - before)).toBeLessThan(2);
+  const pressedAt = Number(await component.getAttribute('data-pressed-at'));
+  expect(Math.abs((await topOf(21)) - pressedAt)).toBeLessThan(2);
   const opened = (await details(page).boundingBox())!.y;
   expect(opened).toBeGreaterThan(await topOf(21));
   expect(opened).toBeLessThan(await topOf(23));
