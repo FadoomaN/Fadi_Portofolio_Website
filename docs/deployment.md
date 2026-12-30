@@ -147,7 +147,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261230130000_page_views` | Counts how often each public page is opened, per day. Stores nothing about the visitor | Yes |
 | `20261230140000_site_menu` | Adds a place for the owner's order and names in the menu of the website. It starts empty, so the menu keeps its present look | Yes |
 
-The new application version needs all of them.
+The new application version needs all of them. `tests/db/upgrade.test.ts` applies them to a copy of production's schema, filled with invented content like that of the earlier editors, and checks that nothing stored or shown to visitors changes. Only the edit time of the profile moves.
 
 ## Rollback
 
