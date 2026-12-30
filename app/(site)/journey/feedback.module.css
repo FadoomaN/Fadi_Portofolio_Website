@@ -1,0 +1,97 @@
+.feedback {
+  display: grid;
+  gap: 2.4rem;
+  margin-top: 3.4rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.reactions {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.reactions button {
+  min-height: 46px;
+  padding: 0 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--tint);
+  font-weight: 700;
+  transition:
+    border-color 0.22s,
+    color 0.22s;
+}
+
+.reactions button:hover:enabled,
+.reactions button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.reactions span {
+  margin-left: 0.4rem;
+  font: 500 0.95rem/1 var(--font-mono);
+}
+
+.feedback h2 {
+  margin-bottom: 1.2rem;
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  letter-spacing: -0.04em;
+}
+
+.feedback h2 small {
+  color: var(--accent);
+  font: 500 1rem/1 var(--font-mono);
+  letter-spacing: 0;
+}
+
+.form {
+  max-width: 36rem;
+  margin-bottom: 2rem;
+}
+
+.note {
+  color: var(--quiet);
+  font-size: 0.95rem;
+}
+
+.error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* Out of sight for people, but still a field for programs that fill in everything. */
+.trap {
+  position: absolute;
+  left: -100vw;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+}
+
+.comments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comments li {
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.author time {
+  color: var(--quiet);
+  font: 500 0.82rem/1.5 var(--font-mono);
+}

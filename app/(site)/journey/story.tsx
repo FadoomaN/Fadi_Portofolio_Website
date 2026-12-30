@@ -1,81 +1,91 @@
 import type { CSSProperties, ReactNode } from 'react';
-import Link from 'next/link';
-import type { Entry, EntryMedia } from '@/lib/content';
+import { safeReference, type Entry, type EntryMedia } from '@/lib/content';
 import { documentToBlocks } from '@/lib/content-document';
-import CircuitDivider from '@/app/circuit-divider';
+import { formatDate } from '@/lib/format-date';
 import ProjectBlocks from '../projects/project-blocks';
-import RichTextRenderer from '@/app/rich-text-renderer';
-import { SubthreadMedia } from './subthread-content';
+import ArticleLayout from '../article-layout';
+import InnerPage from '../inner-page';
+import styles from './story.module.css';
 
-type Post = Pick<Entry, 'document' | 'content' | 'thread_media'>;
+type Post = Pick<Entry, 'document' | 'content' | 'thread_media'> & { published_on?: string };
 type Props = {
   thread: { title: string; slug: string };
   title: string;
   description: string;
   post: Post | null;
+  /** Other stories in the thread. */
+  aside?: ReactNode;
   /** Reactions and comments. */
   children?: ReactNode;
 };
 
-/** An image at the start of the text is the story's lead image. */
-function storyContent(post: Post | null): { media: EntryMedia[]; style?: CSSProperties; text: ReactNode } {
-  if (!post?.document) {
-    return {
-      media: post?.thread_media ?? [],
-      text: post?.content ? <RichTextRenderer value={post.content} fallback={post.content} /> : null,
-    };
-  }
-  const [first, ...rest] = documentToBlocks(post.document, { headingBlocks: false });
-  const lead = first?.type === 'image' ? first.data : null;
-  const blocks = lead ? rest : [first, ...rest].filter(Boolean);
-  return {
-    media: lead
-      ? [
-          {
-            media_type: 'image',
-            media_reference: String(lead.mediaReference),
-            media_alt: String(lead.alt ?? ''),
-            caption: String(lead.caption ?? ''),
-            media_shape: 'landscape',
-            media_position: 'right',
-            sort_order: 0,
-          },
-        ]
-      : [],
-    style: lead
-      ? {
-          objectFit: lead.fit === 'cover' ? 'cover' : 'contain',
-          objectPosition: `${Number(lead.positionX)}% ${Number(lead.positionY)}%`,
-        }
-      : undefined,
-    text: blocks.length ? <ProjectBlocks blocks={blocks} repository={null} plain /> : null,
-  };
+/** A journey story as visitors see it. The admin preview shows the same. */
+export default function Story({ thread, title, description, post, aside, children }: Props) {
+  return (
+    <InnerPage
+      trail={[
+        { title: 'Journey', path: '/journey' },
+        { title: thread.title, path: `/journey/${thread.slug}` },
+      ]}
+      current={title}
+    >
+      <ArticleLayout aside={aside}>
+        <header className={styles.header}>
+          <h1>{title}</h1>
+          {post?.published_on && <time dateTime={post.published_on}>{formatDate(post.published_on)}</time>}
+          {description && <p>{description}</p>}
+        </header>
+        {post && <StoryText post={post} />}
+        {children}
+      </ArticleLayout>
+    </InnerPage>
+  );
 }
 
-/** A journey story as visitors see it. The admin preview shows the same. */
-export default function Story({ thread, title, description, post, children }: Props) {
-  const { media, style, text } = storyContent(post);
+/** Stories from before the present editor keep their text and their media apart. */
+function StoryText({ post }: { post: Post }) {
+  if (post.document) {
+    return <ProjectBlocks blocks={documentToBlocks(post.document, { headingBlocks: false })} repository={null} />;
+  }
   return (
-    <section className="journey-frame" aria-labelledby="subthread-title">
-      <header className="journey-subthread-intro">
-        <nav className="journey-breadcrumb" aria-label="Journey path">
-          <Link href="/journey">JOURNEY</Link>
-          <span aria-hidden="true">/</span>
-          <Link href={`/journey/${thread.slug}`}>{thread.title}</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{title}</span>
-        </nav>
-        <h1 id="subthread-title">{title}</h1>
-        {description && <p>{description}</p>}
-      </header>
-      <CircuitDivider />
-      <div className={`journey-subthread-content${media.length ? ' has-media' : ' is-article'}`}>
-        {media.map((item, index) => (
-          <SubthreadMedia key={item.id ?? index} media={item} style={style} />
-        ))}
-        {text && <article className="journey-article-body">{text}</article>}
-        {children}
-      </div>
-    </section>
+    <>
+      {post.thread_media.map((media, index) => (
+        <EarlierMedia media={media} key={media.id ?? index} />
+      ))}
+      {post.content && <ProjectBlocks blocks={[{ type: 'text', data: { text: post.content } }]} repository={null} />}
+    </>
+  );
+}
+
+const SHAPES: Record<EntryMedia['media_shape'], CSSProperties['aspectRatio']> = {
+  portrait: '4 / 5',
+  landscape: '16 / 10',
+  square: '1',
+};
+
+/** Videos stay in the database, but are not shown to visitors for now. */
+function EarlierMedia({ media }: { media: EntryMedia }) {
+  const source = safeReference(media.media_reference);
+  if (!source) return null;
+  if (media.media_type === 'link') {
+    return (
+      <p>
+        <a className="text-link" href={source} target="_blank" rel="noopener noreferrer">
+          {media.caption || 'Open link'}
+        </a>
+      </p>
+    );
+  }
+  if (media.media_type !== 'image') return null;
+  return (
+    <figure className={styles.media}>
+      <img
+        src={source}
+        alt={media.media_alt || media.caption}
+        loading="lazy"
+        style={{ aspectRatio: SHAPES[media.media_shape] }}
+      />
+      {media.caption && <figcaption>{media.caption}</figcaption>}
+    </figure>
   );
 }

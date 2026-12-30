@@ -1,0 +1,35 @@
+.stories {
+  margin-top: clamp(1rem, 2vw, 2rem);
+}
+
+.search {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 26rem;
+  margin: 1.6rem 0 1rem;
+  font-weight: 700;
+}
+
+.search input {
+  width: 100%;
+  height: 50px;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.search input:hover {
+  border-color: var(--faint);
+}
+
+.result:empty {
+  display: none;
+}
+
+.result,
+.note {
+  padding: 2rem 0;
+  color: var(--quiet);
+}
