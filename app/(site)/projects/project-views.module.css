@@ -1,0 +1,37 @@
+.views {
+  display: flex;
+  gap: clamp(1.4rem, 2.4vw, 2.4rem);
+  margin: clamp(1.2rem, 1.8vw, 1.6rem) 0 1.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.views a {
+  position: relative;
+  padding: 0.65rem 0;
+  color: var(--quiet);
+  font-weight: 700;
+}
+
+.views a:hover {
+  color: var(--accent);
+}
+
+.views a[aria-current] {
+  color: var(--ink);
+}
+
+.views a[aria-current]::after {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  content: '';
+}
+
+.views small {
+  margin-left: 0.3rem;
+  color: var(--accent);
+  font: 500 0.85rem/1 var(--font-mono);
+}

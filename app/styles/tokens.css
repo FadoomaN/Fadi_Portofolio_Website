@@ -1,24 +1,66 @@
 :root {
-  --ink: #111820;
-  --paper: #f4f1e9;
-  --muted-ink: rgb(17 24 32 / 48%);
-  --header-surface: #cddfe2;
-  --menu-surface: #f2f0e9;
-  --menu-hover: #dde1de;
-  --hero-surface: #e0e5e2;
-  --hero-surface-alt: #d5e1e2;
-  --circuit-surface: #c6d3d2;
-  --lower-surface: #ece7dd;
-  --panel-border: rgb(35 58 67 / 34%);
-  --conductor: #65777c;
-  --current: #007fa8;
-  --interface-cut: 0.55rem;
-  --intro-duration: 1.7s;
+  --header-height: 82px;
+  --page-margin: 7%;
+  --page-width: 1370px;
+  --ease: cubic-bezier(0.22, 0.74, 0.22, 1);
+}
+
+/* The website. Dark is the version that visitors meet first, and some parts stay dark in the light theme. */
+:root,
+.always-dark {
+  --background: #070a0d;
+  --surface: #0b0f13;
+  --ink: #f4f6f7;
+  --quiet: #a6b0bd;
+  --faint: #87939f;
+  --accent: #56ebd4;
+  --accent-fill: #58ead3;
+  --accent-fill-hover: #83f9e3;
+  --on-accent: #051d1a;
+  --line: rgb(255 255 255 / 12.5%);
+  --tint: rgb(255 255 255 / 4.5%);
+  --danger: #ff9f8f;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --background: #fafbfc;
+  --surface: #eff4f5;
+  --ink: #131d22;
+  --quiet: #405564;
+  --faint: #536472;
+  --accent: #017664;
+  --accent-fill: #006b5d;
+  --accent-fill-hover: #005748;
+  --on-accent: #fff;
+  --line: rgb(5 28 41 / 15%);
+  --tint: rgb(4 31 46 / 4%);
+  --danger: #a32a1c;
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-  --ink: #f1f4f2;
+@media (max-width: 1130px) {
+  :root {
+    --page-margin: 5%;
+  }
+}
+
+@media (max-width: 960px) {
+  :root {
+    --header-height: 70px;
+    --page-margin: 5.6%;
+  }
+}
+
+@media (max-width: 740px) {
+  :root {
+    --header-height: 65px;
+    --page-margin: 6%;
+  }
+}
+
+/* Sign-in and the pages that wait for the new design. The admin replaces most of these. */
+:root {
   --paper: #06080a;
   --muted-ink: rgb(241 244 242 / 46%);
   --header-surface: #17242a;
@@ -31,7 +73,23 @@
   --panel-border: rgb(180 201 205 / 29%);
   --conductor: #617278;
   --current: #35c5df;
-  color-scheme: dark;
+  --interface-cut: 0.55rem;
+  --intro-duration: 1.7s;
+}
+
+:root[data-theme='light'] {
+  --paper: #f4f1e9;
+  --muted-ink: rgb(17 24 32 / 48%);
+  --header-surface: #cddfe2;
+  --menu-surface: #f2f0e9;
+  --menu-hover: #dde1de;
+  --hero-surface: #e0e5e2;
+  --hero-surface-alt: #d5e1e2;
+  --circuit-surface: #c6d3d2;
+  --lower-surface: #ece7dd;
+  --panel-border: rgb(35 58 67 / 34%);
+  --conductor: #65777c;
+  --current: #007fa8;
 }
 
 * {
@@ -44,10 +102,11 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  transition: background-color 260ms ease, color 260ms ease;
+  transition:
+    background-color 260ms ease,
+    color 260ms ease;
 }
 
 body {
   font-family: Arial, Helvetica, sans-serif;
 }
-

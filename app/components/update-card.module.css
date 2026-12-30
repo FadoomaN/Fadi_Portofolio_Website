@@ -1,0 +1,112 @@
+.card {
+  position: relative;
+  display: grid;
+  align-items: center;
+  padding: clamp(1.5rem, 3vw, 3.25rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--background));
+  border-radius: 14px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 4%, var(--surface)), var(--surface) 58%);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 4%, transparent);
+  gap: 4%;
+  grid-template-columns: 16% minmax(0, 1fr) max-content;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 56%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.time {
+  align-self: stretch;
+  border-right: 1px solid var(--line);
+  font: 500 0.92rem/1.6 var(--font-mono);
+}
+
+.time small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--quiet);
+  font-size: 0.8rem;
+}
+
+.words {
+  min-width: 0;
+}
+
+.words :is(h2, h3) {
+  margin-top: 0.6rem;
+  font-size: clamp(1.4rem, 2.1vw, 2.1rem);
+  letter-spacing: -0.038em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+/* The whole card can be pressed. */
+.words :is(h2, h3) a::after {
+  position: absolute;
+  border-radius: 14px;
+  content: '';
+  inset: 0;
+}
+
+.words :is(h2, h3) a:focus-visible {
+  outline: none;
+}
+
+.words :is(h2, h3) a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
+.summary {
+  max-width: 54ch;
+  margin-top: 0.8rem;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.action {
+  min-height: 3rem;
+  padding-inline: 1.2rem;
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  font-size: 0.94rem;
+}
+
+.card:hover .action {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+
+@media (max-width: 875px) {
+  .card {
+    gap: 1rem 2rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .time {
+    display: flex;
+    align-items: center;
+    border-right: 0;
+    gap: 1rem;
+    grid-column: 1 / -1;
+  }
+
+  .time small {
+    margin: 0;
+  }
+}
+
+@media (max-width: 740px) {
+  .card {
+    gap: 1.3rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .words :is(h2, h3) {
+    font-size: 1.48rem;
+  }
+}

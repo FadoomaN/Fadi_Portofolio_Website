@@ -1,0 +1,87 @@
+.wires {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: wires-in 0.5s ease-out;
+}
+
+@keyframes wires-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.fillings {
+  opacity: 0.58;
+  stroke: var(--copper);
+  stroke-width: 1.15;
+}
+
+.fillings circle {
+  fill: var(--board);
+  stroke-width: 1.5;
+}
+
+.copper {
+  stroke: var(--copper);
+  stroke-width: 1.65;
+}
+
+.current,
+.pulse {
+  --delay: 0s;
+
+  stroke: var(--accent);
+  stroke-dasharray: 100;
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+.current {
+  opacity: 0.83;
+  stroke-width: 2;
+  animation: current-arrives 0.32s calc(var(--delay) * 0.31) ease-out backwards;
+}
+
+.pulse {
+  opacity: 0;
+  stroke: var(--spark);
+  stroke-dasharray: 5 95;
+  stroke-width: 2.6;
+  animation: pulse-runs 3.8s calc(var(--delay) * 0.88) linear infinite;
+}
+
+/* The current reaches the processor first, and then the output. */
+.output :is(.current, .pulse) {
+  --delay: 1s;
+}
+
+@keyframes current-arrives {
+  from {
+    opacity: 0.4;
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes pulse-runs {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 6;
+  }
+
+  3%,
+  20% {
+    opacity: 1;
+  }
+
+  24%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+}

@@ -1,0 +1,84 @@
+.index {
+  position: sticky;
+  top: calc(var(--header-height) + 1rem);
+  overflow-y: auto;
+  align-self: start;
+  max-height: calc(100svh - var(--header-height) - 2rem);
+  scrollbar-width: thin;
+}
+
+.index ol {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 7px;
+  list-style: none;
+}
+
+.index ol::before {
+  position: absolute;
+  top: 2.6rem;
+  bottom: 2.6rem;
+  left: 14px;
+  width: 1px;
+  background: var(--line);
+  content: '';
+}
+
+.index a {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 1.35rem 0 1.35rem 2.5rem;
+  color: var(--quiet);
+  transition: color 0.33s;
+}
+
+.index a::before {
+  position: absolute;
+  top: calc(50% - 6px);
+  left: 1px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  background: var(--background);
+  content: '';
+  transition: all 0.35s;
+}
+
+.index a:hover,
+.index a[aria-current] {
+  color: var(--ink);
+}
+
+.index a[aria-current]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.index small {
+  overflow-wrap: anywhere;
+  color: var(--faint);
+  font: 500 0.8rem/1.5 var(--font-mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.index a:hover small,
+.index a[aria-current] small {
+  color: var(--accent);
+}
+
+.index span {
+  font: 600 clamp(1.2rem, 1.75vw, 1.8rem) / 1.15 var(--font-heading);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the threads themselves are close enough to scroll to. */
+@media (max-width: 740px) {
+  .index {
+    display: none;
+  }
+}

@@ -1,0 +1,260 @@
+.header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  isolation: isolate;
+}
+
+/* Blurring the header itself would make it the frame that the opened menu is placed and clipped in. */
+.header::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  backdrop-filter: blur(20px);
+  content: '';
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  height: var(--header-height);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  --logo-width: 5.35rem;
+  --logo-height: 2.5rem;
+  --logo-position: left;
+
+  display: inline-block;
+  flex: none;
+  /* Three quick presses must not select the logo or zoom in on a phone. */
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.navigation {
+  position: absolute;
+  left: 49%;
+  display: flex;
+  /* Leaves room for the logo and the buttons when the owner chooses long names. */
+  max-width: calc(96% - 22rem);
+  height: 100%;
+  align-items: center;
+  gap: clamp(20px, 2.4vw, 47px);
+  transform: translateX(-50%);
+}
+
+.navigation a {
+  position: relative;
+  padding: 0.85rem 0;
+  color: color-mix(in srgb, var(--ink) 76%, transparent);
+  font-size: 0.955rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-align: center;
+  transition: color 0.22s;
+}
+
+.navigation a:hover,
+.navigation a[aria-current] {
+  color: var(--ink);
+}
+
+.navigation a::after {
+  position: absolute;
+  bottom: 0.42rem;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  content: '';
+  transform: scaleX(0);
+  transition: transform 0.35s var(--ease);
+}
+
+.navigation a[aria-current]::after {
+  transform: scaleX(1);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.tool {
+  display: inline-flex;
+  width: 2.375rem;
+  height: 2.375rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition:
+    color 0.22s,
+    background 0.22s,
+    border-color 0.22s;
+}
+
+.tool:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.moon,
+.menuButton {
+  display: none;
+}
+
+:global(:root[data-theme='light']) .moon {
+  display: block;
+}
+
+:global(:root[data-theme='light']) .sun {
+  display: none;
+}
+
+/* How far the visitor has read. Browsers without scroll timelines leave it out. */
+.progress {
+  position: absolute;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Over the dark picture, a see-through light header would look grey. */
+:global(:root[data-theme='light']) .header[data-over-image] {
+  background: var(--background);
+}
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: read linear both;
+    animation-timeline: scroll(root);
+  }
+
+  /* The home page begins with a picture that reaches the top of the window. */
+  :global(:root[data-theme='dark']) .header[data-over-image]:not([data-menu-open]) {
+    animation: settle linear both;
+    animation-range: 0 4rem;
+    animation-timeline: scroll(root);
+  }
+
+  :global(:root[data-theme='dark']) .header[data-over-image]:not([data-menu-open])::before {
+    animation: blur linear both;
+    animation-range: 0 4rem;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes read {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes settle {
+  from {
+    border-color: rgb(255 255 255 / 8%);
+    background: rgb(4 7 8 / 45%);
+  }
+}
+
+@keyframes blur {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1130px) {
+  .brand {
+    --logo-width: 4.7rem;
+  }
+
+  .navigation {
+    left: 48%;
+    gap: 1.65vw;
+  }
+
+  .navigation a {
+    font-size: 0.9rem;
+  }
+
+  .tools {
+    gap: 0.2rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .menuButton {
+    display: flex;
+  }
+
+  .tools {
+    gap: 0.4rem;
+  }
+
+  .navigation {
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 50vw);
+    display: none;
+    width: 100vw;
+    max-width: none;
+    height: auto;
+    max-height: calc(100dvh - var(--header-height));
+    align-items: stretch;
+    overflow-y: auto;
+    padding: 1.1rem var(--page-margin) 1.8rem;
+    background: var(--background);
+    box-shadow: 0 24px 40px rgb(0 0 0 / 19%);
+    transform: none;
+  }
+
+  .header[data-menu-open] .navigation {
+    display: grid;
+    gap: 0;
+    animation: open-menu 0.24s var(--ease);
+  }
+
+  .navigation a {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.15rem;
+    text-align: start;
+  }
+
+  .navigation a[aria-current] {
+    color: var(--accent);
+  }
+
+  .navigation a::after {
+    display: none;
+  }
+}
+
+@keyframes open-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 740px) {
+  .brand {
+    --logo-width: 4.15rem;
+  }
+
+  .tools {
+    gap: 0.15rem;
+  }
+}

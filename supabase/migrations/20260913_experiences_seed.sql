@@ -1,3 +1,58 @@
+-- Career history is editable in the private control surface and ready for a future public page.
+create table public.experiences (
+  id uuid primary key default gen_random_uuid(),
+  organization text not null,
+  role text not null,
+  employment_type text not null default 'full-time' check (
+    employment_type in ('full-time', 'part-time', 'internship', 'contract', 'freelance', 'education', 'other')
+  ),
+  location text not null default '',
+  summary text not null default '',
+  start_date date not null,
+  end_date date,
+  is_current boolean not null default false,
+  status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
+  sort_order integer not null default 0,
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (not is_current or end_date is null),
+  check (end_date is null or end_date >= start_date)
+);
+
+alter table public.experiences enable row level security;
+
+create policy "Anyone can read published experiences"
+on public.experiences
+for select
+to anon, authenticated
+using (status = 'published');
+
+create policy "Admins can read every experience"
+on public.experiences
+for select
+to authenticated
+using ((select public.is_admin()));
+
+create policy "Admins can create experiences"
+on public.experiences
+for insert
+to authenticated
+with check ((select public.is_admin()));
+
+create policy "Admins can update experiences"
+on public.experiences
+for update
+to authenticated
+using ((select public.is_admin()))
+with check ((select public.is_admin()));
+
+create policy "Admins can delete experiences"
+on public.experiences
+for delete
+to authenticated
+using ((select public.is_admin()));
+
 -- Moves the remaining experience timeline records from the UI fixture into Supabase.
 insert into public.experiences (
   id,

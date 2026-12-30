@@ -1,0 +1,129 @@
+/*
+ * The button is also a .tool of the header. The order in which a page loads the two style sheets is not fixed, so
+ * the element is named here to let these rules win every time.
+ */
+button.button {
+  width: auto;
+  height: 2.125rem;
+  gap: 0.45rem;
+  margin-left: 0.4rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--tint);
+}
+
+.button:hover {
+  border-color: var(--accent);
+}
+
+.button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.button kbd,
+.hints {
+  font: 500 0.78rem var(--font-mono);
+}
+
+.dialog {
+  width: min(33rem, 92vw);
+  overflow: hidden;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.field > svg {
+  color: var(--accent);
+}
+
+.field input {
+  min-width: 0;
+  flex: 1;
+  font-size: 1.08rem;
+}
+
+.results {
+  max-height: min(50svh, 26rem);
+  overflow: auto;
+  margin: 0;
+  padding: 0.6rem;
+  list-style: none;
+}
+
+.results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.results li[aria-selected='true'] {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.results span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.results small {
+  flex: none;
+  color: var(--quiet);
+  font: 500 0.77rem var(--font-mono);
+}
+
+.message {
+  padding: 0 1.45rem 1rem;
+  color: var(--quiet);
+}
+
+.message:empty {
+  display: none;
+}
+
+.hints {
+  display: flex;
+  gap: 1.4rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+}
+
+.hints kbd {
+  padding: 0.2rem 0.34rem;
+  border-radius: 4px;
+  background: var(--tint);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (max-width: 740px) {
+  button.button {
+    width: 2.25rem;
+    margin-left: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .button svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .button kbd,
+  .hints {
+    display: none;
+  }
+}

@@ -1,14 +1,12 @@
 .codemirror-code-editor {
   overflow: hidden;
   border: 1px solid var(--panel-border);
-  background: #060a0b;
-  color: #d5e8e8;
-  font: 500 0.88rem/1.65 Consolas, 'Courier New', monospace;
-}
-
-.codemirror-code-editor .cm-editor,
-.codemirror-code-editor .cm-scroller {
-  min-height: 28rem;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    500 0.88rem/1.65 Consolas,
+    'Courier New',
+    monospace;
 }
 
 .codemirror-code-editor .cm-scroller {
@@ -36,16 +34,12 @@
 
 .project-code-editor-loading {
   display: grid;
-  min-height: 28rem;
+  min-height: 9rem;
   place-items: center;
-  border: 1px solid var(--panel-border);
-  background: #060a0b;
+  background: var(--paper);
   color: var(--muted-ink);
-  font: 800 0.7rem/1 Consolas, 'Courier New', monospace;
-}
-
-@media (max-width: 42rem) {
-  .codemirror-code-editor .cm-editor,
-  .codemirror-code-editor .cm-scroller,
-  .project-code-editor-loading { min-height: 20rem; }
+  font:
+    400 0.875rem/1 Arial,
+    Helvetica,
+    sans-serif;
 }

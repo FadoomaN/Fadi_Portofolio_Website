@@ -1,0 +1,194 @@
+.scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+/* Darkness behind the words, and above and below the picture. */
+.scene::before,
+.scene::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.scene::before {
+  background: linear-gradient(
+    90deg,
+    #030608 0%,
+    rgb(3 6 8 / 95%) 16%,
+    rgb(3 6 8 / 67%) 33%,
+    rgb(3 6 8 / 10%) 54%,
+    transparent 68%
+  );
+}
+
+.scene::after {
+  background: linear-gradient(
+    180deg,
+    rgb(3 6 8 / 87%) 0%,
+    rgb(3 6 8 / 24%) 15%,
+    transparent 34%,
+    transparent 72%,
+    rgb(5 8 10 / 90%) 95%,
+    #05080a 100%
+  );
+}
+
+.place {
+  position: absolute;
+  top: 50%;
+  left: 74%;
+  width: max(102%, min(143svh, 122%));
+  aspect-ratio: 2.25;
+  mask-image: linear-gradient(transparent 0%, black 14%, black 78%, transparent 100%);
+  transform: translate(-74%, -45%);
+}
+
+/* The owner's picture stands beside the words, so the name does not cover a face in the middle of it. */
+.chosenPlace {
+  position: absolute;
+  right: -1rem;
+  left: 36%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, black 38%);
+}
+
+.board {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  transition: translate 0.9s cubic-bezier(0.16, 0.7, 0.3, 1);
+}
+
+.chosen {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Lies on the processor in the photo, as slanted as the letters that it replaces. Measured in parts of the photo. */
+.logo {
+  --logo-width: 21cqw;
+  --logo-height: 13.6cqw;
+
+  position: absolute;
+  top: 41.3%;
+  left: 74.4%;
+  display: grid;
+  width: var(--logo-width);
+  height: var(--logo-height);
+  color: #c3c7ca;
+  place-items: center;
+  transform: translate(-50%, -50%) matrix(0.993, 0.118, -0.64, 0.64, 0, 0);
+}
+
+.sparks {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 3px #bffff9);
+  inset: 0;
+  stroke: #bffff9;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+}
+
+.sparks path {
+  animation: run 5s linear infinite;
+  opacity: 0;
+  stroke-dasharray: 6 94;
+  stroke-dashoffset: 7;
+}
+
+.sparks path:nth-child(2) {
+  animation-delay: -2.7s;
+}
+
+.sparks path:nth-child(3) {
+  animation-delay: -1s;
+}
+
+.sparks path:nth-child(4) {
+  animation-delay: -3.6s;
+}
+
+.sparks path:nth-child(5) {
+  animation-delay: -2s;
+}
+
+.sparks path:nth-child(6) {
+  animation-delay: -4s;
+  animation-duration: 6s;
+}
+
+@keyframes run {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 7;
+  }
+  6%,
+  28% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -98;
+  }
+}
+
+@media (min-width: 1650px) {
+  .scene {
+    max-width: 2200px;
+    margin: auto;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 94%, transparent);
+  }
+}
+
+@media (max-width: 960px) {
+  .place {
+    left: 77%;
+    width: 109%;
+  }
+
+  .scene::before {
+    background: linear-gradient(90deg, #030608 12%, rgb(3 6 8 / 87%) 43%, transparent 69%);
+  }
+}
+
+/* On a phone the processor stands below the words. */
+@media (max-width: 740px) {
+  .scene {
+    background: #040709;
+  }
+
+  .scene::before {
+    display: none;
+  }
+
+  .scene::after {
+    background: linear-gradient(0deg, #040709 0%, transparent 11%, transparent 70%, #040709);
+  }
+
+  .place {
+    top: auto;
+    bottom: 19px;
+    left: 50%;
+    width: clamp(750px, 202%, 1300px);
+    mask-image: linear-gradient(transparent 0%, black 22%, black 73%, transparent 100%);
+    transform: translateX(-73.6%);
+  }
+
+  .chosenPlace {
+    right: 0;
+    bottom: 19px;
+    left: 0;
+    height: clamp(333px, 90vw, 578px);
+    mask-image: linear-gradient(transparent 0%, black 22%, black 73%, transparent 100%);
+  }
+}

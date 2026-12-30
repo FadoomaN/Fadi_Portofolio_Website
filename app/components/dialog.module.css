@@ -1,0 +1,69 @@
+/* :where() has no strength, so a window that sets its own width gets it, whichever style sheet loads last. */
+:where(.dialog) {
+  width: min(40rem, 92vw);
+}
+
+.dialog {
+  max-width: none;
+  max-height: 88svh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 36px 100px rgb(0 0 0 / 47%);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  animation: dialog-in 0.25s var(--ease);
+}
+
+.dialog::backdrop {
+  background: rgb(1 4 5 / 73%);
+  backdrop-filter: blur(8px);
+}
+
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1.3rem 0.8rem 1.8rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.close {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tint);
+}
+
+.close:hover {
+  color: var(--accent);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 740px) {
+  .bar {
+    padding: 0.75rem 1rem;
+  }
+}

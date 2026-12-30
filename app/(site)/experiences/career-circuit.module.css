@@ -1,0 +1,18 @@
+.introduction {
+  max-width: 44rem;
+  margin-top: 1.4rem;
+  color: var(--quiet);
+  font-size: 1.05rem;
+}
+
+.board {
+  margin-top: clamp(1.6rem, 3.4vw, 3.25rem);
+  scroll-margin-top: 1.5rem;
+}
+
+/* On a small screen the details open inside the board, far from these buttons. */
+@media (max-width: 875px) {
+  .besideBoard {
+    display: none;
+  }
+}

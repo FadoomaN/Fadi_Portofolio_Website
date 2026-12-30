@@ -1,0 +1,205 @@
+/* One grid for every row, so the line and the dates stay in place however long a title is. */
+.timeline {
+  --dot-column: 2.5rem;
+  --date-column: 7.5rem;
+  --row-space: clamp(1.4rem, 2vw, 2rem);
+
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline::before {
+  position: absolute;
+  top: var(--row-space);
+  bottom: var(--row-space);
+  left: 7px;
+  width: 1px;
+  background: var(--line);
+  content: '';
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--date-column) minmax(0, 1fr);
+  padding: var(--row-space) 0 var(--row-space) var(--dot-column);
+}
+
+.entry::before {
+  position: absolute;
+  top: calc(var(--row-space) + 0.5rem);
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  background: var(--background);
+  content: '';
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.entry:hover::before {
+  border-color: var(--accent);
+}
+
+.date {
+  padding-top: 0.2rem;
+  font: 500 0.92rem/1.6 var(--font-mono);
+}
+
+.date small {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.8rem;
+}
+
+.content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+}
+
+.text {
+  min-width: 0;
+  max-width: 44rem;
+}
+
+.content h3 {
+  font-size: clamp(1.27rem, 1.65vw, 1.7rem);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  transition: color 0.25s;
+}
+
+/* The whole row opens the entry. Links inside it stay above this layer. */
+.content h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.content:hover h3 {
+  color: var(--accent);
+}
+
+.content h3 a:focus-visible {
+  outline: none;
+}
+
+.content h3 a:focus-visible::after {
+  border-radius: 4px;
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
+.label {
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin-bottom: 0.45rem;
+  color: var(--accent);
+  font: 500 0.8rem/1.5 var(--font-mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.summary {
+  margin-top: 0.6rem;
+  color: var(--quiet);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.image {
+  width: clamp(120px, 14vw, 200px);
+  aspect-ratio: 1.42;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.highlighted::before {
+  top: calc(var(--row-space) + 1.9rem);
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.highlighted .date {
+  padding-top: 1.6rem;
+}
+
+.highlighted .content {
+  padding: clamp(1.35rem, 2.2vw, 2.1rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--background));
+  border-radius: 14px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), var(--surface) 58%);
+  transition: border-color 0.3s;
+}
+
+.highlighted .content:has(.details) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.highlighted .content:hover {
+  border-color: color-mix(in srgb, var(--accent) 56%, transparent);
+}
+
+@media (max-width: 960px) {
+  .highlighted .content:has(.details) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 740px) {
+  .timeline {
+    --dot-column: 1.9rem;
+  }
+
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .date,
+  .highlighted .date {
+    padding-top: 0;
+    font-size: 0.85rem;
+  }
+
+  .date small {
+    display: inline;
+  }
+
+  .entry::before,
+  .highlighted::before {
+    top: calc(var(--row-space) + 0.35rem);
+  }
+
+  .content {
+    gap: 1rem;
+  }
+
+  .image {
+    width: 92px;
+  }
+
+  .highlighted .image {
+    width: 100%;
+    max-height: 200px;
+    grid-column: 1;
+  }
+
+  .highlighted .content {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0.25rem;
+  }
+}

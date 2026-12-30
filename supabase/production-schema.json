@@ -1,0 +1,19 @@
+{
+  "comment": "Read-only fingerprint of the production schema (scripts/db/schema-fingerprint.sql). Update it after migrations are applied to production.",
+  "recorded": "2026-12-29",
+  "equivalentToMigration": "20261229100000",
+  "objects": {
+    "bucket": "9902247daa2096e563420e23e30f020c",
+    "column": "37357b66903d11858109d40b1356bf4f",
+    "constraint": "7fe2895039fde4a5efa213b5857d18d4",
+    "fnacl": "b176a22cf5d3bfee9bb74c7be9c63abd",
+    "fnconfig": "8fe97bf45d74f66abb450e1122c47cdf",
+    "function": "5e22f02471dd767d616d7709f70dcc9d",
+    "index": "648d318be040d4d13665b5589cdef2a7",
+    "policy": "1586f5a9b045934eaddb440e857243b0",
+    "rls": "be0a0700ec6d1d2fceefec707323c033",
+    "serviceacl": "58300400c7e143abea9dae3d6b7b433a",
+    "tableacl": "5263e91484b54407fe74f0e7da222bc2",
+    "trigger": "a06969fe5a2c75411c047e1b0122fb6c"
+  }
+}

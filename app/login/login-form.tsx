@@ -3,12 +3,12 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function LoginForm() {
+export default function LoginForm({ initialNotice, initialError }: { initialNotice: string; initialError: string }) {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useState(initialError);
+  const [notice, setNotice] = useState(initialNotice);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRecovering, setIsRecovering] = useState(false);
 
@@ -32,7 +32,7 @@ export default function LoginForm() {
         return;
       }
 
-      router.replace(result.next ?? '/admin');
+      router.replace(result.next ?? '/');
       router.refresh();
     } catch {
       setError('Connection unavailable. Try again.');
@@ -59,8 +59,14 @@ export default function LoginForm() {
         body: JSON.stringify({ username }),
       });
 
-      if (!response.ok) throw new Error('Recovery request failed');
-      setNotice('If the username is valid, a secure reset link has been sent.');
+      if (!response.ok) {
+        const result = (await response.json()) as { error?: string };
+        setError(result.error ?? 'Unable to start password recovery.');
+        return;
+      }
+      setNotice(
+        'If the username is valid, a reset link has been sent. Open it in this browser and keep your authenticator ready.',
+      );
     } catch {
       setError('Unable to start password recovery. Try again later.');
     } finally {
@@ -104,12 +110,7 @@ export default function LoginForm() {
         </div>
       </div>
 
-      <button
-        className="login-recovery"
-        type="button"
-        disabled={isSubmitting || isRecovering}
-        onClick={handleRecovery}
-      >
+      <button className="login-recovery" type="button" disabled={isSubmitting || isRecovering} onClick={handleRecovery}>
         {isRecovering ? 'Sending secure link…' : 'Forgot password?'}
       </button>
 
@@ -123,7 +124,9 @@ export default function LoginForm() {
 
       <button className="login-submit" type="submit" disabled={isSubmitting}>
         <span>{isSubmitting ? 'Authenticating' : 'Enter system'}</span>
-        <span className="login-submit-arrow" aria-hidden="true">→</span>
+        <span className="login-submit-arrow" aria-hidden="true">
+          →
+        </span>
       </button>
     </form>
   );

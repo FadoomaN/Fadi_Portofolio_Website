@@ -1,3 +1,4 @@
+import { ADMIN_ORIGIN, requestOrigin } from './hosts';
 import { createServerSupabaseClient } from './supabase/server';
 
 export async function authorizeAdmin() {
@@ -15,11 +16,7 @@ export async function authorizeAdmin() {
   }
 
   const [{ data: membership }, { data: assurance }] = await Promise.all([
-    supabase
-      .from('admin_users')
-      .select('user_id')
-      .eq('user_id', user.id)
-      .maybeSingle(),
+    supabase.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle(),
 
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
@@ -37,18 +34,10 @@ export async function authorizeAdmin() {
   } as const;
 }
 
+const SITE_ORIGINS = new Set(['https://fadialhazim.com', 'https://www.fadialhazim.com', ADMIN_ORIGIN]);
+
+/** Refuses requests sent by other sites. The second check covers local development. */
 export function sameOrigin(request: Request) {
   const origin = request.headers.get('origin');
-
-  if (!origin) {
-    return false;
-  }
-
-    const allowedOrigins = new Set([
-        'https://fadialhazim.com',
-        'https://www.fadialhazim.com',
-        'https://admin.fadialhazim.com',
-      ]);
-
-  return allowedOrigins.has(origin) || origin === new URL(request.url).origin;
+  return origin !== null && (SITE_ORIGINS.has(origin) || origin === requestOrigin(request));
 }

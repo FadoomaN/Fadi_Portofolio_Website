@@ -1,0 +1,56 @@
+.opening {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: min(38rem, calc(100svh - var(--header-height) - 6rem));
+  align-items: center;
+  padding-block: 4rem;
+  isolation: isolate;
+}
+
+.words h1 {
+  font-size: clamp(3.3rem, 7.3vw, 7.5rem);
+}
+
+.introduction {
+  max-width: min(30em, 100%);
+  margin-top: 1.6rem;
+  color: var(--quiet);
+  font-size: clamp(1.1rem, 1.34vw, 1.32rem);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem 2rem;
+  margin-top: 2.3rem;
+}
+
+.message {
+  display: grid;
+  gap: 2rem 9%;
+  padding-block: clamp(3rem, 5vw, 5.5rem);
+  border-top: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+}
+
+.message h2 {
+  font-size: clamp(1.8rem, 2.8vw, 3rem);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  .message {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 740px) {
+  .actions > :global(.button) {
+    width: 100%;
+  }
+}

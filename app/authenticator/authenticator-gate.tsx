@@ -11,7 +11,7 @@ type Enrollment = {
   secret: string;
 };
 
-export default function AuthenticatorGate({ factorId }: { factorId: string | null }) {
+export default function AuthenticatorGate({ factorId, destination }: { factorId: string | null; destination: string }) {
   const router = useRouter();
   const supabase = useMemo(() => createBrowserSupabaseClient(), []);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
@@ -77,7 +77,7 @@ export default function AuthenticatorGate({ factorId }: { factorId: string | nul
       });
       if (verifyError) throw verifyError;
 
-      router.replace('/admin');
+      router.replace(destination);
       router.refresh();
     } catch {
       setError('That code was not accepted. Wait for a new code and try again.');
@@ -101,9 +101,7 @@ export default function AuthenticatorGate({ factorId }: { factorId: string | nul
           <span>{isSetup ? 'New security factor' : 'Identity confirmation'}</span>
           <span>AUTHENTICATOR</span>
         </div>
-        <h1 id="security-title">
-          {isSetup ? 'Secure this account.' : 'Enter your code.'}
-        </h1>
+        <h1 id="security-title">{isSetup ? 'Secure this account.' : 'Enter your code.'}</h1>
 
         {isSetup && !enrollment && (
           <>
@@ -155,7 +153,9 @@ export default function AuthenticatorGate({ factorId }: { factorId: string | nul
           </form>
         )}
 
-        <p className="security-error" role="alert" aria-live="polite">{error}</p>
+        <p className="security-error" role="alert" aria-live="polite">
+          {error}
+        </p>
 
         <form className="security-signout" action="/api/auth/logout" method="post">
           <button type="submit">Cancel and sign out</button>

@@ -1,0 +1,70 @@
+.board {
+  display: grid;
+  align-items: center;
+  padding: clamp(33px, 3.1vw, 55px);
+  grid-template-columns: 31.6% 29% 39.4%;
+}
+
+/* Rows of one height keep the wires in place when other components are mounted. */
+.components {
+  display: grid;
+  gap: 14px;
+  grid-auto-rows: 1fr;
+}
+
+.processor {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.processor > span {
+  width: clamp(78px, 7vw, 104px);
+  animation: processor-works 0.58s 0.25s ease;
+}
+
+@keyframes processor-works {
+  35% {
+    filter: brightness(1.25) drop-shadow(0 0 22px var(--accent));
+  }
+}
+
+@media (max-width: 1100px) {
+  .board {
+    padding: 30px;
+    grid-template-columns: 31.5% 25% 43.5%;
+  }
+}
+
+@media (max-width: 875px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 149px auto;
+  }
+
+  .components {
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .processor > span {
+    width: 66px;
+  }
+}
+
+@media (max-width: 740px) {
+  .board {
+    padding: 24px 20px;
+    grid-template-rows: auto 139px auto;
+  }
+
+  .components {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 375px) {
+  .board {
+    padding: 21px 17px;
+  }
+}

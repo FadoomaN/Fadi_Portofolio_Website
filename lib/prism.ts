@@ -1,19 +1,51 @@
 'use client';
 
-import PrismModule from 'prismjs';
-import loadLanguagesModule from 'prismjs/components/index';
+// Import each grammar by name: Prism's own loader would put all 300 in the bundle.
+// The core includes markup, CSS and JavaScript. Order matters where one extends another.
+import Prism from 'prismjs';
+import 'prismjs/components/prism-c';
+import 'prismjs/components/prism-cpp';
+import 'prismjs/components/prism-csharp';
+import 'prismjs/components/prism-java';
+import 'prismjs/components/prism-typescript';
+import 'prismjs/components/prism-python';
+import 'prismjs/components/prism-sql';
+import 'prismjs/components/prism-bash';
+import 'prismjs/components/prism-json';
+import 'prismjs/components/prism-rust';
+import 'prismjs/components/prism-go';
+import 'prismjs/components/prism-nasm';
 
-type PrismInstance = typeof PrismModule;
-const Prism = ((PrismModule as unknown as { default?: PrismInstance }).default ?? PrismModule) as PrismInstance;
-const globalPrism = globalThis as typeof globalThis & { Prism?: PrismInstance };
+const prismGrammar: Record<string, string> = {
+  c: 'c',
+  cpp: 'cpp',
+  'c++': 'cpp',
+  csharp: 'csharp',
+  'c#': 'csharp',
+  java: 'java',
+  javascript: 'javascript',
+  js: 'javascript',
+  typescript: 'typescript',
+  ts: 'typescript',
+  python: 'python',
+  sql: 'sql',
+  bash: 'bash',
+  shell: 'bash',
+  json: 'json',
+  html: 'markup',
+  markup: 'markup',
+  css: 'css',
+  rust: 'rust',
+  go: 'go',
+  assembly: 'nasm',
+  asm: 'nasm',
+};
 
-// Prism component modules read the core instance from the global scope. Register
-// it before invoking the component loader so Vinext cannot reorder grammars ahead
-// of the core during production bundling.
-globalPrism.Prism = Prism;
-const loadLanguages = ((loadLanguagesModule as unknown as { default?: (languages:string[])=>void }).default ?? loadLanguagesModule) as (languages:string[])=>void;
-
-try { loadLanguages(['c','cpp','csharp','java','javascript','typescript','python','sql','bash','json','markup','css','rust','go','x86asm']); } catch { /* Plain escaped text remains safe. */ }
-
-const prismGrammar: Record<string,string> = { c:'c', cpp:'cpp', 'c++':'cpp', csharp:'csharp', 'c#':'csharp', java:'java', javascript:'javascript', js:'javascript', typescript:'typescript', ts:'typescript', python:'python', sql:'sql', bash:'bash', shell:'bash', json:'json', html:'markup', markup:'markup', css:'css', rust:'rust', go:'go', assembly:'x86asm', asm:'x86asm' };
-export function highlightCode(code:string, language:string) { const key=prismGrammar[language.toLowerCase()]??'none'; return key!=='none'&&Prism.languages[key] ? Prism.highlight(code,Prism.languages[key],key) : code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\u00a0/g, ' '); }
+export function highlightCode(code: string, language: string) {
+  const key = prismGrammar[language.toLowerCase()];
+  if (key && Prism.languages[key]) return Prism.highlight(code, Prism.languages[key], key);
+  return code
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/\u00a0/g, ' ');
+}
