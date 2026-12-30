@@ -128,7 +128,7 @@ test('a heading with a long word fits on a small phone', async ({ page, browser 
   }
 });
 
-test('the profile and its focal point reach the homepage', async ({ page, browser }) => {
+test('the profile reaches the homepage, and its portrait reaches About', async ({ page, browser }) => {
   await page.goto('/');
   const portrait = { src: '/portrait.jpg', alt: 'Test portrait', focalX: 30, focalY: 80 };
   const { saved, restore } = await change(page, 'profile', {
@@ -142,7 +142,11 @@ test('the profile and its focal point reach the homepage', async ({ page, browse
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   try {
     await visitor.goto(PUBLIC);
-    await expect(visitor.getByAltText('Test portrait').first()).toHaveCSS('object-position', '30% 80%');
+    await expect(visitor.getByRole('heading', { name: 'Ada Test' })).toBeVisible();
+    await expect(visitor.locator('#content')).toContainText('Hello');
+    await expect(visitor.locator('#content')).toContainText('Engineer');
+    await visitor.goto(`${PUBLIC}/about#faith`);
+    await expect(visitor.getByRole('img', { name: 'Test portrait' })).toHaveCSS('object-position', '30% 80%');
   } finally {
     await restore();
   }

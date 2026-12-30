@@ -4,6 +4,9 @@ Newest first. Add an entry when a choice would surprise the next person, and say
 
 | Decision | Reason |
 | --- | --- |
+| Experience shows four entries at a time on the board, and all of them in a list below. | A board with 35 components would be several screens high, and its wires could not be followed. |
+| About opens one section at a time, and each has an address such as `/about#faith`. | The design shows one photo and one text. The address keeps every section possible to share. |
+| The game opens by typing "signal", or with all six interests on Home and then the processor. | Three presses on FAH lead to the admin now. The second way works without a keyboard. |
 | Public pages live in `app/(site)/`. Its layout draws the header and footer. | Each page used to draw its own header, and the admin had to hide the footer again. The header now also keeps its state between pages. |
 | New public styles are CSS modules beside their component. Only tokens and shared classes are global. | One global file for each page had grown to 2,000 lines, with classes nobody could tell were unused. |
 | The website starts dark for everybody. The admin follows the computer. | The owner approved the design in its dark version. |

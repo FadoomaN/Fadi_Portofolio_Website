@@ -30,6 +30,8 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: url,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
       SUPABASE_SERVICE_ROLE_KEY: secretKey,
+      // Cloudflare's public key for tests. Without a key, the forms say that they are not configured.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
       ADMIN_LOGIN_USERNAME: OWNER.username,
       ADMIN_AUTH_EMAIL: OWNER.email,
     },

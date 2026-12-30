@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { fetchAnswer } from '@/app/fetch-answer';
 import type { Feedback } from '@/lib/content';
 
 const COMMENTS_PER_PAGE = 20;
-const NO_USABLE_ANSWER = 'The website did not answer as it should. Please try again in a moment.';
-
-type Answer = Feedback & { error?: string };
+const NOT_SAVED = 'Could not save. Please try again.';
 
 /** A comment can wait until the owner has read it. */
 export type CommentOutcome = 'published' | 'waiting';
@@ -94,25 +93,16 @@ export function useFeedback(entryId: string, initialFeedback: Feedback | null) {
   return { feedback, hasMore, busy, error, react, publishComment, loadMore };
 }
 
-async function read(entryId: string, after: Record<string, string>, signal?: AbortSignal) {
+function read(entryId: string, after: Record<string, string>, signal?: AbortSignal) {
   const query = new URLSearchParams({ entry: entryId, ...after });
-  return answerOf(await fetch(`/api/feedback?${query}`, { signal }));
+  return fetchAnswer<Feedback>(`/api/feedback?${query}`, { signal }, NOT_SAVED);
 }
 
-async function send(entryId: string, message: Record<string, unknown>) {
-  const response = await fetch('/api/feedback', {
+function send(entryId: string, message: Record<string, unknown>) {
+  const request = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ entry: entryId, ...message }),
-  });
-  return answerOf(response);
-}
-
-async function answerOf(response: Response) {
-  // The web server in front of the application answers with a page of its own when the application is down.
-  const isJson = response.headers.get('Content-Type')?.includes('application/json');
-  if (!isJson) throw new Error(NO_USABLE_ANSWER);
-  const answer = (await response.json()) as Answer;
-  if (!response.ok) throw new Error(answer.error ?? 'Could not save. Please try again.');
-  return answer;
+  };
+  return fetchAnswer<Feedback>('/api/feedback', request, NOT_SAVED);
 }

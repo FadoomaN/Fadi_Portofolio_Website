@@ -1,0 +1,29 @@
+.steps {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.1rem;
+  padding-bottom: 0.38rem;
+  color: var(--quiet);
+  font: 500 0.84rem/1.5 var(--font-mono);
+}
+
+.steps button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  transition:
+    border-color 0.22s,
+    background 0.22s,
+    color 0.22s;
+}
+
+.steps button:hover {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent);
+}

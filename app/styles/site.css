@@ -271,7 +271,9 @@ body:has(.site) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site :is(*, *::before, *::after) {
+  .site *,
+  .site *::before,
+  .site *::after {
     animation: none !important;
     transition: none !important;
   }
