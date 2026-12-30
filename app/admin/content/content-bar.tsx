@@ -10,14 +10,14 @@ export type Question = 'schedule' | 'template' | 'discard' | 'trash';
 
 /** The bar above the text: where the item stands, and what can be done with it. */
 export default function ContentBar({ editor, onAsk }: { editor: ItemEditor; onAsk: (question: Question) => void }) {
-  const { state, save, action, panel, isStored, isPublic, togglePanel, preview, publish, unpublish, duplicate } =
+  const { state, save, action, panel, isStored, isPublic, home, togglePanel, preview, publish, unpublish, duplicate } =
     editor;
   const isBlocked = action.busy || save.status === 'conflict';
   const publishLabel = state === 'changed' ? 'Publish changes' : 'Publish';
   return (
     <header className="content-bar">
-      <button type="button" className="content-back" onClick={() => openPath('/content')}>
-        ← Content
+      <button type="button" className="content-back" onClick={() => openPath(home.path)}>
+        ← {home.name}
       </button>
       <p className="content-state">
         <strong>{STATES[state]}</strong> <SaveStatus save={save} isStored={isStored} />

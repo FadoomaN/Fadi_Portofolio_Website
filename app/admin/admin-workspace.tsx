@@ -10,8 +10,9 @@ import QuickSearch from './quick-search';
 import ThemeSwitch from './components/theme-switch';
 import ContentSection from './content/content-section';
 import MediaSection from './media/media-section';
-import CareerPanel from './panels/career';
-import CommentsPanel from './panels/comments';
+import CareerPanel from './career/career-panel';
+import CommentsSection from './comments/comments-section';
+import ActivityPanel from './panels/activity';
 import ContactPanel, { type PublicContactRecord } from './panels/contact';
 import HomePanel from './panels/home';
 import MessagesPanel from './panels/messages';
@@ -19,6 +20,7 @@ import NotesPanel from './panels/notes';
 import Overview from './panels/overview';
 import PageTextsPanel from './panels/page-texts';
 import ProfileEditor from './panels/profile';
+import ProjectsSection from './projects/projects-section';
 import SecurityPanel from './security/security-panel';
 import StatusPanel from './panels/status';
 import WebsitePanel from './panels/website';
@@ -41,6 +43,7 @@ const MENU = [
     name: 'Publish',
     panels: [
       { id: 'content', label: 'Content' },
+      { id: 'projects', label: 'Projects' },
       { id: 'threads', label: 'Journey threads' },
       { id: 'media', label: 'Media' },
     ],
@@ -196,10 +199,11 @@ export default function AdminWorkspace({
         {active.id === 'overview' && <Overview />}
         {active.id === 'messages' && <MessagesPanel />}
         {active.id === 'content' && <ContentSection path={path} threads={threads} />}
+        {active.id === 'projects' && <ProjectsSection path={path} />}
         {active.id === 'media' && <MediaSection />}
-        {active.id === 'comments' && <CommentsPanel />}
+        {active.id === 'comments' && <CommentsSection path={path} />}
         {active.id === 'notes' && <NotesPanel />}
-        {active.id === 'status' && <StatusPanel />}
+        {active.id === 'status' && (path[0] === 'activity' ? <ActivityPanel /> : <StatusPanel />)}
         {active.id === 'home' && <HomePanel />}
         {active.id === 'texts' && <PageTextsPanel />}
         {active.id === 'profile' && <ProfileEditor />}

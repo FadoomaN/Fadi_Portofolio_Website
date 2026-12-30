@@ -162,11 +162,10 @@ test('a project and its dev log reach visitors with every part of the article', 
   await expect(visitor.locator('.project-code code')).toHaveText('int legs = 2;');
   await expect(visitor.getByAltText('The control board')).toBeVisible();
 
-  await page.getByRole('button', { name: '← Content' }).click();
-  await page.getByRole('link', { name: 'Dev logs' }).click();
-  await page.getByRole('button', { name: 'New dev log' }).click();
+  await page.getByRole('button', { name: '← Project' }).click();
+  await page.getByRole('button', { name: 'New log' }).click();
   await title(page).fill('E2E first steps');
-  await page.getByLabel(/^Project/).selectOption({ label: 'E2E robot' });
+  await expect(page.getByLabel(/^Project/).locator('option:checked')).toHaveText('E2E robot');
   await text(page).click();
   await page.keyboard.type('Balanced for ten seconds.');
   await publish(page);

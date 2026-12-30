@@ -1,0 +1,52 @@
+.project-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+}
+.project-facts img {
+  width: min(16rem, 100%);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--admin-radius);
+  object-fit: cover;
+}
+.project-facts dl {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  margin: 0;
+}
+.project-facts dl > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+.project-facts dt {
+  color: var(--admin-quiet);
+}
+.project-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.project-entries {
+  margin-top: 2rem;
+}
+.project-entries h2 {
+  margin: 0 0 0.5rem;
+  font: 600 1.15rem/1.3 var(--admin-font);
+  letter-spacing: 0;
+}
+.project-entries h3 {
+  margin: 1.5rem 0 0.25rem;
+  font: 600 0.875rem/1.4 var(--admin-font);
+  letter-spacing: 0;
+}
+.project-entries h3 small,
+.project-entries > .content-quiet {
+  color: var(--admin-quiet);
+}
+.project-entries > .content-quiet {
+  padding: 1rem 0 0;
+}
+.project-release {
+  color: var(--ink);
+  font-weight: 600;
+}
