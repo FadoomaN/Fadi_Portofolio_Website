@@ -49,29 +49,12 @@
   transform: translate(-74%, -45%);
 }
 
-/* An upright picture to the left of the processor. It ends in the dark, where most of the words are. */
-.portrait {
-  position: absolute;
-  z-index: 3;
-  top: var(--header-height);
-  left: 7.5%;
-  /* The chin is a little above the middle of a portrait. 575px is what the menu and the words need of the height. */
-  height: min(100% - var(--header-height), (100% - 575px) * 2.35);
-  max-width: 35%;
-  aspect-ratio: 3 / 4;
-  mask-composite: intersect;
-  mask-image:
-    linear-gradient(90deg, transparent, rgb(0 0 0 / 30%) 5%, black 16%, black 84%, rgb(0 0 0 / 30%) 95%, transparent),
-    linear-gradient(transparent, black 6%, black 40%, rgb(0 0 0 / 34%) 52%, rgb(0 0 0 / 12%) 78%, transparent);
-  object-fit: cover;
-}
-
 /* Without the board to the left of the processor there is darkness between the two. */
 .besidePortrait {
   mask-composite: intersect;
   mask-image:
     linear-gradient(transparent 0%, black 14%, black 78%, transparent 100%),
-    linear-gradient(90deg, transparent 45%, black 52%);
+    linear-gradient(90deg, transparent 40%, black 51%);
 }
 
 .board {
@@ -180,14 +163,5 @@
 
   .besidePortrait {
     mask-image: linear-gradient(transparent 0%, black 22%, black 73%, transparent 100%);
-  }
-
-  .portrait {
-    left: 0;
-    width: 100%;
-    height: 112vw;
-    max-width: none;
-    aspect-ratio: auto;
-    mask-image: linear-gradient(transparent, black 6%, black 52%, rgb(0 0 0 / 35%) 70%, transparent);
   }
 }
