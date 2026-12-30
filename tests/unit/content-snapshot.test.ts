@@ -69,6 +69,14 @@ describe('publishing', () => {
     ).toBe(name);
   });
 
+  test('names everything that is missing at once', () => {
+    const empty = { ...project, summary: '', fields: {} };
+    expect(() => toLiveFields('project', id, empty)).toThrow(
+      'Before publishing, add a summary, an area, the date it started and at least one technology.',
+    );
+    expect(fieldOf(() => toLiveFields('project', id, empty))).toBe('summary');
+  });
+
   test('names the field with a bad value', () => {
     expect(fieldOf(() => toLiveFields('project', id, { ...project, slug: 'Bad slug' }))).toBe('slug');
     expect(fieldOf(() => toLiveFields('project', id, { ...project, title: '' }))).toBe('title');

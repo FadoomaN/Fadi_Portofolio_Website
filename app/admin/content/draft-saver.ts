@@ -75,8 +75,8 @@ export class DraftSaver {
     clearTimeout(this.timer);
     while (this.running) await this.running;
     // Text typed during that request still has to be sent.
+    // What is typed while this is sent has a timer of its own, which stays.
     if (this.unsaved && !this.isStopped) await this.send(keepalive);
-    clearTimeout(this.timer);
     if (this.unsaved && this.state.status === 'failed') this.scheduleRetry();
     return !this.unsaved;
   }

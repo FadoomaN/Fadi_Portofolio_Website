@@ -146,13 +146,16 @@ test('a project and its dev log reach visitors with every part of the article', 
 
   // Publishing says what is missing, at the field itself.
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'Add a summary before publishing.' })).toBeVisible();
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'add a summary, an area and at least one technology.' }),
+  ).toBeVisible();
   await expect(page.locator('.has-problem')).toContainText('Summary');
   await page.getByLabel(/^Summary/).fill('It walks on two legs.');
-  await page.getByLabel(/^Domain/).fill('Robotics');
+  await page.getByLabel(/^Area/).fill('Robotics');
   await page.getByLabel(/^Version/).fill('1.0');
   await page.getByLabel(/^Technologies/).fill('C, STM32');
   await publish(page);
+  await expect(page.getByRole('link', { name: 'See the page' })).toHaveAttribute('href', /\/projects\/e2e-robot$/);
 
   expect((await visitor.goto(publicUrl('/projects/e2e-robot')))?.status()).toBe(200);
   await expect(visitor).toHaveTitle('E2E robot — Projects — Fadi Al Hazim');
@@ -169,6 +172,10 @@ test('a project and its dev log reach visitors with every part of the article', 
   await text(page).click();
   await page.keyboard.type('Balanced for ten seconds.');
   await publish(page);
+  await expect(page.getByRole('link', { name: 'See the page' })).toHaveAttribute(
+    'href',
+    /\/projects\/e2e-robot\/devlog\/e2e-first-steps$/,
+  );
   expect((await visitor.goto(publicUrl('/projects/e2e-robot/devlog/e2e-first-steps')))?.status()).toBe(200);
   await expect(visitor.getByText('Balanced for ten seconds.')).toBeVisible();
 });

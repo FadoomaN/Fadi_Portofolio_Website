@@ -122,18 +122,25 @@ function toStory(id: string, { title, slug, summary, cover, fields }: Snapshot) 
   };
 }
 
+const asList = new Intl.ListFormat('en-GB');
+
+/** Names everything that is missing at once, so that the owner doesn't have to try again for each field. */
+function requireBeforePublishing(fields: { field: string; value: unknown; what: string }[]) {
+  const missing = fields.filter(({ value }) => !value);
+  if (!missing.length) return;
+  const names = asList.format(missing.map(({ what }) => what));
+  throw new InputError(`Before publishing, add ${names}.`, missing[0].field);
+}
+
 function toProject(id: string, { title, slug, summary, cover, fields }: Snapshot) {
-  const required: [string, unknown, string][] = [
-    ['summary', summary, 'Add a summary before publishing.'],
-    ['domain', fields.domain, 'Add a domain before publishing.'],
-    ['startedOn', fields.startedOn, 'Add the date the project started before publishing.'],
-    [
-      'tags',
-      Array.isArray(fields.tags) && fields.tags.some((tag) => tag.trim()),
-      'Add at least one technology before publishing.',
-    ],
-  ];
-  for (const [name, value, message] of required) if (!value) throw new InputError(message, name);
+  const hasTechnology = Array.isArray(fields.tags) && fields.tags.some((tag) => tag.trim());
+  requireBeforePublishing([
+    { field: 'title', value: title, what: 'a title' },
+    { field: 'summary', value: summary, what: 'a summary' },
+    { field: 'domain', value: fields.domain, what: 'an area' },
+    { field: 'startedOn', value: fields.startedOn, what: 'the date it started' },
+    { field: 'tags', value: hasTechnology, what: 'at least one technology' },
+  ]);
 
   const input = readProjectInput({
     ...Object.fromEntries(FIELDS.project.map((name) => [name, fields[name] ?? null])),

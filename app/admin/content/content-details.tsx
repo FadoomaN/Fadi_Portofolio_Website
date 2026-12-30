@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Thread } from '@/lib/content';
+import { repositoryFrom } from '@/lib/projects';
 import { errorMessage } from '../admin-request';
 import { CheckField, FieldFrame, NumberField, SelectField, TextField } from '../components/field';
 import ImageField from '../components/image-field';
@@ -16,7 +17,7 @@ const LOG_KINDS = [
 
 const SUMMARY_HINTS: Partial<Record<ContentKind, string>> = {
   news: 'Shown on the home page. The start of the text is used when this is empty.',
-  devlog: 'What visitors read in the list of the project, before they open the page.',
+  devlog: 'Shown in the list of the project. The start of the text is used when this is empty.',
 };
 
 type Props = {
@@ -133,7 +134,7 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
       )}
       {kind === 'project' && (
         <>
-          {text('Domain', 'domain', { max: 80, hint: 'Such as Embedded systems.' })}
+          {text('Area', 'domain', { max: 80, hint: 'What it belongs to, such as Embedded systems.' })}
           {text('Version', 'version', { max: 80, hint: 'Used until the project has a release.' })}
           {text('Started', 'startedOn', { type: 'date' })}
           <SelectField
@@ -153,10 +154,17 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
             problem={problemOf('progress')}
             onChange={(value) => setField('progress', value)}
           />
-          {text('Repository', 'repository', { max: 200, hint: 'Written as owner/repository.' })}
+          <TextField
+            label="GitHub repository"
+            value={String(fields.repository ?? '')}
+            max={200}
+            hint="Paste its address, or write owner/repository."
+            problem={problemOf('repository')}
+            onChange={(typed) => setField('repository', repositoryFrom(typed))}
+          />
           {text('Live site', 'liveUrl', { type: 'url' })}
           {text('License', 'license', { max: 80 })}
-          {text('Current milestone', 'milestone', { max: 180 })}
+          {text('What comes next', 'milestone', { max: 180, hint: 'The next milestone, in a few words.' })}
           {text('Team', 'team', { max: 180 })}
           <CheckField
             label="Show before other projects"

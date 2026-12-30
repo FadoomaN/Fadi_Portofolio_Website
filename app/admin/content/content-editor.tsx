@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Thread } from '@/lib/content';
+import type { RichTextDocument } from '@/lib/rich-text';
 import ContentBar, { type Question } from './content-bar';
 import ContentDetails from './content-details';
 import ContentHistory from './content-history';
@@ -10,25 +11,47 @@ import ContentNotices, { Confirmation } from './content-notices';
 import DocumentEditor from './document-editor';
 import ReleaseFields from './release-fields';
 import ScheduleDialog from './schedule-dialog';
+import { emptyHeadings } from './empty-headings';
 import { isBlank, LOG_OUTLINES } from './log-outlines';
 import TemplateDialog from './template-dialog';
 import { useItemEditor, type OpenedItem } from './use-item-editor';
+
+const asList = new Intl.ListFormat('en-GB');
 
 export default function ContentEditor({ threads, ...opened }: OpenedItem & { threads: Thread[] }) {
   const { kind, api } = opened;
   const editor = useItemEditor(opened);
   const { snapshot, content, state, save, action, panel, previewPath, edit, editTitle, restore } = editor;
   const [question, setQuestion] = useState<Question | null>(null);
+  // The headings without text when Publish was pressed. Writing ends the question, so it can't come back by itself.
+  const [unfinished, setUnfinished] = useState<{ announce: boolean; headings: string[] } | null>(null);
   const isRelease = kind === 'devlog' && snapshot.fields.kind === 'release';
-  const close = () => setQuestion(null);
-  const confirm = () => {
+  const close = () => {
+    setQuestion(null);
+    setUnfinished(null);
+  };
+  const ask = (next: Question) => {
     close();
-    void (question === 'trash' ? editor.trash() : editor.discard());
+    setQuestion(next);
+  };
+  const publish = (announce: boolean) => {
+    close();
+    const headings = emptyHeadings(snapshot.body);
+    if (headings.length) setUnfinished({ announce, headings });
+    else void editor.publish(announce);
+  };
+  const write = (body: RichTextDocument) => {
+    setUnfinished(null);
+    edit({ body });
+  };
+  const answer = (task: () => Promise<unknown>) => () => {
+    close();
+    void task();
   };
 
   return (
     <div className="content-editor">
-      <ContentBar editor={editor} onAsk={setQuestion} />
+      <ContentBar editor={editor} onAsk={ask} onPublish={publish} />
       {question === 'schedule' && (
         <ScheduleDialog
           isUpdate={state === 'changed'}
@@ -39,14 +62,31 @@ export default function ContentEditor({ threads, ...opened }: OpenedItem & { thr
       {question === 'template' && (
         <TemplateDialog title={snapshot.title} onSave={(name) => void editor.saveAsTemplate(name)} onClose={close} />
       )}
-      {(question === 'trash' || question === 'discard') && (
-        <Confirmation question={question} isPublic={editor.isPublic} onConfirm={confirm} onCancel={close} />
+      {question === 'trash' && (
+        <Confirmation label="Move to trash" isDanger onConfirm={answer(editor.trash)} onCancel={close}>
+          {editor.isPublic && 'Visitors will no longer see this page. '}You can take it out of the trash again.
+        </Confirmation>
+      )}
+      {question === 'discard' && (
+        <Confirmation label="Discard changes" isDanger onConfirm={answer(editor.discard)} onCancel={close}>
+          The draft is replaced by the version that visitors see.
+        </Confirmation>
+      )}
+      {unfinished && (
+        <Confirmation
+          label="Publish anyway"
+          onConfirm={answer(() => editor.publish(unfinished.announce))}
+          onCancel={close}
+        >
+          There is no text under {asList.format(unfinished.headings.map((heading) => `“${heading}”`))}. Visitors would
+          only see the {unfinished.headings.length > 1 ? 'headings' : 'heading'}.
+        </Confirmation>
       )}
       <ContentNotices editor={editor} />
 
       <div className={`content-columns${panel ? ' has-panel' : ''}`}>
         <div className="content-document">
-          <DocumentEditor key={content.key} initial={content.body} onChange={(body) => edit({ body })}>
+          <DocumentEditor key={content.key} initial={content.body} onChange={write}>
             <textarea
               className="content-title"
               aria-label="Title"

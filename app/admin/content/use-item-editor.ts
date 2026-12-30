@@ -14,7 +14,7 @@ import {
   type Revision,
   type Snapshot,
 } from './content-api';
-import { copyOf, itemPath, openPath, projectPath, slugFrom } from './content-kinds';
+import { copyOf, homeOf, itemPath, openPath, slugFrom } from './content-kinds';
 import { draftBackup, type Backup } from './draft-backup';
 import { DraftSaver, type SaveState } from './draft-saver';
 import { outlineBody, type Outline } from './log-outlines';
@@ -36,11 +36,6 @@ export type OpenedItem = {
 };
 
 const releaseTitle = (version: unknown) => (version ? `Version ${version}` : '');
-
-function homeOf(kind: ContentKind, id: string, { fields }: Snapshot, isStored: boolean) {
-  const projectId = kind === 'project' && isStored ? id : kind === 'devlog' && fields.projectId;
-  return projectId ? { name: 'Project', path: projectPath(String(projectId)) } : { name: 'Content', path: '/content' };
-}
 
 /** Holds the text of one item, saves it while the owner writes, and does what the buttons ask for. */
 export function useItemEditor({ kind, id, api, item, stored, backup, onReload, onClosing }: OpenedItem) {
@@ -67,6 +62,7 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
   const action = useAction();
   const newest = useRef(snapshot);
   const [wasPublic, setWasPublic] = useState(Boolean(item.live));
+  const [publicPath, setPublicPath] = useState(item.publicPath);
   const previewPath = `/preview/${kind}/${id}`;
 
   useUnsavedChanges(save.status === 'failed' || save.status === 'conflict');
@@ -130,12 +126,15 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
   const publish = (announce = false) =>
     run(async () => {
       let published = newest.current;
-      await saver.run((baseVersion) => {
+      const { publicPath: address } = await saver.run((baseVersion) => {
         published = newest.current;
         return api.publish(baseVersion, announce);
       });
+      setPublicPath(address);
       setState(newest.current === published ? 'live' : 'changed');
       setWasPublic(true);
+      if (address === null)
+        return `Published. Visitors see it once the ${kind === 'devlog' ? 'project' : 'thread'} is public too.`;
       return announce ? 'Published, and shared as an update.' : 'Published.';
     });
   const schedule = (publishAt: string, announce: boolean) =>
@@ -230,6 +229,7 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
     action,
     panel,
     previewPath,
+    publicPath,
     // A page from an earlier editor has no version of its own yet.
     isStored: saver.version > 0 || Boolean(item.live),
     isPublic: state === 'live' || state === 'changed',

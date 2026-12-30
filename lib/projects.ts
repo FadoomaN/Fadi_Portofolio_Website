@@ -3,6 +3,15 @@ import type { RichTextDocument } from './rich-text';
 /** `owner/repository`. Neither part can be `.` or `..`, which would change the GitHub address. */
 export const REPOSITORY = /^[a-z0-9][\w-]*\/(?!\.{1,2}$)[\w.-]+$/i;
 
+/** Turns a pasted GitHub address into `owner/repository`. Anything else stays as it was typed. */
+export function repositoryFrom(typed: string) {
+  const text = typed.trim();
+  const path = text.replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '');
+  if (path === text) return text;
+  const [owner, name] = path.split(/[/?#]/);
+  return name ? `${owner}/${name.replace(/\.git$/, '')}` : path;
+}
+
 export const PROJECT_BLOCK_TYPES = [
   'title',
   'text',

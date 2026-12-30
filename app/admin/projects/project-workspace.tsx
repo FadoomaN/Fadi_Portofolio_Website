@@ -82,7 +82,7 @@ function Workspace({ id, project, entries, onChanged }: Props) {
 }
 
 function ProjectFacts({ project, entries }: { project: LoadedItem; entries: ListedItem[] }) {
-  const { cover, fields, slug } = (project.draft ?? project.live)!;
+  const { cover, fields } = (project.draft ?? project.live)!;
   const release = entries.find((entry) => entry.logKind === 'release' && isPublic(entry));
   const version = release?.version || String(fields.version ?? '');
   const repository = String(fields.repository ?? '');
@@ -108,9 +108,9 @@ function ProjectFacts({ project, entries }: { project: LoadedItem; entries: List
             'Not linked'
           )}
         </Fact>
-        {project.live && isPublic(project) && (
+        {project.publicPath && (
           <Fact name="Website">
-            <a href={`https://fadialhazim.com/projects/${project.live.slug || slug}`} target="_blank" rel="noreferrer">
+            <a href={`https://fadialhazim.com${project.publicPath}`} target="_blank" rel="noreferrer">
               See the page
             </a>
           </Fact>

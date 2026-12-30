@@ -261,6 +261,9 @@
   margin-left: 0.5rem;
   color: var(--admin-quiet);
 }
+.content-state a {
+  margin-left: 0.75rem;
+}
 .content-state .is-problem {
   color: var(--admin-danger);
   font-weight: 600;
@@ -497,6 +500,14 @@
 }
 .document-text .tiptap > * {
   margin: 0 0 1rem;
+}
+/* Shows where to write, until something is written. */
+.document-text .tiptap > p:only-child:has(> br:only-child)::before {
+  content: 'Write here, or add a picture or code with Insert.';
+  float: left;
+  height: 0;
+  color: var(--muted-ink);
+  pointer-events: none;
 }
 .document-text h2 {
   font-size: 1.6rem;

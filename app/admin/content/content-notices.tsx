@@ -1,6 +1,6 @@
 'use client';
 
-import type { Question } from './content-bar';
+import type { ReactNode } from 'react';
 import type { ItemEditor } from './use-item-editor';
 
 /** What the owner has to know or decide, above the text. */
@@ -54,31 +54,25 @@ export default function ContentNotices({ editor }: { editor: ItemEditor }) {
   );
 }
 
-const QUESTIONS = {
-  trash: { label: 'Move to trash', text: 'You can take it out of the trash again.' },
-  discard: { label: 'Discard changes', text: 'The draft is replaced by the version that visitors see.' },
-};
-
 type ConfirmationProps = {
-  question: Extract<Question, 'trash' | 'discard'>;
-  isPublic: boolean;
+  /** What the button does, which is also the name of the question. */
+  label: string;
+  children: ReactNode;
+  isDanger?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-export function Confirmation({ question, isPublic, onConfirm, onCancel }: ConfirmationProps) {
-  const { label, text } = QUESTIONS[question];
+export function Confirmation({ label, children, isDanger, onConfirm, onCancel }: ConfirmationProps) {
   return (
     <div className="content-message" role="alertdialog" aria-label={label}>
-      <p>
-        {question === 'trash' && isPublic && 'Visitors will no longer see this page. '}
-        {text}
-      </p>
+      <p>{children}</p>
       <div className="content-choices">
-        <button type="button" autoFocus className="admin-button is-danger" onClick={onConfirm}>
+        <button type="button" className={`admin-button ${isDanger ? 'is-danger' : 'is-primary'}`} onClick={onConfirm}>
           {label}
         </button>
-        <button type="button" className="admin-button" onClick={onCancel}>
+        {/* A key that was meant for the text then changes nothing. */}
+        <button type="button" autoFocus className="admin-button" onClick={onCancel}>
           Cancel
         </button>
       </div>

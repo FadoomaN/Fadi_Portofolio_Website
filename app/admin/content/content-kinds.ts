@@ -39,6 +39,13 @@ export const STAGE_OPTIONS: [value: string, name: string][] = [['', 'Not chosen'
 export const projectPath = (id: string) => `/projects/${id}`;
 export const itemPath = (kind: ContentKind, id: string) => `/content/${kind}/${id}`;
 
+/** Where an item belongs, for the way back from it: its project, or the list it is in. */
+export function homeOf(kind: ContentKind, id: string, { fields }: Snapshot, isStored: boolean) {
+  if (kind === 'project' && !isStored) return { name: 'Projects', path: '/projects' };
+  const projectId = kind === 'project' ? id : kind === 'devlog' && fields.projectId;
+  return projectId ? { name: 'Project', path: projectPath(String(projectId)) } : { name: 'Content', path: '/content' };
+}
+
 /** Changes the address without asking the server for the whole workspace again. */
 export const openPath = (path: string) => window.history.pushState(null, '', path);
 
