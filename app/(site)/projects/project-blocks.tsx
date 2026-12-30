@@ -1,7 +1,9 @@
 import RichTextRenderer from '@/app/rich-text-renderer';
 import { safeReference } from '@/lib/content';
 import type { ArticleBlock, GalleryImage } from '@/lib/content-document';
+import { getPoll } from '@/lib/public-polls';
 import { loadCommits, loadFile } from '@/lib/server/github';
+import PollCard from '../polls/poll-card';
 import Gallery from './gallery';
 import ProjectCode from './project-code';
 import styles from './project-blocks.module.css';
@@ -41,6 +43,8 @@ function BlockContent({ type, data, repository }: { type: Block['type']; data: D
       return <GithubFileBlock data={data} repository={text(data.repo || repository)} />;
     case 'github_activity':
       return <GithubCommitsBlock repository={text(data.repo || repository)} />;
+    case 'poll':
+      return <PollBlock id={text(data.id)} />;
     default:
       return null;
   }
@@ -111,6 +115,11 @@ function DividerBlock({ data }: { data: Data }) {
       {Boolean(data.label) && <span>{text(data.label)}</span>}
     </div>
   );
+}
+
+async function PollBlock({ id }: { id: string }) {
+  const poll = await getPoll(id);
+  return poll && <PollCard poll={poll} />;
 }
 
 async function GithubFileBlock({ data, repository }: { data: Data; repository: string }) {
