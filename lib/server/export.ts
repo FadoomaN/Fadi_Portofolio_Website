@@ -1,4 +1,5 @@
 import type { AdminDatabase } from './admin-route';
+import { backupItems } from './backup-items';
 import { allRows } from './query';
 
 type Table = { key: string; columns?: string };
@@ -54,12 +55,13 @@ export const NOT_EXPORTED = [
 ];
 
 const readAll = (db: AdminDatabase, name: string, { key, columns = '*' }: Table) =>
-  allRows<unknown>((first, last) => {
-    let query = db.from(name).select(columns).range(first, last);
+  allRows<Record<string, unknown>>((first, last) => {
+    let query = db.from(name).select<string, Record<string, unknown>>(columns).range(first, last);
     for (const column of key.split(',')) query = query.order(column);
     return query;
   });
 
+/** The tables hold everything as it is stored. The items are what the admin can restore one at a time. */
 export async function exportContent(db: AdminDatabase) {
   const tables = await Promise.all(
     Object.entries(EXPORTED).map(async ([name, table]) => [name, await readAll(db, name, table)] as const),
@@ -69,5 +71,5 @@ export async function exportContent(db: AdminDatabase) {
     name,
     address: db.storage.from('media').getPublicUrl(path).data.publicUrl,
   }));
-  return { exportedAt: new Date().toISOString(), files, tables: content };
+  return { exportedAt: new Date().toISOString(), files, items: backupItems(content), tables: content };
 }
