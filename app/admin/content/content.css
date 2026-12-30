@@ -320,6 +320,71 @@
   gap: 1.1rem;
 }
 
+.sharing {
+  border-top: 1px solid var(--panel-border);
+  padding-top: 1rem;
+}
+.sharing summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.sharing > :not(summary) {
+  margin: 1.1rem 0 0;
+}
+.sharing small,
+.sharing figcaption {
+  color: var(--admin-quiet);
+  font-size: 0.8125rem;
+}
+.sharing figcaption {
+  margin-bottom: 0.4rem;
+}
+.sharing-result,
+.sharing-card {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--admin-radius);
+  overflow-wrap: anywhere;
+}
+.sharing-result {
+  padding: 0.85rem 1rem;
+}
+.sharing-result strong {
+  color: var(--current);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.sharing-result p,
+.sharing-card p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  font-size: 0.875rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.sharing-card {
+  overflow: hidden;
+  padding-bottom: 0.85rem;
+}
+.sharing-card > :not(img, span) {
+  margin: 0 1rem;
+}
+.sharing-card > :is(img, span) {
+  width: 100%;
+  aspect-ratio: 1.91;
+  margin-bottom: 0.5rem;
+  object-fit: cover;
+}
+.sharing-card > span {
+  display: grid;
+  place-items: center;
+  background: var(--menu-hover);
+  color: var(--admin-quiet);
+  font-size: 0.875rem;
+}
+
 .content-document > .rich-text-toolbar {
   position: sticky;
   z-index: 6;

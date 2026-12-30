@@ -60,7 +60,7 @@ const QUESTIONS = {
 };
 
 type ConfirmationProps = {
-  question: Exclude<Question, 'schedule'>;
+  question: Extract<Question, 'trash' | 'discard'>;
   isPublic: boolean;
   onConfirm: () => void;
   onCancel: () => void;
