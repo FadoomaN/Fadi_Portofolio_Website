@@ -32,14 +32,14 @@ export default function HomePanel() {
       <StoredForm<Home> path="/api/admin/settings/home" label="Save home page">
         {(fields) => (
           <>
-            <Section title="Picture" description="The large picture behind your name.">
+            <Section title="Picture" description="The picture beside the large processor.">
               <div className="is-wide">
                 <ImageField
                   label="Picture"
                   value={fields.value.image}
-                  shapes={['wide', 'portrait']}
+                  shapes={['portrait']}
                   problem={fields.problemOf('image')}
-                  hint="It stands beside your name, and below it on a phone. Without one, the website shows its own picture."
+                  hint="It stands to the left of the processor, above your name. On a phone it comes first. Without one, only the processor is shown."
                   onChange={(image) => fields.change({ image })}
                 />
               </div>

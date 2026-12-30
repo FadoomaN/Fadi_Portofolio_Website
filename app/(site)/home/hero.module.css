@@ -18,6 +18,12 @@
   pointer-events: none;
 }
 
+@media (min-width: 741px) and (max-width: 960px) {
+  .content {
+    min-height: clamp(635px, 87svh, 810px);
+  }
+}
+
 /* The face in the owner's picture is above the words, which stay on the left side of the processor. */
 @media (min-width: 741px) {
   .withPortrait {
@@ -221,10 +227,6 @@
 }
 
 @media (max-width: 960px) {
-  .content:not(.withPortrait) {
-    min-height: clamp(635px, 87svh, 810px);
-  }
-
   .words {
     max-width: 62%;
   }
