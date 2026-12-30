@@ -95,3 +95,9 @@
   color: var(--quiet);
   font: 500 0.82rem/1.5 var(--font-mono);
 }
+
+.check {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}

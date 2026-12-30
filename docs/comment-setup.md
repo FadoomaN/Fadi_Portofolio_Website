@@ -1,10 +1,10 @@
-# Automatic comments
+# Likes, dislikes and comments
 
-Journey editing, images and reactions use the existing Supabase connection. Projects are unchanged.
+Projects, Journey threads and stories take likes, dislikes and comments. The owner can close the comments of each page.
 
 Journey now has threads and subthreads. A subthread is the whole story: media plus article text, or article text alone. The old direct post was moved into a subthread with its reaction history intact. Thread categories are stored in `journey_categories`; admins can add categories in the Journey editor. Thumbnail positioning is saved on threads and subthreads and previewed in a 16:9 crop frame.
 
-Comments require these values in `.env.local` (and the production host's environment when deployed):
+Comments and reactions require these values in `.env.local` (and the production host's environment when deployed):
 
 | Variable | Where it comes from |
 | --- | --- |
@@ -21,11 +21,12 @@ For local development, put the values in the git-ignored `.env.local`. Cloudflar
 1. The visitor enters a display name (2–60 characters) and comment (1–2,000 characters).
 2. The server validates the Turnstile token and its hostname/action, then applies database rate limiting. Requests are also counted per address.
 3. Excessive links, repeated-character spam and duplicate posts are rejected.
-4. Only a successful server-side check can save a published comment. It becomes visible immediately. There is no admin approval inbox.
+4. Only a successful server-side check can save a published comment. It becomes visible immediately, unless the owner's rules hold it. A longer text that somebody else also sent within a day is held too.
+5. The first reaction from a browser needs the Turnstile check as well (action `reaction`). It then counts for a day. One address can bring at most 30 new browsers a day.
 
-If required keys are missing or Turnstile is unavailable, new comments are unavailable instead of bypassing the anti-bot check. Existing published comments and reactions still work. CAPTCHA and basic spam checks cannot prevent every abusive comment. Visitors are told that the anti-bot check uses Cloudflare.
+If required keys are missing or Turnstile is unavailable, new comments and reactions are unavailable instead of bypassing the anti-bot check. Existing ones are still shown. CAPTCHA and basic spam checks cannot prevent every abusive comment. Visitors are told that the anti-bot check uses Cloudflare.
 
-Reactions use a one-year HttpOnly anonymous browser cookie: one like OR dislike per entry/browser, changeable and removable. Clearing cookies or switching browsers creates a new anonymous identity; this is not one vote per verified person.
+Reactions use a one-year HttpOnly anonymous browser cookie: one like OR dislike per page/browser, changeable and removable. Clearing cookies or switching browsers creates a new anonymous identity; this is not one vote per verified person.
 
 Official reference: [Turnstile server verification](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
 

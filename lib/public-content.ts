@@ -3,9 +3,9 @@ import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from './supabase/server';
 import { fillSharedBlocks } from './shared-blocks';
 import { isUuid } from './uuid';
-import { commentSettings } from './server/form-checks';
+import { feedbackSettings } from './server/form-checks';
 import { FEEDBACK_COOKIE } from './server/public-form';
-import type { Entry, Feedback, Subthread, Thread } from './content';
+import type { Entry, Feedback, FeedbackPage, Subthread, Thread } from './content';
 
 export const getThread = cache(async (destination: 'journey' | 'projects', slug: string) => {
   const db = await createServerSupabaseClient();
@@ -57,13 +57,14 @@ export async function getSubthreadPost(subthreadId: string) {
   const [filled] = await fillSharedBlocks(db, [post]);
   return filled;
 }
-export async function getFeedbackSnapshot(postId: string): Promise<Feedback | null> {
+export async function getFeedbackSnapshot({ kind, id }: FeedbackPage): Promise<Feedback | null> {
   const db = await createServerSupabaseClient();
   const visitor = (await cookies()).get(FEEDBACK_COOKIE)?.value;
-  const { data, error } = await db.rpc('get_entry_feedback', {
-    p_entry: postId,
+  const { data, error } = await db.rpc('page_feedback', {
+    p_kind: kind,
+    p_id: id,
     p_visitor: isUuid(visitor) ? visitor : null,
   });
   if (error || !data) return null;
-  return { ...data, ...commentSettings() } as Feedback;
+  return { ...data, ...feedbackSettings() } as Feedback;
 }

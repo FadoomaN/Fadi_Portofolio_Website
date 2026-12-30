@@ -11,8 +11,8 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 | `NEXT_PUBLIC_SUPABASE_URL` | Everything | No |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Everything | No |
 | `NEXT_PUBLIC_SITE_URL` | Page metadata, password recovery and contact mail. `https://fadialhazim.com` | No |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Contact form and comments | No |
-| `TURNSTILE_SECRET_KEY` | Contact form and comments | Yes |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Contact form, comments, likes and dislikes | No |
+| `TURNSTILE_SECRET_KEY` | Contact form, comments, likes and dislikes | Yes |
 | `SUPABASE_SERVICE_ROLE_KEY` | Sign-in, password recovery, contact form, comments and reactions | Yes |
 | `ADMIN_LOGIN_USERNAME`, `ADMIN_AUTH_EMAIL` | Admin sign-in | Yes |
 | `RESEND_API_KEY` | All mail that the site sends: contact messages, sign-in alerts, the weekly summary and the newsletter | Yes |
@@ -162,10 +162,10 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261230130000_page_views` | Counts how often each public page is opened, per day. Stores nothing about the visitor | Yes |
 | `20261230140000_site_menu` | Adds a place for the owner's order and names in the menu of the website. It starts empty, so the menu keeps its present look | Yes |
 | `20261230150000_shared_blocks` | Adds a table for texts that several pages share, and counts the images in them as used. It starts empty | Yes |
-
 | `20261230160000_owner_notifications` | Adds a private place for the owner's address and the weekly summary, which starts turned on | Yes |
 | `20261230170000_admin_sign_ins` | Records sign-ins to the admin for 90 days, with a trigger on Supabase's own table `auth.sessions`. Who is signed in already is not reported. An error in the trigger never stops a sign-in. To remove it: `drop trigger admin_sign_ins_watch on auth.sessions;` | Yes |
 | `20261230180000_newsletter` | Adds subscribers, letters and settings for the newsletter. It starts without subscribers | Yes |
+| `20261230190000_feedback_on_pages` | Lets projects and Journey threads take likes, dislikes and comments. Every existing one is kept | Yes |
 
 The new application version needs all of them. `tests/db/upgrade.test.ts` applies them to a copy of production's schema, filled with invented content like that of the earlier editors, and checks that nothing stored or shown to visitors changes. Only the edit time of the profile moves.
 

@@ -6,7 +6,7 @@ import { getFeedbackSnapshot, getSubthread, getSubthreadPost, getThread } from '
 import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import NeighbourLinks from '../../../neighbour-links';
-import EntryFeedback from '../../entry-feedback';
+import PageFeedback from '../../../feedback/page-feedback';
 import Story from '../../story';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +31,7 @@ export default async function StoryPage({ params }: Props) {
   const { threadSlug, subthreadSlug } = await params;
   const { thread, story } = await findStory(threadSlug, subthreadSlug);
   const [post, stories] = await Promise.all([getSubthreadPost(story.id), loadStories(thread.id)]);
-  const feedback = post && (await getFeedbackSnapshot(post.id));
+  const feedback = post && (await getFeedbackSnapshot({ kind: 'story', id: post.id }));
   return (
     <Story
       thread={thread}
@@ -46,7 +46,7 @@ export default async function StoryPage({ params }: Props) {
         />
       }
     >
-      {post && <EntryFeedback key={post.id} entryId={post.id} initialFeedback={feedback} />}
+      {post && <PageFeedback key={post.id} page={{ kind: 'story', id: post.id }} initialFeedback={feedback} />}
     </Story>
   );
 }

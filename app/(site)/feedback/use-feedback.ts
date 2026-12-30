@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { fetchAnswer } from '@/app/fetch-answer';
-import type { Feedback } from '@/lib/content';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { fetchAnswer, RefusedError } from '@/app/fetch-answer';
+import type { Feedback, FeedbackPage } from '@/lib/content';
 
 const COMMENTS_PER_PAGE = 20;
 const NOT_SAVED = 'Could not save. Please try again.';
@@ -18,12 +18,17 @@ export type NewComment = {
   requestId: string;
 };
 
-/** Reads the reactions and comments of a story, and sends the visitor's own. */
-export function useFeedback(entryId: string, initialFeedback: Feedback | null) {
+type Reaction = 1 | -1 | 0;
+
+/** Reads the reactions and comments on a page, and sends the visitor's own. */
+export function useFeedback(page: FeedbackPage, initialFeedback: Feedback | null) {
+  const { kind, id } = page;
   const [feedback, setFeedback] = useState(initialFeedback);
   const [hasMore, setHasMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  /** The reaction that waits until the visitor has shown that they are human. */
+  const [waiting, setWaiting] = useState<Reaction | null>(null);
   const inFlight = useRef(false);
 
   function show(answer: Feedback, earlier: Feedback['comments'] = []) {
@@ -34,13 +39,13 @@ export function useFeedback(entryId: string, initialFeedback: Feedback | null) {
 
   useEffect(() => {
     const controller = new AbortController();
-    read(entryId, {}, controller.signal)
+    read({ kind, id }, {}, controller.signal)
       .then((answer) => show(answer))
       .catch((reason: Error) => {
         if (reason.name !== 'AbortError') setError('Feedback is temporarily unavailable. Reload to try again.');
       });
     return () => controller.abort();
-  }, [entryId]);
+  }, [kind, id]);
 
   /** Runs one request at a time. Returns whether it succeeded. */
   async function run(request: () => Promise<void>, failure?: string) {
@@ -62,19 +67,37 @@ export function useFeedback(entryId: string, initialFeedback: Feedback | null) {
 
   /** Pressing the chosen reaction again takes it back. */
   async function react(value: 1 | -1) {
-    if (!feedback) return;
+    if (feedback) await sendReaction(feedback.vote === value ? 0 : value);
+  }
+
+  async function sendReaction(value: Reaction, turnstileToken?: string) {
     await run(async () => {
-      const answer = await send(entryId, { action: 'reaction', value: feedback.vote === value ? 0 : value });
-      const { likes, dislikes, vote } = answer;
-      setFeedback((current) => current && { ...current, likes, dislikes, vote });
+      setWaiting(null);
+      try {
+        const { likes, dislikes, vote } = await send(page, { action: 'reaction', value, turnstileToken });
+        setFeedback((current) => current && { ...current, likes, dislikes, vote });
+      } catch (reason) {
+        const isCheckNeeded = reason instanceof RefusedError && reason.code === 'check_needed';
+        if (!isCheckNeeded || turnstileToken) throw reason;
+        setWaiting(value);
+      }
     });
   }
+
+  const sendWaiting = useRef<(token: string) => void>(() => {});
+  useEffect(() => {
+    sendWaiting.current = (token) => {
+      if (token && waiting !== null) void sendReaction(waiting, token);
+    };
+  });
+  // The check is drawn again whenever this function changes, so it stays the same one.
+  const reactAsHuman = useCallback((token: string) => sendWaiting.current(token), []);
 
   /** Returns what happened to the comment, or null when it could not be sent. */
   async function publishComment(comment: NewComment): Promise<CommentOutcome | null> {
     let outcome: CommentOutcome = 'published';
     const wasSent = await run(async () => {
-      const answer = await send(entryId, { action: 'comment', ...comment });
+      const answer = await send(page, { action: 'comment', ...comment });
       if (answer.held) outcome = 'waiting';
       show(answer);
     });
@@ -85,24 +108,25 @@ export function useFeedback(entryId: string, initialFeedback: Feedback | null) {
     const last = feedback?.comments.at(-1);
     if (!last) return;
     await run(async () => {
-      const answer = await read(entryId, { before: last.created_at, beforeId: last.id });
+      const answer = await read(page, { before: last.created_at, beforeId: last.id });
       show(answer, feedback?.comments);
     }, 'More comments could not be loaded. Please try again.');
   }
 
-  return { feedback, hasMore, busy, error, react, publishComment, loadMore };
+  const needsCheck = waiting !== null;
+  return { feedback, hasMore, busy, error, needsCheck, react, reactAsHuman, publishComment, loadMore };
 }
 
-function read(entryId: string, after: Record<string, string>, signal?: AbortSignal) {
-  const query = new URLSearchParams({ entry: entryId, ...after });
+function read({ kind, id }: FeedbackPage, after: Record<string, string>, signal?: AbortSignal) {
+  const query = new URLSearchParams({ on: kind, id, ...after });
   return fetchAnswer<Feedback>(`/api/feedback?${query}`, { signal }, NOT_SAVED);
 }
 
-function send(entryId: string, message: Record<string, unknown>) {
+function send({ kind, id }: FeedbackPage, message: Record<string, unknown>) {
   const request = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ entry: entryId, ...message }),
+    body: JSON.stringify({ on: kind, id, ...message }),
   };
   return fetchAnswer<Feedback>('/api/feedback', request, NOT_SAVED);
 }

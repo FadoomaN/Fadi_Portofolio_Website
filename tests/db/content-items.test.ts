@@ -112,6 +112,14 @@ describe('publishing', () => {
     expect(await visible('threads', ID)).toBe(1);
   });
 
+  test('a project takes comments unless the owner closes them', async () => {
+    const isOpen = async () => (await one('select comments_enabled from threads where id = $1', [ID])).comments_enabled;
+    await publish('project', ID, 0, project);
+    expect(await isOpen()).toBe(true);
+    await publish('project', ID, 1, { ...project, comments_enabled: false });
+    expect(await isOpen()).toBe(false);
+  });
+
   test('a later draft leaves the live page alone', async () => {
     await publish('news', NEWS, 0, news);
     await saveDraft('news', NEWS, 1, 'Unfinished');

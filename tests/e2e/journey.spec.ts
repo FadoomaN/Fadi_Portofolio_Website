@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from './fixtures';
+import { checkedVisitorCookie } from './checked-visitor';
 import { serviceClient } from './owner';
 
 const PUBLIC = 'http://127.0.0.1:3111';
@@ -58,6 +59,7 @@ test('a visitor goes from Journey to a thread, a story and the next one', async 
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Day 3');
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Travels, day 3');
+  await page.context().addCookies([await checkedVisitorCookie(PUBLIC)]);
   await page.getByRole('button', { name: 'Like', exact: false }).first().click();
   await expect(page.getByRole('button', { name: /^Like 1/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('link', { name: 'Next Day 4' }).click();

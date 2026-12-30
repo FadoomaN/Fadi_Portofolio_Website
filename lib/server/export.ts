@@ -18,7 +18,10 @@ export const EXPORTED: Record<string, Table> = {
   content_schedule: { key: 'item_id' },
   content_templates: { key: 'id' },
   // Without the codes that tell visitors apart.
-  entry_comments: { key: 'id', columns: 'id,entry_id,parent_comment_id,author_name,body,status,created_at,updated_at' },
+  entry_comments: {
+    key: 'id',
+    columns: 'id,entry_id,thread_id,parent_comment_id,author_name,body,status,created_at,updated_at',
+  },
   experiences: { key: 'id' },
   journey_activity: { key: 'id' },
   journey_categories: { key: 'id' },
@@ -51,6 +54,7 @@ export const NOT_EXPORTED = [
   'admin_contact_settings',
   'admin_sign_ins',
   'admin_users',
+  'checked_visitors',
   'contact_messages',
   'contact_submission_limits',
   'entry_reactions',
