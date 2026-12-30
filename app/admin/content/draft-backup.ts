@@ -31,15 +31,15 @@ export type BackupStore = ReturnType<typeof draftBackup>;
 
 /** An item gets its ID here and exists on the server after the first save. This remembers it over a reload. */
 const newKey = (id: string) => `admin-new:${id}`;
-export const markAsNew = (id: string, parentId = '') => {
+export const markAsNew = (id: string, fields: Snapshot['fields']) => {
   try {
-    sessionStorage.setItem(newKey(id), parentId);
+    sessionStorage.setItem(newKey(id), JSON.stringify(fields));
   } catch {}
 };
-/** The project or thread that a new item starts in, an empty text when it has none, or null when the item is not new. */
-export const readNewMark = (id: string) => {
+/** What a new item starts with, or null when the item is not new. */
+export const readNewMark = (id: string): Snapshot['fields'] | null => {
   try {
-    return sessionStorage.getItem(newKey(id));
+    return JSON.parse(sessionStorage.getItem(newKey(id)) ?? 'null');
   } catch {
     return null;
   }

@@ -33,11 +33,16 @@ export default function StatusPanel() {
       title="System status"
       description="Whether everything behind the website works, and what needs a look."
       actions={
-        result && (
-          <button type="button" className="admin-button" onClick={retry}>
-            Check again
-          </button>
-        )
+        <>
+          <a className="admin-button" href="/status/activity" onClick={(event) => follow(event, '/status/activity')}>
+            Activity
+          </a>
+          {result && (
+            <button type="button" className="admin-button" onClick={retry}>
+              Check again
+            </button>
+          )}
+        </>
       }
     >
       {result ? <Report {...result} /> : <Loading error={error} retry={retry} />}

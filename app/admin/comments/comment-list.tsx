@@ -5,7 +5,7 @@ import { adminRequest, errorMessage } from '../admin-request';
 import DeleteButton from '../components/delete-button';
 import { Screen } from '../components/screen';
 import Tabs from '../components/tabs';
-import { formatMoment } from '../content/content-kinds';
+import { formatMoment, openPath } from '../content/content-kinds';
 import { useAction } from '../use-action';
 import { Loading } from '../use-loaded';
 
@@ -13,7 +13,7 @@ type Comment = {
   id: string;
   author: string;
   body: string;
-  state: 'published' | 'hidden';
+  state: 'published' | 'held' | 'hidden';
   seen: boolean;
   createdAt: string;
   title: string;
@@ -26,6 +26,7 @@ type Shown = Page & { view: View };
 const PATH = '/api/admin/comments';
 const VIEWS = [
   ['all', 'All'],
+  ['held', 'Waiting'],
   ['published', 'Visible'],
   ['hidden', 'Hidden'],
 ] as const;
@@ -43,7 +44,14 @@ function markSeen(comments: Comment[]) {
   if (ids.length) adminRequest(PATH, '', { method: 'PATCH', body: { ids, seen: true } }).catch(() => {});
 }
 
-export default function CommentsPanel() {
+const NOTHING: Record<View, string> = {
+  all: 'No comments yet.',
+  held: 'No comment waits for you.',
+  published: 'No comments yet.',
+  hidden: 'Nothing is hidden.',
+};
+
+export default function CommentList() {
   const [view, setView] = useState<View>('all');
   const [page, setPage] = useState<Shown | null>(null);
   const [error, setError] = useState('');
@@ -91,7 +99,7 @@ export default function CommentsPanel() {
         ...current,
         comments: current.comments.map((comment) => (comment.id === id ? { ...comment, state } : comment)),
       }));
-      return state === 'hidden' ? 'Hidden. Visitors no longer see it.' : 'Visitors see the comment again.';
+      return state === 'hidden' ? 'Hidden. Visitors no longer see it.' : 'Visitors see the comment.';
     });
   const remove = (id: string) =>
     void action.run(async () => {
@@ -102,7 +110,15 @@ export default function CommentsPanel() {
     });
 
   return (
-    <Screen title="Comments" description="What visitors write under your stories. Hide what should not be public.">
+    <Screen
+      title="Comments"
+      description="What visitors write under your stories. Hide what should not be public."
+      actions={
+        <button type="button" className="admin-button" onClick={() => openPath('/comments/rules')}>
+          Rules
+        </button>
+      }
+    >
       <div className="content-filters">
         <Tabs
           label="Which comments"
@@ -127,27 +143,38 @@ export default function CommentsPanel() {
         {action.notice}
       </p>
       {!page && <Loading error={error} retry={reload} />}
-      {page?.comments.length === 0 && (
-        <p className="content-quiet">{view === 'hidden' ? 'Nothing is hidden.' : 'No comments yet.'}</p>
-      )}
+      {page?.comments.length === 0 && <p className="content-quiet">{NOTHING[view]}</p>}
       <ul className="admin-comments">
         {page?.comments.map(({ id, author, body, state, seen, createdAt, title, path }) => (
           <li key={id}>
             <p>
               <strong>{author}</strong> <time dateTime={createdAt}>{formatMoment(createdAt)}</time>
               {!seen && <em>New</em>}
+              {state === 'held' && <em>Waits for you</em>}
               {state === 'hidden' && <em>Hidden</em>}
             </p>
             <p className="admin-message-text">{body}</p>
             <div className="admin-actions">
-              <button
-                type="button"
-                className="admin-button"
-                disabled={action.busy}
-                onClick={() => setState(id, state === 'hidden' ? 'published' : 'hidden')}
-              >
-                {state === 'hidden' ? 'Show again' : 'Hide'}
-              </button>
+              {state !== 'published' && (
+                <button
+                  type="button"
+                  className={state === 'held' ? 'admin-button is-primary' : 'admin-button'}
+                  disabled={action.busy}
+                  onClick={() => setState(id, 'published')}
+                >
+                  {state === 'held' ? 'Let it through' : 'Show again'}
+                </button>
+              )}
+              {state !== 'hidden' && (
+                <button
+                  type="button"
+                  className="admin-button"
+                  disabled={action.busy}
+                  onClick={() => setState(id, 'hidden')}
+                >
+                  Hide
+                </button>
+              )}
               <DeleteButton
                 kind="comment"
                 title={author}

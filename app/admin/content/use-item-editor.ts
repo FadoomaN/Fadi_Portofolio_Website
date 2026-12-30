@@ -14,7 +14,7 @@ import {
   type Revision,
   type Snapshot,
 } from './content-api';
-import { copyOf, itemPath, openPath, slugFrom } from './content-kinds';
+import { copyOf, itemPath, openPath, projectPath, slugFrom } from './content-kinds';
 import { draftBackup, type Backup } from './draft-backup';
 import { DraftSaver, type SaveState } from './draft-saver';
 import { outlineBody, type Outline } from './log-outlines';
@@ -34,6 +34,13 @@ export type OpenedItem = {
   /** Gives the last save, which can still run when the editor is gone. */
   onClosing: (saved: Promise<void>) => void;
 };
+
+const releaseTitle = (version: unknown) => (version ? `Version ${version}` : '');
+
+function homeOf(kind: ContentKind, id: string, { fields }: Snapshot, isStored: boolean) {
+  const projectId = kind === 'project' && isStored ? id : kind === 'devlog' && fields.projectId;
+  return projectId ? { name: 'Project', path: projectPath(String(projectId)) } : { name: 'Content', path: '/content' };
+}
 
 /** Holds the text of one item, saves it while the owner writes, and does what the buttons ask for. */
 export function useItemEditor({ kind, id, api, item, stored, backup, onReload, onClosing }: OpenedItem) {
@@ -76,6 +83,13 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
     // The address follows the title until visitors may have it.
     const followsTitle = !wasPublic && snapshot.slug === slugFrom(snapshot.title);
     edit(followsTitle ? { title, slug: slugFrom(title) } : { title });
+  };
+
+  /** A release is called after its version until the owner gives it another title. */
+  const editVersion = (version: string) => {
+    const { title, fields } = newest.current;
+    if (!title || title === releaseTitle(fields.version)) editTitle(releaseTitle(version));
+    edit({ fields: { ...newest.current.fields, version } });
   };
 
   useEffect(() => {
@@ -226,6 +240,9 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
     togglePanel: (name: 'details' | 'history') => setPanel(panel === name ? null : name),
     edit,
     editTitle,
+    editVersion,
+    /** Where the item belongs: its project, or the list of all content. */
+    home: homeOf(kind, id, snapshot, saver.version > 0 || Boolean(item.live)),
     saveAgain: () => void saver.flush(),
     publish,
     schedule,

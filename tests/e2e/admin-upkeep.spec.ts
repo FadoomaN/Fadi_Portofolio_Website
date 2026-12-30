@@ -33,7 +33,8 @@ const slowChanges = (page: Page, path: string) =>
   });
 const notice = (page: Page, text: string) => expect(page.getByRole('status').filter({ hasText: text })).toBeVisible();
 
-test('a new comment is on the overview, and can be hidden and deleted', async ({ page }) => {
+/** Publishes a story with one comment, as if a visitor had written it. */
+async function addComment(body: string, status: 'published' | 'pending') {
   await must(
     db
       .from('threads')
@@ -59,18 +60,22 @@ test('a new comment is on the overview, and can be hidden and deleted', async ({
       entry_id: ids.entry,
       request_id: randomUUID(),
       author_name: 'E2E visitor',
-      body: 'What a story',
-      status: 'published',
+      body,
+      status,
       visitor_hash: 'e'.repeat(64),
     }),
   );
-  const stored = async () => (await db.from('entry_comments').select('status,seen_at').eq('entry_id', ids.entry)).data;
+}
+const storedComments = async () =>
+  (await db.from('entry_comments').select('status,seen_at').eq('entry_id', ids.entry)).data;
 
+test('a new comment is on the overview, and can be hidden and deleted', async ({ page }) => {
+  await addComment('What a story', 'published');
   await page.goto('/');
   await page.getByRole('link', { name: /E2E visitor on E2E story: What a story/ }).click();
   const comment = page.getByRole('listitem').filter({ hasText: 'What a story' });
   await expect(comment.getByText('New', { exact: true })).toBeVisible();
-  await expect.poll(async () => (await stored())?.[0].seen_at).not.toBeNull();
+  await expect.poll(async () => (await storedComments())?.[0].seen_at).not.toBeNull();
   await slowChanges(page, '/api/admin/comments');
   await page.route('**/api/admin/comments?state=hidden*', async (route) => {
     await hidden;
@@ -81,14 +86,55 @@ test('a new comment is on the overview, and can be hidden and deleted', async ({
   await page.getByRole('button', { name: 'Hidden', exact: true }).click();
   await hidden;
   await notice(page, 'Hidden.');
-  expect((await stored())?.[0].status).toBe('rejected');
+  expect((await storedComments())?.[0].status).toBe('rejected');
   await page.getByRole('button', { name: 'Visible', exact: true }).click();
   await expect(comment).toHaveCount(0);
   await page.getByRole('button', { name: 'Hidden', exact: true }).click();
   await comment.getByRole('button', { name: 'Delete comment' }).click();
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await notice(page, 'Deleted.');
-  expect(await stored()).toEqual([]);
+  expect(await storedComments()).toEqual([]);
+});
+
+test('a waiting comment is let through', async ({ page }) => {
+  await addComment('Look at my shop', 'pending');
+  await page.goto('/comments');
+  await page.getByRole('button', { name: 'Waiting', exact: true }).click();
+  const comment = page.getByRole('listitem').filter({ hasText: 'Look at my shop' });
+  await expect(comment.getByText('Waits for you')).toBeVisible();
+  await comment.getByRole('button', { name: 'Let it through' }).click();
+  await notice(page, 'Visitors see the comment.');
+  await expect(comment.getByText('Waits for you')).toHaveCount(0);
+  await expect(comment.getByRole('button', { name: 'Hide' })).toBeVisible();
+  expect((await storedComments())?.[0].status).toBe('published');
+});
+
+test('the rules for comments are saved, and the change is in the activity list', async ({ page }) => {
+  await must(db.from('comment_rules').update({ hold_all: false, hold_links: false, words: [] }).eq('id', 1));
+  await page.goto('/comments');
+  await page.getByRole('button', { name: 'Rules' }).click();
+  const words = page.getByLabel(/^Comments with one of these words/);
+  await words.fill('typed by mistake');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(words).toHaveValue('');
+  await words.pressSequentially('casino\nfree money\n');
+  await expect(words).toHaveValue('casino\nfree money\n');
+  await page.getByLabel('Comments with a link').check();
+  await page.getByRole('button', { name: 'Save rules' }).click();
+  await notice(page, 'Saved.');
+  await page.reload();
+  await expect(words).toHaveValue('casino\nfree money');
+  await expect(page.getByLabel('Comments with a link')).toBeChecked();
+  await page.getByLabel('Every comment').check();
+  await expect(words).toHaveCount(0);
+
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('/status');
+  await page.getByRole('link', { name: 'Activity' }).click();
+  await expect(page.getByRole('heading', { name: 'Activity' })).toBeVisible();
+  await page.getByRole('listitem').getByRole('link', { name: 'Rules for comments' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Rules for comments' })).toBeVisible();
+  await must(db.from('comment_rules').update({ hold_all: false, hold_links: false, words: [] }).eq('id', 1));
 });
 
 test('messages are found, archived and brought back', async ({ page }) => {

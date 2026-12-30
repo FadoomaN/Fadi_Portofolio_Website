@@ -1,6 +1,6 @@
 'use client';
 
-import { FieldFrame } from '../components/field';
+import { CheckField, FieldFrame } from '../components/field';
 import OrderButtons, { moved } from '../components/order-buttons';
 import { Screen, Section } from '../components/screen';
 import StoredForm, { type StoredFields } from '../components/stored-form';
@@ -8,7 +8,18 @@ import type { ContentKind, ListedItem } from '../content/content-api';
 import { KINDS } from '../content/content-kinds';
 import { Loading, useLoaded } from '../use-loaded';
 
-type Home = { now: string; pinned: { kind: ContentKind; id: string }[]; sections: unknown[]; updatedAt: string };
+type Home = {
+  now: string;
+  pinned: { kind: ContentKind; id: string }[];
+  sections: { name: string; visible: boolean }[];
+  updatedAt: string;
+};
+
+/** The parts of the page that can be hidden. One that is not stored yet is shown. */
+const SECTIONS = [
+  { name: 'interests', label: 'Interests' },
+  { name: 'updates', label: 'What is new, with the text and the pinned items above' },
+];
 
 const NOW_MAX = 280;
 const PINS_MAX = 12;
@@ -41,11 +52,28 @@ export default function HomePanel() {
             <Section title="Pinned" description={`Up to ${PINS_MAX} items that stay at the top, in this order.`}>
               <Pins {...fields} />
             </Section>
+            <Section title="Parts of the page" description="Your name and introduction are always there.">
+              <Sections {...fields} />
+            </Section>
           </>
         )}
       </StoredForm>
     </Screen>
   );
+}
+
+function Sections({ value: { sections }, change }: StoredFields<Home>) {
+  const show = (name: string, visible: boolean) =>
+    change({ sections: [...sections.filter((section) => section.name !== name), { name, visible }] });
+  return SECTIONS.map(({ name, label }) => (
+    <div key={name} className="is-wide">
+      <CheckField
+        label={label}
+        checked={sections.find((section) => section.name === name)?.visible ?? true}
+        onChange={(visible) => show(name, visible)}
+      />
+    </div>
+  ));
 }
 
 function Pins({ value: { pinned }, change, problemOf }: StoredFields<Home>) {

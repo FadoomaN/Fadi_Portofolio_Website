@@ -4,11 +4,14 @@ import { enterCode, enterPassword, signIn, workspace } from './owner';
 const adminPages = [
   '/',
   '/comments',
+  '/comments/rules',
   '/notes',
   '/status',
+  '/status/activity',
   '/home',
   '/website',
   '/texts',
+  '/projects',
   '/profile',
   '/content',
   '/media',
@@ -19,10 +22,17 @@ const adminPages = [
   '/messages',
   '/security',
 ];
-const adminReads = ['/api/admin/contact-messages', '/api/admin/items?kind=project', '/api/admin/media'];
+const adminReads = [
+  '/api/admin/activity',
+  '/api/admin/comment-rules',
+  '/api/admin/contact-messages',
+  '/api/admin/items?kind=project',
+  '/api/admin/media',
+];
 const adminPosts = ['categories', 'experiences', 'footer', 'items/project/x/publish', 'media', 'threads'];
 const adminPuts = [
   'about',
+  'comment-rules',
   'contact-details',
   'notes/x',
   'profile',

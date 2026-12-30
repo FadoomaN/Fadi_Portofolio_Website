@@ -169,9 +169,12 @@ test.describe('signed in', () => {
       await page.getByLabel(/^Text/).fill('E2E building a robot');
       const pin = page.getByLabel('Pin an item');
       await pin.selectOption('E2E pinned (news post)');
+      await page.getByLabel('Interests').uncheck();
       await page.getByRole('button', { name: 'Save home page' }).click();
       await saved.toBeVisible();
       await page.reload();
+      await expect(page.getByLabel('Interests')).not.toBeChecked();
+      await expect(page.getByLabel(/^What is new/)).toBeChecked();
       await page.getByRole('button', { name: 'Unpin E2E pinned' }).click();
       await expect(page.getByText('Unsaved changes')).toBeVisible();
     } finally {
