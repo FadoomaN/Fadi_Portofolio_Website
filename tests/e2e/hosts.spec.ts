@@ -32,6 +32,7 @@ for (const path of [
   '/preview/news/x',
   '/home',
   '/website',
+  '/logo',
   '/profile',
   '/about',
   '/threads',

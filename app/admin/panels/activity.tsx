@@ -40,7 +40,7 @@ const PLACES: Record<string, { name: string; path: string }> = {
 };
 const SETTINGS: Record<string, { name: string; path: string }> = {
   home: { name: 'Home page', path: '/home' },
-  site: { name: 'Website', path: '/website' },
+  site: { name: 'Website and logo', path: '/website' },
   pages: { name: 'Page texts', path: '/texts' },
   menu: { name: 'Menu', path: '/texts/menu' },
 };

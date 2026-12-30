@@ -1,6 +1,6 @@
 import { safeReference } from '@/lib/content';
 import { InputError } from '@/lib/input-error';
-import type { Logo } from '@/lib/logo';
+import { NORMAL_PLACEMENT, PLACEMENT_LIMITS, type Logo, type LogoPlacement } from '@/lib/logo';
 import { completeMenu, type MenuItem } from '@/lib/menu';
 import { writtenTexts } from '@/lib/page-texts';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
@@ -62,7 +62,21 @@ function readLogo(value: unknown): Logo | null {
   if (!image) return null;
   const { followsTheme } = value as Body;
   if (typeof followsTheme !== 'boolean') throw new InputError('The logo is invalid.', 'logo');
-  return { src: image.src, followsTheme };
+  return { src: image.src, followsTheme, ...readPlacement(value as Body) };
+}
+
+function readPlacement(body: Body): LogoPlacement {
+  const placement = { ...NORMAL_PLACEMENT };
+  for (const field of Object.keys(NORMAL_PLACEMENT) as (keyof LogoPlacement)[]) {
+    const chosen = body[field];
+    if (chosen === undefined) continue;
+    const [min, max] = PLACEMENT_LIMITS[field];
+    if (!Number.isInteger(chosen) || Number(chosen) < min || Number(chosen) > max) {
+      throw new InputError('The size or position of the logo is outside its limits.', 'logo');
+    }
+    placement[field] = Number(chosen);
+  }
+  return placement;
 }
 
 /** A form from before the logo could be chosen does not send it. Then it is left out here as well. */
