@@ -49,7 +49,8 @@ Unfixed security problems are not listed here, because this repository is public
 | Texts on the public pages that the owner can change | #32 |
 | Item editor and security page divided into smaller files | #33 |
 | Title and description for search and sharing, and templates | #34 |
-| Quick posts, headings for dev logs, several items at once, and page texts in the admin | #35 |
+| Quick posts, headings for dev logs, several items at once, and the page texts screen in the admin | #35 |
+| Activity log, and rules for comments that wait for the owner | #36 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

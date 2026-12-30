@@ -68,6 +68,8 @@ export type Feedback = {
   dislikes: number;
   vote: number;
   commentCount: number;
+  /** The comment that was just sent waits until the owner has read it. */
+  held?: boolean;
   commentsEnabled: boolean;
   comments: PublicComment[];
   commentChecksReady: boolean;

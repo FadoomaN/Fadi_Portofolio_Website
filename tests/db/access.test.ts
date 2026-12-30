@@ -16,9 +16,11 @@ import { ADMIN, ADMIN_WITHOUT_MFA, OTHER_USER, VISITOR, actingAs, affected, conn
 const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: string }> = {
   about_content: 'open',
   about_sections: 'open',
+  admin_activity: 'ownerOnly',
   admin_contact_settings: 'ownerOnly',
   admin_notes: 'ownerOnly',
   admin_users: 'ownerOnly',
+  comment_rules: 'ownerOnly',
   contact_messages: 'ownerOnly',
   contact_submission_limits: 'serverOnly',
   content_events: { published: "item_id = '10000000-0000-4000-8000-0000000000a3'" },

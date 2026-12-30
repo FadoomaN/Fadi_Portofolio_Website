@@ -19,14 +19,21 @@ type CommentRow = {
   } | null;
 };
 
-/** A comment with the story it belongs to. Everything except a published comment is hidden from visitors. */
+/** Visitors only see published comments. A held one waits until the owner has read it. */
+const STATES: Record<string, 'published' | 'held' | 'hidden'> = {
+  published: 'published',
+  pending: 'held',
+  rejected: 'hidden',
+};
+
+/** A comment with the story it belongs to. */
 export function presentComment(row: unknown) {
   const { id, author_name, body, status, seen_at, created_at, thread_entries: entry } = row as CommentRow;
   return {
     id,
     author: author_name,
     body,
-    state: status === 'published' ? 'published' : 'hidden',
+    state: STATES[status],
     seen: Boolean(seen_at),
     createdAt: created_at,
     title: entry?.thread_subthreads?.title ?? entry?.title ?? '',
@@ -46,9 +53,11 @@ export async function listComments(db: AdminDatabase, state: string | null, befo
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(PAGE + 1);
-  if (state === 'published') query = query.eq('status', 'published');
-  else if (state === 'hidden') query = query.neq('status', 'published');
-  else if (state) throw new InputError('Unknown state.');
+  if (state) {
+    const status = Object.keys(STATES).find((known) => STATES[known] === state);
+    if (!status) throw new InputError('Unknown state.');
+    query = query.eq('status', status);
+  }
   if (before) {
     const [, createdAt, id] = CURSOR.exec(before) ?? [];
     if (!isUuid(id)) throw new InputError('The page is invalid. Reload the list.');
