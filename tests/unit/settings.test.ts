@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { NORMAL_PLACEMENT } from '@/lib/logo';
 import { readHome, readSite } from '@/lib/server/settings';
 
 const id = '11111111-1111-4111-8111-111111111111';
@@ -77,11 +78,20 @@ test.each(['title', 'description', 'image', 'announcement'])('site settings with
 
 test('the logo can be set, removed or left as it is', () => {
   const logo = { src: '/logo.png', followsTheme: true };
-  expect(readSite({ ...site, logo })).toMatchObject({ logo });
+  expect(readSite({ ...site, logo })).toMatchObject({ logo: { ...logo, ...NORMAL_PLACEMENT } });
   expect(readSite({ ...site, logo: null })).toMatchObject({ logo: null });
   expect(readSite(site)).not.toHaveProperty('logo');
   expect(() => readSite({ ...site, logo: { ...logo, src: 'javascript:alert(1)' } })).toThrow('The logo needs');
   expect(() => readSite({ ...site, logo: { src: '/logo.png' } })).toThrow('The logo is invalid.');
+});
+
+test('the size and position of the logo stay within their limits', () => {
+  const logo = { src: '/logo.png', followsTheme: false };
+  const placement = { headerSize: 120, processorSize: 40, processorX: -30, processorY: 12 };
+  expect(readSite({ ...site, logo: { ...logo, ...placement } })).toMatchObject({ logo: { ...logo, ...placement } });
+  for (const wrong of [{ headerSize: 141 }, { processorSize: 39 }, { processorX: 1.5 }, { processorY: '5' }]) {
+    expect(() => readSite({ ...site, logo: { ...logo, ...wrong } })).toThrow('outside its limits');
+  }
 });
 
 describe('site settings', () => {

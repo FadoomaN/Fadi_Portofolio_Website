@@ -26,6 +26,7 @@ import SecurityPanel from './security/security-panel';
 import Shortcuts from './shortcuts/shortcuts';
 import SiteMenuPanel from './panels/site-menu';
 import StatusSection from './panels/status-section';
+import LogoPanel from './panels/logo';
 import WebsitePanel from './panels/website';
 import ThreadsSection from './threads/threads-section';
 import { confirmDiscard, useNavigationGuard } from './unsaved-changes';
@@ -66,6 +67,7 @@ const MENU = [
   {
     name: 'Owner',
     panels: [
+      { id: 'logo', label: 'Logo' },
       { id: 'website', label: 'Website' },
       { id: 'security', label: 'Security' },
       { id: 'status', label: 'System status' },
@@ -217,6 +219,7 @@ export default function AdminWorkspace({
         {active.id === 'profile' && <ProfileEditor />}
         {active.id === 'about' && <AboutEditor />}
         {active.id === 'career' && <CareerPanel />}
+        {active.id === 'logo' && <LogoPanel />}
         {active.id === 'website' && <WebsitePanel />}
         {active.id === 'security' && <SecurityPanel />}
         <LoadedPanel

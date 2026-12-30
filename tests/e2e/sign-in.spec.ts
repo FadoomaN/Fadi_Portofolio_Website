@@ -12,6 +12,7 @@ const adminPages = [
   '/status/restore',
   '/home',
   '/website',
+  '/logo',
   '/texts',
   '/texts/menu',
   '/projects',

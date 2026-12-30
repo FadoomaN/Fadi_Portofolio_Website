@@ -59,7 +59,7 @@ const nextConfig: NextConfig = {
       { source: '/', has: onAdminHost, destination: '/admin' },
       {
         source:
-          '/:section(content|projects|media|preview|comments|notes|views|status|home|website|texts|profile|about|threads|career|contact|messages|security|edit)/:rest*',
+          '/:section(content|projects|media|preview|comments|notes|views|status|home|website|logo|texts|profile|about|threads|career|contact|messages|security|edit)/:rest*',
         has: onAdminHost,
         destination: '/admin/:section/:rest*',
       },

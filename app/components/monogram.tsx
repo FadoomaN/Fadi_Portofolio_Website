@@ -1,20 +1,42 @@
 'use client';
 
-import type { Logo } from '@/lib/logo';
+import type { CSSProperties } from 'react';
+import { NORMAL_PLACEMENT, type Logo } from '@/lib/logo';
 import { useLogo } from './logo';
 import styles from './monogram.module.css';
 
-/** The owner's logo, or the letters FAH. Its place gives the size, with --logo-width and --logo-height. */
-export default function Monogram() {
+type Props = { isOnProcessor?: boolean };
+
+/** The owner's logo, or the letters FAH. Its place gives the normal size, with --logo-width and --logo-height. */
+export default function Monogram({ isOnProcessor = false }: Props) {
   const logo = useLogo();
-  return logo ? <ChosenLogo {...logo} /> : <Letters />;
+  if (!logo) return <Letters />;
+  return <ChosenLogo {...logo} placement={isOnProcessor ? placeOnProcessor(logo) : placeInHeader(logo)} />;
 }
 
-function ChosenLogo({ src, followsTheme }: Logo) {
-  // JSON.stringify also escapes quotes in the address.
-  if (followsTheme) return <span className={styles.shape} style={{ maskImage: `url(${JSON.stringify(src)})` }} />;
+const placementStyle = (size: number, x: number, y: number) =>
+  ({ '--logo-size': size / 100, '--logo-x': x / 100, '--logo-y': y / 100 }) as CSSProperties;
+
+function placeInHeader(logo: Logo) {
+  const { headerSize } = { ...NORMAL_PLACEMENT, ...logo };
+  return placementStyle(headerSize, 0, 0);
+}
+
+function placeOnProcessor(logo: Logo) {
+  const { processorSize, processorX, processorY } = { ...NORMAL_PLACEMENT, ...logo };
+  return placementStyle(processorSize, processorX, processorY);
+}
+
+type ChosenLogoProps = Pick<Logo, 'src' | 'followsTheme'> & { placement: CSSProperties };
+
+function ChosenLogo({ src, followsTheme, placement }: ChosenLogoProps) {
+  if (followsTheme) {
+    // JSON.stringify also escapes quotes in the address.
+    const maskImage = `url(${JSON.stringify(src)})`;
+    return <span className={styles.shape} style={{ ...placement, maskImage }} />;
+  }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className={styles.picture} src={src} alt="" />;
+  return <img className={styles.picture} style={placement} src={src} alt="" />;
 }
 
 /** Slanted like the ones on the processor. */

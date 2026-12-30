@@ -1,12 +1,8 @@
 'use client';
 
-import NextImage from 'next/image';
 import { useRef, type PointerEvent } from 'react';
-import { useLogo } from '@/app/components/logo';
-import Monogram from '@/app/components/monogram';
 import type { Image } from '@/lib/server/image-input';
-import processor from './processor.webp';
-import blankProcessor from './processor-blank.webp';
+import LargeProcessor from './large-processor';
 import styles from './processor-scene.module.css';
 
 /** Copper on the board in the picture, in its own measure of 1100 by 489. */
@@ -21,8 +17,8 @@ const SPARKS = [
 const DRIFT_X = 16;
 const DRIFT_Y = 12;
 
-/** The picture behind the name, which follows a mouse a little. The owner can choose another than the processor. */
-export default function ProcessorScene({ chosenImage }: { chosenImage: Image | null }) {
+/** The large processor, which follows a mouse a little, and the picture that the owner chose, if any. */
+export default function ProcessorScene({ portrait }: { portrait: Image | null }) {
   const board = useRef<HTMLDivElement>(null);
 
   const follow = (event: PointerEvent) => {
@@ -38,31 +34,25 @@ export default function ProcessorScene({ chosenImage }: { chosenImage: Image | n
 
   return (
     <div className={styles.scene} onPointerMove={follow} onPointerLeave={settle}>
-      <div className={chosenImage ? styles.chosenPlace : styles.place}>
+      <div className={`${styles.place} ${portrait ? styles.besidePortrait : ''}`}>
         <div className={styles.board} ref={board}>
-          {chosenImage ? <ChosenImage {...chosenImage} /> : <Processor />}
+          <Processor />
         </div>
       </div>
+      {portrait && <Portrait {...portrait} />}
     </div>
   );
 }
 
-function ChosenImage({ src, alt, focalX, focalY }: Image) {
-  return <img className={styles.chosen} src={src} alt={alt} style={{ objectPosition: `${focalX}% ${focalY}%` }} />;
+function Portrait({ src, alt, focalX, focalY }: Image) {
+  return <img className={styles.portrait} src={src} alt={alt} style={{ objectPosition: `${focalX}% ${focalY}%` }} />;
 }
 
-/** Current runs along the copper in this picture. FAH is part of the photo, so another logo lies on one without it. */
+/** Current runs along the copper in the photo. */
 function Processor() {
-  const hasOwnLogo = useLogo() !== null;
-  const picture = hasOwnLogo ? blankProcessor : processor;
   return (
     <>
-      <NextImage src={picture} alt="" fill preload quality={75} sizes="(max-width: 740px) 215vw, 122vw" />
-      {hasOwnLogo && (
-        <span className={styles.logo}>
-          <Monogram />
-        </span>
-      )}
+      <LargeProcessor preload sizes="(max-width: 740px) 215vw, 122vw" />
       <svg className={styles.sparks} viewBox="0 0 1100 489" fill="none" preserveAspectRatio="none" aria-hidden="true">
         {SPARKS.map((path) => (
           <path key={path} d={path} pathLength="100" />
