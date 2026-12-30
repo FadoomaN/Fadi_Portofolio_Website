@@ -3,15 +3,16 @@ import Icon from '@/app/components/icons';
 import PageHeading from '@/app/components/page-heading';
 import UpdateCard from '@/app/components/update-card';
 import { validPage } from '@/lib/page-number';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import { loadPageTexts } from '@/lib/site-settings';
 import Pagination from '../projects/pagination';
 import { loadNewsPage } from './load-news';
 import styles from './news.module.css';
 
-export const metadata: Metadata = {
-  title: 'News — Fadi Al Hazim',
-  description: 'News and updates from Fadi Al Hazim.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { news: texts } = await loadPageTexts();
+  return sharingMetadata({ title: 'News', within: [], description: texts.introduction, path: '/news' });
+}
 
 type Props = { searchParams: Promise<{ page?: string }> };
 

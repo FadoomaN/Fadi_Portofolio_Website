@@ -158,7 +158,8 @@
   padding: 1px 4px;
   border-radius: 4px;
   background: #070c0e;
-  font: 500 0.84rem var(--font-mono);
+  font: 500 0.84rem/1.25 var(--font-mono);
+  text-align: center;
 }
 
 .interest:hover,

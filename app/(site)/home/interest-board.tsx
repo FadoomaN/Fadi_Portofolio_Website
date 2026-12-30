@@ -73,7 +73,7 @@ export default function InterestBoard({ texts }: { texts: PageTexts['home'] }) {
             onClick={() => select(interest)}
           >
             <Icon name={interest.icon} />
-            <span>{interest.label}</span>
+            <span>{texts[`${interest.name}Name`]}</span>
           </button>
         ))}
       </div>
