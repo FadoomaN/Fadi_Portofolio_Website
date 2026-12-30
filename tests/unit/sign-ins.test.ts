@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 type Row = { has_code: boolean; mailed_at: string | null; signed_in_at: string } & Record<string, unknown>;
-const { rpc, sendMail, table } = vi.hoisted(() => ({ rpc: vi.fn(), sendMail: vi.fn(), table: { rows: [] as Row[] } }));
+const { rpc, sendMail, tellEarlierAddress, table } = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  sendMail: vi.fn(),
+  tellEarlierAddress: vi.fn(),
+  table: { rows: [] as Row[] },
+}));
 
 /** As much of a query as sign-ins.ts uses, over rows in memory. */
 function query() {
@@ -30,8 +35,11 @@ function query() {
   return steps;
 }
 vi.mock('@/lib/supabase/service', () => ({ createServiceSupabaseClient: () => ({ rpc, from: query }) }));
-vi.mock('@/lib/server/send-mail', () => ({ canSendMail: () => true, sendMail }));
-vi.mock('@/lib/server/owner-notifications', () => ({ ownerAddress: async () => 'owner@example.test' }));
+vi.mock('@/lib/server/send-mail', () => ({ canSendMail: () => true }));
+vi.mock('@/lib/server/owner-notifications', () => ({
+  warnOwner: (_: unknown, mail: unknown) => sendMail(mail),
+  tellEarlierAddress,
+}));
 vi.mock('@/lib/server/find-place', () => ({ findPlace: async () => 'Malmö, Sweden' }));
 
 const { recordSignIn, reportSignIns } = await import('@/lib/server/sign-ins');
@@ -110,4 +118,14 @@ test('two pages that open at the same time send one mail', async () => {
   table.rows = [row('a', true, minutesAgo(0))];
   await Promise.all([recordSignIn(new Headers(), 'a', true), recordSignIn(new Headers(), 'a', true)]);
   expect(sendMail).toHaveBeenCalledOnce();
+});
+
+test('the earlier address is told after the sign-ins, so that it gets those as well', async () => {
+  table.rows = [row('a', true, minutesAgo(0))];
+  await reportSignIns();
+  expect(sendMail.mock.invocationCallOrder[0]).toBeLessThan(tellEarlierAddress.mock.invocationCallOrder[0]);
+  table.rows = [row('b', true, minutesAgo(0))];
+  sendMail.mockRejectedValueOnce(new Error('down'));
+  await expect(reportSignIns()).rejects.toThrow('down');
+  expect(tellEarlierAddress).toHaveBeenCalledOnce();
 });

@@ -3,11 +3,11 @@ import { createServiceSupabaseClient } from '@/lib/supabase/service';
 import type { AdminDatabase } from './admin-route';
 import { describeBrowser } from './describe-browser';
 import { findPlace } from './find-place';
-import { ownerAddress } from './owner-notifications';
+import { tellEarlierAddress, warnOwner } from './owner-notifications';
 import { result } from './query';
 import { clientAddress } from './request-limit';
 import { runRegularly } from './run-regularly';
-import { canSendMail, sendMail } from './send-mail';
+import { canSendMail } from './send-mail';
 
 type Database = ReturnType<typeof createServiceSupabaseClient>;
 type SignIn = {
@@ -128,24 +128,30 @@ async function warnedRecently(db: Database) {
   return Boolean(result(warnings)?.length);
 }
 
-async function sendUntold(db: Database) {
-  if (!canSendMail()) return;
-  const to = await ownerAddress(db);
-  if (!to) return;
-
+async function tellSignIns(db: Database) {
   for (const untold of await readUntold(db, true)) {
     const signIn = await addPlace(untold);
-    await sendMail({ to, ...writeSignInMail(signIn), key: `sign-in/${signIn.session_id}` });
+    await warnOwner(db, { ...writeSignInMail(signIn), key: `sign-in/${signIn.session_id}` });
     await markAsTold(db, signIn);
   }
+}
 
+async function tellAttempts(db: Database) {
   const withoutCode = await readUntold(db, false);
   const attempts = withoutCode.filter(({ signed_in_at }) => Date.parse(signed_in_at) < Date.now() - TIME_FOR_CODE);
   if (!attempts.length || (await warnedRecently(db))) return;
   const placed: SignIn[] = [];
   for (const attempt of attempts) placed.push(await addPlace(attempt));
-  await sendMail({ to, ...writeWarning(placed), key: `password-only/${placed[0].session_id}` });
+  await warnOwner(db, { ...writeWarning(placed), key: `password-only/${placed[0].session_id}` });
   for (const attempt of placed) await markAsTold(db, attempt);
+}
+
+async function sendUntold(db: Database) {
+  if (!canSendMail()) return;
+  await tellSignIns(db);
+  await tellAttempts(db);
+  // Last, because the mails above also go to the earlier address until then.
+  await tellEarlierAddress(db);
 }
 
 let lastRound: Promise<void> = Promise.resolve();
@@ -158,7 +164,7 @@ function tellOwner(db: Database) {
   return round;
 }
 
-/** Finds sign-ins that did not go through the website, and sends what could not be sent before. */
+/** Sends every warning that is waiting: sign-ins, passwords without a code and a changed address. */
 export async function reportSignIns() {
   const db = createServiceSupabaseClient();
   result(await db.rpc('find_sign_ins'));

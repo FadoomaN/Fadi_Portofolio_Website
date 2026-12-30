@@ -23,12 +23,11 @@ export async function POST(request: NextRequest) {
     if (!(await withinLimit(request, LIMIT))) throw new FormError('Too many attempts. Please try again later.', 429);
     await verifyHuman(form.turnstileToken, requestHostname(request), 'newsletter');
 
-    const token = await requestSubscription(createServiceSupabaseClient(), email);
+    const db = createServiceSupabaseClient();
+    const token = await requestSubscription(db, email);
     if (token) {
       // Sent after the answer, because the time it takes would also tell.
-      after(() =>
-        sendConfirmation(email, token).catch((reason) => console.error('A confirmation could not be sent', reason)),
-      );
+      after(() => sendConfirmation(db, email, token));
     }
     return privateJson({ ok: true });
   } catch (reason) {
