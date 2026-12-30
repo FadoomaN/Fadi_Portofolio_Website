@@ -217,3 +217,15 @@ describe('checking a document', () => {
     expect(() => readDocument(doc(node))).toThrow('nested too deeply');
   });
 });
+
+test('a gallery only takes images with a safe address', () => {
+  const gallery = (images: unknown) =>
+    readDocument({ type: 'doc', content: [{ type: 'gallery', attrs: { images } }] }).content[0].attrs;
+  expect(gallery([{ src: '/a.png', extra: 'x' }])).toEqual({
+    images: [{ src: '/a.png', alt: '', caption: '' }],
+    caption: '',
+  });
+  expect(() => gallery([{ src: 'javascript:alert(1)' }])).toThrow('https://');
+  expect(() => gallery('one')).toThrow('list of images');
+  expect(() => gallery(Array(31).fill({ src: '/a.png' }))).toThrow('up to 30');
+});

@@ -154,6 +154,7 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
               >
                 Image from the library
               </MenuItem>
+              <MenuItem onSelect={() => insert('gallery', close)}>Gallery</MenuItem>
               <MenuItem onSelect={() => insert('codeBlock', close)}>Code</MenuItem>
               <MenuItem onSelect={() => insert('githubCode', close)}>Code from GitHub</MenuItem>
               <MenuItem onSelect={() => insert('githubActivity', close)}>Latest GitHub commits</MenuItem>
