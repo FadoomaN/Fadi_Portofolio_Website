@@ -74,6 +74,20 @@ test.beforeAll(async () => {
     project_repository: 'owner/robot',
     tags: [LONG_WORD],
   };
+  const earlierLog = {
+    ...unsummarized,
+    id: randomUUID(),
+    slug: 'earlier-editor',
+    title: 'First knees',
+    content: 'A text that the page leaves out.',
+    document: null,
+  };
+  const earlierBlocks = ['Printed in plastic.', 'They broke.'].map((text, index) => ({
+    devlog_id: earlierLog.id,
+    type: 'text',
+    sort_order: index,
+    data: { text },
+  }));
   const smallProject = {
     id: smallProjectId,
     title: 'Robot knee',
@@ -88,6 +102,8 @@ test.beforeAll(async () => {
     await db.from('project_dev_logs').insert(release),
     await db.from('project_dev_logs').insert(firstRelease),
     await db.from('project_dev_logs').insert(unsummarized),
+    await db.from('project_dev_logs').insert(earlierLog),
+    await db.from('project_devlog_blocks').insert(earlierBlocks.reverse()),
     await db.from('content_events').insert({
       kind: 'devlog',
       item_id: release.id,
@@ -146,6 +162,13 @@ test('a project shows its releases and logs, newest first and a page at a time',
 test('a log without a summary shows how its text begins', async ({ page }) => {
   await page.goto(smallAddress);
   await expect(entries(page).filter({ hasText: 'New knees' })).toContainText('The old knees bent the wrong way.');
+});
+
+test('a log from the earlier editor begins as it does on its own page', async ({ page }) => {
+  await page.goto(smallAddress);
+  const log = entries(page).filter({ hasText: 'First knees' });
+  await expect(log).toContainText('Printed in plastic. They broke.');
+  await expect(log).not.toContainText('leaves out');
 });
 
 test('a version that is already in the title is not repeated', async ({ page }) => {

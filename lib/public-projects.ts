@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { documentToBlocks } from './content-document';
+import { blocksToDocument, documentToBlocks } from './content-document';
 import { newsExcerpt, newsText } from './news';
 import type { ProjectEntry } from './project-entries';
 import type { DevLog, Project, ProjectBlock } from './projects';
@@ -89,16 +89,23 @@ export async function withOpenings(entries: ProjectEntry[]) {
   const db = await createServerSupabaseClient();
   const { data, error } = await db
     .from('project_dev_logs')
-    .select('id,content,document')
+    .select('id,content,document,project_devlog_blocks(type,data)')
     .in('id', unsummarized)
-    .eq('status', 'published');
+    .eq('status', 'published')
+    .order('sort_order', { referencedTable: 'project_devlog_blocks' })
+    .order('created_at', { referencedTable: 'project_devlog_blocks' });
   if (error) throw new Error(UNAVAILABLE);
   const openings = new Map(data.map((log) => [log.id, openingOf(log)]));
   return entries.map((entry) => ({ ...entry, summary: entry.summary || openings.get(entry.id) || '' }));
 }
 
-const openingOf = ({ content, document }: Pick<DevLog, 'content' | 'document'>) =>
-  newsExcerpt(newsText({ summary: '', body: content, document }));
+type LogText = Pick<DevLog, 'content' | 'document'> & { project_devlog_blocks: Pick<ProjectBlock, 'type' | 'data'>[] };
+
+/** Follows the order of loadEntryText, so that the list never shows a text that the log's own page leaves out. */
+function openingOf({ content, document, project_devlog_blocks: blocks }: LogText) {
+  const written = document ?? (blocks.length ? blocksToDocument(blocks) : null);
+  return newsExcerpt(newsText({ summary: '', body: content, document: written }));
+}
 
 /** Texts from before the present editor are stored as blocks in a table of their own. */
 async function textBlocks({ document }: StoredText, earlier: { table: string; owner: string; id: string }) {
