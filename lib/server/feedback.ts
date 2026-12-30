@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { requestHostname } from '@/lib/hosts';
 import { createServiceSupabaseClient } from '@/lib/supabase/service';
 import { isUuid } from '@/lib/uuid';
+import { loadCommentRules, shouldHold } from './comment-rules';
 import { commentsReady, refuseSpam, verifyHuman } from './form-checks';
 import { FormError } from './public-form';
 import { withinLimit, type RequestLimit } from './request-limit';
@@ -55,7 +56,7 @@ function readComment({ name, body, requestId }: Form) {
   return { author, text, requestId };
 }
 
-/** Publishes a comment that passes the checks, and returns the comments of the entry. */
+/** Publishes a comment that passes the checks, or holds it for the owner. Returns the comments of the entry. */
 export async function comment(request: NextRequest, visitor: string, entry: string, form: Form) {
   const { author, text, requestId } = readComment(form);
   await requireWithinLimit(request, COMMENTS);
@@ -69,6 +70,8 @@ export async function comment(request: NextRequest, visitor: string, entry: stri
 
   refuseSpam(author, text);
 
+  const isHeld = shouldHold(await loadCommentRules(db), author, text);
+
   // Sending the same request again does not publish the comment twice.
   const { data, error } = await db.rpc('publish_checked_comment', {
     p_entry: entry,
@@ -76,6 +79,7 @@ export async function comment(request: NextRequest, visitor: string, entry: stri
     p_name: author,
     p_body: text,
     p_request: requestId,
+    p_held: isHeld,
   });
   if (error) {
     refuse(

@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { errorMessage } from '../admin-request';
 import { listItems, type ListedItem } from '../content/content-api';
 import { openNew } from '../content/content-kinds';
-import { ItemRows } from '../content/content-list';
+import { ItemRows } from '../content/item-rows';
 import { confirmDiscard } from '../unsaved-changes';
 
 /** The stories of one thread. What follows them is shown when their number is known. */

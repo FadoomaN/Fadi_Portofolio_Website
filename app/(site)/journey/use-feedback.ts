@@ -5,6 +5,9 @@ const COMMENTS_PER_PAGE = 20;
 
 type Answer = Feedback & { error?: string };
 
+/** A comment can wait until the owner has read it. */
+export type CommentOutcome = 'published' | 'waiting';
+
 export type NewComment = {
   name: string;
   body: string;
@@ -67,8 +70,15 @@ export function useFeedback(entryId: string, initialFeedback: Feedback | null) {
     });
   }
 
-  function publishComment(comment: NewComment) {
-    return run(async () => show(await send(entryId, { action: 'comment', ...comment })));
+  /** Returns what happened to the comment, or null when it could not be sent. */
+  async function publishComment(comment: NewComment): Promise<CommentOutcome | null> {
+    let outcome: CommentOutcome = 'published';
+    const wasSent = await run(async () => {
+      const answer = await send(entryId, { action: 'comment', ...comment });
+      if (answer.held) outcome = 'waiting';
+      show(answer);
+    });
+    return wasSent ? outcome : null;
   }
 
   async function loadMore() {

@@ -8,6 +8,7 @@ const adminPages = [
   '/status',
   '/home',
   '/website',
+  '/texts',
   '/profile',
   '/content',
   '/media',

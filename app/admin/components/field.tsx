@@ -20,15 +20,27 @@ type TextFieldProps = {
   hint?: string;
   type?: string;
   max?: number;
+  /** What applies while the field is empty. */
+  placeholder?: string;
   onChange: (value: string) => void;
 };
 
-export function TextField({ label, value, problem, hint, type = 'text', max = 2000, onChange }: TextFieldProps) {
+export function TextField({
+  label,
+  value,
+  problem,
+  hint,
+  type = 'text',
+  max = 2000,
+  placeholder,
+  onChange,
+}: TextFieldProps) {
   return (
     <FieldFrame label={label} problem={problem} hint={hint}>
       <input
         type={type}
         value={value}
+        placeholder={placeholder}
         maxLength={type === 'date' ? undefined : max}
         aria-invalid={Boolean(problem)}
         onChange={(event) => onChange(event.target.value)}

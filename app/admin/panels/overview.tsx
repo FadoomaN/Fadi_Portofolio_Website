@@ -2,8 +2,8 @@
 
 import { Screen, Section } from '../components/screen';
 import type { ListedItem } from '../content/content-api';
-import { KIND_NAMES, KINDS, openNew } from '../content/content-kinds';
-import { follow, ItemRows } from '../content/content-list';
+import { KIND_NAMES, KINDS, openNew, QUICK_POST } from '../content/content-kinds';
+import { follow, ItemRows } from '../content/item-rows';
 import { Loading, useLoaded } from '../use-loaded';
 
 const SHOWN = 6;
@@ -22,6 +22,9 @@ export default function Overview() {
     <Screen title="Overview" description="What waits for you, and shortcuts to start something new.">
       <Section title="Start something new">
         <div className="admin-actions is-wide">
+          <a className="admin-button is-primary" href={QUICK_POST} onClick={(event) => follow(event, QUICK_POST)}>
+            Quick post
+          </a>
           {KIND_NAMES.map((kind) => (
             <button key={kind} type="button" className="admin-button" onClick={() => openNew(kind)}>
               {KINDS[kind].name}

@@ -1,12 +1,17 @@
 import { useRef, useState, type FormEvent } from 'react';
 import TurnstileCheck from './turnstile-check';
-import type { NewComment } from './use-feedback';
+import type { CommentOutcome, NewComment } from './use-feedback';
 import styles from './feedback.module.css';
 
 type Props = {
   turnstileSiteKey?: string;
   busy: boolean;
-  onPublish: (comment: NewComment) => Promise<boolean>;
+  onPublish: (comment: NewComment) => Promise<CommentOutcome | null>;
+};
+
+const THANKS: Record<CommentOutcome, string> = {
+  published: 'Your comment has been published. Thank you!',
+  waiting: 'Thank you! Your comment will be visible once it has been approved.',
 };
 
 export default function CommentForm({ turnstileSiteKey, busy, onPublish }: Props) {
@@ -14,13 +19,13 @@ export default function CommentForm({ turnstileSiteKey, busy, onPublish }: Props
   const [body, setBody] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [attempts, setAttempts] = useState(0);
-  const [isPublished, setIsPublished] = useState(false);
+  const [outcome, setOutcome] = useState<CommentOutcome | null>(null);
   const requestId = useRef('');
 
   /** A changed comment is a new one, and gets a new request ID when it is sent. */
   function edit(change: () => void) {
     requestId.current = '';
-    setIsPublished(false);
+    setOutcome(null);
     change();
   }
 
@@ -29,11 +34,11 @@ export default function CommentForm({ turnstileSiteKey, busy, onPublish }: Props
     if (busy) return;
     requestId.current ||= crypto.randomUUID();
     const website = new FormData(event.currentTarget).get('website');
-    const published = await onPublish({ name, body, website, turnstileToken, requestId: requestId.current });
-    if (published) {
+    const result = await onPublish({ name, body, website, turnstileToken, requestId: requestId.current });
+    if (result) {
       requestId.current = '';
       setBody('');
-      setIsPublished(true);
+      setOutcome(result);
     }
     // Every check from Cloudflare can be used once.
     setTurnstileToken('');
@@ -80,7 +85,7 @@ export default function CommentForm({ turnstileSiteKey, busy, onPublish }: Props
       <button className="button button-primary" type="submit" disabled={busy || !turnstileToken}>
         {busy ? 'Checking…' : 'Post comment'}
       </button>
-      {isPublished && <p role="status">Your comment has been published. Thank you!</p>}
+      {outcome && <p role="status">{THANKS[outcome]}</p>}
     </form>
   );
 }

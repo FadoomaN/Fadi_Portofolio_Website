@@ -1,7 +1,7 @@
 import type { Feedback, PublicComment } from '@/lib/content';
 import { formatDate } from '@/lib/format-date';
 import CommentForm from './comment-form';
-import type { NewComment } from './use-feedback';
+import type { CommentOutcome, NewComment } from './use-feedback';
 import styles from './feedback.module.css';
 
 type Props = {
@@ -9,7 +9,7 @@ type Props = {
   feedback: Feedback | null;
   busy: boolean;
   hasMore: boolean;
-  onPublish: (comment: NewComment) => Promise<boolean>;
+  onPublish: (comment: NewComment) => Promise<CommentOutcome | null>;
   onLoadMore: () => void;
 };
 
