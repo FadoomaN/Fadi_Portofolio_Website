@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MAX_GALLERY_IMAGES, type GalleryImage } from '@/lib/content-document';
 import { errorMessage, uploadMedia } from '../admin-request';
 import OrderButtons, { moved } from '../components/order-buttons';
+import AdjustButton from '../image-tool/adjust-button';
 import LibraryButton from '../media/library-button';
 import { Field, Frame } from './section-parts';
 
@@ -48,6 +49,12 @@ export default function GalleryView(props: NodeViewProps) {
   const change = (index: number, part: Partial<GalleryImage>) =>
     setImages(images.map((image, place) => (place === index ? { ...image, ...part } : image)));
 
+  /** The gallery can have changed while the new picture was stored. */
+  const replace = (index: number, before: string, src: string) => {
+    if (latest.current?.[index]?.src !== before) return;
+    setImages(latest.current.map((image, place) => (place === index ? { ...image, src } : image)));
+  };
+
   return (
     <Frame name="Gallery" props={props}>
       <div className="document-section-fields" contentEditable={false}>
@@ -77,6 +84,13 @@ export default function GalleryView(props: NodeViewProps) {
                     index={index}
                     count={images.length}
                     onMove={(direction) => setImages(moved(images, index, direction))}
+                  />
+                  <AdjustButton
+                    src={image.src}
+                    name={image.alt}
+                    label={`Crop and rotate image ${index + 1}`}
+                    disabled={isUploading}
+                    onAdjusted={async (file) => replace(index, image.src, await uploadMedia(file))}
                   />
                   <button
                     type="button"

@@ -7,8 +7,9 @@ import { TextField } from '../components/field';
 import { formatMoment } from '../content/content-kinds';
 import { follow } from '../content/item-rows';
 import { useUnsavedChanges } from '../unsaved-changes';
+import AdjustButton from '../image-tool/adjust-button';
 import { useAction } from '../use-action';
-import { deleteMedia, describeMedia, formatSize, placeOf, type MediaItem, type MediaUse } from './media-api';
+import { addMedia, deleteMedia, describeMedia, formatSize, placeOf, type MediaItem, type MediaUse } from './media-api';
 
 const STATES: Record<MediaUse['state'], string> = {
   live: 'On the page',
@@ -16,9 +17,15 @@ const STATES: Record<MediaUse['state'], string> = {
   history: 'In an earlier version',
 };
 
-type Props = { item: MediaItem; onChanged: (item: MediaItem) => void; onRemoved: () => void; onClose: () => void };
+type Props = {
+  item: MediaItem;
+  onAdded: (item: MediaItem) => void;
+  onChanged: (item: MediaItem) => void;
+  onRemoved: () => void;
+  onClose: () => void;
+};
 
-export default function MediaDetails({ item, onChanged, onRemoved, onClose }: Props) {
+export default function MediaDetails({ item, onAdded, onChanged, onRemoved, onClose }: Props) {
   const [name, setName] = useState(item.name);
   const [alt, setAlt] = useState(item.alt);
   const action = useAction();
@@ -78,6 +85,14 @@ export default function MediaDetails({ item, onChanged, onRemoved, onClose }: Pr
           .filter(Boolean)
           .join(', ')}
       </p>
+      <AdjustButton
+        src={item.src}
+        name={item.name}
+        onAdjusted={async (file) => {
+          const added = await addMedia(file);
+          onAdded(item.alt ? await describeMedia(added.id, { name: added.name, alt: item.alt }) : added);
+        }}
+      />
       <form
         onSubmit={(event) => {
           event.preventDefault();

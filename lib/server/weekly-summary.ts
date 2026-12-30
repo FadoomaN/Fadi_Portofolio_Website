@@ -34,7 +34,7 @@ export function writeSummary(pages: PageFeedback[]) {
     pages.map((page) => `${page.title}: ${describe(page)}`).join('\n'),
     ...(waiting ? [`Waiting for you to read: ${waiting}`] : []),
     `Read the comments: ${ADMIN_ORIGIN}/comments`,
-    `Turn this mail off: ${ADMIN_ORIGIN}/website`,
+    `Turn this mail off: ${ADMIN_ORIGIN}/notifications`,
   ];
   return { subject: `This week on your site: ${all}`, text: lines.join('\n\n') };
 }

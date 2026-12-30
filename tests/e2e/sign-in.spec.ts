@@ -13,6 +13,8 @@ const adminPages = [
   '/home',
   '/website',
   '/logo',
+  '/notifications',
+  '/newsletter',
   '/texts',
   '/texts/menu',
   '/projects',

@@ -36,6 +36,9 @@ const PLACES: Record<string, { name: string; path: string }> = {
   about: { name: 'About', path: '/about' },
   contact: { name: 'Contact', path: '/contact' },
   footer: { name: 'Footer', path: '/contact' },
+  notifications: { name: 'Notifications', path: '/notifications' },
+  newsletter: { name: 'Letter', path: '/newsletter' },
+  'newsletter-settings': { name: 'How often news goes out', path: '/newsletter/readers' },
   'comment-rules': { name: 'Rules for comments', path: '/comments/rules' },
 };
 const SETTINGS: Record<string, { name: string; path: string }> = {

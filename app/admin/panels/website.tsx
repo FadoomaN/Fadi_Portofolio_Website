@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckField, TextField } from '../components/field';
+import HomePictureLink from '../components/home-picture-link';
 import ImageField, { type ImageValue } from '../components/image-field';
 import { Screen, Section } from '../components/screen';
 import StoredForm from '../components/stored-form';
@@ -48,6 +49,16 @@ export default function WebsitePanel() {
                   problem={problemOf('description')}
                   onChange={(description) => change({ description })}
                 />
+              </Section>
+              <Section
+                title="Picture for shared links"
+                description={
+                  <>
+                    Shown in chats and social media when somebody shares your address. Visitors don’t see it on the
+                    website. <HomePictureLink />
+                  </>
+                }
+              >
                 <div className="is-wide">
                   <ImageField
                     label="Image for shared links"

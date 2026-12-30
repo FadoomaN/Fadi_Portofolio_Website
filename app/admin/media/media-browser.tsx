@@ -14,6 +14,7 @@ type Props = {
   /** What to show beside the images, such as the details of one. */
   children?: (library: {
     items: MediaItem[];
+    onAdded: (item: MediaItem) => void;
     onChanged: (item: MediaItem) => void;
     onRemoved: (id: string) => void;
   }) => ReactNode;
@@ -43,14 +44,14 @@ export default function MediaBrowser({ heading, selectedId, onSelect, children }
     return () => request.abort();
   }, [attempt]);
 
+  const addItem = (added: MediaItem) => setItems((all) => [added, ...(all ?? [])]);
   const upload = (files: File[]) =>
     void action.run(async () => {
       // A search would hide the new images.
       setSearch('');
       for (const file of files) {
         try {
-          const added = await addMedia(file);
-          setItems((all) => [added, ...(all ?? [])]);
+          addItem(await addMedia(file));
         } catch (reason) {
           throw new Error(files.length > 1 ? `${file.name}: ${errorMessage(reason)}` : errorMessage(reason));
         }
@@ -140,6 +141,7 @@ export default function MediaBrowser({ heading, selectedId, onSelect, children }
         {items &&
           children?.({
             items,
+            onAdded: addItem,
             onChanged: (changed) => setItems((all) => all!.map((item) => (item.id === changed.id ? changed : item))),
             onRemoved: (id) => setItems((all) => all!.filter((item) => item.id !== id)),
           })}

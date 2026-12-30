@@ -2,6 +2,7 @@
 
 import { siteContent } from '@/app/site-content';
 import { TextField } from '../components/field';
+import HomePictureLink from '../components/home-picture-link';
 import ImageField, { type ImageValue } from '../components/image-field';
 import { Screen, Section } from '../components/screen';
 import StoredForm from '../components/stored-form';
@@ -55,7 +56,14 @@ export default function ProfileEditor() {
                 onChange={(role) => change({ role })}
               />
             </Section>
-            <Section title="Portrait">
+            <Section
+              title="Portrait"
+              description={
+                <>
+                  Shown on the About page. <HomePictureLink />
+                </>
+              }
+            >
               <ImageField
                 label="Portrait"
                 isRequired

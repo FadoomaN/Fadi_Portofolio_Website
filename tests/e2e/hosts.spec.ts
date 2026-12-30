@@ -33,6 +33,8 @@ for (const path of [
   '/home',
   '/website',
   '/logo',
+  '/notifications',
+  '/newsletter',
   '/profile',
   '/about',
   '/threads',

@@ -80,12 +80,13 @@ type RangeFieldProps = {
   label: string;
   value: number;
   limits: readonly [min: number, max: number];
+  unit?: string;
   hint?: string;
   onChange: (value: number) => void;
 };
 
-/** A percentage that is easier to find by trying than to know. */
-export function RangeField({ label, value, limits: [min, max], hint, onChange }: RangeFieldProps) {
+/** A number that is easier to find by trying than to know. */
+export function RangeField({ label, value, limits: [min, max], unit = '%', hint, onChange }: RangeFieldProps) {
   return (
     <FieldFrame label={label} hint={hint}>
       <span className="admin-range">
@@ -96,7 +97,10 @@ export function RangeField({ label, value, limits: [min, max], hint, onChange }:
           value={value}
           onChange={(event) => onChange(Number(event.target.value))}
         />
-        <output>{value}%</output>
+        <output>
+          {value}
+          {unit}
+        </output>
       </span>
     </FieldFrame>
   );

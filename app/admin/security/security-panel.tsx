@@ -6,6 +6,7 @@ import { Screen, Section } from '../components/screen';
 import { loadAccount, type Account } from './account';
 import Authenticators from './authenticators';
 import Password from './password';
+import SignIns from './sign-ins';
 import Sessions from './sessions';
 
 export default function SecurityPanel() {
@@ -51,6 +52,7 @@ export default function SecurityPanel() {
       </Section>
       <Password supabase={supabase} />
       {account && <Authenticators supabase={supabase} factors={account.factors} onChanged={load} />}
+      <SignIns />
       <Sessions supabase={supabase} />
     </Screen>
   );
