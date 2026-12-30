@@ -1,4 +1,5 @@
 import { newsExcerpt, newsText } from './news';
+import { validPage } from './page-number';
 import type { RichTextDocument } from './rich-text';
 import type { Image } from './server/image-input';
 import { result } from './server/query';
@@ -36,8 +37,8 @@ export async function loadPublicUpdates({ kinds, items, limit = 10, page = 1 }: 
     await db.rpc('public_updates', {
       p_kinds: kinds ?? null,
       p_items: items ?? null,
-      p_limit: Math.min(limit, LONGEST_LIST),
-      p_page: page,
+      p_limit: Math.max(1, Math.min(limit, LONGEST_LIST)),
+      p_page: validPage(page),
     }),
   ) as { updates: Stored[]; total: number };
   return { updates: updates.map(present), total };

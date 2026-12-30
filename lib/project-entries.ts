@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import type { Image } from './server/image-input';
+import { validPage } from './page-number';
 import type { Change, DevLogKind } from './projects';
 import { result } from './server/query';
 import { createServerSupabaseClient } from './supabase/server';
@@ -35,11 +36,12 @@ export async function loadProjectEntries(
   projectId: string,
   { kind, page = 1 }: { kind?: DevLogKind; page?: number } = {},
 ) {
+  const shownPage = validPage(page);
   const db = await createServerSupabaseClient();
   const { entries, total } = result(
-    await db.rpc('project_entries', { p_project: projectId, p_kind: kind ?? null, p_limit: PAGE, p_page: page }),
+    await db.rpc('project_entries', { p_project: projectId, p_kind: kind ?? null, p_limit: PAGE, p_page: shownPage }),
   ) as { entries: ProjectEntry[]; total: number };
-  return { entries, total, page, pages: Math.max(1, Math.ceil(total / PAGE)) };
+  return { entries, total, page: shownPage, pages: Math.max(1, Math.ceil(total / PAGE)) };
 }
 
 /** How many entries each project has, and its latest release and entry. */
