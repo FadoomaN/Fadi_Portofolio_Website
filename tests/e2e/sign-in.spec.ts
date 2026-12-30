@@ -9,6 +9,7 @@ const adminPages = [
   '/views',
   '/status',
   '/status/activity',
+  '/status/restore',
   '/home',
   '/website',
   '/texts',
