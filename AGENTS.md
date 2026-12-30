@@ -23,7 +23,7 @@ Protect existing content, data, access controls, and the work of all collaborati
 - Add or update relevant tests with every behavior or database change.
 - Run the smallest relevant checks, then the full applicable suite before completion.
 - Make meaningful commits and push task branches for remote visibility.
-- Open a pull request to `master`. Merge only what the owner has asked for, after independent review and with every check green.
+- Open a pull request to `master`. Merging needs three things: the owner's explicit approval or request for that change, an independent review, and every check green.
 - Delete the task branch after the merge.
 - List a task in `docs/PROGRESS.md` only until it has a pull request. Do not list what is merged.
 - Never force-push shared branches.

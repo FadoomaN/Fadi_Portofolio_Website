@@ -16,4 +16,4 @@ Run relevant verification, report unavailable checks explicitly, and complete a 
 List a task in `docs/PROGRESS.md` only until it has a pull request: task, owner, branch and state. Do not list what is merged. Put decisions and test results in the pull request.
 
 Public visual direction requires owner approval. Do not integrate the rejected concepts or invent personal information.
-Never push to `master` directly, and never apply production migrations or change production infrastructure without explicit approval.
+Never push to `master` directly or merge into it without the owner's explicit approval, and never apply production migrations or change production infrastructure without explicit approval.
