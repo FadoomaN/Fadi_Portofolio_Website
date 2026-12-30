@@ -144,6 +144,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261230100000_project_releases` | Lets a dev log be a release with a version and a list of changes. Every present one stays a log | Yes |
 | `20261230110000_public_updates` | A function that lists what is new on the site | Yes |
 | `20261230120000_experience_order` | Lets the owner sort the experiences | Yes |
+| `20261230130000_page_views` | Counts how often each public page is opened, per day. Stores nothing about the visitor | Yes |
 
 The new application version needs all of them.
 

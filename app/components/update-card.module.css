@@ -65,6 +65,7 @@
   max-width: 54ch;
   margin-top: 0.8rem;
   color: var(--quiet);
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 

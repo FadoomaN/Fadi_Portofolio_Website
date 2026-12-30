@@ -25,6 +25,7 @@ export const EXPORTED: Record<string, Table> = {
   journey_updates: { key: 'id' },
   manual_news: { key: 'id' },
   media_assets: { key: 'id' },
+  page_views: { key: 'day,path' },
   project_blocks: { key: 'id' },
   project_dev_logs: { key: 'id' },
   project_devlog_blocks: { key: 'id' },

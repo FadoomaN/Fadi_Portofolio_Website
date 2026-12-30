@@ -1,17 +1,24 @@
 import Link from 'next/link';
 import AccentStop from '@/app/components/accent-stop';
 import Icon from '@/app/components/icons';
+import type { Image } from '@/lib/server/image-input';
 import type { Profile } from './load-home';
 import LocalClock from './local-clock';
 import ProcessorScene from './processor-scene';
 import styles from './hero.module.css';
 
-type Props = { profile: Profile; introduction: string; place: string };
+type Props = {
+  profile: Profile;
+  image: Image | null;
+  introduction: string;
+  place: string;
+  hasMoreBelow: boolean;
+};
 
-export default function Hero({ profile, introduction, place }: Props) {
+export default function Hero({ profile, image, introduction, place, hasMoreBelow }: Props) {
   return (
     <section className={`always-dark ${styles.hero}`} aria-labelledby="hero-name">
-      <ProcessorScene />
+      <ProcessorScene chosenImage={image} />
       <div className={`page-width ${styles.content}`}>
         <div className={styles.words}>
           <p className={`label ${styles.greeting}`}>
@@ -38,10 +45,12 @@ export default function Hero({ profile, introduction, place }: Props) {
           </div>
         </div>
         <div className={styles.base}>
-          <a className={styles.scroll} href="#explore">
-            <i aria-hidden="true" />
-            Scroll to explore
-          </a>
+          {hasMoreBelow && (
+            <a className={styles.scroll} href="#explore">
+              <i aria-hidden="true" />
+              Scroll to explore
+            </a>
+          )}
           <div className={styles.place}>
             <Icon name="pin" />
             {place}

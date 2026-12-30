@@ -1,7 +1,8 @@
 'use client';
 
-import Image from 'next/image';
+import NextImage from 'next/image';
 import { useRef, type PointerEvent } from 'react';
+import type { Image } from '@/lib/server/image-input';
 import processor from './processor.webp';
 import styles from './processor-scene.module.css';
 
@@ -17,8 +18,8 @@ const SPARKS = [
 const DRIFT_X = 16;
 const DRIFT_Y = 12;
 
-/** The processor behind the name. It follows a mouse a little, and current runs along its copper. */
-export default function ProcessorScene() {
+/** The picture behind the name, which follows a mouse a little. The owner can choose another than the processor. */
+export default function ProcessorScene({ chosenImage }: { chosenImage: Image | null }) {
   const board = useRef<HTMLDivElement>(null);
 
   const follow = (event: PointerEvent) => {
@@ -33,17 +34,30 @@ export default function ProcessorScene() {
   };
 
   return (
-    <div className={styles.scene} onPointerMove={follow} onPointerLeave={settle} aria-hidden="true">
+    <div className={styles.scene} onPointerMove={follow} onPointerLeave={settle}>
       <div className={styles.place}>
         <div className={styles.board} ref={board}>
-          <Image src={processor} alt="" fill preload quality={75} sizes="(max-width: 740px) 215vw, 122vw" />
-          <svg className={styles.sparks} viewBox="0 0 1100 489" fill="none" preserveAspectRatio="none">
-            {SPARKS.map((path) => (
-              <path key={path} d={path} pathLength="100" />
-            ))}
-          </svg>
+          {chosenImage ? <ChosenImage {...chosenImage} /> : <Processor />}
         </div>
       </div>
     </div>
+  );
+}
+
+function ChosenImage({ src, alt, focalX, focalY }: Image) {
+  return <img className={styles.chosen} src={src} alt={alt} style={{ objectPosition: `${focalX}% ${focalY}%` }} />;
+}
+
+/** Current runs along the copper in this picture. */
+function Processor() {
+  return (
+    <>
+      <NextImage src={processor} alt="" fill preload quality={75} sizes="(max-width: 740px) 215vw, 122vw" />
+      <svg className={styles.sparks} viewBox="0 0 1100 489" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        {SPARKS.map((path) => (
+          <path key={path} d={path} pathLength="100" />
+        ))}
+      </svg>
+    </>
   );
 }

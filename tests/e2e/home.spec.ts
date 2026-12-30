@@ -102,6 +102,24 @@ test('news is listed, and a pinned item comes first and only once', async ({ pag
   }
 });
 
+test('the owner can change the picture and hide a section', async ({ page }) => {
+  const db = serviceClient();
+  const save = (value: object) => db.from('site_settings').update({ value }).eq('name', 'home');
+  const image = { src: '/fadi-gray-suit.jpg', alt: 'A chosen picture', focalX: 20, focalY: 70 };
+  try {
+    const sections = [{ name: 'interests', visible: false }];
+    expect((await save({ now: '', pinned: [], sections, image })).error).toBeNull();
+    await page.goto('/');
+    await expect(page.getByRole('img', { name: 'A chosen picture' })).toHaveCSS('object-position', '20% 70%');
+    await expect(board(page)).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'News & updates' })).toBeVisible();
+  } finally {
+    await save({ now: '', pinned: [], sections: [], image: null });
+  }
+  await page.goto('/');
+  await expect(board(page)).toBeVisible();
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

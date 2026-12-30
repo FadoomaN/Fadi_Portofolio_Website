@@ -8,7 +8,12 @@ const SHOWN_UPDATES = 6;
 
 export async function loadProfile(): Promise<Profile> {
   const db = await createServerSupabaseClient();
-  const { data } = await db.from('site_profile').select('first_name,last_name,role,kicker').eq('id', 1).maybeSingle();
+  const { data, error } = await db
+    .from('site_profile')
+    .select('first_name,last_name,role,kicker')
+    .eq('id', 1)
+    .maybeSingle();
+  if (error) throw new Error('The profile could not be read.', { cause: error });
   const own = siteContent.profile;
   return {
     firstName: data?.first_name ?? own.firstName,
@@ -17,22 +22,6 @@ export async function loadProfile(): Promise<Profile> {
     kicker: data?.kicker ?? own.kicker,
   };
 }
-
-export type HomeSettings = {
-  /** What the owner is busy with, in their own words. Empty when they wrote nothing. */
-  now: string;
-  sections: { name: string; visible: boolean }[];
-};
-
-export async function loadHomeSettings(): Promise<HomeSettings> {
-  const db = await createServerSupabaseClient();
-  const { data } = await db.from('site_settings').select('value').eq('name', 'home').maybeSingle();
-  return { now: data?.value.now ?? '', sections: data?.value.sections ?? [] };
-}
-
-/** A section is shown until the owner hides it. */
-export const isShown = ({ sections }: HomeSettings, name: 'interests' | 'updates') =>
-  !sections.some((section) => section.name === name && !section.visible);
 
 export type HomeUpdates = { pinned: PublicUpdate[]; latest: PublicUpdate[] };
 

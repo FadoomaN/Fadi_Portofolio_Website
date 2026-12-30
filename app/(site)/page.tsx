@@ -1,23 +1,36 @@
-import { loadPageTexts } from '@/lib/site-settings';
+import { loadHomeDetails, loadPageTexts, type HomeDetails } from '@/lib/site-settings';
 import Hero from './home/hero';
 import InterestBoard from './home/interest-board';
-import { isShown, loadHomeSettings, loadHomeUpdates, loadProfile } from './home/load-home';
+import { loadHomeUpdates, loadProfile } from './home/load-home';
 import Updates from './home/updates';
 
+/** A section is shown until the owner hides it. */
+const isShown = ({ sections }: HomeDetails, name: 'interests' | 'updates') =>
+  !sections.some((section) => section.name === name && !section.visible);
+
 export default async function HomePage() {
-  const [profile, { home: texts }, settings, updates] = await Promise.all([
+  const [profile, { home: texts }, home, updates] = await Promise.all([
     loadProfile(),
     loadPageTexts(),
-    loadHomeSettings(),
+    loadHomeDetails(),
     loadHomeUpdates(),
   ]);
 
+  const showsInterests = isShown(home, 'interests');
+  const showsUpdates = isShown(home, 'updates');
+
   return (
     <>
-      <Hero profile={profile} introduction={texts.introduction} place={texts.place} />
+      <Hero
+        profile={profile}
+        image={home.image}
+        introduction={texts.introduction}
+        place={texts.place}
+        hasMoreBelow={showsInterests || showsUpdates}
+      />
       <div id="explore">
-        {isShown(settings, 'interests') && <InterestBoard texts={texts} />}
-        {isShown(settings, 'updates') && <Updates texts={texts} rightNow={settings.now} updates={updates} />}
+        {showsInterests && <InterestBoard texts={texts} />}
+        {showsUpdates && <Updates texts={texts} rightNow={home.now} updates={updates} />}
       </div>
     </>
   );

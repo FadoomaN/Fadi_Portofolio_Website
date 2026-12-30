@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { fetchAnswer } from '@/app/fetch-answer';
 import TurnstileCheck from '../journey/turnstile-check';
 import styles from './contact-form.module.css';
 
@@ -8,15 +9,13 @@ type Props = { siteKey?: string; sentText: string };
 
 const FAILED = 'Your message could not be sent.';
 
-async function sendMessage(fields: object) {
-  const response = await fetch('/api/contact', {
+function sendMessage(fields: object) {
+  const request = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(fields),
-  });
-  if (response.ok) return;
-  const { error } = (await response.json()) as { error?: string };
-  throw new Error(error ?? FAILED);
+  };
+  return fetchAnswer('/api/contact', request, FAILED);
 }
 
 export default function ContactForm({ siteKey, sentText }: Props) {
@@ -37,7 +36,7 @@ export default function ContactForm({ siteKey, sentText }: Props) {
       form.reset();
       setIsSent(true);
     } catch (reason) {
-      setProblem(reason instanceof Error ? reason.message : FAILED);
+      setProblem((reason as Error).message);
     } finally {
       // Every check from Cloudflare can be used once.
       setToken('');

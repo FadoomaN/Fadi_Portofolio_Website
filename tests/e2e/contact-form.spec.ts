@@ -55,3 +55,21 @@ test('a message that was refused stays in the form', async ({ page }) => {
   await expect(page.getByRole('alert').filter({ hasText: 'Please wait a while.' })).toBeVisible();
   await expect(page.getByLabel('Subject')).toHaveValue('A sensor');
 });
+
+const UNUSABLE_ANSWERS = [
+  { name: 'a page instead of an answer', status: 502, says: 'The website did not answer as it should.' },
+  { name: 'no connection', status: null, says: 'The website could not be reached.' },
+];
+
+for (const { name, status, says } of UNUSABLE_ANSWERS) {
+  test(`${name} is explained in plain words`, async ({ page }) => {
+    await passCheck(page);
+    await page.route('**/api/contact', (route) =>
+      status ? route.fulfill({ status, contentType: 'text/html', body: '<h1>Bad gateway</h1>' }) : route.abort(),
+    );
+    await writeMessage(page);
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: says })).toBeVisible();
+    await expect(page.getByLabel('Subject')).toHaveValue('A sensor');
+  });
+}

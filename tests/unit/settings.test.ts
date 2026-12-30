@@ -60,6 +60,14 @@ describe('homepage settings', () => {
   });
 });
 
+test('the picture of the homepage can be set, removed or left as it is', () => {
+  const image = { src: '/me.jpg', alt: 'Me', focalX: 40, focalY: 10 };
+  expect(readHome({ ...home, image })).toMatchObject({ image });
+  expect(readHome({ ...home, image: null })).toMatchObject({ image: null });
+  expect(readHome(home)).not.toHaveProperty('image');
+  expect(() => readHome({ ...home, image: { src: 'javascript:alert(1)' } })).toThrow('The picture needs');
+});
+
 test.each(['now', 'pinned', 'sections'])('homepage settings without %s are refused', (field) => {
   expect(() => readHome(without(home, field))).toThrow('The form is incomplete');
 });

@@ -11,7 +11,7 @@ test.beforeAll(async () => {
   const posts = Array.from({ length: POSTS }, (_, number) => ({
     title: number === 0 ? `Post ${'x'.repeat(120)}` : `Archive post ${number}`,
     slug: slugOf(number),
-    summary: '',
+    summary: number === 0 ? 'y'.repeat(150) : '',
     body: 'The text of the post.',
     published_at: new Date(Date.UTC(2020, 0, number + 1)).toISOString(),
   }));

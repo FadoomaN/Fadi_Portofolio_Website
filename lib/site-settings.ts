@@ -11,6 +11,13 @@ export type SiteDetails = {
   announcement: { text: string; href: string | null; endsAt: string | null } | null;
 };
 
+/** What the owner chose for the home page. A section that is not listed is shown. The pinned items have loadPinnedUpdates. */
+export type HomeDetails = {
+  now: string;
+  image: Image | null;
+  sections: { name: string; visible: boolean }[];
+};
+
 /** Settings for a public page. Null when they cannot be read, so the page still opens. */
 async function loadValue(name: 'site' | 'pages') {
   try {
@@ -23,6 +30,15 @@ async function loadValue(name: 'site' | 'pages') {
 }
 
 export const loadSiteDetails = cache((): Promise<SiteDetails | null> => loadValue('site'));
+
+export const loadHomeDetails = cache(async (): Promise<HomeDetails> => {
+  const db = await createServerSupabaseClient();
+  const { data, error } = await db.from('site_settings').select('value').eq('name', 'home').maybeSingle();
+  // Without them the page would show sections that the owner has hidden.
+  if (error) throw new Error('The settings of the home page could not be read.', { cause: error });
+  const { now = '', image = null, sections = [] } = data?.value ?? {};
+  return { now, image, sections };
+});
 
 /** The announcement, unless the owner gave it an end that has passed. */
 export function currentAnnouncement(site: SiteDetails | null, now = Date.now()) {
