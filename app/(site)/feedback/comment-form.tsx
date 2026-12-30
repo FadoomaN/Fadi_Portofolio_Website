@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import TurnstileCheck from './turnstile-check';
+import TurnstileCheck from '../journey/turnstile-check';
 import type { CommentOutcome, NewComment } from './use-feedback';
 import styles from './feedback.module.css';
 

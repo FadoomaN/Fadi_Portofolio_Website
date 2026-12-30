@@ -10,14 +10,14 @@ export default function Reactions({ feedback, busy, onReact }: Props) {
         name="Like"
         count={feedback?.likes}
         chosen={feedback?.vote === 1}
-        disabled={busy || !feedback}
+        disabled={busy || !feedback?.checksReady}
         onPress={() => onReact(1)}
       />
       <ReactionButton
         name="Dislike"
         count={feedback?.dislikes}
         chosen={feedback?.vote === -1}
-        disabled={busy || !feedback}
+        disabled={busy || !feedback?.checksReady}
         onPress={() => onReact(-1)}
       />
     </div>

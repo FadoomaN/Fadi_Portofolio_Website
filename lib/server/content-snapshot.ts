@@ -7,7 +7,7 @@ import { isUuid } from '@/lib/uuid';
 import { readImageInput, storedImage, type Image } from './image-input';
 import { readText, SLUG } from './form-fields';
 import { readDraftChanges, readRelease } from './release-input';
-import { readDevLogInput, readProjectInput, readStoryInput } from './project-input';
+import { readCommentsEnabled, readDevLogInput, readProjectInput, readStoryInput } from './project-input';
 
 export const CONTENT_KINDS = ['journey', 'project', 'devlog', 'news'] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];
@@ -45,6 +45,7 @@ const FIELDS: Record<ContentKind, readonly string[]> = {
     'featured',
     'sortOrder',
     'stage',
+    'commentsEnabled',
   ],
   devlog: ['projectId', 'kind', 'entryDate', 'version', 'tag', 'githubUrl', 'changes'],
   news: [],
@@ -154,7 +155,11 @@ function toProject(id: string, { title, slug, summary, cover, fields }: Snapshot
     coverPositionX: cover?.focalX ?? 50,
     coverPositionY: cover?.focalY ?? 50,
   });
-  return { ...input.fields, cover_alt: cover?.alt ?? '' };
+  return {
+    ...input.fields,
+    cover_alt: cover?.alt ?? '',
+    comments_enabled: readCommentsEnabled(fields.commentsEnabled ?? true),
+  };
 }
 
 function toDevLog(id: string, { title, slug, summary, fields }: Snapshot) {
@@ -230,6 +235,7 @@ function fromKindRow(kind: ContentKind, row: Row, blocks: Block[]): Snapshot {
         featured: row.featured,
         sortOrder: row.sort_order,
         stage: row.project_stage ?? null,
+        commentsEnabled: row.comments_enabled ?? true,
       },
     };
   }

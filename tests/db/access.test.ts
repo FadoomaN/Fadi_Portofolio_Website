@@ -21,6 +21,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   admin_notes: 'ownerOnly',
   admin_sign_ins: 'ownerOnly',
   admin_users: 'ownerOnly',
+  checked_visitors: 'serverOnly',
   comment_rules: 'ownerOnly',
   contact_messages: 'ownerOnly',
   contact_submission_limits: 'serverOnly',

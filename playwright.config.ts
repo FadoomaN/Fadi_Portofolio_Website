@@ -32,6 +32,8 @@ export default defineConfig({
       SUPABASE_SERVICE_ROLE_KEY: secretKey,
       // Cloudflare's public key for tests. Without a key, the forms say that they are not configured.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+      // Its pair. Cloudflare then says yes to every check, but not for this site, so forms are still refused.
+      TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
       ADMIN_LOGIN_USERNAME: OWNER.username,
       ADMIN_AUTH_EMAIL: OWNER.email,
     },

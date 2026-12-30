@@ -92,6 +92,7 @@ const WITHOUT_FILES = [
   'admin_sign_ins',
   'admin_users',
   'comment_rules',
+  'checked_visitors',
   'contact_messages',
   'contact_submission_limits',
   'content_events',

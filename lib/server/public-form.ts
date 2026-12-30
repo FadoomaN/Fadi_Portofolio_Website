@@ -5,11 +5,12 @@ import { isUuid } from '@/lib/uuid';
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-/** A form that cannot be accepted. The visitor reads the message. */
+/** A form that cannot be accepted. The visitor reads the message, and the page acts on the code. */
 export class FormError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly code?: string,
   ) {
     super(message);
   }
@@ -33,7 +34,7 @@ export async function readPublicForm(request: NextRequest) {
 
 /** Turns whatever went wrong into an answer. Only a FormError explains itself to the visitor. */
 export function failedForm(reason: unknown, message: string) {
-  if (reason instanceof FormError) return privateJson({ error: reason.message }, reason.status);
+  if (reason instanceof FormError) return privateJson({ error: reason.message, code: reason.code }, reason.status);
   console.error('A public form failed', reason);
   return privateJson({ error: message }, 503);
 }

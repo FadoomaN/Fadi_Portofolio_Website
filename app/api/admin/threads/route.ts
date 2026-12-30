@@ -5,7 +5,7 @@ import { readThreadInput } from '@/lib/server/project-input';
 import { isUuid } from '@/lib/uuid';
 
 const COLUMNS =
-  'id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, updated_at';
+  'id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, comments_enabled, updated_at';
 const gone = () => new RouteError(404, { error: 'This thread no longer exists. Refresh the list.', code: 'not_found' });
 
 async function findThread(db: AdminDatabase, id: string) {

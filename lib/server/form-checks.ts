@@ -4,25 +4,28 @@ import { FormError } from './public-form';
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const TIMEOUT = 10_000;
 
-/** Comments stay closed until every key they need is set. */
-export const commentsReady = () =>
+/** Reactions and comments stay closed until every key they need is set. */
+export const feedbackReady = () =>
   Boolean(
     process.env.TURNSTILE_SECRET_KEY &&
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY &&
     process.env.SUPABASE_SERVICE_ROLE_KEY,
   );
 
-/** What the comment form needs to know before it is shown. */
-export function commentSettings() {
-  const ready = commentsReady();
+/** What the page needs to know before it offers reactions and comments. */
+export function feedbackSettings() {
+  const ready = feedbackReady();
   return {
-    commentChecksReady: ready,
+    checksReady: ready,
     turnstileSiteKey: ready ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined,
   };
 }
 
+/** The forms that Cloudflare checks. The name is part of the check, so that one form cannot use the token of another. */
+type CheckedForm = 'comment' | 'reaction' | 'contact' | 'newsletter';
+
 /** Asks Cloudflare whether the token comes from a person, on this host and in this form. */
-export async function verifyHuman(token: unknown, hostname: string, form: 'comment' | 'contact' | 'newsletter') {
+export async function verifyHuman(token: unknown, hostname: string, form: CheckedForm) {
   if (typeof token !== 'string' || !token || token.length > 2048) {
     throw new FormError('Please complete the anti-bot check.', 400);
   }

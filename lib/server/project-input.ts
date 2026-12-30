@@ -30,6 +30,11 @@ function readTags(body: Body) {
   return tags;
 }
 
+export function readCommentsEnabled(value: unknown) {
+  if (typeof value !== 'boolean') throw new InputError('The comment setting is invalid.', 'commentsEnabled');
+  return value;
+}
+
 function readIdentity(body: Body, titleLength: number) {
   const id = body.id || null;
   if (id !== null && !isUuid(id)) throw new InputError('The selected record is invalid.');
@@ -99,6 +104,8 @@ export function readThreadInput(body: Body) {
     cover_position_y: readInteger(body, 'focalY', 'Cover focal position', 0, 100),
     featured: body.featured,
     sort_order: readInteger(body, 'sortOrder', 'Display order', -100_000, 100_000),
+    // An editor that does not know the setting leaves it as it is.
+    comments_enabled: body.commentsEnabled === undefined ? undefined : readCommentsEnabled(body.commentsEnabled),
   };
   return { id, fields };
 }
@@ -109,14 +116,12 @@ export function readStoryInput(body: Body) {
   if (!isUuid(body.threadId)) throw new InputError('Choose the thread this story belongs to.', 'threadId');
   const publishedOn = readDate(body, 'publishedOn', 'Date');
   if (!publishedOn) throw new InputError('Add a date before publishing.', 'publishedOn');
-  if (typeof body.commentsEnabled !== 'boolean')
-    throw new InputError('The comment setting is invalid.', 'commentsEnabled');
   return {
     title,
     slug,
     thread_id: body.threadId,
     published_on: publishedOn,
-    comments_enabled: body.commentsEnabled,
+    comments_enabled: readCommentsEnabled(body.commentsEnabled),
     sort_order: readInteger(body, 'sortOrder', 'Display order', -100_000, 100_000),
   };
 }

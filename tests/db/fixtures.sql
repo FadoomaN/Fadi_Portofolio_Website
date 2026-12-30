@@ -25,8 +25,11 @@ insert into public.entry_comments (entry_id, visitor_hash, request_id, author_na
   ('10000000-0000-4000-8000-0000000000c1', 'hash', gen_random_uuid(), 'Reader', 'Published', 'published'),
   ('10000000-0000-4000-8000-0000000000c1', 'hash', gen_random_uuid(), 'Reader', 'Pending', 'pending'),
   ('10000000-0000-4000-8000-0000000000c1', 'hash', gen_random_uuid(), 'Reader', 'Rejected', 'rejected');
+insert into public.entry_comments (thread_id, visitor_hash, request_id, author_name, body, status) values
+  ('10000000-0000-4000-8000-0000000000a3', 'hash', gen_random_uuid(), 'Reader', 'On a project', 'published');
 insert into public.entry_reactions (entry_id, visitor_hash, value) values
   ('10000000-0000-4000-8000-0000000000c1', 'hash', 1);
+insert into public.checked_visitors (visitor_hash) values ('hash');
 insert into public.feedback_rate_limits (visitor_hash, action, window_start) values ('hash', 'reaction', now());
 
 insert into public.project_blocks (project_id, type) values
