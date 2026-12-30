@@ -1,0 +1,65 @@
+.traces {
+  position: absolute;
+  z-index: -1;
+  top: -5%;
+  right: -6%;
+  width: auto;
+  height: 110%;
+  opacity: 0.62;
+  pointer-events: none;
+  stroke: color-mix(in srgb, var(--accent) 45%, var(--faint));
+  mask-image: linear-gradient(90deg, transparent, #000 85%);
+}
+
+.traces path {
+  opacity: 0.43;
+}
+
+.traces [data-live='true'] {
+  stroke: var(--accent);
+}
+
+.traces [data-live='true'] path {
+  opacity: 0.8;
+}
+
+.traces [data-live='true'] .signal {
+  opacity: 0;
+  stroke-dasharray: 4 96;
+  stroke-width: 2.4;
+  animation: signal-arrives 7s linear infinite;
+}
+
+.traces g:nth-child(4n) .signal {
+  animation-delay: 2.4s;
+}
+
+.traces g:nth-child(3n) .signal {
+  animation-delay: 4.6s;
+}
+
+/* From the edge of the page to the pad, as a message arrives */
+@keyframes signal-arrives {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: -100;
+  }
+
+  30% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  31%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 740px) {
+  .traces {
+    right: -58%;
+    opacity: 0.22;
+  }
+}

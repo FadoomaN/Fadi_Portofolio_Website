@@ -1,5 +1,22 @@
 /** The site's own words. The owner can replace each of them in the admin. */
 export const SITE_TEXTS = {
+  home: {
+    introduction: 'Engineering across software and hardware. Projects, experiments and lessons from the work.',
+    place: 'Sweden',
+    fitness: 'I train Combat Japanese JuJutsu and Combat MMA at Malmö Budokwai.',
+    health: 'Mini Pocket Coach is about fitness guidance that adapts to real life.',
+    nutrition: 'Flexible nutrition is one part of Mini Pocket Coach, next to training and weekly progress.',
+    business: 'I want to make personal fitness guidance more accessible and affordable.',
+    software: 'I learned languages like C++, C, Java, C# and Assembly at Malmö University.',
+    gaming: 'Gaming is one of my interests, next to engineering and martial arts.',
+    updatesHeading: 'News & updates',
+    updatesIntroduction: 'Notes from the platform, the workshop and the work in progress.',
+  },
+  news: {
+    label: 'News',
+    heading: 'News & updates',
+    introduction: 'Every note, newest first.',
+  },
   journey: {
     label: 'Journey',
     heading: 'How I got here',
@@ -12,18 +29,20 @@ export const SITE_TEXTS = {
     introduction: 'Selected systems, experiments and technical journals.',
   },
   experiences: {
-    label: '04 / Career timeline',
-    heading: 'EXPERIENCES',
+    label: 'Experience',
+    heading: 'Career circuit',
+    introduction: '',
   },
   about: {
-    label: '02 / Personal profile',
-    heading: 'ABOUT ME',
+    label: 'About me',
+    heading: 'Behind the code',
   },
   contact: {
-    label: '06 / Open channel',
-    heading: 'CONTACT',
+    label: 'Contact',
+    heading: 'Let’s talk',
     introduction:
       'Have a project, technical question, or professional opportunity in mind? Send a message and I will get back to you.',
+    formHeading: 'Send a message',
     sent: 'Your message was sent. Thank you — I will reply as soon as possible.',
   },
   footer: {
@@ -33,6 +52,24 @@ export const SITE_TEXTS = {
 };
 
 export type PageTexts = typeof SITE_TEXTS;
+
+/** Every other text is a heading or a few words. */
+const LONG_TEXTS = [
+  'introduction',
+  'sent',
+  'updatesIntroduction',
+  'fitness',
+  'health',
+  'nutrition',
+  'business',
+  'software',
+  'gaming',
+];
+
+export const isLongText = (name: string) => LONG_TEXTS.includes(name);
+/** The most characters that a text may have. */
+export const longestText = (name: string) => (isLongText(name) ? 500 : 80);
+
 type Texts = Record<string, Record<string, string>>;
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;

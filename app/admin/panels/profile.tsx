@@ -1,5 +1,6 @@
 'use client';
 
+import { siteContent } from '@/app/site-content';
 import { TextField } from '../components/field';
 import ImageField, { type ImageValue } from '../components/image-field';
 import { Screen, Section } from '../components/screen';
@@ -14,17 +15,12 @@ type Profile = {
   updatedAt: string;
 };
 
-// The home page shows this one while no other is chosen.
-const DEFAULT_PORTRAIT: ImageValue = {
-  src: '/fadi-gray-suit.jpg',
-  alt: 'Fadi Al Hazim wearing a gray suit',
-  focalX: 50,
-  focalY: 50,
-};
-
 export default function ProfileEditor() {
   return (
-    <Screen title="Profile" description="Your name, title and portrait, as visitors meet them on the home page.">
+    <Screen
+      title="Profile"
+      description="Your name and title on the home page, and the portrait for sections of About without their own photo."
+    >
       <StoredForm<Profile> path="/api/admin/profile" label="Save profile">
         {({ value, change, problemOf }) => (
           <>
@@ -64,7 +60,7 @@ export default function ProfileEditor() {
                 label="Portrait"
                 isRequired
                 shapes={['portrait']}
-                value={value.portrait ?? DEFAULT_PORTRAIT}
+                value={value.portrait ?? siteContent.profile.portrait}
                 problem={problemOf('portrait')}
                 onChange={(portrait) => change({ portrait })}
               />

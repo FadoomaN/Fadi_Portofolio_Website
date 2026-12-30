@@ -1,5 +1,13 @@
 :root {
-  /* The website. Dark is the version that visitors meet first. */
+  --header-height: 82px;
+  --page-margin: 7%;
+  --page-width: 1370px;
+  --ease: cubic-bezier(0.22, 0.74, 0.22, 1);
+}
+
+/* The website. Dark is the version that visitors meet first, and some parts stay dark in the light theme. */
+:root,
+.always-dark {
   --background: #070a0d;
   --surface: #0b0f13;
   --ink: #f4f6f7;
@@ -12,10 +20,6 @@
   --line: rgb(255 255 255 / 12.5%);
   --tint: rgb(255 255 255 / 4.5%);
   --danger: #ff9f8f;
-  --header-height: 82px;
-  --page-margin: 7%;
-  --page-width: 1370px;
-  --ease: cubic-bezier(0.22, 0.74, 0.22, 1);
   color-scheme: dark;
 }
 

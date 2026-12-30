@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base merged (#38), the pages come next |
+| The approved public design: Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | In review by Claude 04 |
 
 ## Merged
 

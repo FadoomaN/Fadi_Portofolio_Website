@@ -19,7 +19,7 @@ export type HomeDetails = {
 };
 
 /** Settings for a public page. Null when they cannot be read, so the page still opens. */
-async function loadValue(name: 'home' | 'site' | 'pages') {
+async function loadValue(name: 'site' | 'pages') {
   try {
     const db = await createServerSupabaseClient();
     const { data } = await db.from('site_settings').select('value').eq('name', name).maybeSingle();
@@ -32,7 +32,11 @@ async function loadValue(name: 'home' | 'site' | 'pages') {
 export const loadSiteDetails = cache((): Promise<SiteDetails | null> => loadValue('site'));
 
 export const loadHomeDetails = cache(async (): Promise<HomeDetails> => {
-  const { now = '', image = null, sections = [] } = (await loadValue('home')) ?? {};
+  const db = await createServerSupabaseClient();
+  const { data, error } = await db.from('site_settings').select('value').eq('name', 'home').maybeSingle();
+  // Without them the page would show sections that the owner has hidden.
+  if (error) throw new Error('The settings of the home page could not be read.', { cause: error });
+  const { now = '', image = null, sections = [] } = data?.value ?? {};
   return { now, image, sections };
 });
 

@@ -26,8 +26,7 @@ export default async function RootLayout({
 }>) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
-    // The home page's own styles still ask whether its earlier intro was seen.
-    <html lang="en" data-theme="dark" data-home-intro="seen" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <link rel="alternate" type="application/rss+xml" title="Fadi Al Hazim" href="/feed.xml" />
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

@@ -71,7 +71,7 @@ export default function TurnstileCheck({
     };
   }, [siteKey, onToken, revision, action]);
   return (
-    <div className="journey-human-check">
+    <div>
       <div ref={container} />
       {error && <p role="alert">{error}</p>}
     </div>

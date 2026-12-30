@@ -80,7 +80,7 @@ test('draft, publish, edit, move, unpublish, trash and recover', async ({ page, 
   await expect(visitor).toHaveTitle('First — News — Fadi Al Hazim');
   await expect(visitor.locator('meta[name=description]')).toHaveAttribute('content', 'A short summary');
   await expect(visitor.getByRole('heading', { name: 'Section', level: 2 })).toBeVisible();
-  await expect(visitor.locator('.news-detail strong')).toHaveText('and bold');
+  await expect(visitor.locator('article strong')).toHaveText('and bold');
   await expect(visitor.locator('pre code')).toHaveText('int main(void) {}');
   await visitor.goto(publicUrl('/'));
   await expect(visitor.getByText('A short summary')).toBeVisible();
