@@ -33,6 +33,10 @@ figure > ul.images > li {
   transform: scale(1.04);
 }
 
+.caption {
+  overflow-wrap: anywhere;
+}
+
 .viewer {
   width: min(70rem, 94vw);
 }
@@ -40,7 +44,7 @@ figure > ul.images > li {
 .viewer .view > img {
   display: block;
   width: 100%;
-  height: min(70svh, 46rem);
+  height: min(64svh, 46rem);
   max-height: none;
   border-radius: 0;
   background: var(--background);
@@ -61,10 +65,10 @@ figure > ul.images > li {
   overflow-wrap: anywhere;
 }
 
-.bar p span {
-  margin-right: 0.8rem;
+.count {
   color: var(--accent);
   font: 500 0.82rem/1.6 var(--font-mono);
+  white-space: nowrap;
 }
 
 .bar button {
@@ -79,6 +83,26 @@ figure > ul.images > li {
 
 .bar button:hover {
   color: var(--accent);
+}
+
+/* The caption gets the whole width, below the buttons. They stay in view with the image. */
+@media (max-width: 740px) {
+  .viewer .view > img {
+    height: 55svh;
+  }
+
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .count {
+    flex: 1;
+  }
+
+  .view .bar p {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

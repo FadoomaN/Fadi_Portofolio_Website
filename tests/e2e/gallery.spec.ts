@@ -6,6 +6,7 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',
 );
+const LONG_CAPTION = 'The case, with a slot for the board and a hole for the cable. '.repeat(4).trim();
 const image = (name: string) => ({ name: `e2e-gallery-${name}.png`, mimeType: 'image/png', buffer: PNG });
 
 test.use({ storageState: SESSION_FILE });
@@ -33,14 +34,14 @@ test('a gallery is filled, ordered and published, and a visitor steps through it
   const captions = page.getByLabel('Caption', { exact: true });
   await expect(captions).toHaveCount(3);
   await captions.nth(0).fill('The board');
-  await captions.nth(1).fill('The case');
+  await captions.nth(1).fill(LONG_CAPTION);
   await page.getByLabel('Description for screen readers').nth(1).fill('A black case');
   await page.getByRole('button', { name: 'Remove image 3' }).click();
   await page.getByRole('button', { name: 'Move image 2 up' }).click();
-  await page.getByLabel('Caption of the gallery').fill('How it was built');
+  await page.getByLabel('Caption of the gallery').fill(`How it was built ${'x'.repeat(120)}`);
   await expect(page.getByText('All changes saved')).toBeVisible();
   await page.reload();
-  await expect(captions.nth(0)).toHaveValue('The case');
+  await expect(captions.nth(0)).toHaveValue(LONG_CAPTION);
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Published.' })).toBeVisible();
 
@@ -50,12 +51,20 @@ test('a gallery is filled, ordered and published, and a visitor steps through it
   await visitor.getByRole('button', { name: 'Show image 1 of 2: A black case' }).click();
   const viewer = visitor.getByRole('dialog', { name: 'Gallery' });
   await expect(viewer.getByRole('img', { name: 'A black case' })).toBeVisible();
-  await expect(viewer.getByText('The case')).toBeVisible();
+  await expect(viewer.getByText(LONG_CAPTION)).toBeVisible();
   await viewer.getByRole('button', { name: 'Next image' }).click();
   await expect(viewer.getByText('The board')).toBeVisible();
   await visitor.keyboard.press('ArrowRight');
-  await expect(viewer.getByText('The case')).toBeVisible();
+  await expect(viewer.getByText(LONG_CAPTION)).toBeVisible();
+
+  await visitor.setViewportSize({ width: 320, height: 700 });
+  await expect(viewer.getByRole('img')).toBeInViewport({ ratio: 1 });
   await visitor.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
   await expect(visitor.getByRole('button', { name: /^Show image 1/ })).toBeFocused();
+  await visitor.getByRole('button', { name: /^Show image 1/ }).click();
+  await expect(viewer.getByRole('img')).toBeInViewport({ ratio: 1 });
+  await expect(viewer.getByRole('button', { name: 'Next image' })).toBeInViewport({ ratio: 1 });
+  const width = await visitor.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(320);
 });

@@ -38,18 +38,16 @@ export default function Gallery({ images: all, caption }: Props) {
           </li>
         ))}
       </ul>
-      {caption && <figcaption>{caption}</figcaption>}
+      {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
       <Dialog isOpen={image !== null} onClose={() => setShown(null)} name="Gallery" className={styles.viewer}>
         {image && (
           <div className={styles.view} onKeyDown={onKeyDown}>
             <img src={image.src} alt={image.alt} />
             <div className={styles.bar}>
-              <p aria-live="polite">
-                <span>
-                  {(shown ?? 0) + 1} of {images.length}
-                </span>
-                {image.caption}
-              </p>
+              <span className={styles.count} aria-live="polite">
+                {(shown ?? 0) + 1} of {images.length}
+              </span>
+              <p aria-live="polite">{image.caption}</p>
               {images.length > 1 && (
                 <>
                   <button type="button" aria-label="Previous image" onClick={() => step(-1)}>

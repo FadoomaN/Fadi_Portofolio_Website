@@ -32,7 +32,7 @@ function BlockContent({ type, data, repository }: { type: Block['type']; data: D
     case 'image':
       return <ImageBlock data={data} />;
     case 'gallery':
-      return <Gallery images={data.images as GalleryImage[]} caption={text(data.caption)} />;
+      return <Gallery images={(data.images ?? []) as GalleryImage[]} caption={text(data.caption)} />;
     case 'milestone':
       return <MilestoneBlock data={data} />;
     case 'divider':
