@@ -1,12 +1,13 @@
 import RichTextRenderer from '@/app/rich-text-renderer';
 import { safeReference } from '@/lib/content';
-import type { ProjectBlock } from '@/lib/projects';
+import type { ArticleBlock, GalleryImage } from '@/lib/content-document';
 import { loadCommits, loadFile } from '@/lib/server/github';
+import Gallery from './gallery';
 import ProjectCode from './project-code';
 import styles from './project-blocks.module.css';
 
-type Block = Pick<ProjectBlock, 'id' | 'type' | 'data'>;
-type Data = ProjectBlock['data'];
+type Block = ArticleBlock & { id?: string };
+type Data = ArticleBlock['data'];
 type Props = { blocks: Block[]; repository: string | null };
 
 /** Draws the text of a project, dev log, journey story or news item. */
@@ -30,6 +31,8 @@ function BlockContent({ type, data, repository }: { type: Block['type']; data: D
       return <CodeBlock data={data} />;
     case 'image':
       return <ImageBlock data={data} />;
+    case 'gallery':
+      return <Gallery images={(data.images ?? []) as GalleryImage[]} caption={text(data.caption)} />;
     case 'milestone':
       return <MilestoneBlock data={data} />;
     case 'divider':

@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { Editor } from '@tiptap/core';
 import { afterEach, expect, test, vi } from 'vitest';
 import DocumentEditor, { insertSection } from '@/app/admin/content/document-editor';
-import { moveSection } from '@/app/admin/content/document-nodes';
+import { moveSection } from '@/app/admin/content/section-parts';
 import { readDocument } from '@/lib/content-document';
 import type { RichTextDocument } from '@/lib/rich-text';
 
@@ -44,6 +44,10 @@ const everything: RichTextDocument = {
         language: 'c',
         lineNumbers: true,
       },
+    },
+    {
+      type: 'gallery',
+      attrs: { images: [{ src: '/images/b.png', alt: 'Case', caption: 'The case' }], caption: 'The build' },
     },
     { type: 'githubActivity', attrs: { repo: '' } },
     { type: 'horizontalRule', attrs: { label: 'Next' } },
