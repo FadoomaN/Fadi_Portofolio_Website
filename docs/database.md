@@ -39,6 +39,8 @@ Journey stories, projects, dev logs and news have three layers:
 
 A journey story is a row in `thread_subthreads`. Its text, date and comment setting are in the one `thread_entries` row that belongs to it, because comments and reactions point there. An image at the start of the text is the story's lead image.
 
+Likes, dislikes and comments are in `entry_reactions` and `entry_comments`. A row belongs to a story (`entry_id`) or to a project or Journey thread (`thread_id`), never both. The server writes through `save_reaction` and `save_comment`, and everybody reads through `page_feedback`. `checked_visitors` holds the browsers that passed the check for people in the last day. The functions with `entry_feedback` in their name belong to the version before 20261230190000.
+
 All writes go through the functions in `20261229150000_content_items.sql` and `20261229160000_journey_content_items.sql`. Each takes the version the writer started from and fails with `CV409` when somebody saved in between. `publish_content` updates the live row, the history and the redirect in one transaction. A draft is never written to a table that visitors can read. The columns of the earlier editors get the plain text of what is published, and what they held before goes into the history first.
 
 `publish_content` calls `put_content_live`, which writes the item to its live table, and then stores its title and description for sharing. Call only `publish_content`.
