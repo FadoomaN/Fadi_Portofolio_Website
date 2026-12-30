@@ -309,6 +309,38 @@ body:has(.admin-canvas) .site-footer {
   max-height: calc(100svh - 3rem);
   overflow: auto;
 }
+.admin-split-search,
+.career-order input {
+  min-height: var(--admin-control);
+  border: 1px solid var(--admin-control-border);
+  border-radius: var(--admin-radius);
+  padding: 0 0.7rem;
+  background: var(--menu-surface);
+  color: var(--ink);
+  font: inherit;
+}
+.admin-split-search {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  min-width: 0;
+}
+.admin-activity time {
+  color: var(--admin-quiet);
+  white-space: nowrap;
+}
+.career-order .admin-stack-row {
+  flex-wrap: nowrap;
+}
+.career-order .admin-stack-row > span {
+  flex-basis: 0;
+  overflow-wrap: anywhere;
+}
+.career-order input {
+  flex: none;
+  width: 4.5rem;
+  margin-left: 0.6rem;
+}
 .admin-split-detail .admin-section {
   grid-template-columns: minmax(0, 1fr);
 }

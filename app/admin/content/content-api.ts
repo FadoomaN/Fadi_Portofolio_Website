@@ -1,7 +1,10 @@
+import type { ProjectStage } from '@/lib/projects';
 import type { ContentState } from '@/lib/server/content-items';
 import type { ContentKind, Snapshot } from '@/lib/server/content-snapshot';
 import { adminRequest } from '../admin-request';
 
+export type LogKind = 'log' | 'release';
+export type Change = { type: 'added' | 'changed' | 'fixed' | 'removed'; text: string };
 export type { ContentKind, ContentState, Snapshot };
 
 /** `error` says why an attempt to publish failed. */
@@ -17,6 +20,13 @@ export type ListedItem = {
   editedAt: string;
   trashedAt: string | null;
   threadId?: string | null;
+  projectId?: string | null;
+  /** Only for a log or release of a project. */
+  logKind?: LogKind;
+  version?: string | null;
+  entryDate?: string | null;
+  /** Only for a project. */
+  stage?: ProjectStage | null;
   schedule: Schedule | null;
 };
 export type LoadedItem = {

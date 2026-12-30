@@ -2,21 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import type { Thread } from '@/lib/content';
-import type { ProjectStage } from '@/lib/projects';
 import { errorMessage } from '../admin-request';
 import { CheckField, FieldFrame, NumberField, SelectField, TextField } from '../components/field';
 import ImageField from '../components/image-field';
 import { listItems, type ContentKind, type ListedItem, type Snapshot } from './content-api';
+import { STAGE_OPTIONS } from './content-kinds';
 import SharingFields from './sharing-fields';
 
-const STAGES: ReadonlyArray<readonly [ProjectStage | '', string]> = [
-  ['', 'Not chosen'],
-  ['idea', 'Idea'],
-  ['building', 'Being built'],
-  ['released', 'Released'],
-  ['paused', 'Paused'],
-  ['finished', 'Finished'],
-];
+const LOG_KINDS = [
+  ['log', 'A log'],
+  ['release', 'A release'],
+] as const;
+
+const SUMMARY_HINTS: Partial<Record<ContentKind, string>> = {
+  news: 'Shown on the home page. The start of the text is used when this is empty.',
+  devlog: 'What visitors read in the list of the project, before they open the page.',
+};
 
 type Props = {
   kind: ContentKind;
@@ -32,6 +33,7 @@ type Props = {
 
 export default function ContentDetails({ kind, snapshot, problemOf, threads, isPlaced, onChange }: Props) {
   const { fields } = snapshot;
+  const isRelease = kind === 'devlog' && fields.kind === 'release';
   const setField = (name: string, value: unknown) => onChange({ fields: { ...fields, [name]: value } });
   const text = (label: string, name: string, options: { type?: string; max?: number; hint?: string } = {}) => (
     <TextField
@@ -46,12 +48,21 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
   return (
     <div className="content-details">
       {kind === 'devlog' && (
-        <ProjectField
-          value={String(fields.projectId ?? '')}
-          isPlaced={isPlaced}
-          problem={problemOf('projectId')}
-          onChange={(value) => setField('projectId', value)}
-        />
+        <>
+          <ProjectField
+            value={String(fields.projectId ?? '')}
+            isPlaced={isPlaced}
+            problem={problemOf('projectId')}
+            onChange={(value) => setField('projectId', value)}
+          />
+          <SelectField
+            label="Kind"
+            value={isRelease ? 'release' : 'log'}
+            options={LOG_KINDS}
+            problem={problemOf('kind')}
+            onChange={(value) => setField('kind', value)}
+          />
+        </>
       )}
       {kind === 'journey' && (
         <ParentField
@@ -76,11 +87,7 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
         problem={problemOf('slug')}
         onChange={(slug) => onChange({ slug })}
       />
-      <FieldFrame
-        label="Summary"
-        problem={problemOf('summary') || problemOf('description')}
-        hint={kind === 'news' ? 'Shown on the home page. The start of the text is used when this is empty.' : undefined}
-      >
+      <FieldFrame label="Summary" problem={problemOf('summary') || problemOf('description')} hint={SUMMARY_HINTS[kind]}>
         <textarea
           rows={4}
           maxLength={1000}
@@ -119,7 +126,7 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
       {kind === 'devlog' && (
         <>
           {text('Date', 'entryDate', { type: 'date' })}
-          {text('Version', 'version', { max: 80 })}
+          {!isRelease && text('Version', 'version', { max: 80 })}
           {text('Tag', 'tag', { max: 80 })}
           {text('GitHub link', 'githubUrl', { type: 'url' })}
         </>
@@ -127,14 +134,13 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
       {kind === 'project' && (
         <>
           {text('Domain', 'domain', { max: 80, hint: 'Such as Embedded systems.' })}
-          {text('Version', 'version', { max: 80 })}
+          {text('Version', 'version', { max: 80, hint: 'Used until the project has a release.' })}
           {text('Started', 'startedOn', { type: 'date' })}
           <SelectField
             label="Stage"
             value={String(fields.stage ?? '')}
-            options={STAGES}
+            options={STAGE_OPTIONS}
             problem={problemOf('stage')}
-            hint="Visitors can’t see it yet: it appears together with the new design."
             onChange={(stage) => setField('stage', stage || null)}
           />
           <TagsField value={fields.tags} problem={problemOf('tags')} onChange={(tags) => setField('tags', tags)} />

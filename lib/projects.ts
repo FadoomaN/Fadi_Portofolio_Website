@@ -43,6 +43,9 @@ export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export const DEV_LOG_KINDS = ['log', 'release'] as const;
 export type DevLogKind = (typeof DEV_LOG_KINDS)[number];
 export const CHANGE_TYPES = ['added', 'changed', 'fixed', 'removed'] as const;
+/** The most changes that a release lists, and the most characters in one. */
+export const MAX_CHANGES = 40;
+export const MAX_CHANGE = 300;
 export type Change = { type: (typeof CHANGE_TYPES)[number]; text: string };
 
 export type DevLog = {

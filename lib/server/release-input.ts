@@ -1,10 +1,7 @@
 import { InputError } from '@/lib/input-error';
-import { CHANGE_TYPES, DEV_LOG_KINDS, type Change } from '@/lib/projects';
+import { CHANGE_TYPES, DEV_LOG_KINDS, MAX_CHANGE, MAX_CHANGES, type Change } from '@/lib/projects';
 
 type Fields = Record<string, unknown>;
-
-const MAX_CHANGES = 40;
-const MAX_CHANGE = 300;
 
 function isChange(value: unknown): value is Change {
   if (!value || typeof value !== 'object') return false;

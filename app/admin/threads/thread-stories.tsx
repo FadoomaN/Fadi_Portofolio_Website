@@ -42,7 +42,7 @@ export default function ThreadStories({
             type="button"
             className="admin-button"
             onClick={() => {
-              if (confirmDiscard()) openNew('journey', threadId);
+              if (confirmDiscard()) openNew('journey', { threadId });
             }}
           >
             New story
