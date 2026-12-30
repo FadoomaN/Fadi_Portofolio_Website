@@ -202,18 +202,15 @@ test('categories are renamed, sorted and deleted when unused', async ({ page }) 
 });
 
 test('the earlier address of a thread leads to the new one, also for its stories', async ({ browser }) => {
-  await must(
-    serviceClient()
-      .from('threads')
-      .update({ slug: `care-${mark}-moved` })
-      .eq('id', ids.thread),
-  );
+  const moveTo = (slug: string) => must(serviceClient().from('threads').update({ slug }).eq('id', ids.thread));
+  await moveTo(`care-${mark}-moved`);
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   for (const rest of ['', '/story']) {
     await visitor.goto(`${PUBLIC}/journey/care-${mark}${rest}`);
     expect(new URL(visitor.url()).pathname).toBe(`/journey/care-${mark}-moved${rest}`);
   }
   expect((await visitor.goto(`${PUBLIC}/journey/never-${mark}`))?.status()).toBe(404);
+  await moveTo(`care-${mark}`);
 });
 
 test('notes are saved, protected from an older tab, and deleted', async ({ page }) => {
