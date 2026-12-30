@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { fetchInTime } from '@/lib/supabase/fetch-in-time';
+import { runRegularly } from './run-regularly';
 
 /** Supabase pauses a free project after a week without "a few user requests to the database each day". */
 const EVERY = 2 * 60 * 60_000;
@@ -15,9 +16,5 @@ export async function readFromDatabase() {
 
 /** Works for as long as the application runs, also when nobody visits the site. */
 export function keepDatabaseAwake() {
-  const read = () =>
-    readFromDatabase().catch((reason) => console.error('The database could not be kept awake', reason));
-  void read();
-  // The timer must not keep a process alive that is stopping.
-  setInterval(read, EVERY).unref();
+  runRegularly('Keeping the database awake', EVERY, readFromDatabase);
 }
