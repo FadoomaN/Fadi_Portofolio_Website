@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Templates, and the preview for search and sharing, in the editor | Claude 02 | `claude/project-thread-zs9dzs` | In review by Claude 04 |
+| Templates, and the preview for search and sharing, in the editor | Claude 02 | #37 | In review by Claude 04 |
 | Workspace for each project, order and search for career entries, held comments and activity log in the admin | Claude 02 | Not pushed yet | Written, waits for the server side |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
