@@ -53,7 +53,7 @@ export default function NotificationsPanel() {
             </Section>
             <Section
               title="Once a week"
-              description="Likes and comments on your Journey stories in one mail, on Mondays."
+              description="Likes and comments on your projects, Journey threads and stories in one mail, on Mondays."
             >
               <div className="is-wide">
                 <CheckField

@@ -1,0 +1,45 @@
+.feedback-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.feedback-table :is(th, td) {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 0.75rem 0.5rem;
+  text-align: right;
+  vertical-align: top;
+}
+.feedback-table :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.feedback-table thead th {
+  padding-block: 0;
+}
+.feedback-table thead button {
+  min-height: 2.75rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: 600 0.875rem/1.3 var(--admin-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.feedback-table thead button:hover {
+  text-decoration: underline;
+}
+.feedback-table small {
+  display: block;
+  color: var(--admin-quiet);
+  font-weight: 400;
+}
+@media (max-width: 30rem) {
+  .feedback-table :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+  .feedback-table thead button {
+    font-size: 0.75rem;
+  }
+}

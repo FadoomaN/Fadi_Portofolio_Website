@@ -18,6 +18,7 @@ export type Thread = {
   status: ContentStatus;
   featured: boolean;
   sort_order: number;
+  comments_enabled: boolean;
   updated_at: string;
 };
 export type Subthread = {
