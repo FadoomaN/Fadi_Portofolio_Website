@@ -17,16 +17,21 @@ async function watchAdminAddress(page: Page) {
 }
 
 const brand = (page: Page) => page.getByRole('link', { name: 'Fadi Al Hazim, home' });
+const signIn = (page: Page) => page.getByRole('heading', { name: 'Sign in' });
+/** Before the script of the page runs, a press on FAH is an ordinary link and is not counted. */
+const untilPressesCount = (press: () => Promise<void>) => expect(press).toPass({ intervals: [0] });
 const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
 
 test('three quick presses on FAH lead to the admin, also when the first one changes page', async ({ page }) => {
   const visits = await watchAdminAddress(page);
-  await page.goto('/about');
-  await brand(page).click();
-  await page.waitForURL(`${PUBLIC}/`);
-  await brand(page).click();
-  await brand(page).click();
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await untilPressesCount(async () => {
+    await page.goto('/about');
+    await brand(page).click();
+    await page.waitForURL(`${PUBLIC}/`);
+    await brand(page).click();
+    await brand(page).click();
+    await expect(signIn(page)).toBeVisible({ timeout: 2_000 });
+  });
   expect(visits).toEqual(['https://admin.fadialhazim.com/']);
 });
 
@@ -99,9 +104,11 @@ test.describe('on a phone', () => {
 
   test('three quick taps on FAH lead to the admin', async ({ page }) => {
     const visits = await watchAdminAddress(page);
-    await page.goto('/');
-    for (let tap = 0; tap < 3; tap += 1) await brand(page).tap();
-    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await untilPressesCount(async () => {
+      await page.goto('/');
+      for (let tap = 0; tap < 3; tap += 1) await brand(page).tap();
+      await expect(signIn(page)).toBeVisible({ timeout: 2_000 });
+    });
     expect(visits).toHaveLength(1);
   });
 
