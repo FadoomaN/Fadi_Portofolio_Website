@@ -8,13 +8,13 @@ import styles from './contact-form.module.css';
 type Props = { siteKey?: string; sentText: string };
 
 export default function ContactForm({ siteKey, sentText }: Props) {
-  const { token, setToken, attempts, isSending, isSent, problem, submit } = usePublicForm(
+  const { isUsed, startCheck, token, setToken, attempts, isSending, isSent, problem, submit } = usePublicForm(
     '/api/contact',
     'Your message could not be sent.',
   );
 
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="form" onSubmit={submit} onFocus={startCheck}>
       <div className={styles.sender}>
         <label>
           Name
@@ -34,11 +34,10 @@ export default function ContactForm({ siteKey, sentText }: Props) {
         <textarea name="message" required minLength={10} maxLength={5000} rows={8} />
       </label>
       <BotTrap />
-      {siteKey ? (
+      {siteKey && isUsed && (
         <TurnstileCheck siteKey={siteKey} onToken={setToken} revision={attempts} action="contact" />
-      ) : (
-        <p role="alert">The contact form is not configured yet.</p>
       )}
+      {!siteKey && <p role="alert">The contact form is not configured yet.</p>}
       <div className={styles.end}>
         <button className="button button-primary" type="submit" disabled={isSending || !token}>
           {isSending ? 'Sending…' : 'Send message'}

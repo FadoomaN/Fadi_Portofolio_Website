@@ -1,6 +1,6 @@
 'use client';
 
-import { isNewSince, useLastLook, usePreviousVisit } from './last-visit';
+import { isNewSince, markNews, useLastLook, useMarksNews, usePreviousVisit } from './last-visit';
 import styles from './new-marks.module.css';
 
 /** Marks a dev log or release that came after the visitor's last visit. */
@@ -15,9 +15,17 @@ export function NewProjectMark({ projectId, publishedAt }: { projectId: string; 
   return isNew ? <span className={styles.mark}>New</span> : null;
 }
 
-/** Says how much is new, above the entries. */
+/** Above the entries: the visitor's choice to have news marked, and how much is new. */
 export function NewEntryCount({ projectId, publishedAt }: { projectId: string; publishedAt: (string | null)[] }) {
+  const marksNews = useMarksNews();
   const previousVisit = usePreviousVisit(projectId);
   const count = publishedAt.filter((date) => isNewSince(previousVisit, date)).length;
-  return count ? <span className={styles.count}>{count} new since your last visit</span> : null;
+  return (
+    <div className={styles.news}>
+      {count > 0 && <span className={styles.count}>{count} new since your last visit</span>}
+      <button className={styles.choice} type="button" aria-pressed={marksNews} onClick={() => markNews(!marksNews)}>
+        Mark what is new when I come back
+      </button>
+    </div>
+  );
 }

@@ -4,6 +4,7 @@ import { commentSettings } from '@/lib/server/form-checks';
 import { isUuid } from '@/lib/uuid';
 import {
   failedForm,
+  FEEDBACK_COOKIE,
   FormError,
   privateJson,
   readPublicForm,
@@ -12,7 +13,6 @@ import {
 } from '@/lib/server/public-form';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-const COOKIE = 'portfolio-visitor';
 const ACTIONS = {
   reaction: { run: react, failure: 'Your reaction was not saved. Please try again.' },
   comment: { run: comment, failure: 'Your comment was not published. Please try again.' },
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     return privateJson({ error: 'Invalid entry or comment cursor.' }, 400);
   }
 
-  const visitor = request.cookies.get(COOKIE)?.value;
+  const visitor = request.cookies.get(FEEDBACK_COOKIE)?.value;
   const db = await createServerSupabaseClient();
   const { data, error } = await db.rpc('get_entry_feedback', {
     p_entry: entry,
@@ -52,12 +52,12 @@ export async function POST(request: NextRequest) {
       throw new FormError('Invalid feedback.', 400);
 
     const { run, failure } = ACTIONS[action];
-    const visitor = readVisitor(request, COOKIE);
+    const visitor = readVisitor(request, FEEDBACK_COOKIE);
     const response = await run(request, visitor, entry, form).then(
       (feedback) => privateJson({ ...feedback, ...commentSettings() }),
       (reason) => failedForm(reason, failure),
     );
-    return rememberVisitor(request, response, COOKIE, visitor);
+    return rememberVisitor(request, response, FEEDBACK_COOKIE, visitor);
   } catch (reason) {
     return failedForm(reason, UNAVAILABLE);
   }

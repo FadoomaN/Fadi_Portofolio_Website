@@ -3,6 +3,7 @@ import { requestHostname } from '@/lib/hosts';
 import { deliverMessage, readContactMessage, openContactService, reserveMessage } from '@/lib/server/contact-message';
 import { verifyHuman } from '@/lib/server/form-checks';
 import {
+  CONTACT_COOKIE,
   failedForm,
   FormError,
   privateJson,
@@ -12,7 +13,6 @@ import {
 } from '@/lib/server/public-form';
 import { withinLimit } from '@/lib/server/request-limit';
 
-const COOKIE = 'portfolio-contact-visitor';
 // Several visitors can share one address, so this allows more than one browser may send.
 const ADDRESS_LIMIT = { action: 'contact', limit: 10, seconds: 60 * 60 };
 const UNAVAILABLE = 'The contact service is temporarily unavailable. Please try again.';
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
       throw new FormError('Too many messages. Please try again later.', 429);
     await verifyHuman(form.turnstileToken, requestHostname(request), 'contact');
 
-    const visitor = readVisitor(request, COOKIE);
+    const visitor = readVisitor(request, CONTACT_COOKIE);
     await reserveMessage(db, visitor);
 
     // The attempt is counted now, so a retry must be recognised also when the delivery fails.
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
       () => privateJson({ ok: true }),
       (reason) => failedForm(reason, UNAVAILABLE),
     );
-    return rememberVisitor(request, response, COOKIE, visitor);
+    return rememberVisitor(request, response, CONTACT_COOKIE, visitor);
   } catch (reason) {
     return failedForm(reason, UNAVAILABLE);
   }

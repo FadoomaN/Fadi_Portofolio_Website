@@ -121,6 +121,7 @@
   border-left: 1px solid var(--line);
 }
 
+.privacy:hover,
 .top:hover {
   color: var(--accent);
 }

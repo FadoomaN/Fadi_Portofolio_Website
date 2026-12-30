@@ -12,6 +12,8 @@ function send(address: string, fields: object, refused: string) {
 
 /** Sends a form that anyone can fill in, together with Cloudflare's answer that a person did. */
 export function usePublicForm(address: string, refused: string) {
+  // Cloudflare is asked only when somebody uses the form, not for everyone who reads the page.
+  const [isUsed, setIsUsed] = useState(false);
   const [token, setToken] = useState('');
   const [attempts, setAttempts] = useState(0);
   const [isSending, setIsSending] = useState(false);
@@ -38,5 +40,7 @@ export function usePublicForm(address: string, refused: string) {
     }
   };
 
-  return { token, setToken, attempts, isSending, isSent, problem, submit };
+  const startCheck = () => setIsUsed(true);
+
+  return { isUsed, startCheck, token, setToken, attempts, isSending, isSent, problem, submit };
 }

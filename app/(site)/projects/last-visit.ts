@@ -1,26 +1,29 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Remembers in the visitor's own browser when they last looked at a project, to mark what is new.
- * Nothing about it is sent to the server.
+ * Remembers in the visitor's own browser when they last looked at a project, to mark what is new. It starts only
+ * when the visitor asks for it, and nothing about it is sent to the server.
  */
 type Visit = { previous: string | null; latest: string };
+type Visits = Record<string, Visit>;
 
-const STORAGE_KEY = 'project-visits';
+/** The entry exists only while the visitor wants the marks. */
+const STORAGE_KEY = 'marked-visits';
 /** Opening an entry and going back is still the same visit. */
 const VISIT_LENGTH = 30 * 60 * 1000;
 
 const visitsOfThisPage = new Map<string, string | null>();
+const listeners = new Set<() => void>();
 
-function readVisits(): Record<string, Visit> {
+function readVisits(): Visits | null {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') ?? {};
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
   } catch {
-    return {};
+    return null;
   }
 }
 
-function saveVisits(visits: Record<string, Visit>) {
+function saveVisits(visits: Visits) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(visits));
   } catch {
@@ -30,9 +33,10 @@ function saveVisits(visits: Record<string, Visit>) {
 
 /** Counts this look at the project, and returns when the visit before it was. */
 function visit(projectId: string) {
+  const visits = readVisits();
+  if (!visits) return null;
   const known = visitsOfThisPage.get(projectId);
   if (known !== undefined) return known;
-  const visits = readVisits();
   const last = visits[projectId];
   const now = new Date();
   const isSameVisit = last && now.getTime() - Date.parse(last.latest) < VISIT_LENGTH;
@@ -42,18 +46,40 @@ function visit(projectId: string) {
   return previous;
 }
 
-const lastLook = (projectId: string) => readVisits()[projectId]?.latest ?? null;
-const neverChanges = () => () => {};
+/** Starts to remember visits, or forgets all of them. */
+export function markNews(isWanted: boolean) {
+  visitsOfThisPage.clear();
+  if (isWanted) saveVisits({});
+  else localStorage.removeItem(STORAGE_KEY);
+  listeners.forEach((tell) => tell());
+}
+
+function subscribe(tell: () => void) {
+  listeners.add(tell);
+  return () => {
+    listeners.delete(tell);
+  };
+}
+
+const lastLook = (projectId: string) => readVisits()?.[projectId]?.latest ?? null;
 const unknownOnServer = () => null;
+
+export function useMarksNews() {
+  return useSyncExternalStore(
+    subscribe,
+    () => readVisits() !== null,
+    () => false,
+  );
+}
 
 /** When the visitor was at this project before. Null on a first visit. */
 export function usePreviousVisit(projectId: string) {
-  return useSyncExternalStore(neverChanges, () => visit(projectId), unknownOnServer);
+  return useSyncExternalStore(subscribe, () => visit(projectId), unknownOnServer);
 }
 
 /** When the visitor last looked at this project, without counting as a look. */
 export function useLastLook(projectId: string) {
-  return useSyncExternalStore(neverChanges, () => lastLook(projectId), unknownOnServer);
+  return useSyncExternalStore(subscribe, () => lastLook(projectId), unknownOnServer);
 }
 
 export function isNewSince(date: string | null, publishedAt: string | null) {
