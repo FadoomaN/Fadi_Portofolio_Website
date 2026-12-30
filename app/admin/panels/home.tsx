@@ -39,7 +39,7 @@ export default function HomePanel() {
                   value={fields.value.image}
                   shapes={['wide', 'portrait']}
                   problem={fields.problemOf('image')}
-                  hint="Wide, with the subject right of the middle. Without one, the website shows its own picture."
+                  hint="It stands beside your name, and below it on a phone. Without one, the website shows its own picture."
                   onChange={(image) => fields.change({ image })}
                 />
               </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { loadJourney } from '@/lib/journey';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import { loadPageTexts } from '@/lib/site-settings';
 import PageHeading from '@/app/components/page-heading';
 import ThreadIndex from './thread-index';
@@ -8,10 +9,10 @@ import styles from './journey.module.css';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Journey — Fadi Al Hazim',
-  description: 'Long-running personal threads and updates.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { journey: texts } = await loadPageTexts();
+  return sharingMetadata({ title: 'Journey', within: [], description: texts.introduction, path: '/journey' });
+}
 
 export default async function JourneyPage() {
   const [threads, { journey: texts }] = await Promise.all([loadJourney(), loadPageTexts()]);

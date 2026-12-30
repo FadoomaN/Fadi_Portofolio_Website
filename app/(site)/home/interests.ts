@@ -5,7 +5,6 @@ type InterestName = 'fitness' | 'health' | 'nutrition' | 'business' | 'software'
 
 export type Interest = {
   name: InterestName & keyof PageTexts['home'];
-  label: string;
   icon: IconName;
   /** Where it stands on the board, in percent. */
   x: number;
@@ -15,11 +14,10 @@ export type Interest = {
   link: { label: string; href: string };
 };
 
-/** What each one says is written by the owner, under "Page texts" in the admin. */
+/** What each one is called and says is written by the owner, under "Page texts" in the admin. */
 export const INTERESTS: Interest[] = [
   {
     name: 'fitness',
-    label: 'Fitness',
     icon: 'dumbbell',
     x: 21,
     y: 15,
@@ -28,7 +26,6 @@ export const INTERESTS: Interest[] = [
   },
   {
     name: 'health',
-    label: 'Health',
     icon: 'heartbeat',
     x: 7,
     y: 50,
@@ -37,7 +34,6 @@ export const INTERESTS: Interest[] = [
   },
   {
     name: 'nutrition',
-    label: 'Nutrition',
     icon: 'food',
     x: 21,
     y: 85,
@@ -46,7 +42,6 @@ export const INTERESTS: Interest[] = [
   },
   {
     name: 'business',
-    label: 'Business',
     icon: 'briefcase',
     x: 79,
     y: 15,
@@ -55,7 +50,6 @@ export const INTERESTS: Interest[] = [
   },
   {
     name: 'software',
-    label: 'Software',
     icon: 'code',
     x: 93,
     y: 50,
@@ -64,7 +58,6 @@ export const INTERESTS: Interest[] = [
   },
   {
     name: 'gaming',
-    label: 'Gaming',
     icon: 'gamepad',
     x: 79,
     y: 85,

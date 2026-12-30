@@ -49,6 +49,15 @@
   transform: translate(-74%, -45%);
 }
 
+/* The owner's picture stands beside the words, so the name does not cover a face in the middle of it. */
+.chosenPlace {
+  position: absolute;
+  right: -1rem;
+  left: 36%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, black 38%);
+}
+
 .board {
   position: absolute;
   inset: 0;
@@ -156,5 +165,13 @@
     width: clamp(750px, 202%, 1300px);
     mask-image: linear-gradient(transparent 0%, black 22%, black 73%, transparent 100%);
     transform: translateX(-73.6%);
+  }
+
+  .chosenPlace {
+    right: 0;
+    bottom: 19px;
+    left: 0;
+    height: clamp(333px, 90vw, 578px);
+    mask-image: linear-gradient(transparent 0%, black 22%, black 73%, transparent 100%);
   }
 }

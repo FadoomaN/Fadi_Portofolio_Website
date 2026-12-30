@@ -23,6 +23,12 @@ test.afterAll(async () => {
   await serviceClient().from('about_sections').delete().eq('label', 'E2E about');
 });
 
+test('an address with a section that is gone shows the first one', async ({ page }) => {
+  await page.goto('/about#no-longer-here');
+  await expect(page.getByRole('tab').first()).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toBeVisible();
+});
+
 test('a tab shows its text and photo, and gets its own address', async ({ page }) => {
   await page.goto('/about');
   await page.getByRole('tab', { name: 'First chapter' }).click();
