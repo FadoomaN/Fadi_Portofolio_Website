@@ -90,9 +90,15 @@ test.describe('signed in', () => {
 
     await page.goto('/contact');
     const search = page.getByRole('combobox', { name: 'Search pages and content' });
+    // The page can be shown a moment before its script listens for the keys.
+    const openSearch = () =>
+      expect(async () => {
+        await page.keyboard.press('ControlOrMeta+K');
+        await expect(search).toBeFocused({ timeout: 1_000 });
+      }).toPass();
     const email = page.getByLabel('Email', { exact: true });
     await email.fill('unsaved@example.test');
-    await page.keyboard.press('ControlOrMeta+K');
+    await openSearch();
     await search.fill('findable');
     await expect(page.getByRole('option', { name: /E2E findable/ })).toBeVisible();
     page.once('dialog', (question) => question.dismiss());
@@ -102,8 +108,10 @@ test.describe('signed in', () => {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(item);
     await expect(search).toHaveCount(0);
+    // The address changes first. Until the item is shown, the unsaved form is still there and asks again.
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('E2E findable');
 
-    await page.keyboard.press('ControlOrMeta+K');
+    await openSearch();
     await search.fill('new project');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/content\/project\/[0-9a-f-]{36}$/);
