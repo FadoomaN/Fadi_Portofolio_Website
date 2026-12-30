@@ -17,7 +17,7 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 | `ADMIN_LOGIN_USERNAME`, `ADMIN_AUTH_EMAIL` | Admin sign-in | Yes |
 | `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL` | Contact form. **Both are required from this version on.** Without the address that messages go to, the form says that it is not configured | Key only |
 | `CONTACT_FROM_EMAIL` | Optional. The sender of contact mail | No |
-| `KEEPALIVE_SECRET` | [Database keep-alive](supabase-keepalive.md) | Yes |
+| `KEEPALIVE_SECRET` | Optional. The [extra keep-alive job](supabase-keepalive.md) on the server | Yes |
 | `GITHUB_TOKEN` | Optional. A higher GitHub limit for project blocks. Use a token without any permissions | Yes |
 
 `NEXT_PUBLIC_` values are fixed when the application is built. Changing one needs a new build. Never give a secret that prefix.
@@ -102,7 +102,7 @@ The database commands run on any computer with this repository, Docker, and `npm
 
    Run a single process, because each one keeps its own page cache. The site is down for the few seconds between the two commands.
 7. **Verify.** Open the public pages, sign in to the admin panel, request a password reset and open its link in the same browser without changing the password, open a project under Content and its preview, open the contact page, and check `pm2 logs <name>` for errors.
-8. **Move the keep-alive job** to the new folder by running the cron command in [supabase-keepalive.md](supabase-keepalive.md#cron) there.
+8. **Move the keep-alive job**, if there is one, to the new folder by running the cron command in [supabase-keepalive.md](supabase-keepalive.md#cron) there.
 9. **Record.** Run `scripts/db/schema-fingerprint.sql` in the Supabase SQL editor and update `supabase/production-schema.json`.
 
 Keep the previous folder until the next release. Remove older ones with `git worktree remove <folder>`, but never the original checkout, which holds the Git data.

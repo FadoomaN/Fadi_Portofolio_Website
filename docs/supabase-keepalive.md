@@ -1,13 +1,24 @@
-# Supabase keep-alive from the VPS
+# Keeping the Supabase project awake
 
-`GET /api/internal/supabase-keepalive` accepts `Authorization: Bearer <KEEPALIVE_SECRET>`.
-It performs `about_content.select('id').limit(1)` with the existing server client
-and publishable key. It needs no service-role key and returns only `{ "ok": true }`
-or `{ "ok": false }`, with caching disabled. Missing/wrong authentication returns
-401; missing server configuration or a failed query returns 503.
+Supabase pauses a free project that has too little activity over seven days. Its documentation says that
+[a few user requests to the database each day](https://supabase.com/docs/guides/platform/free-project-pausing)
+are typically enough, without a guarantee. Supabase sends a mail about a week before it pauses a project. Opening the
+project in the dashboard then helps, and a paused project can be resumed there with its data.
 
-The endpoint keeps database activity infrequent; it is not a guarantee against
-provider suspension policies. Nothing polls from a browser.
+The application takes care of this itself. `instrumentation.ts` starts `lib/server/keep-database-awake.ts`
+when the site starts. It reads one ID from a table through the API at once and then every two hours, also
+when nobody visits. There is nothing to set up, nothing public to see and no secret involved. A failure is written
+to the log of the application.
+
+A job inside the database, such as `pg_cron`, is not a user request, so do not rely on one for this.
+
+## From outside, as an extra
+
+The timer stops when the application does. A cron job on the server can ask as well, through
+`GET /api/internal/supabase-keepalive` with `Authorization: Bearer <KEEPALIVE_SECRET>`.
+It makes the same read and returns only `{ "ok": true }` or `{ "ok": false }`, with caching disabled.
+Missing or wrong authentication returns 401; missing server configuration or a failed query returns 503.
+The job is optional.
 
 ## Application setup
 
@@ -47,13 +58,11 @@ path, preserves existing jobs, and avoids duplicate keep-alive entries):
 ```sh
 repo_dir=$(pwd -P)
 (crontab -l 2>/dev/null | grep -v '/scripts/supabase-keepalive.sh'; \
- printf '15 9 * * 1,3,6 /bin/sh "%s/scripts/supabase-keepalive.sh"\n' "$repo_dir") | crontab -
+ printf '15 */6 * * * /bin/sh "%s/scripts/supabase-keepalive.sh"\n' "$repo_dir") | crontab -
 crontab -l
 ```
 
-Exact expression: `15 9 * * 1,3,6` — Monday, Wednesday and Saturday at 09:15
-in the VPS cron timezone. For 09:15 Stockholm time, the VPS cron daemon must use
-Europe/Stockholm (or support a `CRON_TZ=Europe/Stockholm` crontab entry).
+It runs every six hours. Three times a week, as an earlier version of this page said, is less than Supabase asks for.
 
 `KEEPALIVE_ENV_FILE` and `KEEPALIVE_URL` can override the helper's defaults when
 deployment keeps its environment elsewhere or uses another hostname. Normal
