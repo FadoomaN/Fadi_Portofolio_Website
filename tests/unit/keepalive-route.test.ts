@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { GET } from '@/app/api/internal/supabase-keepalive/route';
 
 const { from, select, limit } = vi.hoisted(() => ({ from: vi.fn(), select: vi.fn(), limit: vi.fn() }));
-vi.mock('@/lib/supabase/server', () => ({ createServerSupabaseClient: async () => ({ from }) }));
+vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ from }) }));
 
 const ask = (authorization?: string) =>
   GET(
@@ -14,6 +14,8 @@ const ask = (authorization?: string) =>
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv('KEEPALIVE_SECRET', 'test-only-secret');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://ref.supabase.co');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'publishable');
   from.mockReturnValue({ select });
   select.mockReturnValue({ limit });
   limit.mockResolvedValue({ data: [{ id: 1 }], error: null });

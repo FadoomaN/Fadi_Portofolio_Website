@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs three times weekly from the VPS. No credentials in command arguments/logs.
+# Runs from the VPS as an extra. The application also reads from the database by itself. No credentials in command arguments/logs.
 set -eu
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 env_file=${KEEPALIVE_ENV_FILE:-"$repo_dir/.env.local"}
