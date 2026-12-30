@@ -17,8 +17,8 @@ const SPARKS = [
 const DRIFT_X = 16;
 const DRIFT_Y = 12;
 
-/** The picture behind the name, which follows a mouse a little. The owner can choose another than the processor. */
-export default function ProcessorScene({ chosenImage }: { chosenImage: Image | null }) {
+/** The large processor, which follows a mouse a little, and the picture that the owner chose, if any. */
+export default function ProcessorScene({ portrait }: { portrait: Image | null }) {
   const board = useRef<HTMLDivElement>(null);
 
   const follow = (event: PointerEvent) => {
@@ -34,17 +34,18 @@ export default function ProcessorScene({ chosenImage }: { chosenImage: Image | n
 
   return (
     <div className={styles.scene} onPointerMove={follow} onPointerLeave={settle}>
-      <div className={chosenImage ? styles.chosenPlace : styles.place}>
+      <div className={`${styles.place} ${portrait ? styles.besidePortrait : ''}`}>
         <div className={styles.board} ref={board}>
-          {chosenImage ? <ChosenImage {...chosenImage} /> : <Processor />}
+          <Processor />
         </div>
       </div>
+      {portrait && <Portrait {...portrait} />}
     </div>
   );
 }
 
-function ChosenImage({ src, alt, focalX, focalY }: Image) {
-  return <img className={styles.chosen} src={src} alt={alt} style={{ objectPosition: `${focalX}% ${focalY}%` }} />;
+function Portrait({ src, alt, focalX, focalY }: Image) {
+  return <img className={styles.portrait} src={src} alt={alt} style={{ objectPosition: `${focalX}% ${focalY}%` }} />;
 }
 
 /** Current runs along the copper in the photo. */

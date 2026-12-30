@@ -18,6 +18,33 @@
   pointer-events: none;
 }
 
+/* The face in the owner's picture is above the words, which stay on the left side of the processor. */
+@media (min-width: 741px) {
+  .withPortrait {
+    min-height: clamp(780px, min(100svh, 90vw), 1120px);
+    align-items: flex-end;
+    padding-bottom: 104px;
+  }
+
+  .withPortrait .words {
+    max-width: 43%;
+  }
+
+  .withPortrait .name {
+    font-size: clamp(3.3rem, min(5.9vw, 10.4svh), 5.5rem);
+  }
+
+  .withPortrait .role {
+    font-size: clamp(1.7rem, 2.6vw, 2.6rem);
+  }
+}
+
+@media (min-width: 741px) and (max-width: 960px) {
+  .withPortrait .words {
+    max-width: 57%;
+  }
+}
+
 .words,
 .base > * {
   pointer-events: auto;
@@ -194,7 +221,7 @@
 }
 
 @media (max-width: 960px) {
-  .content {
+  .content:not(.withPortrait) {
     min-height: clamp(635px, 87svh, 810px);
   }
 
@@ -221,6 +248,10 @@
     min-height: 0;
     align-items: flex-start;
     padding: calc(var(--header-height) + clamp(32px, 6svh, 78px)) 0 clamp(364px, 88vw, 580px);
+  }
+
+  .withPortrait {
+    padding-top: calc(var(--header-height) + 80vw);
   }
 
   .words {

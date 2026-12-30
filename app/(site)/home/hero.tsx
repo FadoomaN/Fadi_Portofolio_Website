@@ -18,8 +18,8 @@ type Props = {
 export default function Hero({ profile, image, introduction, place, hasMoreBelow }: Props) {
   return (
     <section className={`always-dark ${styles.hero}`} aria-labelledby="hero-name">
-      <ProcessorScene chosenImage={image} />
-      <div className={`page-width ${styles.content}`}>
+      <ProcessorScene portrait={image} />
+      <div className={`page-width ${styles.content} ${image ? styles.withPortrait : ''}`}>
         <div className={styles.words}>
           <p className={`label ${styles.greeting}`}>
             <Icon name="terminal" />
