@@ -43,6 +43,10 @@ All writes go through the functions in `20261229150000_content_items.sql` and `2
 
 `content_templates` holds items to start new ones from, without an address. `media_usage()` counts their images as used.
 
+Triggers write `admin_activity`: what the owner created, changed, published or deleted, and when. A new table that the owner edits needs a trigger with `log_row_activity`. Comments, messages and private notes are left out, so that what is deleted there is gone.
+
+`comment_rules` says which comments wait for the owner. A waiting comment has the status `pending`, and visitors do not see it.
+
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.
 
 `delete_content` removes an item in the trash with its history, and cannot be undone. A project stays until all its dev logs are in the trash. Items keep their earlier addresses in `content_redirects`, and journey threads in `thread_redirects`, which a trigger on `threads` fills.

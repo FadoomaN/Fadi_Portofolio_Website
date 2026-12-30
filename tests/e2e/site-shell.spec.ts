@@ -71,6 +71,18 @@ test('the search still offers the pages when the rest cannot be loaded', async (
   await expect(page.getByRole('option', { name: 'Projects' })).toBeVisible();
 });
 
+test('a title that is one long word stays inside the search', async ({ page }) => {
+  const entry = { title: 'x'.repeat(120), kind: 'Project', path: '/projects' };
+  await page.route('**/api/search', (route) => route.fulfill({ json: { entries: [entry] } }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/about');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox').fill('xxx');
+  const results = page.getByRole('listbox');
+  await expect(results.getByRole('option')).toHaveCount(1);
+  expect(await results.evaluate((list) => list.scrollWidth - list.clientWidth)).toBe(0);
+});
+
 test('the first Tab offers to skip to the content', async ({ page }) => {
   await page.goto('/about');
   await page.keyboard.press('Tab');
