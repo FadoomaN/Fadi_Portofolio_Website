@@ -10,6 +10,7 @@ import ContentNotices, { Confirmation } from './content-notices';
 import DocumentEditor from './document-editor';
 import ScheduleDialog from './schedule-dialog';
 import { isBlank, LOG_OUTLINES } from './log-outlines';
+import TemplateDialog from './template-dialog';
 import { useItemEditor, type OpenedItem } from './use-item-editor';
 
 export default function ContentEditor({ threads, ...opened }: OpenedItem & { threads: Thread[] }) {
@@ -33,7 +34,10 @@ export default function ContentEditor({ threads, ...opened }: OpenedItem & { thr
           onClose={close}
         />
       )}
-      {question && question !== 'schedule' && (
+      {question === 'template' && (
+        <TemplateDialog title={snapshot.title} onSave={(name) => void editor.saveAsTemplate(name)} onClose={close} />
+      )}
+      {(question === 'trash' || question === 'discard') && (
         <Confirmation question={question} isPublic={editor.isPublic} onConfirm={confirm} onCancel={close} />
       )}
       <ContentNotices editor={editor} />
