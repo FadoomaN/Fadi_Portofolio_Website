@@ -41,6 +41,7 @@ const SETTINGS: Record<string, { name: string; path: string }> = {
   home: { name: 'Home page', path: '/home' },
   site: { name: 'Website', path: '/website' },
   pages: { name: 'Page texts', path: '/texts' },
+  menu: { name: 'Menu', path: '/texts/menu' },
 };
 
 function placeOf({ kind, itemId, title, action }: Activity) {

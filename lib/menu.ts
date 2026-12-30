@@ -9,6 +9,9 @@ export const SITE_MENU = [
   { page: 'contact', href: '/contact', label: 'Contact', visible: true },
 ] as const;
 
+/** With longer names, the menu no longer fits in the header. */
+export const MAX_MENU_LABEL = 16;
+
 export type MenuPage = (typeof SITE_MENU)[number]['page'];
 /** An empty label means the site's own name for the page. */
 export type MenuItem = { page: MenuPage; label: string; visible: boolean };
