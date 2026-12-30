@@ -13,7 +13,8 @@ create trigger shared_blocks_set_updated_at before update on public.shared_block
 create trigger shared_blocks_log after insert or update or delete on public.shared_blocks
   for each row execute function public.log_row_activity('block', 'name');
 alter table public.shared_blocks enable row level security;
-grant select on public.shared_blocks to anon;
+-- The name and the dates are for the owner only.
+grant select (id, document) on public.shared_blocks to anon;
 grant select, insert, update, delete on public.shared_blocks to authenticated;
 create policy "Admins manage their blocks" on public.shared_blocks for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));

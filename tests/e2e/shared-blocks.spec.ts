@@ -69,11 +69,13 @@ test('a block changes on the page that shows it, and stays private before that',
   await visitor.goto(`${PUBLIC}/news`);
   await expect(visitor.getByText(/Before the block.*Other words/)).toBeVisible();
 
-  expect(await call(page, 'DELETE', path)).toMatchObject({
-    status: 409,
-    code: 'in_use',
-    current: [{ id: news, state: 'public' }],
-  });
+  for (const address of [path, `blocks/${block.toUpperCase()}`]) {
+    expect(await call(page, 'DELETE', address)).toMatchObject({
+      status: 409,
+      code: 'in_use',
+      current: [{ id: news, state: 'public' }],
+    });
+  }
 });
 
 test('a block is protected from an older tab and from an invalid text', async ({ page }) => {

@@ -185,6 +185,13 @@ describe.each(outsiders)('$name', ({ caller }) => {
   });
 });
 
+it('does not tell visitors what the owner calls a shared block', async () => {
+  const read = (column: string) =>
+    actingAs(db, VISITOR, () => affected(db, `select ${column} from public.shared_blocks`));
+  expect(await read('document')).toBe(1);
+  for (const column of ['name', 'created_at', 'updated_at']) expect(await read(column)).toBe('denied');
+});
+
 describe('owner', () => {
   const editable = names.filter(
     (name) =>
