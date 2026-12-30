@@ -29,6 +29,7 @@ const PLACES: Record<string, { name: string; path: string }> = {
   category: { name: 'Category', path: '/threads/categories' },
   career: { name: 'Career entry', path: '/career' },
   media: { name: 'Image', path: '/media' },
+  block: { name: 'Reusable block', path: '/content/blocks' },
   template: { name: 'Template', path: '/content/templates' },
   settings: { name: 'Settings', path: '/website' },
   profile: { name: 'Profile', path: '/profile' },

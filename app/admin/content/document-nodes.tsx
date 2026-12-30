@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { safeReference } from '@/lib/content';
 import { isFilePath } from '@/lib/content-document';
 import { PROJECT_CODE_LANGUAGES, REPOSITORY, repositoryFrom } from '@/lib/projects';
+import SharedBlockView from '../blocks/shared-block-view';
 import { SelectField } from '../components/field';
 import ImageField from '../components/image-field';
 import ProjectCodeEditor from '../project-code-editor';
@@ -324,7 +325,8 @@ export const GITHUB_CODE_DEFAULTS = {
   lineNumbers: true,
 };
 
-export const documentExtensions = [
+/** What a reusable block can hold: everything but another block. */
+export const blockExtensions = [
   StarterKit.configure({
     document: false,
     codeBlock: false,
@@ -346,3 +348,5 @@ export const documentExtensions = [
   section('githubCode', GITHUB_CODE_DEFAULTS, GitHubCodeView),
   section('githubActivity', { repo: '' }, GitHubActivityView),
 ];
+
+export const documentExtensions = [...blockExtensions, section('sharedBlock', { id: '' }, SharedBlockView)];

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { errorMessage } from '../admin-request';
+import { BLOCK_LIST } from '../blocks/block-api';
 import { MenuItem, ToolbarMenu } from '../components/menu';
 import { listItems, type ContentKind, type ListedItem } from './content-api';
 import { CALENDAR, KIND_NAMES, KINDS, openNew, openPath, TEMPLATE_LIST } from './content-kinds';
@@ -63,6 +64,9 @@ export default function ContentList({ view }: { view: ListView }) {
         <h1>Content</h1>
         <a className="admin-button" href={CALENDAR} onClick={(event) => follow(event, CALENDAR)}>
           Calendar
+        </a>
+        <a className="admin-button" href={BLOCK_LIST} onClick={(event) => follow(event, BLOCK_LIST)}>
+          Blocks
         </a>
         <button
           type="button"
