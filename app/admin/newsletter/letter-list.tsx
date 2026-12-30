@@ -98,6 +98,7 @@ function Letters({ newsletter, onReload }: { newsletter: Newsletter; onReload: (
           lettersADay={newsletter.lettersADay}
           canSend={newsletter.canSend}
           onSaved={keep}
+          onStartNew={(text) => setChosen(blankLetter(text))}
           onDeleted={remove}
         />
       </Split>

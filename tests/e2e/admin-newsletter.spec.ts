@@ -114,6 +114,28 @@ test('a letter that another tab changed asks which version to keep', async ({ pa
   expect(data?.body).toBe('Mine, later.');
 });
 
+test('a text for a letter that was sent from another tab goes on in a new one', async ({ page }) => {
+  await page.goto('/newsletter');
+  await writeLetter(page, 'E2E gone', 'First words.');
+  const { error } = await db.from('newsletters').update({ status: 'sent' }).eq('subject', 'E2E gone');
+  if (error) throw error;
+  await subject(page).fill('E2E again');
+  await letter(page).fill('Words that nobody has read.');
+  await page.getByRole('button', { name: 'Save letter' }).click();
+  await expect(page.getByText('This letter was sent somewhere else')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Your unsaved text' })).toContainText('Words that nobody has read.');
+
+  await page.getByRole('button', { name: 'Use it in a new letter' }).click();
+  await expect(letter(page)).toHaveValue('Words that nobody has read.');
+  await page.getByRole('button', { name: 'Save letter' }).click();
+  await expect(notice(page, 'Saved.')).toBeVisible();
+  const { data } = await db.from('newsletters').select('body,status').like('subject', 'E2E%').order('subject');
+  expect(data).toEqual([
+    { body: 'Words that nobody has read.', status: 'draft' },
+    { body: 'First words.', status: 'sent' },
+  ]);
+});
+
 test('a reader is found and removed, and news can be turned off', async ({ page }) => {
   await page.goto('/newsletter/readers');
   await page.getByLabel('Search readers').fill(reader.toUpperCase());

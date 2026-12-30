@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { AdminRequestError } from '../admin-request';
 import ConflictChoice from '../components/conflict-choice';
 import DeleteButton from '../components/delete-button';
@@ -28,13 +28,24 @@ type Props = {
   lettersADay: number;
   canSend: boolean;
   onSaved: (letter: Letter) => void;
+  /** Begins a new letter with a text that this one can no longer take. */
+  onStartNew: (text: LetterText) => void;
   onDeleted: (letter: Letter) => void;
 };
 
 const textOf = ({ subject, body }: LetterText): LetterText => ({ subject, body });
 
-export default function LetterEditor({ stored, readerCount, lettersADay, canSend, onSaved, onDeleted }: Props) {
-  const [saved, setSaved] = useState(stored);
+export default function LetterEditor({
+  stored,
+  readerCount,
+  lettersADay,
+  canSend,
+  onSaved,
+  onStartNew,
+  onDeleted,
+}: Props) {
+  // A new letter can begin with a text, which is not saved anywhere yet.
+  const [saved, setSaved] = useState(stored.updatedAt ? stored : { ...stored, subject: '', body: '' });
   const [text, setText] = useState(textOf(stored));
   // What is stored now, when it was changed in another tab or on another device.
   const [newer, setNewer] = useState<Letter | null>(null);
@@ -63,7 +74,8 @@ export default function LetterEditor({ stored, readerCount, lettersADay, canSend
     if (reason.code !== 'conflict' || !reason.current) throw reason;
     const current = reason.current as Letter;
     if (current.status !== 'draft') {
-      show(current);
+      setSaved(current);
+      onSaved(current);
       throw new Error('This letter was sent somewhere else, so it can no longer be changed.');
     }
     setNewer(current);
@@ -98,7 +110,13 @@ export default function LetterEditor({ stored, readerCount, lettersADay, canSend
       onDeleted(saved);
     });
 
-  if (saved.status !== 'draft') return <SentLetter letter={saved} notice={action.notice} error={action.error} />;
+  if (saved.status !== 'draft') {
+    return (
+      <SentLetter letter={saved} notice={action.notice} error={action.error}>
+        {isDirty && <UnsentText text={text} onStartNew={() => onStartNew(text)} />}
+      </SentLetter>
+    );
+  }
 
   const isStored = Boolean(saved.updatedAt);
   return (
@@ -169,9 +187,9 @@ export default function LetterEditor({ stored, readerCount, lettersADay, canSend
   );
 }
 
-type SentLetterProps = { letter: Letter; notice: string; error: string };
+type SentLetterProps = { letter: Letter; notice: string; error: string; children: ReactNode };
 
-function SentLetter({ letter, notice, error }: SentLetterProps) {
+function SentLetter({ letter, notice, error, children }: SentLetterProps) {
   return (
     <article className="admin-message" aria-label={letter.subject}>
       <h2>{letter.subject}</h2>
@@ -182,7 +200,22 @@ function SentLetter({ letter, notice, error }: SentLetterProps) {
       <p className="admin-save-notice" role="status">
         {notice}
       </p>
+      {children}
       <p className="admin-message-text">{letter.body}</p>
     </article>
+  );
+}
+
+/** What was written here while the letter was sent from another tab. */
+function UnsentText({ text, onStartNew }: { text: LetterText; onStartNew: () => void }) {
+  return (
+    <section className="letter-unsent" aria-label="Your unsaved text">
+      <h3>Your text was not sent</h3>
+      <p className="content-quiet">{text.subject || 'Without a subject'}</p>
+      <p className="admin-message-text">{text.body}</p>
+      <button type="button" className="admin-button" onClick={onStartNew}>
+        Use it in a new letter
+      </button>
+    </section>
   );
 }

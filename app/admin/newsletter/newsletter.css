@@ -7,3 +7,8 @@
   width: min(20rem, 100%);
   margin-bottom: 0.5rem;
 }
+.letter-unsent {
+  margin-block: 1rem 1.5rem;
+  border-left: 3px solid var(--current);
+  padding-left: 1rem;
+}

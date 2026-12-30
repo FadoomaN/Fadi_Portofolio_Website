@@ -48,7 +48,7 @@ function Entry({ at, hasCode, address, place, browser }: SignIn) {
     <li className={hasCode ? undefined : 'is-warning'}>
       <span>
         <strong>{formatMoment(at)}</strong> {browser ?? 'Unknown browser'}
-        {!hasCode && <em>Right password, but no code. They did not get in.</em>}
+        {!hasCode && <em>Right password, but no code was entered.</em>}
       </span>
       <span>
         {address ?? 'Unknown address'}, {place ?? 'unknown place'}

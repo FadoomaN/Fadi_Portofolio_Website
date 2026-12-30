@@ -41,7 +41,7 @@ test('Security lists the latest sign-ins and marks one without a code', async ({
   try {
     await page.goto('/security');
     const list = page.getByRole('region', { name: 'Latest sign-ins' });
-    await expect(list.getByRole('listitem').first()).toContainText('no code. They did not get in.');
+    await expect(list.getByRole('listitem').first()).toContainText('no code was entered.');
     await expect(list.getByRole('listitem').first()).toContainText('203.0.113.7, Oslo, Norway');
     await expect(list.getByRole('listitem').filter({ hasText: 'Chrome on Windows' }).first()).toBeVisible();
     await expect(list.getByRole('link', { name: 'IP geolocation by DB-IP' })).toBeVisible();
