@@ -8,12 +8,8 @@ export type RequestLimit = { action: string; limit: number; seconds: number };
  * The visitor's address as Nginx reports it. Without X-Real-IP, the last
  * X-Forwarded-For entry is the only one a visitor cannot choose.
  */
-export function clientAddress(request: Request) {
-  return (
-    request.headers.get('x-real-ip')?.trim() ||
-    request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
-    'unknown'
-  );
+export function clientAddress({ headers }: Pick<Request, 'headers'>) {
+  return headers.get('x-real-ip')?.trim() || headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
 }
 
 /** One IPv6 connection holds a whole /64 of addresses, so those count as one visitor. */

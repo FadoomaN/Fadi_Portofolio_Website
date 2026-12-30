@@ -48,6 +48,8 @@
     "@types/prismjs": "^1.26.6",
     "@uiw/react-codemirror": "^4.23.12",
     "codemirror": "^6.0.1",
+    "dbip-city-lite": "1.0.20",
+    "mmdb-lib": "3.0.5",
     "next": "16.5.3",
     "prismjs": "^1.30.0",
     "react": "19.3.1",

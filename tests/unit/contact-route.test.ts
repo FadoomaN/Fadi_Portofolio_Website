@@ -1,13 +1,16 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-const database = vi.hoisted(() => ({ rpc: vi.fn(), insert: vi.fn() }));
+const database = vi.hoisted(() => ({ rpc: vi.fn(), insert: vi.fn(), notifications: vi.fn() }));
 const withinLimit = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/server/request-limit', () => ({ withinLimit }));
 vi.mock('@/lib/supabase/service', () => ({
   createServiceSupabaseClient: () => ({
     rpc: database.rpc,
-    from: () => ({ insert: () => ({ select: () => ({ single: database.insert }) }) }),
+    from: (table: string) =>
+      table === 'owner_notifications'
+        ? { select: () => ({ eq: () => ({ single: database.notifications }) }) }
+        : { insert: () => ({ select: () => ({ single: database.insert }) }) },
   }),
 }));
 vi.mock('@/lib/server/form-checks', async (original) => ({
@@ -51,6 +54,7 @@ beforeEach(() => {
   );
   withinLimit.mockResolvedValue(true);
   database.rpc.mockResolvedValue({ error: null });
+  database.notifications.mockResolvedValue({ data: { email: null }, error: null });
   database.insert.mockResolvedValue({ data: { id: 'message' }, error: null });
 });
 afterEach(() => {
@@ -92,4 +96,21 @@ test('the form is closed without an address to send to', async () => {
   expect(response.status).toBe(503);
   expect(await response.json()).toEqual({ error: 'The contact service is not configured yet.' });
   expect(database.insert).not.toHaveBeenCalled();
+});
+
+const mailedTo = () => JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)).to;
+
+test('a message goes to the address that the owner chose in the admin', async () => {
+  vi.stubEnv('CONTACT_RECIPIENT_EMAIL', '');
+  vi.mocked(fetch).mockResolvedValue(new Response('{}'));
+  database.notifications.mockResolvedValue({ data: { email: 'chosen@example.test' }, error: null });
+  expect((await send()).status).toBe(200);
+  expect(mailedTo()).toEqual(['chosen@example.test']);
+});
+
+test('a message still reaches the owner when the chosen address cannot be read', async () => {
+  vi.mocked(fetch).mockResolvedValue(new Response('{}'));
+  database.notifications.mockResolvedValue({ data: null, error: { message: 'down' } });
+  expect((await send()).status).toBe(200);
+  expect(mailedTo()).toEqual(['owner@example.test']);
 });

@@ -34,15 +34,31 @@ const adminReads = [
   '/api/admin/contact-messages',
   '/api/admin/items?kind=project',
   '/api/admin/media',
+  '/api/admin/newsletter',
+  '/api/admin/notifications',
   '/api/admin/page-views',
+  '/api/admin/sign-ins',
 ];
-const adminPosts = ['categories', 'experiences', 'footer', 'items/project/x/publish', 'media', 'threads'];
+const adminPosts = [
+  'categories',
+  'experiences',
+  'footer',
+  'items/project/x/publish',
+  'media',
+  'newsletter/letters/x/send',
+  'newsletter/letters/x/test',
+  'notifications/test',
+  'threads',
+];
 const adminPuts = [
   'about',
   'blocks/x',
   'comment-rules',
   'contact-details',
+  'newsletter',
+  'newsletter/letters/x',
   'notes/x',
+  'notifications',
   'profile',
   'settings/home',
   'settings/menu',
