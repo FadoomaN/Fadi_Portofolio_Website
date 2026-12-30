@@ -83,7 +83,11 @@ export default function EntryFeedback({
       accept(data);
       setBody('');
       requestId.current = '';
-      setNotice('Your comment has been published. Thank you!');
+      setNotice(
+        data.held
+          ? 'Thank you! Your comment will be visible once it has been approved.'
+          : 'Your comment has been published. Thank you!',
+      );
     } catch (error) {
       setError((error as Error).message);
     } finally {

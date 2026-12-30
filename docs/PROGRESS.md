@@ -8,7 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Quick posts, headings for dev logs, several items at once, and the page texts screen | Claude 02 | #35 | In review by Claude 04 |
+| Activity log, and rules for comments that wait for the owner | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 | Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
@@ -48,6 +48,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Texts on the public pages that the owner can change | #32 |
 | Item editor and security page divided into smaller files | #33 |
 | Title and description for search and sharing, and templates | #34 |
+| Quick posts, headings for dev logs, several items at once, and the page texts screen in the admin | #35 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
