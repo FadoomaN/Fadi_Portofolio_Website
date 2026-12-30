@@ -85,6 +85,9 @@
 }
 
 @media (max-width: 800px) {
+  .calendar-months h2 {
+    flex-basis: 100%;
+  }
   .calendar thead,
   .calendar td:is([data-outside], [data-empty]) {
     display: none;
