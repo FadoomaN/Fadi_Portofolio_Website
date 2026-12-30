@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import AccentStop from '@/app/components/accent-stop';
 import Dialog from '@/app/components/dialog';
 import Icon, { type IconName } from '@/app/components/icons';
+import { readBest, storeBest } from './best-score';
 import styles from './signal-memory.module.css';
 
 const PADS: IconName[] = ['processor', 'code', 'pulse', 'terminal'];
@@ -18,7 +19,7 @@ export default function SignalMemory({ onClose }: { onClose: () => void }) {
   const [pattern, setPattern] = useState<number[]>([]);
   const [repeated, setRepeated] = useState(0);
   const [light, setLight] = useState<Light>(null);
-  const [best, setBest] = useState(readBest);
+  const [best, setBest] = useState(() => readBest(BEST));
   const later = useTimers();
 
   const flash = (next: Light, duration: number) => {
@@ -49,7 +50,7 @@ export default function SignalMemory({ onClose }: { onClose: () => void }) {
     setPhase('correct');
     if (pattern.length > best) {
       setBest(pattern.length);
-      storeBest(pattern.length);
+      storeBest(BEST, pattern.length);
     }
     later(() => playRound(pattern), 700);
   };
@@ -132,20 +133,4 @@ function useTimers() {
     }, delay);
     timers.current.add(timer);
   };
-}
-
-function readBest() {
-  try {
-    return Number(window.localStorage.getItem(BEST)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-function storeBest(rounds: number) {
-  try {
-    window.localStorage.setItem(BEST, String(rounds));
-  } catch {
-    // A browser without storage still plays. It only forgets the best score.
-  }
 }

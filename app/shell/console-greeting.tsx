@@ -6,7 +6,7 @@ const GREETING = `
   ┌─┴─┴─┴─┐
  ─┤       ├─
  ─┤  FAH. ├─   You opened the case. Welcome.
- ─┤       ├─   Three words do something when you type them on the page.
+ ─┤       ├─   Four words do something when you type them on the page.
   └─┬─┬─┬─┘    One is what a wire carries.
 `;
 

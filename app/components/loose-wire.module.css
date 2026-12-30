@@ -1,0 +1,57 @@
+.repair {
+  margin-top: 3.5rem;
+}
+
+.wire {
+  display: block;
+  width: min(20rem, 100%);
+  border-radius: 8px;
+  color: var(--faint);
+  transition: color 0.3s;
+}
+
+.wire:hover {
+  color: var(--quiet);
+}
+
+.wire svg {
+  display: block;
+  width: 100%;
+}
+
+.loose {
+  transform: rotate(24deg);
+  transform-origin: 130px 30px;
+  transition: transform 0.35s var(--ease);
+}
+
+.lamp {
+  transition: fill 0.3s 0.2s;
+}
+
+.wire[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.wire[aria-pressed='true'] .loose {
+  transform: none;
+}
+
+.wire[aria-pressed='true'] .lamp {
+  fill: color-mix(in srgb, var(--accent) 38%, transparent);
+  filter: drop-shadow(0 0 10px var(--accent));
+}
+
+.repair p {
+  min-height: 3.4rem;
+  margin-top: 0.8rem;
+  color: var(--quiet);
+}
+
+.repair p button {
+  min-height: 1.75rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
