@@ -4,6 +4,7 @@ import Icon from '@/app/components/icons';
 import type { Image } from '@/lib/server/image-input';
 import type { Profile } from './load-home';
 import LocalClock from './local-clock';
+import Portrait from './portrait';
 import ProcessorScene from './processor-scene';
 import styles from './hero.module.css';
 
@@ -18,7 +19,8 @@ type Props = {
 export default function Hero({ profile, image, introduction, place, hasMoreBelow }: Props) {
   return (
     <section className={`always-dark ${styles.hero}`} aria-labelledby="hero-name">
-      <ProcessorScene portrait={image} />
+      <ProcessorScene isBesidePortrait={image !== null} />
+      {image && <Portrait {...image} />}
       <div className={`page-width ${styles.content} ${image ? styles.withPortrait : ''}`}>
         <div className={styles.words}>
           <p className={`label ${styles.greeting}`}>

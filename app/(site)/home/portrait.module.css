@@ -1,0 +1,41 @@
+/*
+ * The processor's photo gives the height and the top, from .place in processor-scene.module.css.
+ * The middle of the picture, where a face usually is, stands just before the words.
+ */
+.portrait {
+  --scene-width: min(100vw, 2200px);
+  --processor-width: max(1.02 * var(--scene-width), min(143svh, 1.22 * var(--scene-width)));
+  --processor-height: calc(var(--processor-width) / 2.25);
+  --middle: calc(var(--words-start) - 7.3vw);
+  /* Always enough to reach the left edge of the window. */
+  --width: max(var(--processor-height), 2 * var(--middle));
+
+  position: absolute;
+  z-index: -1;
+  top: calc(50% - 0.45 * var(--processor-height));
+  left: calc(var(--middle) - var(--width) / 2);
+  width: var(--width);
+  height: var(--processor-height);
+  mask-composite: intersect;
+  mask-image:
+    linear-gradient(transparent, black 8%, black 80%, transparent),
+    linear-gradient(90deg, black calc(50% + 5.2vw), rgb(0 0 0 / 36%) calc(50% + 9vw), rgb(0 0 0 / 24%) 84%, transparent);
+  object-fit: cover;
+}
+
+@media (max-width: 960px) {
+  .portrait {
+    --processor-width: 109vw;
+  }
+}
+
+/* On a phone it stands above the words, and the processor below them. */
+@media (max-width: 740px) {
+  .portrait {
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    height: 112vw;
+    mask-image: linear-gradient(transparent, black 6%, black 52%, rgb(0 0 0 / 35%) 70%, transparent);
+  }
+}
