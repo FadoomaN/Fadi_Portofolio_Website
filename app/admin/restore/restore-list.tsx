@@ -17,8 +17,10 @@ const UNCHANGED: Outcome = { isRestored: true, text: 'Already the same as in the
 export default function RestoreList({ items, places }: Props) {
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
   const [isBusy, setBusy] = useState(false);
-  const isGone = ({ id }: CopiedItem) => !places.present.has(id) && !outcomes[id]?.isRestored;
-  const gone = items.filter(isGone);
+  // What is in the trash may be there on purpose, so it is only restored on its own.
+  const isDeleted = ({ id }: CopiedItem) =>
+    !places.present.has(id) && !places.trashed.has(id) && !outcomes[id]?.isRestored;
+  const deleted = items.filter(isDeleted);
 
   /** One after the other, because a dev log needs its project. */
   const restore = async (chosen: CopiedItem[]) => {
@@ -46,15 +48,20 @@ export default function RestoreList({ items, places }: Props) {
   if (!items.length) return <p className="content-quiet">The copy has no stories, projects, dev logs or news.</p>;
   return (
     <>
-      {gone.length > 0 && (
-        <button type="button" className="admin-button is-primary" disabled={isBusy} onClick={() => void restore(gone)}>
-          {isBusy ? 'Restoring…' : `Restore the ${gone.length} that ${gone.length === 1 ? 'is' : 'are'} gone`}
+      {deleted.length > 0 && (
+        <button
+          type="button"
+          className="admin-button is-primary"
+          disabled={isBusy}
+          onClick={() => void restore(deleted)}
+        >
+          {isBusy ? 'Restoring…' : `Restore the ${deleted.length} that ${deleted.length === 1 ? 'is' : 'are'} deleted`}
         </button>
       )}
       <p role="status">{summary}</p>
       <ul className="admin-plain-list">
         {items.map((item) => {
-          const { kind, id, snapshot } = item;
+          const { kind, id, isPublic, snapshot } = item;
           const outcome = outcomes[id];
           const title = snapshot.title || 'Untitled';
           return (
@@ -67,7 +74,8 @@ export default function RestoreList({ items, places }: Props) {
                 ) : (
                   <strong>{title}</strong>
                 )}
-                , {KINDS[kind].name.toLowerCase()}. {outcome?.text ?? `${placeOf(item)}.`}
+                , {KINDS[kind].name.toLowerCase()}. {isPublic && 'Was public. '}
+                {outcome?.text ?? `${placeOf(item)}.`}
               </span>
               {!outcome?.isRestored && (
                 <button

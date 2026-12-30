@@ -42,7 +42,7 @@ const draftOf = async (id: string) =>
   (await db.from('content_items').select('draft').eq('id', id).maybeSingle()).data?.draft;
 
 test('what is gone comes back from a copy, and a newer draft is kept in the history', async ({ page }) => {
-  const project = item('project', 'robot');
+  const project = { ...item('project', 'robot'), isPublic: true };
   const log = item('devlog', 'log', { projectId: project.id, entryDate: '2026-11-01' });
   const post = item('news', 'post');
   const items = [log, project, post];
@@ -50,7 +50,7 @@ test('what is gone comes back from a copy, and a newer draft is kept in the hist
   await page.goto('/status');
   await page.getByRole('link', { name: 'Restore from a copy' }).click();
   await openCopy(page, items);
-  await page.getByRole('button', { name: 'Restore the 3 that are gone' }).click();
+  await page.getByRole('button', { name: 'Restore the 3 that are deleted' }).click();
   await expect(page.getByText('3 done, 0 not restored.')).toBeVisible();
   expect((await draftOf(log.id)).fields.projectId).toBe(project.id);
 
@@ -59,7 +59,8 @@ test('what is gone comes back from a copy, and a newer draft is kept in the hist
   await expect(page.getByText('All changes saved')).toBeVisible();
   await page.goto('/status/restore');
   await openCopy(page, items);
-  await expect(page.getByRole('button', { name: /that (is|are) gone/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /that (is|are) deleted/ })).toHaveCount(0);
+  await expect(page.getByRole('listitem').filter({ hasText: 'E2E restored robot' })).toContainText('Was public.');
   await page.getByRole('button', { name: 'Restore E2E restored robot' }).click();
   await expect(page.getByText('Already the same as in the copy.')).toBeVisible();
   await page.getByRole('button', { name: 'Restore E2E restored post' }).click();
@@ -93,6 +94,23 @@ test('a downloaded copy brings back an item that was deleted for good', async ({
   expect(await draftOf(id)).toEqual(snapshot);
   await page.getByRole('link', { name: 'E2E restored amplifier' }).click();
   await expect(page.getByRole('textbox', { name: 'Article text' })).toContainText('About the amplifier');
+});
+
+test('an item in the trash is left out of the button for all, and comes back with its own', async ({ page }) => {
+  const { kind, id, snapshot } = item('news', 'letter');
+  const { error } = await db
+    .from('content_items')
+    .insert({ id, kind, draft: snapshot, trashed_at: new Date().toISOString() });
+  if (error) throw error;
+
+  await page.goto('/status/restore');
+  await openCopy(page, [{ kind, id, isPublic: false, snapshot }]);
+  await expect(page.getByText('In the trash.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /that (is|are) deleted/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Restore E2E restored letter' }).click();
+  await expect(page.getByText('Restored as a draft.')).toBeVisible();
+  const { data } = await db.from('content_items').select('trashed_at').eq('id', id).single();
+  expect(data?.trashed_at).toBeNull();
 });
 
 test('a file that is not a copy is refused', async ({ page }) => {

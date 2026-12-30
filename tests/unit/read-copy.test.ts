@@ -29,3 +29,9 @@ test('the order of the fields makes no difference', () => {
   expect(isSame({ title, ...rest }, { ...rest, title })).toBe(true);
   expect(isSame({ title, ...rest }, { ...rest, title: 'Something else' })).toBe(false);
 });
+
+test('a date that cannot be read is left out', () => {
+  const dateOf = (exportedAt: unknown) => readCopy(JSON.stringify({ exportedAt, items: [] })).exportedAt;
+  expect(dateOf('2026-12-30T12:00:00Z')).toBe('2026-12-30T12:00:00Z');
+  for (const unreadable of ['garbage', {}, 5, null]) expect(dateOf(unreadable)).toBe('');
+});

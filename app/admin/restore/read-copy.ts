@@ -3,6 +3,7 @@ import type { ContentKind, Snapshot } from '../content/content-api';
 import { isKind } from '../content/content-kinds';
 
 export type CopiedItem = { kind: ContentKind; id: string; isPublic: boolean; snapshot: Snapshot };
+/** `exportedAt` is empty when the file has no readable date. */
 export type Copy = { exportedAt: string; items: CopiedItem[] };
 
 const NOT_A_COPY = 'This file is not a copy with content that can be restored. Choose one from “Download a copy”.';
@@ -17,6 +18,8 @@ function isCopiedItem(value: unknown): value is CopiedItem {
   return hasContent && typeof value.kind === 'string' && isKind(value.kind) && isUuid(value.id);
 }
 
+const readDate = (value: unknown) => (typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : '');
+
 /** Reads a downloaded copy. Dev logs come last, because each one needs its project. */
 export function readCopy(text: string): Copy {
   let file: unknown;
@@ -28,5 +31,5 @@ export function readCopy(text: string): Copy {
   if (!isObject(file) || !Array.isArray(file.items) || !file.items.every(isCopiedItem)) throw new Error(NOT_A_COPY);
   const isDevLog = ({ kind }: CopiedItem) => kind === 'devlog';
   const items = [...file.items.filter((item) => !isDevLog(item)), ...file.items.filter(isDevLog)];
-  return { exportedAt: String(file.exportedAt ?? ''), items };
+  return { exportedAt: readDate(file.exportedAt), items };
 }
