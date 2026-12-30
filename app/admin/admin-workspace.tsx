@@ -26,7 +26,9 @@ import SecurityPanel from './security/security-panel';
 import Shortcuts from './shortcuts/shortcuts';
 import SiteMenuPanel from './panels/site-menu';
 import StatusSection from './panels/status-section';
+import NewsletterSection from './newsletter/newsletter-section';
 import LogoPanel from './panels/logo';
+import NotificationsPanel from './panels/notifications';
 import WebsitePanel from './panels/website';
 import ThreadsSection from './threads/threads-section';
 import { confirmDiscard, useNavigationGuard } from './unsaved-changes';
@@ -51,6 +53,7 @@ const MENU = [
       { id: 'projects', label: 'Projects' },
       { id: 'threads', label: 'Journey threads' },
       { id: 'media', label: 'Media' },
+      { id: 'newsletter', label: 'Newsletter' },
     ],
   },
   {
@@ -69,6 +72,7 @@ const MENU = [
     panels: [
       { id: 'logo', label: 'Logo' },
       { id: 'website', label: 'Website' },
+      { id: 'notifications', label: 'Notifications' },
       { id: 'security', label: 'Security' },
       { id: 'status', label: 'System status' },
     ],
@@ -209,6 +213,7 @@ export default function AdminWorkspace({
         {active.id === 'messages' && <MessagesPanel />}
         {active.id === 'content' && <ContentSection path={path} threads={threads} />}
         {active.id === 'projects' && <ProjectsSection path={path} />}
+        {active.id === 'newsletter' && <NewsletterSection path={path} />}
         {active.id === 'media' && <MediaSection />}
         {active.id === 'comments' && <CommentsSection path={path} />}
         {active.id === 'notes' && <NotesPanel />}
@@ -220,6 +225,7 @@ export default function AdminWorkspace({
         {active.id === 'about' && <AboutEditor />}
         {active.id === 'career' && <CareerPanel />}
         {active.id === 'logo' && <LogoPanel />}
+        {active.id === 'notifications' && <NotificationsPanel />}
         {active.id === 'website' && <WebsitePanel />}
         {active.id === 'security' && <SecurityPanel />}
         <LoadedPanel

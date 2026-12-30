@@ -24,10 +24,15 @@ type Props<Value> = {
 /** Loads one value of the website, lets the owner change it, and saves all of it at once. */
 export default function StoredForm<Value extends Stored>({ path, ...props }: Props<Value>) {
   const { result, error, retry } = useLoaded<Value>(path);
-  return result ? <Form key={path} path={path} loaded={result} {...props} /> : <Loading error={error} retry={retry} />;
+  return result ? (
+    <LoadedForm key={path} path={path} loaded={result} {...props} />
+  ) : (
+    <Loading error={error} retry={retry} />
+  );
 }
 
-function Form<Value extends Stored>({ path, label, loaded, children }: Props<Value> & { loaded: Value }) {
+/** The same form, for a page that has loaded the value together with other things. */
+export function LoadedForm<Value extends Stored>({ path, label, loaded, children }: Props<Value> & { loaded: Value }) {
   const [saved, setSaved] = useState(loaded);
   const [value, setValue] = useState(loaded);
   // What is stored now, when it was changed in another tab or on another device.

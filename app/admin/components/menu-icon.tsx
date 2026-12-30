@@ -18,6 +18,8 @@ const PATHS: Record<PanelId, string> = {
   projects: 'M2.5 4.5h4l1.5 2h5.5v6h-11zM2.5 6.5V3.5',
   texts: 'M3 3.5h10M3 6.5h10M3 9.5h10M3 12.5h6',
   logo: 'M4.5 4.5h7v7h-7zM6.5 2v2.5M9.5 2v2.5M6.5 11.5V14M9.5 11.5V14M2 6.5h2.5M2 9.5h2.5M11.5 6.5H14M11.5 9.5H14',
+  newsletter: 'M14 2 2 7l4.5 2.5L9 14zM14 2 6.5 9.5',
+  notifications: 'M4 11V7a4 4 0 0 1 8 0v4l1.3 1.5H2.7zM6.7 14.2h2.6',
   website: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM2 8h12M8 2c3.4 3.5 3.4 8.5 0 12M8 2c-3.4 3.5-3.4 8.5 0 12',
   security: 'M8 1.8 13 3.7v4c0 3-2 5.2-5 6.5-3-1.3-5-3.5-5-6.5v-4z',
 };
