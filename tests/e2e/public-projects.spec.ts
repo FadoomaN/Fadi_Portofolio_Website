@@ -6,6 +6,8 @@ const PUBLIC = 'http://127.0.0.1:3111';
 const projectId = randomUUID();
 const slug = `robot-${projectId.slice(0, 8)}`;
 const address = `${PUBLIC}/projects/${slug}`;
+const smallProjectId = randomUUID();
+const smallAddress = `${PUBLIC}/projects/knee-${smallProjectId.slice(0, 8)}`;
 const LOGS = 24;
 const LONG_WORD = 'Maskinvetenskapsakademin'.repeat(2);
 const DAY = 24 * 60 * 60 * 1000;
@@ -38,6 +40,26 @@ test.beforeAll(async () => {
       { type: 'fixed', text: 'It no longer falls over' },
     ],
   };
+  const firstRelease = {
+    ...release,
+    id: randomUUID(),
+    project_id: smallProjectId,
+    slug: 'release-0',
+    title: 'Version 0.1.0',
+    version: '0.1.0',
+  };
+  const unsummarized = {
+    ...logs[0],
+    id: randomUUID(),
+    project_id: smallProjectId,
+    slug: 'unsummarized',
+    title: 'New knees',
+    summary: '',
+    document: {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'The old knees bent the wrong way.' }] }],
+    },
+  };
   const draft = { ...logs[0], id: randomUUID(), slug: 'secret', title: 'Not ready', status: 'draft' };
   const project = {
     id: projectId,
@@ -52,10 +74,36 @@ test.beforeAll(async () => {
     project_repository: 'owner/robot',
     tags: [LONG_WORD],
   };
+  const earlierLog = {
+    ...unsummarized,
+    id: randomUUID(),
+    slug: 'earlier-editor',
+    title: 'First knees',
+    content: 'A text that the page leaves out.',
+    document: null,
+  };
+  const earlierBlocks = ['Printed in plastic.', 'They broke.'].map((text, index) => ({
+    devlog_id: earlierLog.id,
+    type: 'text',
+    sort_order: index,
+    data: { text },
+  }));
+  const smallProject = {
+    id: smallProjectId,
+    title: 'Robot knee',
+    slug: `knee-${smallProjectId.slice(0, 8)}`,
+    destination: 'projects',
+    status: 'published',
+  };
   const results = [
     await db.from('threads').insert(project),
+    await db.from('threads').insert(smallProject),
     await db.from('project_dev_logs').insert([...logs, draft].map(withKind)),
     await db.from('project_dev_logs').insert(release),
+    await db.from('project_dev_logs').insert(firstRelease),
+    await db.from('project_dev_logs').insert(unsummarized),
+    await db.from('project_dev_logs').insert(earlierLog),
+    await db.from('project_devlog_blocks').insert(earlierBlocks.reverse()),
     await db.from('content_events').insert({
       kind: 'devlog',
       item_id: release.id,
@@ -69,7 +117,7 @@ test.beforeAll(async () => {
 const withKind = <T extends object>(entry: T) => ({ kind: 'log', version: null, changes: [], ...entry });
 
 test.afterAll(async () => {
-  const { error } = await serviceClient().from('threads').delete().eq('id', projectId);
+  const { error } = await serviceClient().from('threads').delete().in('id', [projectId, smallProjectId]);
   if (error) throw error;
 });
 
@@ -109,6 +157,28 @@ test('a project shows its releases and logs, newest first and a page at a time',
 
   await page.getByRole('link', { name: 'Releases' }).click();
   await expect(entries(page)).toHaveCount(1);
+});
+
+test('a log without a summary shows how its text begins', async ({ page }) => {
+  await page.goto(smallAddress);
+  await expect(entries(page).filter({ hasText: 'New knees' })).toContainText('The old knees bent the wrong way.');
+});
+
+test('a log from the earlier editor begins as it does on its own page', async ({ page }) => {
+  await page.goto(smallAddress);
+  const log = entries(page).filter({ hasText: 'First knees' });
+  await expect(log).toContainText('Printed in plastic. They broke.');
+  await expect(log).not.toContainText('leaves out');
+});
+
+test('a version that is already in the title is not repeated', async ({ page }) => {
+  await page.goto(smallAddress);
+  const release = entries(page).filter({ hasText: 'Version 0.1.0' });
+  await expect(release).toHaveCount(1);
+  expect((await release.innerText()).split('0.1.0')).toHaveLength(2);
+  await release.getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Version 0.1.0');
+  await expect(page.locator('main header').getByText('0.1.0', { exact: true })).toHaveCount(0);
 });
 
 test('shared links use the title and the description that the owner wrote for them', async ({ page }) => {
