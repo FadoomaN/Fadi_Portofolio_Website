@@ -2,8 +2,11 @@
 
 import NextImage from 'next/image';
 import { useRef, type PointerEvent } from 'react';
+import { useLogo } from '@/app/components/logo';
+import Monogram from '@/app/components/monogram';
 import type { Image } from '@/lib/server/image-input';
 import processor from './processor.webp';
+import blankProcessor from './processor-blank.webp';
 import styles from './processor-scene.module.css';
 
 /** Copper on the board in the picture, in its own measure of 1100 by 489. */
@@ -48,11 +51,18 @@ function ChosenImage({ src, alt, focalX, focalY }: Image) {
   return <img className={styles.chosen} src={src} alt={alt} style={{ objectPosition: `${focalX}% ${focalY}%` }} />;
 }
 
-/** Current runs along the copper in this picture. */
+/** Current runs along the copper in this picture. FAH is part of the photo, so another logo lies on one without it. */
 function Processor() {
+  const hasOwnLogo = useLogo() !== null;
+  const picture = hasOwnLogo ? blankProcessor : processor;
   return (
     <>
-      <NextImage src={processor} alt="" fill preload quality={75} sizes="(max-width: 740px) 215vw, 122vw" />
+      <NextImage src={picture} alt="" fill preload quality={75} sizes="(max-width: 740px) 215vw, 122vw" />
+      {hasOwnLogo && (
+        <span className={styles.logo}>
+          <Monogram />
+        </span>
+      )}
       <svg className={styles.sparks} viewBox="0 0 1100 489" fill="none" preserveAspectRatio="none" aria-hidden="true">
         {SPARKS.map((path) => (
           <path key={path} d={path} pathLength="100" />
