@@ -31,6 +31,8 @@ Nginx must therefore set these three headers itself, answer only for the known n
 ```nginx
 server {
     server_name fadialhazim.com www.fadialhazim.com admin.fadialhazim.com;
+    # Images can be up to 8 MB. Nginx refuses more than 1 MB unless it is told otherwise.
+    client_max_body_size 10m;
     location / {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
