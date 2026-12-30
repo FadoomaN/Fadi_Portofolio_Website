@@ -69,7 +69,7 @@ test('a project is made, gets a log and a release, and says where it stands', as
   await expect(page.getByLabel('Change 2', { exact: true })).toHaveValue('A bell');
 
   await page.getByRole('button', { name: '← Project' }).click();
-  await expect(entries.getByRole('link', { name: /Version 9\.1\.0/ })).toContainText('Release 9.1.0');
+  await expect(entries.getByRole('link', { name: /Version 9\.1\.0/ })).toContainText('Release');
   await expect(page.getByRole('definition').filter({ hasText: '9.1.0' })).toBeVisible();
   await entries.getByRole('button', { name: 'Logs' }).click();
   await expect(entries.getByRole('link')).toHaveCount(1);

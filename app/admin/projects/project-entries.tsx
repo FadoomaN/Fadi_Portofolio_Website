@@ -75,6 +75,10 @@ function EntryGroup({ title, entries }: { title: string; entries: ListedItem[] }
   );
 }
 
+/** Most releases are titled with their version, which needs no repeating. */
+const releaseName = (title: string, version?: string | null) =>
+  !version || title.includes(version) ? 'Release' : `Release ${version}`;
+
 function EntryRow({ entry: { id, title, logKind, version, entryDate, state, schedule } }: { entry: ListedItem }) {
   const isRelease = logKind === 'release';
   return (
@@ -82,7 +86,7 @@ function EntryRow({ entry: { id, title, logKind, version, entryDate, state, sche
       <a href={itemPath('devlog', id)} onClick={(event) => follow(event, itemPath('devlog', id))}>
         <strong>{title || 'Untitled'}</strong>
         <span className={isRelease ? 'project-release' : undefined}>
-          {isRelease ? `Release ${version ?? ''}` : 'Log'}
+          {isRelease ? releaseName(title, version) : 'Log'}
         </span>
         <span className={`content-item-state is-${state}`}>
           {!schedule

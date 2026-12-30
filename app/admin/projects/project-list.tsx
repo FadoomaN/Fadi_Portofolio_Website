@@ -1,5 +1,6 @@
 'use client';
 
+import { Screen } from '../components/screen';
 import type { ListedItem } from '../content/content-api';
 import { formatMoment, openNew, projectPath, STAGES, STATES } from '../content/content-kinds';
 import { follow } from '../content/item-rows';
@@ -8,18 +9,15 @@ import { Loading, useLoaded } from '../use-loaded';
 export default function ProjectList() {
   const { result, error, retry } = useLoaded<{ items: ListedItem[] }>('/api/admin/items?kind=project');
   return (
-    <div className="content-list">
-      <header>
-        <div>
-          <h1>Projects</h1>
-          <p className="content-quiet">
-            Open a project to write its logs, publish a release or change where it stands.
-          </p>
-        </div>
+    <Screen
+      title="Projects"
+      description="Open a project to write its logs, publish a release or change where it stands."
+      actions={
         <button type="button" className="admin-button is-primary" onClick={() => openNew('project')}>
           New project
         </button>
-      </header>
+      }
+    >
       {!result && <Loading error={error} retry={retry} />}
       {result?.items.length === 0 && <p className="content-quiet">No projects yet.</p>}
       <ul className="content-rows">
@@ -37,6 +35,6 @@ export default function ProjectList() {
           </li>
         ))}
       </ul>
-    </div>
+    </Screen>
   );
 }
