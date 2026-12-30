@@ -8,8 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Screens for page views, the calendar and the picture of the home page | Claude 02 | #43 | In review by Claude 04 |
-| The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base merged (#38), the pages are being built |
+| The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base merged (#38), the pages come next |
 
 ## Merged
 
@@ -54,8 +53,9 @@ Unfixed security problems are not listed here, because this repository is public
 | Header, footer, themes and search of the approved public design | #38 |
 | Projects as threads of dev logs and releases, "What is new", order of the experiences | #39 |
 | Workspace for each project, order and search for career entries, held comments and activity log in the admin | #40 |
-| The approved public design: Projects and Journey | #41 |
+| Projects and Journey in the approved public design | #41 |
 | Views per page and day without cookies, a picture for the home page, a sitemap and a feed | #42 |
+| Page views, a calendar and the picture of the home page in the admin | #43 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
