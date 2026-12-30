@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { errorMessage } from '../admin-request';
 import { MenuItem, ToolbarMenu } from '../components/menu';
 import { listItems, type ContentKind, type ListedItem } from './content-api';
-import { KIND_NAMES, KINDS, openNew, openPath, TEMPLATE_LIST } from './content-kinds';
+import { CALENDAR, KIND_NAMES, KINDS, openNew, openPath, TEMPLATE_LIST } from './content-kinds';
 import { follow, ItemRows } from './item-rows';
 import SeveralItems from './several-items';
 
@@ -61,6 +61,9 @@ export default function ContentList({ view }: { view: ListView }) {
     <div className="content-list">
       <header>
         <h1>Content</h1>
+        <a className="admin-button" href={CALENDAR} onClick={(event) => follow(event, CALENDAR)}>
+          Calendar
+        </a>
         <button
           type="button"
           className="admin-button"
