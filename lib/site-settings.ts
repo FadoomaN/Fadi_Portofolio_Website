@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import type { Logo } from './logo';
 import { namedPages, type SitePage } from './menu';
 import { shownTexts, type PageTexts } from './page-texts';
 import type { Image } from './server/image-input';
@@ -9,6 +10,8 @@ export type SiteDetails = {
   title: string;
   description: string;
   image: Image | null;
+  /** Left out of settings that were last saved before the logo could be chosen. */
+  logo?: Logo | null;
   announcement: { text: string; href: string | null; endsAt: string | null } | null;
 };
 

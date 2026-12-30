@@ -1,5 +1,6 @@
 import { safeReference } from '@/lib/content';
 import { InputError } from '@/lib/input-error';
+import type { Logo } from '@/lib/logo';
 import { completeMenu, type MenuItem } from '@/lib/menu';
 import { writtenTexts } from '@/lib/page-texts';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
@@ -56,6 +57,15 @@ export function readHome(body: Body): Omit<HomeSettings, 'image'> & { image?: Im
   };
 }
 
+function readLogo(value: unknown): Logo | null {
+  const image = readImageInput(value, 'logo', 'The logo');
+  if (!image) return null;
+  const { followsTheme } = value as Body;
+  if (typeof followsTheme !== 'boolean') throw new InputError('The logo is invalid.', 'logo');
+  return { src: image.src, followsTheme };
+}
+
+/** A form from before the logo could be chosen does not send it. Then it is left out here as well. */
 export function readSite(body: Body): SiteDetails {
   requireFields(body, ['title', 'description', 'image', 'announcement']);
   return {
@@ -63,6 +73,7 @@ export function readSite(body: Body): SiteDetails {
     description: readText(body, 'description', 'Description', 200) ?? '',
     image: readImageInput(body.image, 'image', 'The sharing image'),
     announcement: readAnnouncement(body.announcement),
+    ...(body.logo !== undefined && { logo: readLogo(body.logo) }),
   };
 }
 
@@ -92,6 +103,7 @@ export function readSettingsName(name: string): Name {
 type Row = { value: Body; updated_at: string };
 function present(name: Name, { value, updated_at }: Row) {
   if (name === 'home') return { image: null, ...value, updatedAt: updated_at };
+  if (name === 'site') return { logo: null, ...value, updatedAt: updated_at };
   if (name === 'menu') return { items: completeMenu((value.items as MenuItem[]) ?? []), updatedAt: updated_at };
   if (name === 'pages') return { ...writtenTexts(value), updatedAt: updated_at };
   return { ...value, updatedAt: updated_at };
@@ -129,6 +141,10 @@ export async function saveSettings(db: AdminDatabase, name: Name, body: Body) {
     const { pinned, image } = (await loadSettings(db, name)) as unknown as HomeSettings;
     await requirePublished(db, value.pinned, pinned);
     if (value.image === undefined) value.image = image;
+  }
+  if ('announcement' in value && value.logo === undefined) {
+    const { logo } = (await loadSettings(db, name)) as unknown as SiteDetails;
+    value.logo = logo;
   }
   const saved = result(
     await db

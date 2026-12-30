@@ -63,6 +63,8 @@ test.describe('signed in', () => {
       await page.goto('/about');
       await page.getByRole('button', { name: 'E2E picture', exact: true }).click();
       const image = page.locator('.image-focus-whole');
+      // The picture gives the area its size, so a click before it has loaded lands somewhere else.
+      await expect(image.locator('img')).not.toHaveJSProperty('naturalWidth', 0);
       const { width, height } = (await image.boundingBox())!;
       await image.click({ position: { x: width * 0.25, y: height * 0.1 } });
       const fromLeft = page.getByLabel(/^Focus point from the left/);
