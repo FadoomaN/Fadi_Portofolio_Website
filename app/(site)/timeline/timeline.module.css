@@ -65,6 +65,7 @@
 }
 
 .text {
+  min-width: 0;
   max-width: 44rem;
 }
 
@@ -98,6 +99,7 @@
 }
 
 .label {
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

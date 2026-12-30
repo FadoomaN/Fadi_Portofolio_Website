@@ -10,7 +10,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
 }
 
-.text h1 {
+.text {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -20,7 +21,6 @@
   color: var(--quiet);
   font-size: clamp(1.05rem, 1.34vw, 1.3rem);
   line-height: 1.7;
-  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 

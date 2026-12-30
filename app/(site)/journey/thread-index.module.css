@@ -58,6 +58,7 @@
 }
 
 .index small {
+  overflow-wrap: anywhere;
   color: var(--faint);
   font: 500 0.8rem/1.5 var(--font-mono);
   letter-spacing: 0.075em;

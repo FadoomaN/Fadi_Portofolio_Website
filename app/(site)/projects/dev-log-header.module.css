@@ -17,6 +17,7 @@
 }
 
 .details {
+  overflow-wrap: anywhere;
   margin-top: 1.1rem;
   color: var(--quiet);
   font: 500 0.9rem/1.6 var(--font-mono);
