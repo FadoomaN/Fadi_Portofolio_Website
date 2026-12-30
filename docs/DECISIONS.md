@@ -4,6 +4,10 @@ Newest first. Add an entry when a choice would surprise the next person, and say
 
 | Decision | Reason |
 | --- | --- |
+| Public pages live in `app/(site)/`. Its layout draws the header and footer. | Each page used to draw its own header, and the admin had to hide the footer again. The header now also keeps its state between pages. |
+| New public styles are CSS modules beside their component. Only tokens and shared classes are global. | One global file for each page had grown to 2,000 lines, with classes nobody could tell were unused. |
+| The website starts dark for everybody. The admin follows the computer. | The owner approved the design in its dark version. |
+| Fonts are files in `app/fonts`, each with its licence. | Visitors' browsers then ask no other company for them, and a build needs no network. |
 | Journey stories keep two tables, `thread_subthreads` and `thread_entries`. The admin sees one item. | One table was planned. Comments and reactions belong to the entry, and the site that is live now reads both tables, so a merge would break it between the migration and the deploy. |
 | Uploaded images are read with `sharp` on the server. | It is the only reliable way to check the content, remove the location from photos and learn the size. |
 | Images are named by their address, not by a media ID. | Existing and external images work without being registered. |

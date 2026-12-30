@@ -1,0 +1,26 @@
+.explanation {
+  max-width: 34rem;
+  margin: 1.6rem 0 2.2rem;
+  color: var(--quiet);
+  font-size: 1.1rem;
+}
+
+.admin {
+  display: grid;
+  min-height: 100svh;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+.admin h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.admin a {
+  color: var(--accent);
+}
