@@ -33,6 +33,10 @@ server {
     server_name fadialhazim.com www.fadialhazim.com admin.fadialhazim.com;
     # Images can be up to 8 MB. Nginx refuses more than 1 MB unless it is told otherwise.
     client_max_body_size 10m;
+    # A renewed admin session and the security policy are together more than the default 4 kB of headers.
+    proxy_buffer_size 16k;
+    proxy_buffers 8 16k;
+    proxy_busy_buffers_size 32k;
     location / {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
