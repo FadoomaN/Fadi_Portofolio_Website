@@ -56,7 +56,7 @@ The owner wants code that reads as if a careful person wrote it.
 
 ## Architecture
 
-- Next.js App Router, React, and TypeScript under `app/`
+- Next.js App Router, React, and TypeScript under `app/`. Public pages are in `app/(site)/`, the parts they share in `app/components/` and `app/shell/`.
 - Shared logic under `lib/`
 - Supabase Auth, PostgreSQL, RLS, and storage under `supabase/`
 - Public host: `fadialhazim.com`
@@ -68,7 +68,7 @@ The owner wants code that reads as if a careful person wrote it.
 ## Product and security
 
 Preserve existing content and behavior. Do not invent personal facts.
-Do not begin or integrate unapproved public visual direction or expensive motion systems.
+The owner approved the public design on 30 December 2026. Follow it, and do not replace it with another direction.
 Technical, security, database, and administration work may continue independently.
 Follow the OWASP practices documented in the repository and preserve MFA, RLS, same-origin checks, and least-privilege access.
 

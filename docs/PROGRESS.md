@@ -9,7 +9,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
 | Title and description for search and sharing, and templates | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
-| Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
+| The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base in review by Claude 04 |
 
 ## Merged
 
