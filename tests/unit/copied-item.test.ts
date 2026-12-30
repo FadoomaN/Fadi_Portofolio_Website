@@ -27,6 +27,11 @@ test('a copy leaves out what was chosen for the first item alone', () => {
   expect(project.fields.shareTitle).toBe('Old search title');
 });
 
+test('a copied release has no version, because each release has its own', () => {
+  const release = { ...project, fields: { kind: 'release', version: '1.2.0', changes: [] } };
+  expect(copyOf('devlog', release, 'New').fields).toEqual({ kind: 'release', changes: [] });
+});
+
 test('an item from a template is a copy that starts today', () => {
   const { slug, fields } = snapshotFrom({ kind: 'project', snapshot: project });
   expect(slug).toBe('old-radio');

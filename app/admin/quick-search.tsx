@@ -60,6 +60,8 @@ function entriesOf({ pages, threads }: Props, items: ListedItem[]): Entry[] {
       note: 'Page',
       open: () => openPath(id === 'overview' ? '/' : `/${id}`),
     })),
+    { key: 'comment-rules', name: 'Rules for comments', note: 'Page', open: () => openPath('/comments/rules') },
+    { key: 'activity', name: 'Activity', note: 'Page', open: () => openPath('/status/activity') },
     { key: 'quick-post', name: 'Quick post', note: 'Start writing', open: () => openPath(QUICK_POST) },
     { key: 'templates', name: 'Templates', note: 'Page', open: () => openPath(TEMPLATE_LIST) },
     ...KIND_NAMES.map((kind) => ({

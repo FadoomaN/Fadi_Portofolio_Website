@@ -1,3 +1,4 @@
+import type { ProjectStage } from '@/lib/projects';
 import { slugify } from '@/lib/slug';
 import { randomUuid } from '@/lib/uuid';
 import type { ContentKind, ContentState, Snapshot } from './content-api';
@@ -22,24 +23,36 @@ export const STATES: Record<ContentState, string> = {
 
 export const QUICK_POST = '/content/quick';
 export const TEMPLATE_LIST = '/content/templates';
+/** The names of `PROJECT_STAGES`. */
+export const STAGES: Record<ProjectStage, string> = {
+  idea: 'Idea',
+  building: 'Being built',
+  released: 'Released',
+  paused: 'Paused',
+  finished: 'Finished',
+};
+export const STAGE_OPTIONS: [value: string, name: string][] = [['', 'Not chosen'], ...Object.entries(STAGES)];
+
+export const projectPath = (id: string) => `/projects/${id}`;
 export const itemPath = (kind: ContentKind, id: string) => `/content/${kind}/${id}`;
 
 /** Changes the address without asking the server for the whole workspace again. */
 export const openPath = (path: string) => window.history.pushState(null, '', path);
 
-export function openNew(kind: ContentKind, parentId = '') {
+/** `fields` are what the item starts with, such as the thread or project it belongs to. */
+export function openNew(kind: ContentKind, fields: Snapshot['fields'] = {}) {
   const id = randomUuid();
-  markAsNew(id, parentId);
+  markAsNew(id, fields);
   openPath(itemPath(kind, id));
 }
 
 const today = () => new Date().toLocaleDateString('en-CA');
 
-export function blankSnapshot(kind: ContentKind, parentId = ''): Snapshot {
+export function blankSnapshot(kind: ContentKind, given: Snapshot['fields'] = {}): Snapshot {
   const fields: Record<ContentKind, Snapshot['fields']> = {
-    journey: { threadId: parentId, publishedOn: today(), commentsEnabled: true, sortOrder: 0 },
+    journey: { threadId: '', publishedOn: today(), commentsEnabled: true, sortOrder: 0 },
     project: { startedOn: today() },
-    devlog: { projectId: parentId, entryDate: today() },
+    devlog: { projectId: '', entryDate: today() },
     news: {},
   };
   return {
@@ -48,17 +61,24 @@ export function blankSnapshot(kind: ContentKind, parentId = ''): Snapshot {
     summary: '',
     cover: null,
     body: { type: 'doc', content: [{ type: 'paragraph' }] },
-    fields: fields[kind],
+    fields: { ...fields[kind], ...given },
   };
 }
 
 export const slugFrom = (title: string) => slugify(title.slice(0, 120));
+
+/** A date without a time, as the database gives it. */
+export const formatDay = (value: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(value),
+  );
 
 /** What a new item takes over from another one: all but the choices that were made for that item alone. */
 export function copyOf(kind: ContentKind, snapshot: Snapshot, title: string): Snapshot {
   const fields = { ...snapshot.fields };
   delete fields.shareTitle;
   delete fields.shareDescription;
+  delete fields.version;
   if (kind === 'project') fields.featured = false;
   return { ...snapshot, title, slug: slugFrom(title), fields };
 }

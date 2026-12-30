@@ -14,6 +14,7 @@ const PATHS: Record<PanelId, string> = {
   about: 'M2.5 3h4.5l1 1 1-1h4.5v9.5H9l-1 1-1-1H2.5zM8 4v9.5',
   career: 'M2 5h12v8.5H2zM5.5 5V2.7h5V5M2 9h12',
   contact: 'M6.7 9.3 9.3 6.7M7 4.5l1.7-1.7a3 3 0 0 1 4.3 4.3L11.5 9M9 11.5l-1.7 1.7A3 3 0 0 1 3 9L4.5 7',
+  projects: 'M2.5 4.5h4l1.5 2h5.5v6h-11zM2.5 6.5V3.5',
   texts: 'M3 3.5h10M3 6.5h10M3 9.5h10M3 12.5h6',
   website: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM2 8h12M8 2c3.4 3.5 3.4 8.5 0 12M8 2c-3.4 3.5-3.4 8.5 0 12',
   security: 'M8 1.8 13 3.7v4c0 3-2 5.2-5 6.5-3-1.3-5-3.5-5-6.5v-4z',

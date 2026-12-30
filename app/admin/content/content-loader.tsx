@@ -38,10 +38,10 @@ async function open(kind: ContentKind, id: string, signal: AbortSignal): Promise
     return { item, snapshot, backup: isNewer ? backup : null };
   } catch (reason) {
     if (!(reason instanceof AdminRequestError) || reason.status !== 404) throw reason;
-    const parentId = readNewMark(id);
-    if (parentId === null && !backup) return null;
+    const newFields = readNewMark(id);
+    if (newFields === null && !backup) return null;
     const item: LoadedItem = { version: 0, draft: null, live: null, state: 'draft', trashedAt: null, schedule: null };
-    return { item, snapshot: blankSnapshot(kind, parentId ?? ''), backup: backup && { ...backup, baseVersion: 0 } };
+    return { item, snapshot: blankSnapshot(kind, newFields ?? {}), backup: backup && { ...backup, baseVersion: 0 } };
   }
 }
 
