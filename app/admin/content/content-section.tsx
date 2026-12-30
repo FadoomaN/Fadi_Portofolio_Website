@@ -6,12 +6,14 @@ import ContentList, { type ListView } from './content-list';
 import ContentLoader from './content-loader';
 import { isKind } from './content-kinds';
 import QuickPost from './quick-post';
+import TemplateList from './template-list';
 
-/** Shows what the address names: `/content`, `/content/<kind>`, `/content/trash`, `/content/quick` or `/content/<kind>/<id>`. */
+/** Shows what the address names: `/content`, `/content/<kind>`, `/content/trash`, `/content/quick`, `/content/templates` or `/content/<kind>/<id>`. */
 export default function ContentSection({ path, threads }: { path: string[]; threads: Thread[] }) {
   const [view, id] = path;
   if (isKind(view) && id) return <ContentLoader key={`${view}-${id}`} kind={view} id={id} threads={threads} />;
   if (view === 'quick') return <QuickPost />;
+  if (view === 'templates') return <TemplateList />;
   const known: ListView = isKind(view) || view === 'trash' ? view : 'all';
   return <ContentList view={known} />;
 }

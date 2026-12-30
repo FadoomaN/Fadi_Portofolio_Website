@@ -6,7 +6,7 @@ import type { SaveState } from './draft-saver';
 import type { ItemEditor } from './use-item-editor';
 
 /** What needs an answer before it happens. */
-export type Question = 'schedule' | 'discard' | 'trash';
+export type Question = 'schedule' | 'template' | 'discard' | 'trash';
 
 /** The bar above the text: where the item stands, and what can be done with it. */
 export default function ContentBar({ editor, onAsk }: { editor: ItemEditor; onAsk: (question: Question) => void }) {
@@ -95,6 +95,14 @@ export default function ContentBar({ editor, onAsk }: { editor: ItemEditor; onAs
                 }}
               >
                 Duplicate
+              </MenuItem>
+              <MenuItem
+                onSelect={() => {
+                  close();
+                  onAsk('template');
+                }}
+              >
+                Save as a template
               </MenuItem>
               {isStored && (
                 <MenuItem

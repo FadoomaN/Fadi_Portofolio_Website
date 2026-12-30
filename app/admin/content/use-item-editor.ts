@@ -18,6 +18,7 @@ import { itemPath, openPath, slugFrom } from './content-kinds';
 import { draftBackup, type Backup } from './draft-backup';
 import { DraftSaver, type SaveState } from './draft-saver';
 import { outlineBody, type Outline } from './log-outlines';
+import { saveTemplate } from './template-api';
 
 export type OpenedItem = {
   kind: ContentKind;
@@ -161,6 +162,11 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
       await itemApi(kind, copyId).saveDraft({ ...snapshot, title, slug: slugFrom(title), fields }, 0);
       openPath(itemPath(kind, copyId));
     });
+  const saveAsTemplate = (name: string) =>
+    run(async () => {
+      await saveTemplate(kind, name, newest.current);
+      return 'Saved as a template.';
+    });
   const restore = (revision: Revision) =>
     run(async () => {
       const earlier = await api.revision(revision.id);
@@ -228,6 +234,7 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
     trash,
     discard,
     duplicate,
+    saveAsTemplate,
     restore,
     startFrom,
     preview,

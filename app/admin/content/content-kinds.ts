@@ -21,6 +21,7 @@ export const STATES: Record<ContentState, string> = {
 };
 
 export const QUICK_POST = '/content/quick';
+export const TEMPLATE_LIST = '/content/templates';
 export const itemPath = (kind: ContentKind, id: string) => `/content/${kind}/${id}`;
 
 /** Changes the address without asking the server for the whole workspace again. */
