@@ -101,6 +101,7 @@ const WITHOUT_FILES = [
   'feedback_rate_limits',
   'journey_activity',
   'media_assets',
+  'page_views',
   'request_limits',
   'thread_redirects',
 ];

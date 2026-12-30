@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Page } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
@@ -278,6 +278,29 @@ test('the activity log shows the newest first, one page at a time', async ({ pag
   expect((await call(page, 'GET', 'activity?before=x')).status).toBe(400);
 });
 
+test('a visit to a public page is counted, and a made-up address is not', async ({ page, browser }) => {
+  const viewsOf = async (path: string) => {
+    const { pages } = await call(page, 'GET', 'page-views?days=7');
+    return pages.find((viewed: { path: string }) => viewed.path === path);
+  };
+  const story = `/journey/care-${mark}/story`;
+  // The browser of the tests calls itself headless, and those are not counted.
+  const { userAgent } = devices['Desktop Chrome'];
+  const visitor = await (await browser.newContext({ storageState: undefined, userAgent })).newPage();
+  await visitor.goto(PUBLIC + story);
+  await expect.poll(() => viewsOf(story)).toEqual({ path: story, title: 'Story', views: 1 });
+  await visitor.goto(`${PUBLIC}/no-such-page`);
+  await visitor.goto(PUBLIC + story);
+  await expect.poll(() => viewsOf(story)).toMatchObject({ views: 2 });
+  expect(await viewsOf('/no-such-page')).toBeUndefined();
+  expect((await visitor.context().cookies()).map(({ name }) => name)).toEqual([]);
+
+  const summary = await call(page, 'GET', 'page-views?days=7');
+  expect(summary.days).toHaveLength(7);
+  expect(summary.days.at(-1).views).toBe(summary.total);
+  expect((await call(page, 'GET', 'page-views?days=8')).status).toBe(400);
+});
+
 test('a project is deleted for good only from the trash, and after its dev logs', async ({ page }) => {
   const { project, log } = ids;
   const body = { type: 'doc', content: [{ type: 'paragraph' }] };
@@ -395,8 +418,17 @@ test('the experiences are kept in the order of the owner', async ({ page }) => {
 test('visitors cannot use these routes', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   await visitor.goto(new URL('/', page.url()).href);
-  for (const path of ['comments', 'contact-messages', 'categories', 'notes', 'templates', 'activity', 'comment-rules'])
-    expect((await call(visitor, 'GET', path)).status).toBe(401);
+  const reads = [
+    'comments',
+    'contact-messages',
+    'categories',
+    'notes',
+    'templates',
+    'activity',
+    'comment-rules',
+    'page-views',
+  ];
+  for (const path of reads) expect((await call(visitor, 'GET', path)).status).toBe(401);
   for (const [method, path] of [
     ['PATCH', 'comments'],
     ['DELETE', 'comments'],

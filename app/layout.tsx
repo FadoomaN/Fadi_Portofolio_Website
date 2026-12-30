@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import './globals.css';
 import SiteFooter from './site-footer';
+import ViewCounter from './view-counter';
+import { isAdminHost } from '@/lib/hosts';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { siteSharing } from '@/lib/sharing-metadata';
 import { loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
@@ -36,7 +38,9 @@ export default async function RootLayout({
     footer = null;
   }
   const { footer: texts } = await loadPageTexts();
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const requested = await headers();
+  const nonce = requested.get('x-nonce') ?? undefined;
+  const isPublic = !isAdminHost(requested.get('host') ?? '');
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -51,6 +55,7 @@ export default async function RootLayout({
       <body>
         {children}
         <SiteFooter settings={footer} texts={texts} />
+        {isPublic && <ViewCounter />}
       </body>
     </html>
   );
