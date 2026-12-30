@@ -1,0 +1,41 @@
+.logo-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.logo-previews figure {
+  margin: 0;
+}
+.logo-previews figcaption {
+  margin-top: 0.4rem;
+  color: var(--admin-quiet);
+  font-size: 0.8125rem;
+}
+.logo-preview {
+  /* The size it has at the top of the website. */
+  --logo-width: 5.35rem;
+  --logo-height: 2.5rem;
+  --logo-position: left;
+
+  display: grid;
+  width: 12rem;
+  height: 8.5rem;
+  align-items: center;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--admin-radius);
+  padding: 0 1.25rem;
+  background: var(--background);
+  color: var(--ink);
+}
+/* The colours of the light website, also while the admin is dark. */
+.logo-preview.is-light {
+  --background: #fafbfc;
+  --ink: #131d22;
+  --accent: #017664;
+}
+.logo-preview.is-processor {
+  justify-content: center;
+}
+.logo-preview.is-processor > * {
+  width: 5.5rem;
+}

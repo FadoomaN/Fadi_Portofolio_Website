@@ -1,0 +1,23 @@
+.letters,
+.picture,
+.shape {
+  display: block;
+  width: var(--logo-width);
+}
+
+.picture,
+.shape {
+  height: var(--logo-height);
+}
+
+.picture {
+  object-fit: contain;
+  object-position: var(--logo-position, center);
+}
+
+.shape {
+  background: currentcolor;
+  mask-position: var(--logo-position, center);
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
