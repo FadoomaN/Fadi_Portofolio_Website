@@ -1,8 +1,9 @@
 import { createServerClient } from '@supabase/ssr';
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/admin-auth';
 import { readJsonObject } from '@/lib/http';
 import { clearLimit, withinLimit } from '@/lib/server/request-limit';
+import { recordSignIn } from '@/lib/server/sign-ins';
 import { atSteadyPace } from '@/lib/server/steady-pace';
 import { getAdminLoginEnv, getSupabaseEnv, isAdminUsername } from '@/lib/supabase/env';
 import { fetchInTime } from '@/lib/supabase/fetch-in-time';
@@ -62,6 +63,10 @@ export async function POST(request: NextRequest) {
   }
 
   await clearLimit(request, LIMIT);
+  after(async () => {
+    const { data: token } = await supabase.auth.getClaims(data.session.access_token);
+    await recordSignIn(request.headers, token?.claims.session_id, false);
+  });
   // Every correct password continues to the authenticator.
   return response;
 }

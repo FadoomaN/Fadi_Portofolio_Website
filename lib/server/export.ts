@@ -26,6 +26,8 @@ export const EXPORTED: Record<string, Table> = {
   journey_updates: { key: 'id' },
   manual_news: { key: 'id' },
   media_assets: { key: 'id' },
+  newsletter_settings: { key: 'id' },
+  newsletters: { key: 'id' },
   page_views: { key: 'day,path' },
   project_blocks: { key: 'id' },
   project_dev_logs: { key: 'id' },
@@ -47,11 +49,15 @@ export const EXPORTED: Record<string, Table> = {
 /** Messages and accounts, and records that only limit how often a visitor may act. */
 export const NOT_EXPORTED = [
   'admin_contact_settings',
+  'admin_sign_ins',
   'admin_users',
   'contact_messages',
   'contact_submission_limits',
   'entry_reactions',
   'feedback_rate_limits',
+  'newsletter_deliveries',
+  'newsletter_subscribers',
+  'owner_notifications',
   'request_limits',
 ];
 

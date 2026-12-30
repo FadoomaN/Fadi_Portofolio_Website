@@ -85,6 +85,7 @@ it('lets a signed-in session call only the public and owner functions', async ()
     'save_project_dev_log',
     'save_thread_entry',
     'schedule_content',
+    'send_newsletter',
     'set_content_aside',
     'shared_block_usage',
     'shows_block',

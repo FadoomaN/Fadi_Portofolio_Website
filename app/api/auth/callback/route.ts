@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { recordSignIn } from '@/lib/server/sign-ins';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { fetchInTime } from '@/lib/supabase/fetch-in-time';
 
@@ -21,6 +22,12 @@ export async function GET(request: NextRequest) {
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
     },
   });
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
-  return error ? redirectTo('/login?recovery=invalid') : response;
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) return redirectTo('/login?recovery=invalid');
+
+  after(async () => {
+    const { data: token } = await supabase.auth.getClaims(data.session.access_token);
+    await recordSignIn(request.headers, token?.claims.session_id, false);
+  });
+  return response;
 }

@@ -22,7 +22,7 @@ export function commentSettings() {
 }
 
 /** Asks Cloudflare whether the token comes from a person, on this host and in this form. */
-export async function verifyHuman(token: unknown, hostname: string, form: 'comment' | 'contact') {
+export async function verifyHuman(token: unknown, hostname: string, form: 'comment' | 'contact' | 'newsletter') {
   if (typeof token !== 'string' || !token || token.length > 2048) {
     throw new FormError('Please complete the anti-bot check.', 400);
   }
