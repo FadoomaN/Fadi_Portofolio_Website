@@ -1,6 +1,7 @@
 import { InputError } from '@/lib/input-error';
 import { adminRoute } from '@/lib/server/admin-route';
-import { COMMENT_COLUMNS, listComments, presentComment, readCommentIds } from '@/lib/server/comments';
+import { COMMENT_COLUMNS, listComments, presentComment } from '@/lib/server/comments';
+import { readIds } from '@/lib/server/form-fields';
 import { result } from '@/lib/server/query';
 
 export const GET = adminRoute(({ request, db }) => {
@@ -13,7 +14,7 @@ const STATUS = { published: 'published', hidden: 'rejected' };
 /** Shows or hides comments, and marks them as seen or new. */
 export const PATCH = adminRoute(async ({ db, readBody }) => {
   const body = await readBody();
-  const ids = readCommentIds(body);
+  const ids = readIds(body, 'comments');
   const { state, seen } = body;
   if (state === undefined && seen === undefined) throw new InputError('Nothing to change.');
   if (state !== undefined && state !== 'published' && state !== 'hidden')
@@ -38,7 +39,7 @@ export const DELETE = adminRoute(async ({ db, readBody }) => {
     await db
       .from('entry_comments')
       .delete()
-      .in('id', readCommentIds(await readBody())),
+      .in('id', readIds(await readBody(), 'comments')),
   );
   return { ok: true };
 });

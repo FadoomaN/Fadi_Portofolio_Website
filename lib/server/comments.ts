@@ -1,6 +1,6 @@
 import { InputError } from '@/lib/input-error';
-import { isUuid } from '@/lib/uuid';
 import type { AdminDatabase } from './admin-route';
+import { INVALID_PAGE, olderThan, splitPage } from './list-cursor';
 import { result } from './query';
 
 export const COMMENT_COLUMNS =
@@ -56,7 +56,6 @@ export function presentComment(row: unknown) {
 }
 
 const PAGE = 50;
-const CURSOR = /^(\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d))_([0-9a-f-]{36})$/;
 
 export async function listComments(db: AdminDatabase, state: string | null, before: string | null) {
   let query = db
@@ -70,24 +69,10 @@ export async function listComments(db: AdminDatabase, state: string | null, befo
     if (!status) throw new InputError('Unknown state.');
     query = query.eq('status', status);
   }
-  if (before) {
-    const [, createdAt, id] = CURSOR.exec(before) ?? [];
-    if (!isUuid(id)) throw new InputError('The page is invalid. Reload the list.');
-    query = query.or(`created_at.lt."${createdAt}",and(created_at.eq."${createdAt}",id.lt.${id})`);
-  }
+  if (before) query = query.or(olderThan(before));
   const answer = await query;
-  if (answer.error?.code === '22008') throw new InputError('The page is invalid. Reload the list.');
+  if (answer.error?.code === '22008') throw INVALID_PAGE;
   const rows = (result(answer) ?? []) as unknown as CommentRow[];
-  const page = rows.slice(0, PAGE);
-  const last = page.at(-1);
-  return {
-    comments: page.map(presentComment),
-    next: rows.length > PAGE && last ? `${last.created_at}_${last.id}` : null,
-  };
-}
-
-export function readCommentIds({ ids }: Record<string, unknown>) {
-  if (!Array.isArray(ids) || !ids.length || ids.length > 100 || !ids.every(isUuid))
-    throw new InputError('Choose up to 100 comments.');
-  return ids as string[];
+  const { page, next } = splitPage(rows, PAGE);
+  return { comments: page.map(presentComment), next };
 }

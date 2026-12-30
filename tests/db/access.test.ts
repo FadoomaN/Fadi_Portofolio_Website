@@ -47,6 +47,8 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   newsletters: 'ownerOnly',
   owner_notifications: 'ownerOnly',
   page_views: 'ownerOnly',
+  poll_answers: 'ownerOnly',
+  polls: 'ownerOnly',
   project_blocks: { published: "project_id = '10000000-0000-4000-8000-0000000000a3'" },
   project_dev_logs: { published: "id = '10000000-0000-4000-8000-0000000000d1'" },
   project_devlog_blocks: { published: "devlog_id = '10000000-0000-4000-8000-0000000000d1'" },

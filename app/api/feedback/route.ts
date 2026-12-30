@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { comment, react, readFeedbackPage } from '@/lib/server/feedback';
 import { feedbackSettings } from '@/lib/server/form-checks';
+import { readPublicCursor } from '@/lib/server/list-cursor';
 import { isUuid } from '@/lib/uuid';
 import {
   failedForm,
@@ -19,21 +20,12 @@ const ACTIONS = {
 };
 const UNAVAILABLE = 'Feedback is temporarily unavailable. Please try again.';
 
-/** The last comment that the reader already sees, when there are more to show. */
-function readCursor(params: URLSearchParams) {
-  const before = params.get('before');
-  const beforeId = params.get('beforeId');
-  if (before === null) return { p_before: null, p_before_id: null };
-  if (Number.isNaN(Date.parse(before)) || !isUuid(beforeId)) throw new FormError('Invalid comment cursor.', 400);
-  return { p_before: before, p_before_id: beforeId };
-}
-
 /** The reactions and comments on a page: `on` is project, thread or story, and `id` is which one. */
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
     const page = readFeedbackPage(searchParams.get('on'), searchParams.get('id'));
-    const cursor = readCursor(searchParams);
+    const cursor = readPublicCursor(searchParams);
     const visitor = request.cookies.get(FEEDBACK_COOKIE)?.value;
 
     const db = await createServerSupabaseClient();

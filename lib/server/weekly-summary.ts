@@ -6,7 +6,8 @@ import { runRegularly } from './run-regularly';
 import { canSendMail, sendMail } from './send-mail';
 
 type PageFeedback = { title: string; likes: number; dislikes: number; comments: number; waiting: number };
-type Summary = { until: string; pages: PageFeedback[] };
+type AnsweredPoll = { question: string; answers: number; waiting: number };
+type Summary = { until: string; pages: PageFeedback[]; polls: AnsweredPoll[] };
 
 const HOUR = 60 * 60_000;
 
@@ -19,21 +20,29 @@ const describe = ({ likes, dislikes, comments }: Omit<PageFeedback, 'title' | 'w
     ...counted(dislikes, 'dislike', 'dislikes'),
   ].join(', ');
 
-const total = (pages: PageFeedback[], count: 'likes' | 'dislikes' | 'comments' | 'waiting') =>
-  pages.reduce((sum, page) => sum + page[count], 0);
+const total = <Count extends string>(rows: Record<Count, number>[], count: Count) =>
+  rows.reduce((sum, row) => sum + row[count], 0);
 
-export function writeSummary(pages: PageFeedback[]) {
-  const all = describe({
+const answered = (answers: number) => counted(answers, 'answer', 'answers').join('');
+
+export function writeSummary(pages: PageFeedback[], polls: AnsweredPoll[]) {
+  const feedback = describe({
     likes: total(pages, 'likes'),
     dislikes: total(pages, 'dislikes'),
     comments: total(pages, 'comments'),
   });
-  const waiting = total(pages, 'waiting');
+  const all = [feedback, answered(total(polls, 'answers'))].filter(Boolean).join(', ');
+  const waiting = total(pages, 'waiting') + total(polls, 'waiting');
+  const news = [
+    ...pages.map((page) => `${page.title}: ${describe(page)}`),
+    ...polls.map(({ question, answers }) => `${question}: ${answered(answers)}`),
+  ];
   const lines = [
     'New since the last summary:',
-    pages.map((page) => `${page.title}: ${describe(page)}`).join('\n'),
+    news.join('\n'),
     ...(waiting ? [`Waiting for you to read: ${waiting}`] : []),
-    `Read the comments: ${ADMIN_ORIGIN}/comments`,
+    ...(pages.length ? [`Read the comments: ${ADMIN_ORIGIN}/comments`] : []),
+    ...(polls.length ? [`Read the answers: ${ADMIN_ORIGIN}/polls`] : []),
     `Turn this mail off: ${ADMIN_ORIGIN}/notifications`,
   ];
   return { subject: `This week on your site: ${all}`, text: lines.join('\n\n') };
@@ -46,11 +55,11 @@ export async function sendWeeklySummary() {
   const summary = result(await db.rpc('weekly_summary_due')) as Summary | null;
   if (!summary) return;
 
-  const { until, pages } = summary;
-  if (pages.length) {
+  const { until, pages, polls } = summary;
+  if (pages.length || polls.length) {
     const to = await ownerAddress(db);
     if (!to) return;
-    await sendMail({ to, ...writeSummary(pages), key: `weekly-summary/${until}` });
+    await sendMail({ to, ...writeSummary(pages, polls), key: `weekly-summary/${until}` });
   }
   // Only now is the week done. After a failure, the next run tries again.
   result(await db.from('owner_notifications').update({ summarized_until: until }).eq('id', 1));

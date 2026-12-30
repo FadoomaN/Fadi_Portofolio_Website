@@ -39,6 +39,8 @@ const adminReads = [
   '/api/admin/newsletter',
   '/api/admin/notifications',
   '/api/admin/page-views',
+  '/api/admin/polls',
+  '/api/admin/polls/answers',
   '/api/admin/sign-ins',
 ];
 const adminPosts = [
@@ -61,6 +63,7 @@ const adminPuts = [
   'newsletter/letters/x',
   'notes/x',
   'notifications',
+  'polls/x',
   'profile',
   'settings/home',
   'settings/menu',

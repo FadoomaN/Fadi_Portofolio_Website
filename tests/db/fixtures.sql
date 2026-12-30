@@ -29,6 +29,10 @@ insert into public.entry_comments (thread_id, visitor_hash, request_id, author_n
   ('10000000-0000-4000-8000-0000000000a3', 'hash', gen_random_uuid(), 'Reader', 'On a project', 'published');
 insert into public.entry_reactions (entry_id, visitor_hash, value) values
   ('10000000-0000-4000-8000-0000000000c1', 'hash', 1);
+insert into public.polls (id, kind, question, choices, status) values
+  ('10000000-0000-4000-8000-0000000000f7', 'choice', 'Tea or coffee?', '[{"id": "10000000-0000-4000-8000-0000000000f8", "label": "Tea"}, {"id": "10000000-0000-4000-8000-0000000000f9", "label": "Coffee"}]', 'published');
+insert into public.poll_answers (poll_id, visitor_hash, choice, status) values
+  ('10000000-0000-4000-8000-0000000000f7', 'hash', '10000000-0000-4000-8000-0000000000f8', 'published');
 insert into public.checked_visitors (visitor_hash) values ('hash');
 insert into public.feedback_rate_limits (visitor_hash, action, window_start) values ('hash', 'reaction', now());
 

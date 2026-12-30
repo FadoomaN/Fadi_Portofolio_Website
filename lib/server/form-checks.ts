@@ -22,7 +22,7 @@ export function feedbackSettings() {
 }
 
 /** The forms that Cloudflare checks. The name is part of the check, so that one form cannot use the token of another. */
-type CheckedForm = 'comment' | 'reaction' | 'contact' | 'newsletter';
+type CheckedForm = 'comment' | 'reaction' | 'answer' | 'contact' | 'newsletter';
 
 /** Asks Cloudflare whether the token comes from a person, on this host and in this form. */
 export async function verifyHuman(token: unknown, hostname: string, form: CheckedForm) {

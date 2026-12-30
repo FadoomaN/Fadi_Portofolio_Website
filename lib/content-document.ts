@@ -22,7 +22,7 @@ import { REPOSITORY, type ProjectBlock } from './projects';
  */
 type Block = Pick<ProjectBlock, 'type' | 'data'>;
 /** What the public page draws. The earlier editors had no galleries. */
-export type ArticleBlock = { type: ProjectBlock['type'] | 'gallery'; data: Attributes };
+export type ArticleBlock = { type: ProjectBlock['type'] | 'gallery' | 'poll'; data: Attributes };
 export type GalleryImage = { src: string; alt: string; caption: string };
 export const MAX_GALLERY_IMAGES = 30;
 type Attributes = Record<string, unknown>;
@@ -172,6 +172,8 @@ function nodeToBlock(node: RichTextNode): ArticleBlock | null {
       return { type: 'github_code', data: attrs };
     case 'githubActivity':
       return { type: 'github_activity', data: attrs };
+    case 'poll':
+      return { type: 'poll', data: attrs };
     default:
       return null;
   }
@@ -238,11 +240,13 @@ const repository: Reader = (value, name) => {
   return address;
 };
 
-const blockId: Reader = (value) => {
-  if (!isUuid(value)) throw new InputError('Choose a block that exists.');
-  // The database writes IDs in small letters, and compares them as text to find where a block is used.
-  return value.toLowerCase();
-};
+const storedId =
+  (what: string): Reader =>
+  (value) => {
+    if (!isUuid(value)) throw new InputError(`Choose a ${what} that exists.`);
+    // The database writes IDs in small letters, and compares them as text to find where something is used.
+    return value.toLowerCase();
+  };
 
 /** Attributes of the nodes that ordinary rich text does not have. */
 const BLOCK_NODES: Record<string, Record<string, Reader>> = {
@@ -261,7 +265,8 @@ const BLOCK_NODES: Record<string, Record<string, Reader>> = {
     lineNumbers: flag,
   },
   githubActivity: { repo: repository },
-  sharedBlock: { id: blockId },
+  sharedBlock: { id: storedId('block') },
+  poll: { id: storedId('poll') },
 };
 
 /** Which nodes each text node may hold. Anything else would not show on the page. */
@@ -358,6 +363,9 @@ export function readBlockDocument(value: unknown): RichTextDocument {
   const document = readDocument(value);
   if (document.content.some(({ type }) => type === 'sharedBlock'))
     throw new InputError('A block cannot contain another block.', 'document');
+  // The list of where a poll is used looks into articles, not into blocks.
+  if (document.content.some(({ type }) => type === 'poll'))
+    throw new InputError('A block cannot contain a poll. Add the poll to the article.', 'document');
   return document;
 }
 

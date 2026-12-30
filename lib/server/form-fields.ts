@@ -1,5 +1,6 @@
 import { safeReference } from '@/lib/content';
 import { InputError } from '@/lib/input-error';
+import { isUuid } from '@/lib/uuid';
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -35,6 +36,13 @@ export function readDate(body: Body, key: string, label: string) {
 export function requireFields(body: Body, names: readonly string[]) {
   const missing = names.find((name) => body[name] === undefined);
   if (missing) throw new InputError('The form is incomplete. Reload the page.', missing);
+}
+
+/** The rows of a list that the owner marked. */
+export function readIds({ ids }: Body, what: string) {
+  if (!Array.isArray(ids) || !ids.length || ids.length > 100 || !ids.every(isUuid))
+    throw new InputError(`Choose up to 100 ${what}.`);
+  return ids as string[];
 }
 
 /** The moment a form was loaded, as the server sent it. It is compared as it is, so nothing is converted. */
