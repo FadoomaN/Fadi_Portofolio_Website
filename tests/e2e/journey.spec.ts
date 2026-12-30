@@ -64,3 +64,14 @@ test('a visitor goes from Journey to a thread, a story and the next one', async 
 test('an unpublished story is not found', async ({ page }) => {
   expect((await page.goto(`${PUBLIC}/journey/${slug}/unfinished`))?.status()).toBe(404);
 });
+
+test('a visitor reads a plain sentence when the web server answers instead of the application', async ({ page }) => {
+  await page.goto(`${PUBLIC}/journey/${slug}/day-5`);
+  const like = page.getByRole('button', { name: /^Like/ });
+  await expect(like).toBeEnabled();
+  await page.route('**/api/feedback', (route) =>
+    route.fulfill({ status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' }),
+  );
+  await like.click();
+  await expect(page.getByText('The website did not answer as it should.')).toBeVisible();
+});

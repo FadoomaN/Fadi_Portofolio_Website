@@ -1,6 +1,7 @@
 import { REPOSITORY } from '../projects';
 
 const FIFTEEN_MINUTES = 900;
+const LONGEST_WAIT = 5_000;
 
 export type Commit = { sha: string; message: string };
 
@@ -12,6 +13,8 @@ async function askGithub(repository: string, path: string) {
   try {
     const response = await fetch(`https://api.github.com/repos/${repository}/${path}`, {
       next: { revalidate: FIFTEEN_MINUTES },
+      // A slow GitHub must not hold up the page.
+      signal: AbortSignal.timeout(LONGEST_WAIT),
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
     return response.ok ? await response.json() : null;

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { safeReference } from '@/lib/content';
 import { formatDay, yearOf } from '@/lib/format-date';
 import styles from './timeline.module.css';
 
@@ -29,6 +30,7 @@ export default function TimelineEntry({
   highlighted = false,
   children,
 }: Props) {
+  const source = image && safeReference(image.src);
   return (
     <li className={highlighted ? `${styles.entry} ${styles.highlighted}` : styles.entry}>
       {date && (
@@ -45,10 +47,10 @@ export default function TimelineEntry({
           {summary && <p className={styles.summary}>{summary}</p>}
         </div>
         {children && <div className={styles.details}>{children}</div>}
-        {image && (
+        {image && source && (
           <img
             className={styles.image}
-            src={image.src}
+            src={source}
             alt=""
             loading="lazy"
             style={{ objectPosition: `${image.focalX}% ${image.focalY}%` }}

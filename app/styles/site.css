@@ -137,6 +137,7 @@ body:has(.site) {
   color: var(--faint);
   font: 500 0.77rem/1.6 var(--font-mono);
   list-style: none;
+  overflow-wrap: anywhere;
 }
 
 .technologies li + li::before {

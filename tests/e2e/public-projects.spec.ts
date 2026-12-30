@@ -7,6 +7,7 @@ const projectId = randomUUID();
 const slug = `robot-${projectId.slice(0, 8)}`;
 const address = `${PUBLIC}/projects/${slug}`;
 const LOGS = 24;
+const LONG_WORD = 'Maskinvetenskapsakademin'.repeat(2);
 const DAY = 24 * 60 * 60 * 1000;
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -45,6 +46,7 @@ test.beforeAll(async () => {
     description: 'It walks.',
     project_stage: 'building',
     project_repository: 'owner/robot',
+    tags: [LONG_WORD],
   };
   const results = [
     await db.from('threads').insert(project),
@@ -75,6 +77,15 @@ test('the overview shows the stage and what happened last', async ({ page }) => 
   await expect(card).toContainText('Building');
   await card.getByRole('link', { name: /Released 1\.0\.0/ }).click();
   await expect(page).toHaveURL(`${address}/devlog/release-1`);
+});
+
+test('a long word in the technologies fits the smallest phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const url of [`${PUBLIC}/projects`, address]) {
+    await page.goto(url);
+    await expect(page.getByText(LONG_WORD).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(320);
+  }
 });
 
 test('a project shows its releases and logs, newest first and a page at a time', async ({ page }) => {
