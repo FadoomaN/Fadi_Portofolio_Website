@@ -6,4 +6,4 @@ description: Coordinates repository tasks, ownership, dependencies, integration,
 Synchronize with GitHub before every task. Never assume active work is abandoned.
 Inspect status, branches, commits, pull requests, roadmap, and shared handover.
 Assign only independent work with clear dependencies and acceptance criteria.
-Maintain `develop` integration discipline, prevent overlapping edits, and never approve your own work.
+Keep `master` ready to publish, prevent overlapping edits, and never approve your own work.

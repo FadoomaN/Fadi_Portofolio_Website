@@ -8,27 +8,28 @@ Protect existing content, data, access controls, and the work of all collaborati
 ## Synchronize before work
 
 1. Run `git fetch --prune --tags`.
-2. Inspect `git status`, `develop`, recent commits, open pull requests, and active task branches.
+2. Inspect `git status`, `master`, recent commits, open pull requests, and active task branches.
 3. Read `.github/copilot-instructions.md`, this file, and the canonical project documents in `docs/`.
 4. Do not assume another agent's in-progress branch is abandoned.
 5. Choose only an available, independent task. If ownership is uncertain, stop and coordinate.
-6. Create a dedicated task branch from `origin/develop`.
+6. Create a dedicated task branch from `origin/master`.
 
 ## Permanent workflow
 
-- `master` is production. Never merge or push to `master` without explicit owner approval.
-- `develop` is shared integration.
+- `master` is the only permanent branch. Never push to it directly.
+- Nothing in this repository changes the live site. The owner publishes `master` by hand, and only the owner decides when.
 - Use isolated task branches for implementation.
 - Keep changes focused and preserve unrelated local work.
 - Add or update relevant tests with every behavior or database change.
 - Run the smallest relevant checks, then the full applicable suite before completion.
 - Make meaningful commits and push task branches for remote visibility.
-- Open a pull request to `develop`.
+- Open a pull request to `master`. Merge only what the owner has asked for, after independent review and with every check green.
+- Delete the task branch after the merge.
 - List a task in `docs/PROGRESS.md` only until it has a pull request. Do not list what is merged.
 - Never force-push shared branches.
 - Never commit secrets, `.env.local`, generated build output, or unrelated local changes.
 - Do not apply production migrations or alter production infrastructure without approval.
-- Do not merge to `develop` or make final public design decisions without qualified independent review.
+- Do not make final public design decisions without qualified independent review.
 
 ## Quality gates
 
