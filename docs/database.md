@@ -60,7 +60,7 @@ The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` con
 
 `purge_trash` deletes items for good after 30 days in the trash. The diagnostics route says when the publishing job last ran.
 
-A new table with content belongs in `EXPORTED` in `lib/server/export.ts`. A test fails when a table is in neither of its two lists.
+A new table with content belongs in `EXPORTED` in `lib/server/export.ts`. A test fails when a table is in neither of its two lists. The export also has `items`: every story, project, dev log and news post in the shape of the editor. Restoring one saves it as a draft through the ordinary route, so nothing public changes until the owner publishes.
 
 ## What is new
 

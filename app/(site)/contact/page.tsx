@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Icon from '@/app/components/icons';
 import PageHeading from '@/app/components/page-heading';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import { loadPageTexts } from '@/lib/site-settings';
 import ContactForm from './contact-form';
 import ContactLinks from './contact-links';
@@ -8,10 +9,10 @@ import CopperTraces from './copper-traces';
 import { loadContactLinks } from './load-contact-links';
 import styles from './contact.module.css';
 
-export const metadata: Metadata = {
-  title: 'Contact — Fadi Al Hazim',
-  description: 'Contact Fadi Al Hazim.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { contact: texts } = await loadPageTexts();
+  return sharingMetadata({ title: 'Contact', within: [], description: texts.introduction, path: '/contact' });
+}
 
 export default async function ContactPage() {
   const [{ contact: texts }, links] = await Promise.all([loadPageTexts(), loadContactLinks()]);

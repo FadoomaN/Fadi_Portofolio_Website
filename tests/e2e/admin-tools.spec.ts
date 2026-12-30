@@ -94,6 +94,36 @@ test('the export holds the content, and nothing about visitors', async ({ page }
   expect(JSON.stringify(file)).not.toContain('visitor_hash');
 });
 
+test('an item from the export can be restored as a draft, also after it was deleted for good', async ({ page }) => {
+  const restored = randomUUID();
+  const path = `items/news/${restored}`;
+  const paragraph = { type: 'paragraph', content: [{ type: 'text', text: 'The first text' }] };
+  const snapshot = {
+    title: 'Kept',
+    slug: `kept-${mark}`,
+    summary: 'In the copy',
+    cover: { src: '/portrait.jpg', alt: 'A portrait', focalX: 0, focalY: 20 },
+    fields: {},
+    body: { type: 'doc', content: [paragraph] },
+  };
+  await call(page, 'PUT', `${path}/draft`, { baseVersion: 0, snapshot });
+  expect((await call(page, 'POST', `${path}/publish`, { baseVersion: 1 })).status).toBe(200);
+
+  const { items } = await call(page, 'GET', 'export');
+  const copy = items.find((item: { id: string }) => item.id === restored);
+  expect(copy).toMatchObject({ kind: 'news', isPublic: true, snapshot: { ...snapshot, fields: {} } });
+
+  expect((await call(page, 'POST', `${path}/trash`, { baseVersion: 2 })).status).toBe(200);
+  expect((await call(page, 'DELETE', path, { baseVersion: 3 })).status).toBe(200);
+  expect((await call(page, 'GET', path)).status).toBe(404);
+
+  const saved = await call(page, 'PUT', `${path}/draft`, { baseVersion: 0, snapshot: copy.snapshot });
+  expect(saved).toMatchObject({ status: 200, version: 1 });
+  expect(await call(page, 'GET', path)).toMatchObject({ state: 'draft', draft: copy.snapshot, live: null });
+  expect((await fetch(`${PUBLIC}/news/kept-${mark}`)).status).toBe(404);
+  expect((await call(page, 'DELETE', `${path}/draft`, { baseVersion: 1 })).status).toBe(200);
+});
+
 test('visitors cannot use these routes', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   await visitor.goto(new URL('/', page.url()).href);
