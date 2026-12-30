@@ -5,6 +5,8 @@ import { useState, type CSSProperties } from 'react';
 import Icon from '@/app/components/icons';
 import Processor from '@/app/components/processor';
 import { openSignalMemory } from '@/app/shell/hidden-game';
+import { startOverclock } from '@/app/shell/overclock';
+import { useQuickPresses } from '@/app/shell/use-quick-presses';
 import type { PageTexts } from '@/lib/page-texts';
 import CircuitBus from './circuit-bus';
 import { INTERESTS } from './interests';
@@ -19,6 +21,7 @@ export default function InterestBoard({ texts }: { texts: PageTexts['home'] }) {
   const [pressed, setPressed] = useState<string[]>([]);
   // A new number starts the pulse again, also while an earlier one is running.
   const [pulse, setPulse] = useState(0);
+  const isHurried = useQuickPresses(5, 2500);
   const isComplete = pressed.length === INTERESTS.length;
 
   const select = (interest: (typeof INTERESTS)[number]) => {
@@ -28,6 +31,7 @@ export default function InterestBoard({ texts }: { texts: PageTexts['home'] }) {
 
   const pressProcessor = () => {
     setPulse(pulse + 1);
+    if (isHurried()) startOverclock();
     if (!isComplete) return;
     setPressed([]);
     openSignalMemory();

@@ -1,0 +1,19 @@
+.note {
+  position: fixed;
+  z-index: 40;
+  bottom: 1rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--ink);
+  font: 500 0.82rem/1.5 var(--font-mono);
+  transform: translateX(-50%);
+}
+
+.note span {
+  color: var(--accent);
+}

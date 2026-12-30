@@ -2,5 +2,6 @@
 @import './styles/auth.css';
 @import './styles/admin.css';
 @import './styles/site.css';
+@import './styles/blueprint.css';
 @import './styles/rich-text.css';
 @import './styles/code-editor.css';
