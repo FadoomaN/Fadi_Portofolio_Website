@@ -17,7 +17,7 @@ beforeEach(() => {
     'fetch',
     vi.fn(async () => new Response('{}')),
   );
-  rpc.mockResolvedValue({ data: { until: UNTIL, pages: [karate] }, error: null });
+  rpc.mockResolvedValue({ data: { until: UNTIL, pages: [karate], polls: [] }, error: null });
   update.mockResolvedValue({ data: null, error: null });
   ownerAddress.mockResolvedValue('owner@example.test');
 });
@@ -28,10 +28,10 @@ afterEach(() => {
 });
 
 test('says what is new in all and for each story', () => {
-  const { subject, text } = writeSummary([karate, chess]);
-  expect(subject).toBe('This week on your site: 1 comment, 3 likes, 1 dislike');
-  expect(text).toContain('Karate: 1 comment, 2 likes\nChess: 1 like, 1 dislike');
-  expect(text).toContain('Waiting for you to read: 1');
+  const { subject, text } = writeSummary([karate, chess], [{ question: 'Tea or coffee?', answers: 3, waiting: 1 }]);
+  expect(subject).toBe('This week on your site: 1 comment, 3 likes, 1 dislike, 3 answers');
+  expect(text).toContain('Karate: 1 comment, 2 likes\nChess: 1 like, 1 dislike\nTea or coffee?: 3 answers');
+  expect(text).toContain('Waiting for you to read: 2');
 });
 
 test('sends the mail before it marks the week as done', async () => {
@@ -49,7 +49,7 @@ test('tries again later when the mail fails', async () => {
 });
 
 test('a quiet week gets no mail, and is done', async () => {
-  rpc.mockResolvedValue({ data: { until: UNTIL, pages: [] }, error: null });
+  rpc.mockResolvedValue({ data: { until: UNTIL, pages: [], polls: [] }, error: null });
   await sendWeeklySummary();
   expect(fetch).not.toHaveBeenCalled();
   expect(update).toHaveBeenCalledOnce();

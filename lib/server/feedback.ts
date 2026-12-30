@@ -4,26 +4,21 @@ import { createServiceSupabaseClient } from '@/lib/supabase/service';
 import type { FeedbackPage } from '@/lib/content';
 import { isUuid } from '@/lib/uuid';
 import { loadCommentRules, shouldHold } from './comment-rules';
-import { feedbackReady, refuseSpam, verifyHuman } from './form-checks';
+import { refuseSpam, verifyHuman } from './form-checks';
 import { FormError } from './public-form';
 import { result } from './query';
-import { withinLimit, type RequestLimit } from './request-limit';
+import type { RequestLimit } from './request-limit';
+import { CHECK_FIRST, checkVisitor, requireFeedbackReady, requireWithinLimit, TOO_MUCH } from './visitor-check';
 
 type Form = Record<string, unknown>;
-type Database = ReturnType<typeof createServiceSupabaseClient>;
 
 const PAGE_KINDS = ['project', 'thread', 'story'] as const;
 
 // Several visitors can share one address, so these allow more than one browser may send.
 const COMMENTS: RequestLimit = { action: 'comment', limit: 20, seconds: 10 * 60 };
 const REACTIONS: RequestLimit = { action: 'reaction', limit: 120, seconds: 10 * 60 };
-/** Someone who deletes the cookie counts as a new visitor and could react again. This ends that. */
-const NEW_VISITORS: RequestLimit = { action: 'new_visitor', limit: 30, seconds: 24 * 60 * 60 };
 
 const NOT_FOUND = new FormError('This page was not found.', 404);
-const CHECK_FIRST = new FormError('Please confirm that you are human.', 403, 'check_needed');
-const NOT_READY = new FormError('Feedback is temporarily unavailable. Please try again later.', 503);
-const TOO_MUCH = new FormError('Please wait before sending more feedback.', 429);
 
 export function readFeedbackPage(kind: unknown, id: unknown): FeedbackPage {
   const known = PAGE_KINDS.find((name) => name === kind);
@@ -31,28 +26,15 @@ export function readFeedbackPage(kind: unknown, id: unknown): FeedbackPage {
   return { kind: known, id };
 }
 
-async function requireWithinLimit(request: NextRequest, limit: RequestLimit) {
-  if (!(await withinLimit(request, limit))) throw TOO_MUCH;
-}
-
-/** Remembers for a day that a person uses this browser. */
-async function rememberHuman(db: Database, visitor: string) {
-  result(await db.rpc('remember_checked_visitor', { p_visitor: visitor }));
-}
-
 /** Stores a like (1), a dislike (-1) or neither (0), and returns the new counts. */
 export async function react(request: NextRequest, visitor: string, { kind, id }: FeedbackPage, form: Form) {
   const { value, turnstileToken } = form;
   if (value !== 1 && value !== -1 && value !== 0) throw new FormError('Invalid reaction.', 400);
   await requireWithinLimit(request, REACTIONS);
-  if (!feedbackReady()) throw NOT_READY;
+  requireFeedbackReady();
 
   const db = createServiceSupabaseClient();
-  if (turnstileToken) {
-    await verifyHuman(turnstileToken, requestHostname(request), 'reaction');
-    await requireWithinLimit(request, NEW_VISITORS);
-    await rememberHuman(db, visitor);
-  }
+  await checkVisitor(db, request, visitor, { token: turnstileToken, form: 'reaction' });
 
   const { data, error } = await db.rpc('save_reaction', {
     p_kind: kind,
@@ -79,7 +61,7 @@ function readComment({ name, body, requestId }: Form) {
 export async function comment(request: NextRequest, visitor: string, { kind, id }: FeedbackPage, form: Form) {
   const { author, text, requestId } = readComment(form);
   await requireWithinLimit(request, COMMENTS);
-  if (!feedbackReady()) throw NOT_READY;
+  requireFeedbackReady();
   await verifyHuman(form.turnstileToken, requestHostname(request), 'comment');
   refuseSpam(author, text);
 

@@ -15,8 +15,8 @@ type Item = { when: string; what: string };
 
 const IN_YOUR_BROWSER: Item[] = [
   {
-    when: 'You like, dislike or comment',
-    what: 'A cookie with a random code, for one year. It lets you change your reaction, and counts it once.',
+    when: 'You like, dislike, comment or answer a poll',
+    what: 'A cookie with a random code, for one year. It lets you change your reaction, and counts each answer once.',
   },
   {
     when: 'You send a message',
@@ -42,6 +42,10 @@ const ON_THE_SITE: Item[] = [
     what: 'That this browser passed it, for a day, with the same scrambled code. Then you are not asked at every like.',
   },
   { when: 'You comment', what: 'Your name and your comment, which everyone can read, with the same scrambled code.' },
+  {
+    when: 'You answer a poll or a question',
+    what: 'Your answer, with the same scrambled code. A written answer, and your name if you give one, can be shown to everyone once Fadi has read it.',
+  },
   {
     when: 'You send a message',
     what: 'Your name, your email address and the message. They go to Fadi. The code in your cookie is kept too, to count how many you send.',

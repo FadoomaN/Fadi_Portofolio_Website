@@ -32,6 +32,8 @@ export const EXPORTED: Record<string, Table> = {
   newsletter_settings: { key: 'id' },
   newsletters: { key: 'id' },
   page_views: { key: 'day,path' },
+  poll_answers: { key: 'id', columns: 'id,poll_id,choice,author_name,body,status,created_at' },
+  polls: { key: 'id' },
   project_blocks: { key: 'id' },
   project_dev_logs: { key: 'id' },
   project_devlog_blocks: { key: 'id' },

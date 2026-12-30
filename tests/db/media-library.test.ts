@@ -109,6 +109,8 @@ const WITHOUT_FILES = [
   'newsletters',
   'owner_notifications',
   'page_views',
+  'poll_answers',
+  'polls',
   'request_limits',
   'thread_redirects',
 ];
