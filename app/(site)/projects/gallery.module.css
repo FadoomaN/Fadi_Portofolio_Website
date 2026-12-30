@@ -1,0 +1,88 @@
+/* Longer selectors than those for the text around it, which also has lists and images. */
+figure > ul.images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 45%), 1fr));
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+figure > ul.images > li {
+  margin: 0;
+}
+
+.images button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  cursor: zoom-in;
+}
+
+.images button img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.35s var(--ease);
+}
+
+.images button:hover img {
+  transform: scale(1.04);
+}
+
+.viewer {
+  width: min(70rem, 94vw);
+}
+
+.viewer .view > img {
+  display: block;
+  width: 100%;
+  height: min(70svh, 46rem);
+  max-height: none;
+  border-radius: 0;
+  background: var(--background);
+  object-fit: contain;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.view .bar p {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bar p span {
+  margin-right: 0.8rem;
+  color: var(--accent);
+  font: 500 0.82rem/1.6 var(--font-mono);
+}
+
+.bar button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tint);
+}
+
+.bar button:hover {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .images button img {
+    transition: none;
+  }
+}
