@@ -17,6 +17,7 @@ import {
 import { itemPath, openPath, slugFrom } from './content-kinds';
 import { draftBackup, type Backup } from './draft-backup';
 import { DraftSaver, type SaveState } from './draft-saver';
+import { outlineBody, type Outline } from './log-outlines';
 
 export type OpenedItem = {
   kind: ContentKind;
@@ -169,6 +170,11 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
       setContent(({ key }) => ({ key: key + 1, body: earlier.snapshot.body }));
       return 'Restored as a draft.';
     });
+  const startFrom = ({ tag, headings }: Outline) => {
+    const body = outlineBody(headings);
+    edit({ body, fields: { ...newest.current.fields, tag: newest.current.fields.tag || tag } });
+    setContent(({ key }) => ({ key: key + 1, body }));
+  };
   const preview = () => {
     // Opened at once, because browsers block a window that opens after a wait.
     const tab = window.open('', '_blank');
@@ -223,6 +229,7 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
     discard,
     duplicate,
     restore,
+    startFrom,
     preview,
     keepMine,
     takeOther,

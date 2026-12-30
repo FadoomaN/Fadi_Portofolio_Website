@@ -27,6 +27,8 @@ type Props = {
   /** For an image that can only be replaced. */
   isRequired?: boolean;
   altMax?: number;
+  /** Told when an upload starts and ends, for a page that must not be sent in between. */
+  onUploading?: (isUploading: boolean) => void;
   onChange: (value: ImageValue | null) => void;
 };
 
@@ -42,6 +44,7 @@ export default function ImageField({
   isDecorative,
   isRequired,
   altMax = 300,
+  onUploading,
   onChange,
 }: Props) {
   const [busy, setBusy] = useState(false);
@@ -61,6 +64,7 @@ export default function ImageField({
   };
   const upload = async (file: File) => {
     setBusy(true);
+    onUploading?.(true);
     setError('');
     try {
       place(await uploadMedia(file));
@@ -68,6 +72,7 @@ export default function ImageField({
       setError(errorMessage(reason));
     } finally {
       setBusy(false);
+      onUploading?.(false);
     }
   };
 
