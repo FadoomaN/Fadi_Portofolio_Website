@@ -13,7 +13,7 @@ Before implementation:
 Keep code surgical and consistent with nearby patterns. Prefer existing helpers and tests.
 Use route-local components for route-specific behavior and shared modules for reused domain logic.
 Run relevant verification, report unavailable checks explicitly, and complete a final diff review.
-Update your row in `docs/PROGRESS.md`: task, owner, branch, state and next step. Put decisions and test results in the pull request.
+List a task in `docs/PROGRESS.md` only until it has a pull request: task, owner, branch and state. Do not list what is merged. Put decisions and test results in the pull request.
 
 Public visual direction requires owner approval. Do not integrate the rejected concepts or invent personal information.
 Never merge to `master`, apply production migrations, or change production infrastructure without explicit approval.

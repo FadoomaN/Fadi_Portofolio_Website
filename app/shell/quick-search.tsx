@@ -6,23 +6,18 @@ import Dialog, { DialogClose } from '@/app/components/dialog';
 import Icon from '@/app/components/icons';
 import { switchTheme } from '@/app/theme';
 import { findEntries } from '@/lib/find-entries';
+import type { SitePage } from '@/lib/menu';
 import type { SearchEntry } from '@/lib/search-entries';
-import { NAVIGATION } from './navigation';
 import styles from './quick-search.module.css';
 import headerStyles from './site-header.module.css';
 
 type Choice = { title: string; kind: string; path?: string; run?: () => void };
 
 const MAX_SHOWN = 40;
-const PAGES: Choice[] = [...NAVIGATION, { href: '/news', label: 'News' }].map(({ href, label }) => ({
-  title: label,
-  kind: 'Page',
-  path: href,
-}));
 const ACTIONS: Choice[] = [{ title: 'Switch between light and dark', kind: 'Appearance', run: switchTheme }];
 
 /** The button in the header, and the search that it and Ctrl K open. */
-export default function QuickSearch({ onOpen }: { onOpen: () => void }) {
+export default function QuickSearch({ pages, onOpen }: { pages: SitePage[]; onOpen: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const isApple = useSyncExternalStore(
     () => () => {},
@@ -58,18 +53,19 @@ export default function QuickSearch({ onOpen }: { onOpen: () => void }) {
         <kbd>{isApple ? '⌘ K' : 'Ctrl K'}</kbd>
       </button>
       <Dialog className={styles.dialog} isOpen={isOpen} onClose={() => setIsOpen(false)} name="Search">
-        <Search onClose={() => setIsOpen(false)} />
+        <Search pages={pages} onClose={() => setIsOpen(false)} />
       </Dialog>
     </>
   );
 }
 
-function Search({ onClose }: { onClose: () => void }) {
+function Search({ pages, onClose }: { pages: SitePage[]; onClose: () => void }) {
   const router = useRouter();
   const [typed, setTyped] = useState('');
   const [marked, setMarked] = useState(0);
   const { entries, problem } = useSearchEntries();
-  const choices = findEntries([...PAGES, ...entries, ...ACTIONS], typed).slice(0, MAX_SHOWN);
+  const pageChoices: Choice[] = pages.map(({ href, label }) => ({ title: label, kind: 'Page', path: href }));
+  const choices = findEntries([...pageChoices, ...entries, ...ACTIONS], typed).slice(0, MAX_SHOWN);
 
   const choose = (choice: Choice) => {
     onClose();
