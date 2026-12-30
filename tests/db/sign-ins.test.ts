@@ -51,17 +51,37 @@ test('opening the admin again is not a new sign-in', async () => {
   expect(await signIns()).toEqual([{ has_code: true, address: '192.0.2.1', browser: 'Browser', told: true }]);
 });
 
-test('finds a session that did not go through the website', async () => {
+test('records a session in the moment it starts, also when it ends at once', async () => {
+  await addSession(ADMIN_ID, 'aal1');
+  await db.query("update auth.sessions set aal = 'aal2'");
+  await db.query('delete from auth.sessions');
+  expect(await signIns()).toEqual([{ has_code: true, address: '192.0.2.9', browser: 'Script', told: false }]);
+});
+
+test('takes the address that the website saw, before or after the code', async () => {
+  await addSession(ADMIN_ID, 'aal1');
+  await record(false, '192.0.2.1');
+  await db.query("update auth.sessions set aal = 'aal2'");
+  expect(await signIns()).toEqual([{ has_code: true, address: '192.0.2.1', browser: 'Browser', told: false }]);
+
+  await db.query('update public.admin_sign_ins set seen_by_site = false, mailed_at = now()');
+  await record(true, '192.0.2.2');
+  expect(await signIns()).toEqual([{ has_code: true, address: '192.0.2.2', browser: 'Browser', told: true }]);
+});
+
+test('a session that was not recorded is found later', async () => {
+  await db.query('alter table auth.sessions disable trigger admin_sign_ins_watch');
   await addSession(ADMIN_ID, 'aal2');
+  expect(await signIns()).toEqual([]);
   await find();
   expect(await signIns()).toEqual([{ has_code: true, address: '192.0.2.9', browser: 'Script', told: false }]);
 });
 
-test('keeps the address that the website saw', async () => {
-  await record(false, '192.0.2.1');
-  await addSession(ADMIN_ID, 'aal2');
-  await find();
-  expect(await signIns()).toEqual([{ has_code: true, address: '192.0.2.1', browser: 'Browser', told: false }]);
+test('signing in works also when it cannot be recorded', async () => {
+  await db.query('alter table public.admin_sign_ins rename to moved');
+  await addSession(ADMIN_ID, 'aal1');
+  await db.query("update auth.sessions set aal = 'aal2'");
+  expect((await db.query('select aal from auth.sessions')).rows).toEqual([{ aal: 'aal2' }]);
 });
 
 test('leaves out accounts that are not the owner', async () => {
