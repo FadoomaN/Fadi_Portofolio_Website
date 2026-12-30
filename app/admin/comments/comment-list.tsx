@@ -8,6 +8,7 @@ import Tabs from '../components/tabs';
 import { formatMoment, openPath } from '../content/content-kinds';
 import { useAction } from '../use-action';
 import { Loading } from '../use-loaded';
+import { ON, type FeedbackOn } from './feedback-pages';
 
 type Comment = {
   id: string;
@@ -16,6 +17,8 @@ type Comment = {
   state: 'published' | 'held' | 'hidden';
   seen: boolean;
   createdAt: string;
+  /** The kind of page that it stands on. */
+  on: FeedbackOn;
   title: string;
   path: string | null;
 };
@@ -112,11 +115,16 @@ export default function CommentList() {
   return (
     <Screen
       title="Comments"
-      description="What visitors write under your stories. Hide what should not be public."
+      description="What visitors write under your projects, Journey threads and stories. Hide what should not be public."
       actions={
-        <button type="button" className="admin-button" onClick={() => openPath('/comments/rules')}>
-          Rules
-        </button>
+        <>
+          <button type="button" className="admin-button" onClick={() => openPath('/comments/pages')}>
+            Likes and comments by page
+          </button>
+          <button type="button" className="admin-button" onClick={() => openPath('/comments/rules')}>
+            Rules
+          </button>
+        </>
       }
     >
       <div className="content-filters">
@@ -145,7 +153,7 @@ export default function CommentList() {
       {!page && <Loading error={error} retry={reload} />}
       {page?.comments.length === 0 && <p className="content-quiet">{NOTHING[view]}</p>}
       <ul className="admin-comments">
-        {page?.comments.map(({ id, author, body, state, seen, createdAt, title, path }) => (
+        {page?.comments.map(({ id, author, body, state, seen, createdAt, on, title, path }) => (
           <li key={id}>
             <p>
               <strong>{author}</strong> <time dateTime={createdAt}>{formatMoment(createdAt)}</time>
@@ -183,9 +191,12 @@ export default function CommentList() {
                 onDelete={() => remove(id)}
               />
               {path && (
-                <a href={`https://fadialhazim.com${path}`} target="_blank" rel="noreferrer">
-                  {title || 'The story'}
-                </a>
+                <span>
+                  {ON[on]}:{' '}
+                  <a href={`https://fadialhazim.com${path}`} target="_blank" rel="noreferrer">
+                    {title || path}
+                  </a>
+                </span>
               )}
             </div>
           </li>

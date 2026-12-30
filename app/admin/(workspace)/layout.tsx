@@ -52,7 +52,7 @@ export default async function AdminLayout() {
     supabase
       .from('threads')
       .select(
-        'id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, updated_at',
+        'id, title, slug, destination, category, description, technical_description, cover_media_reference, cover_position_x, cover_position_y, github_url, live_url, tags, status, featured, sort_order, comments_enabled, updated_at',
       )
       .eq('destination', 'journey')
       .order('sort_order')

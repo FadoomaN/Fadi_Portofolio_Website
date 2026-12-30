@@ -121,6 +121,9 @@ test('each place lists its own polls', async () => {
     );
   expect(await placed(null)).toEqual([POLL]);
   expect(await placed(PROJECT)).toEqual([QUESTION]);
+
+  await asOwner("update public.threads set status = 'draft' where id = $1", [PROJECT]);
+  expect(await placed(PROJECT)).toEqual([]);
 });
 
 describe('the owner', () => {
