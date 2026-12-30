@@ -27,49 +27,65 @@ test.afterAll(async () => {
 
 const board = (page: Page) => page.getByRole('tablist');
 const details = (page: Page) => page.getByRole('tabpanel');
-const list = (page: Page) => page.getByRole('region', { name: 'All experiences' });
 
-test('a component shows its details, and the buttons go on to the next board', async ({ page }) => {
+test('every experience stands on the board, and shows its details when chosen', async ({ page }) => {
   await page.goto('/experiences');
-  await expect(board(page).getByRole('tab')).toHaveCount(4);
+  for (let number = 1; number <= COUNT; number += 1) {
+    await expect(board(page).getByRole('tab', { name: roleOf(number) })).toBeVisible();
+  }
   await board(page)
-    .getByRole('tab', { name: roleOf(4) })
+    .getByRole('tab', { name: roleOf(34) })
     .click();
-  await expect(details(page)).toContainText('What role 4 was about.');
+  await expect(details(page)).toContainText('What role 34 was about.');
   await expect(details(page)).toContainText('Jan 2010 – Jun 2010');
+  await expect(details(page).getByRole('heading')).toBeInViewport();
   await page.getByRole('button', { name: 'Next experience' }).click();
-  await expect(board(page).getByRole('tab', { selected: true })).toContainText(roleOf(5));
-  await expect(board(page).getByRole('tab', { name: roleOf(4) })).toHaveCount(0);
+  await expect(board(page).getByRole('tab', { selected: true })).toContainText(roleOf(35));
 });
 
-test('the arrow keys go through every experience and keep the focus', async ({ page }) => {
+test('the arrow keys follow the board and keep the focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/experiences');
   await board(page)
     .getByRole('tab', { name: roleOf(1) })
     .focus();
-  for (let press = 0; press < 4; press += 1) await page.keyboard.press('ArrowDown');
-  await expect(board(page).getByRole('tab', { name: roleOf(5) })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(board(page).getByRole('tab', { name: roleOf(2) })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(board(page).getByRole('tab', { name: roleOf(6) })).toBeFocused();
   await page.keyboard.press('Home');
   await expect(board(page).getByRole('tab', { name: roleOf(1) })).toBeFocused();
 });
 
+test('on a phone, the details open under the chosen component, which stays where it was', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/experiences');
+  const topOf = async (number: number) => {
+    const box = await board(page)
+      .getByRole('tab', { name: roleOf(number) })
+      .boundingBox();
+    return box!.y;
+  };
+  const component = board(page).getByRole('tab', { name: roleOf(21) });
+  await component.scrollIntoViewIfNeeded();
+  const before = await topOf(21);
+  await component.click();
+  await expect(details(page)).toContainText('What role 21 was about.');
+  expect(Math.abs((await topOf(21)) - before)).toBeLessThan(2);
+  const opened = (await details(page).boundingBox())!.y;
+  expect(opened).toBeGreaterThan(await topOf(21));
+  expect(opened).toBeLessThan(await topOf(23));
+});
+
 for (const width of [1440, 320]) {
-  test(`the list finds one of ${COUNT} and mounts it on the board, ${width} pixels wide`, async ({ page }) => {
+  test(`the search leaves what matches on the board, ${width} pixels wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/experiences');
-    await page.getByRole('button', { name: /See all/ }).click();
-    await expect(
-      list(page)
-        .getByRole('listitem')
-        .nth(COUNT - 1),
-    ).toContainText(roleOf(COUNT));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await list(page).getByRole('searchbox').fill('kiruna');
-    await expect(list(page).getByRole('listitem')).toHaveCount(1);
-    await list(page)
-      .getByRole('button', { name: roleOf(31) })
-      .click();
+    await page.getByRole('searchbox', { name: 'Find an experience' }).fill('kiruna');
+    await expect(board(page).getByRole('tab')).toHaveCount(1);
     await expect(details(page)).toContainText('What role 31 was about.');
-    await expect(board(page).getByRole('tab', { name: roleOf(31) })).toBeInViewport();
+    await page.getByRole('searchbox', { name: 'Find an experience' }).fill('nowhere at all');
+    await expect(page.getByText('No experience matches your search.')).toBeVisible();
   });
 }

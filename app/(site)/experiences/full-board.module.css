@@ -1,0 +1,98 @@
+.board {
+  display: grid;
+  overflow-anchor: none;
+  padding: clamp(26px, 2.5vw, 40px);
+  grid-template-columns: minmax(0, 1.25fr) clamp(190px, 20vw, 260px) minmax(0, 1fr);
+}
+
+.board:not([data-columns='2']) {
+  grid-template-columns: minmax(0, 2.2fr) clamp(190px, 16.5vw, 240px) minmax(0, 1fr);
+}
+
+.components {
+  display: grid;
+  align-content: center;
+  gap: 15px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.processor {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.processor > span {
+  width: clamp(78px, 7vw, 104px);
+  animation: processor-works 0.58s 0.25s ease;
+}
+
+@keyframes processor-works {
+  35% {
+    filter: brightness(1.25) drop-shadow(0 0 22px var(--accent));
+  }
+}
+
+.output {
+  display: grid;
+  min-width: 0;
+}
+
+/* The details follow the visitor down a board that is higher than the screen. */
+.output [role='tabpanel'] {
+  position: sticky;
+  top: calc(var(--header-height) + 1.5rem);
+  align-self: start;
+}
+
+.board[data-columns='2'] .components {
+  gap: 20px 12px;
+  grid-auto-rows: minmax(4.9rem, auto);
+}
+
+.board:not([data-columns='2']) .components {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 1200px) {
+  .board[data-columns='4'] .components {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 875px) {
+  .board,
+  .board:not([data-columns='2']) {
+    padding: 24px 16px;
+    gap: 10px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .components {
+    display: contents;
+  }
+
+  .processor {
+    margin-bottom: 18px;
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .processor > span {
+    width: 66px;
+  }
+
+  .output {
+    margin-block: 6px;
+    grid-column: 1 / -1;
+    order: calc(var(--row) * 2 + 1);
+  }
+
+  .output [role='tabpanel'] {
+    position: static;
+  }
+
+  .output [data-shown='false'] {
+    display: none;
+  }
+}

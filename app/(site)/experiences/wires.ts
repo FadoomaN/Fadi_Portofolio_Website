@@ -8,8 +8,8 @@ export type BoardLayout = {
   /** Where every wire ends. */
   output: Point;
 };
-type Point = { x: number; y: number };
-type Corner = [x: number, y: number];
+export type Point = { x: number; y: number };
+export type Corner = [x: number, y: number];
 
 /** The copper from one component to the processor, and on to the output. */
 export type Lane = { input: string; output: string };
@@ -17,7 +17,7 @@ export type Lane = { input: string; output: string };
 export type Filling = { path: string; holes: Point[] };
 
 const rounded = (value: number) => Math.round(value * 10) / 10;
-const line = (corners: Corner[]) => `M${corners.map((corner) => corner.map(rounded).join(' ')).join('L')}`;
+export const line = (corners: Corner[]) => `M${corners.map((corner) => corner.map(rounded).join(' ')).join('L')}`;
 
 /** On a small screen, the output stands below the processor instead of beside it. */
 export const isStacked = ({ processor, output }: BoardLayout) => output.y > processor.bottom;
@@ -108,7 +108,7 @@ function straightDown(processor: BoardLayout['processor'], pad: Point, side: num
 }
 
 /** Above and below the processor. */
-function verticalFillings({ processor, height }: BoardLayout): Filling[] {
+export function verticalFillings({ processor, height }: BoardLayout): Filling[] {
   return [-1, 1].flatMap((direction) => {
     const start = direction === 1 ? processor.bottom : processor.top;
     const room = direction === 1 ? height - start : start;

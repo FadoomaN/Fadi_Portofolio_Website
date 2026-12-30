@@ -1,0 +1,134 @@
+.component {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--component);
+  box-shadow: inset 0 1px rgb(255 255 255 / 6%);
+  column-gap: 0.7rem;
+  container-type: inline-size;
+  grid-template-columns: auto minmax(0, 1fr);
+  transition:
+    background 0.24s,
+    border-color 0.24s,
+    box-shadow 0.3s;
+}
+
+.component:hover {
+  border-color: color-mix(in srgb, var(--edge), var(--accent) 55%);
+}
+
+.component[aria-selected='true'] {
+  border-color: var(--accent);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--board), var(--accent) 12%), var(--component));
+  box-shadow: 0 0 22px var(--glow);
+}
+
+/* The whole name stands in the output. */
+.component :is(strong, small) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.component strong {
+  font: 600 1rem/1.2 var(--font-heading);
+  letter-spacing: -0.03em;
+}
+
+.component small {
+  margin-top: 0.15rem;
+  color: var(--quiet);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  -webkit-line-clamp: 1;
+}
+
+.kind {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  align-self: center;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: var(--board);
+  color: var(--quiet);
+  font: 500 0.72rem/1 var(--font-mono);
+  grid-row: 1 / span 2;
+  place-items: center;
+}
+
+.component[aria-selected='true'] .kind {
+  box-shadow: 0 0 11px var(--glow);
+  color: var(--accent);
+}
+
+/* Where the wire begins */
+.pad {
+  position: absolute;
+  right: 10px;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--copper);
+  border-radius: 50%;
+  background: var(--board);
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+
+.component[aria-selected='true'] .pad {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+/* The wire runs between two columns. */
+@media (max-width: 875px) {
+  .component {
+    order: calc(var(--row) * 2);
+    padding: 0.65rem clamp(0.5rem, 2.8vw, 0.7rem);
+  }
+
+  .component strong {
+    font-size: 0.94rem;
+  }
+
+  .pad {
+    right: -4px;
+    bottom: calc(50% - 3.5px);
+  }
+
+  .component:nth-child(even) .pad {
+    right: auto;
+    left: -4px;
+  }
+}
+
+/* A narrow component needs its room for the words. */
+@container (max-width: 165px) {
+  .kind {
+    display: none;
+  }
+
+  .component :is(strong, small) {
+    grid-column: 1 / -1;
+  }
+
+  .component strong {
+    font-size: 0.94rem;
+  }
+}
+
+@container (max-width: 110px) {
+  .component strong {
+    font-size: 0.86rem;
+  }
+}
