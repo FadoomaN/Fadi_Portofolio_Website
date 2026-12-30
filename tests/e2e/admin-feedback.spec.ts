@@ -48,7 +48,10 @@ test('every comment names its page, and the pages can be compared', async ({ pag
   await expect(rowOf(project.title).getByRole('cell')).toHaveText(['2', '1', '1+ 1 waiting']);
   await expect(rowOf(thread.title).getByRole('cell')).toHaveText(['3', '0', '0']);
   await page.getByRole('button', { name: 'Likes', exact: true }).click();
-  await expect(page.getByRole('columnheader', { name: 'Likes', exact: true })).toHaveAttribute('aria-sort', 'descending');
+  await expect(page.getByRole('columnheader', { name: 'Likes', exact: true })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
   const ours = page.getByRole('rowheader').filter({ hasText: mark });
   await expect(ours).toContainText([thread.title, project.title]);
 
