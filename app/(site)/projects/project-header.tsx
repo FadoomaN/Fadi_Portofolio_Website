@@ -37,7 +37,7 @@ export default function ProjectHeader(project: Props) {
           {(repositoryUrl || liveUrl) && (
             <div className={styles.actions}>
               {repositoryUrl && (
-                <a className="button button-primary" href={repositoryUrl} target="_blank" rel="noreferrer">
+                <a className="button button-outline" href={repositoryUrl} target="_blank" rel="noreferrer">
                   <Icon name="github" /> View on GitHub
                 </a>
               )}
