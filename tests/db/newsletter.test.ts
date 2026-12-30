@@ -53,18 +53,36 @@ test('asks a person once, and again when the first mail may be lost', async () =
   const token = await subscribe('Reader@example.test');
   expect(token).toBeTruthy();
   expect(await subscribe('reader@example.test')).toBeNull();
-  await db.query("update public.newsletter_subscribers set asked_at = now() - interval '11 minutes'");
+  await db.query("update public.newsletter_subscribers set asked_at = now() - interval '25 hours'");
   expect(await subscribe('reader@example.test')).toBe(token);
-  await db.query("update public.newsletter_subscribers set confirmed_at = now(), asked_at = now() - interval '1 hour'");
+  await db.query(
+    "update public.newsletter_subscribers set confirmed_at = now(), asked_at = now() - interval '25 hours'",
+  );
   expect(await subscribe('reader@example.test')).toBeNull();
 });
 
-test('forgets an address that was not confirmed in a week, and stops at the limit of the day', async () => {
-  const first = await subscribe('reader@example.test');
-  await db.query("update public.newsletter_subscribers set asked_at = now() - interval '8 days'");
-  expect(await subscribe('reader@example.test')).not.toBe(first);
+test('forgets an address that was not confirmed in a week, and only that', async () => {
+  await subscribe('waiting@example.test');
+  await addReader('reader@example.test');
+  await db.query("update public.newsletter_subscribers set asked_at = now() - interval '7 days'");
+  await subscribe('new@example.test');
+  await asServer('select public.forget_unconfirmed()');
+  const { rows } = await db.query('select email from public.newsletter_subscribers order by email');
+  expect(rows).toEqual([{ email: 'new@example.test' }, { email: 'reader@example.test' }]);
+});
+
+test('sends only so many confirmations a day, however often one address asks', async () => {
+  await addReader('reader@example.test');
+  const asking = async () => {
+    await db.query("update public.newsletter_subscribers set asked_at = now() - interval '25 hours'");
+    return subscribe('a@example.test', 2);
+  };
+  expect([Boolean(await asking()), Boolean(await asking())]).toEqual([true, true]);
+  await db.query("update public.newsletter_subscribers set asked_at = now() - interval '25 hours'");
   await actAs(db, { role: 'service_role' });
-  expect(await errorCode(db, "select public.request_subscription('other@example.test', 1)")).toBe('P0001');
+  // Everyone gets the same answer, so it does not tell who subscribes.
+  for (const email of ['a@example.test', 'new@example.test', 'reader@example.test'])
+    expect(await errorCode(db, 'select public.request_subscription($1, 2)', [email])).toBe('P0001');
 });
 
 test('a letter goes to everyone who has confirmed, and to nobody who left', async () => {

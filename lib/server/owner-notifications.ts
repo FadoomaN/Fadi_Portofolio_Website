@@ -1,13 +1,15 @@
 import { isEmailAddress } from '@/lib/email-address';
+import { ADMIN_ORIGIN } from '@/lib/hosts';
 import { InputError } from '@/lib/input-error';
 import type { createServiceSupabaseClient } from '@/lib/supabase/service';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
 import { readOptionalText, readUpdatedAt, requireFields } from './form-fields';
 import { result } from './query';
-import { canSendMail, sendMail } from './send-mail';
+import { canSendMail, RefusedMailError, sendMail, type Mail } from './send-mail';
 
 type Body = Record<string, unknown>;
-type Database = AdminDatabase | ReturnType<typeof createServiceSupabaseClient>;
+type ServiceDatabase = ReturnType<typeof createServiceSupabaseClient>;
+type Database = AdminDatabase | ServiceDatabase;
 type Stored = { email: string | null; weeklySummary: boolean; updatedAt: string };
 
 const COLUMNS = 'email,weeklySummary:weekly_summary,updatedAt:updated_at';
@@ -26,6 +28,55 @@ export async function ownerAddress(db: Database) {
     console.error('The address for notifications could not be read', reason);
     return addressFor({ email: null });
   }
+}
+
+/** A change of address that has not been told yet, with the address before it. */
+async function untoldChange(db: ServiceDatabase) {
+  const { earlier_email, tell_earlier } = result(
+    await db.from('owner_notifications').select('earlier_email,tell_earlier').eq('id', 1).single(),
+  )!;
+  return tell_earlier ? { earlier: addressFor({ email: earlier_email }) } : null;
+}
+
+/** An address that the mail service refuses must not hold back the mail to the other one, or every later mail. */
+async function sendUnlessRefused(mail: Mail) {
+  try {
+    await sendMail(mail);
+  } catch (reason) {
+    if (!(reason instanceof RefusedMailError)) throw reason;
+    console.error('An address of the owner was refused', reason);
+  }
+}
+
+/**
+ * For mail about the safety of the account. After a change of address it also goes to the earlier one,
+ * so that nobody can keep such a mail from the owner by changing the address first.
+ */
+export async function warnOwner(db: ServiceDatabase, mail: Omit<Mail, 'to'>) {
+  const earlier = (await untoldChange(db))?.earlier;
+  if (earlier) await sendUnlessRefused({ ...mail, to: earlier, key: `${mail.key}/earlier` });
+  const current = await ownerAddress(db);
+  if (current && current !== earlier) await sendUnlessRefused({ ...mail, to: current });
+}
+
+const sendAddressChange = (to: string) =>
+  sendUnlessRefused({
+    to,
+    subject: 'The address for notifications from fadialhazim.com was changed',
+    text: [
+      'The address for notifications was changed in the admin. New notifications go to the new address.',
+      `If it was not you, open ${ADMIN_ORIGIN}/security, sign out every other device and choose a new password. Then check the address under Notifications.`,
+    ].join('\n\n'),
+    key: `address-changed/${crypto.randomUUID()}`,
+  });
+
+/** Tells the earlier address that it gets no more mail. */
+export async function tellEarlierAddress(db: ServiceDatabase) {
+  const change = await untoldChange(db);
+  if (!change) return;
+  // The first address of all has no earlier one.
+  if (change.earlier) await sendAddressChange(change.earlier);
+  result(await db.from('owner_notifications').update({ tell_earlier: false, earlier_email: null }).eq('id', 1));
 }
 
 const present = (stored: Stored) => ({
@@ -47,23 +98,9 @@ export function readNotifications(body: Body) {
   return { email, weeklySummary };
 }
 
-/** Tells the earlier address, so that nobody can quietly send the owner's mail somewhere else. */
-async function announceNewAddress(earlier: string, updatedAt: string) {
-  await sendMail({
-    to: earlier,
-    subject: 'Notifications from fadialhazim.com now go to another address',
-    text: [
-      'The address for notifications was changed in the admin. This is the last mail to this address.',
-      'If it was not you, sign in, end all other sessions under Security and choose a new password.',
-    ].join('\n\n'),
-    key: `address-changed/${updatedAt}`,
-  });
-}
-
 export async function saveNotifications(db: AdminDatabase, body: Body) {
   const { email, weeklySummary } = readNotifications(body);
   const updatedAt = readUpdatedAt(body);
-  const before = await readStored(db);
   const saved = result(
     await db
       .from('owner_notifications')
@@ -74,13 +111,6 @@ export async function saveNotifications(db: AdminDatabase, body: Body) {
       .maybeSingle(),
   ) as Stored | null;
   if (!saved) throw conflict(present(await readStored(db)));
-
-  const earlier = addressFor(before);
-  if (earlier && earlier !== addressFor(saved) && canSendMail()) {
-    await announceNewAddress(earlier, saved.updatedAt).catch((reason) =>
-      console.error('The earlier address could not be told', reason),
-    );
-  }
   return present(saved);
 }
 

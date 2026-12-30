@@ -51,9 +51,9 @@ Triggers write `admin_activity`: what the owner created, changed, published or d
 
 `comment_rules` says which comments wait for the owner. A waiting comment has the status `pending`, and visitors do not see it.
 
-`owner_notifications` has the address that the site writes to. It is a table of its own, because everyone can read `site_settings`. `weekly_summary_due()` counts likes and comments up to the latest Monday at 08:00 Swedish time, and `lib/server/weekly-summary.ts` moves `summarized_until` forward once the mail is sent.
+`owner_notifications` has the address that the site writes to. It is a table of its own, because everyone can read `site_settings`. A trigger keeps the earlier address after a change, and until it has been told, warnings go to both. `weekly_summary_due()` counts likes and comments up to the latest Monday at 08:00 Swedish time, and `lib/server/weekly-summary.ts` moves `summarized_until` forward once the mail is sent.
 
-`admin_sign_ins` has one row for each session of the admin, first with the password and then with the code. The website records the address and browser. `find_sign_ins()` adds sessions that did not go through the website. A row without `mailed_at` still has to be reported, and `lib/server/sign-ins.ts` does that.
+`admin_sign_ins` has one row for each session of the admin, first with the password and then with the code. A trigger on `auth.sessions` writes it at once and catches its own errors, because it must never stop a sign-in. The website then adds the address and browser, since Supabase only sees the server. `find_sign_ins()` adds what was missed. A row without `mailed_at` still has to be reported, and `lib/server/sign-ins.ts` does that.
 
 `newsletters` has the letters, and `newsletter_deliveries` one row for each reader of a letter, so that sending can stop and go on. Someone gets letters only after opening the link in the first mail. Leaving deletes the row in `newsletter_subscribers`. `newsletter_settings` says how often news goes out by itself, and what counts as news is what `public_updates` shows a visitor.
 

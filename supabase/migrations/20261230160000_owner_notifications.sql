@@ -6,6 +6,9 @@ create table public.owner_notifications (
   -- Without an address, mail goes to the one in the server's settings.
   email text check (char_length(email) between 3 and 254),
   weekly_summary boolean not null default true,
+  -- The address before a change, until it has been told. Empty is the one in the server's settings.
+  earlier_email text,
+  tell_earlier boolean not null default false,
   -- The weekly summary starts where the last one ended.
   summarized_until timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -16,6 +19,21 @@ create trigger owner_notifications_set_updated_at before update of email, weekly
   for each row execute function public.set_updated_at();
 create trigger owner_notifications_log after update of email, weekly_summary on public.owner_notifications
   for each row execute function public.log_row_activity('notifications');
+
+-- In the database, so that no way of changing the address leaves it out. Of several changes, the first counts.
+create function public.remember_earlier_address() returns trigger
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if not old.tell_earlier then
+    new.earlier_email := old.email;
+    new.tell_earlier := true;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.remember_earlier_address() from public, anon, authenticated, service_role;
+create trigger owner_notifications_remember before update of email on public.owner_notifications
+  for each row when (new.email is distinct from old.email) execute function public.remember_earlier_address();
 
 -- The first summary after a break covers the days since it was turned on, not the whole break.
 create function public.restart_weekly_summary() returns trigger

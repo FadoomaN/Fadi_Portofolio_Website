@@ -96,22 +96,33 @@ create policy "Admins manage the newsletter" on public.newsletter_settings for a
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
 -- Returns the token for the mail with the link, or null when no mail should be sent: the person subscribes
--- already, or was asked a moment ago. Links that nobody opened stop working after a week.
+-- already, or was asked today. Each token is one mail, and the day has only so many of them for everyone.
 create function public.request_subscription(p_email text, p_daily_limit integer) returns uuid
 language plpgsql security invoker set search_path = '' as $$
 declare
+  everyone constant text := repeat('0', 64);
   asked uuid;
 begin
-  delete from public.newsletter_subscribers where confirmed_at is null and asked_at < now() - interval '7 days';
-  if (select count(*) from public.newsletter_subscribers where asked_at > now() - interval '1 day') >= p_daily_limit then
+  -- The same answer for every address, so that a full day does not tell who subscribes.
+  if exists (select 1 from public.request_limits
+    where action = 'confirmation' and client = everyone and window_ends_at > now() and requests >= p_daily_limit) then
     raise exception 'Too many requests today' using errcode = 'P0001';
   end if;
   insert into public.newsletter_subscribers as known (email) values (lower(p_email))
   on conflict (email) do update set asked_at = now()
-  where known.confirmed_at is null and known.asked_at < now() - interval '10 minutes'
+  where known.confirmed_at is null and known.asked_at < now() - interval '1 day'
   returning known.token into asked;
+  if asked is not null and not public.reserve_request('confirmation', everyone, p_daily_limit, 86400) then
+    raise exception 'Too many requests today' using errcode = 'P0001';
+  end if;
   return asked;
 end;
+$$;
+
+-- The mail promises that an address without a confirmation is gone within a week.
+create function public.forget_unconfirmed() returns void
+language sql security invoker set search_path = '' as $$
+  delete from public.newsletter_subscribers where confirmed_at is null and asked_at < now() - interval '6 days 23 hours';
 $$;
 
 -- Everyone who has confirmed gets this letter. Later subscribers do not.
@@ -202,6 +213,7 @@ $$;
 revoke all on function
   public.restart_news(),
   public.request_subscription(text, integer),
+  public.forget_unconfirmed(),
   public.start_newsletter(uuid),
   public.send_newsletter(uuid, timestamptz),
   public.news_due(),
@@ -214,6 +226,7 @@ revoke all on function public.restart_news() from service_role;
 grant execute on function public.send_newsletter(uuid, timestamptz) to authenticated;
 grant execute on function
   public.request_subscription(text, integer),
+  public.forget_unconfirmed(),
   public.start_newsletter(uuid),
   public.news_due(),
   public.send_news(timestamptz, text, text),

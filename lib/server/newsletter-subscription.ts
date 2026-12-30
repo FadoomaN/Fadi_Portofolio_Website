@@ -11,6 +11,7 @@ type Database = ReturnType<typeof createServiceSupabaseClient>;
 /** Confirmations share the mails of the day with everything else. */
 const CONFIRMATIONS_A_DAY = 15;
 
+const ONE_WEEK = 7 * 24 * 60 * 60_000;
 const EXPIRED = 'This link no longer works. Subscribe again to get a new one.';
 
 /** The form is shown only when it can work. */
@@ -39,8 +40,15 @@ export async function requestSubscription(db: Database, email: string) {
   return data as string | null;
 }
 
-export const sendConfirmation = (email: string, token: string) =>
-  sendMail({ to: email, ...writeConfirmation(token), key: `confirm/${crypto.randomUUID()}` });
+/** Runs after the answer, so a failure is only logged. The person can then try again at once. */
+export async function sendConfirmation(db: Database, email: string, token: string) {
+  try {
+    await sendMail({ to: email, ...writeConfirmation(token), key: `confirm/${crypto.randomUUID()}` });
+  } catch (reason) {
+    console.error('A confirmation could not be sent', reason);
+    await db.from('newsletter_subscribers').delete().eq('token', token).is('confirmed_at', null);
+  }
+}
 
 function requireToken(token: unknown) {
   if (!isUuid(token)) throw new FormError(EXPIRED, 404);
@@ -49,10 +57,11 @@ function requireToken(token: unknown) {
 
 export async function confirmSubscription(db: Database, token: unknown) {
   const readers = db.from('newsletter_subscribers');
-  const known = result(await readers.select('id,confirmed_at').eq('token', requireToken(token)).maybeSingle());
+  const known = result(await readers.select('id,asked_at,confirmed_at').eq('token', requireToken(token)).maybeSingle());
   if (!known) throw new FormError(EXPIRED, 404);
   // Opening the link twice keeps the day of the first time.
   if (known.confirmed_at) return;
+  if (Date.now() - Date.parse(known.asked_at) > ONE_WEEK) throw new FormError(EXPIRED, 404);
   result(await readers.update({ confirmed_at: new Date().toISOString() }).eq('id', known.id));
 }
 

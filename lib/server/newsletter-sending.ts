@@ -69,8 +69,9 @@ async function deliver(db: Database) {
 }
 
 export async function sendNewsletters() {
-  if (!canSendMail()) return;
   const db = createServiceSupabaseClient();
+  result(await db.rpc('forget_unconfirmed'));
+  if (!canSendMail()) return;
   await prepareNews(db);
   await deliver(db);
 }

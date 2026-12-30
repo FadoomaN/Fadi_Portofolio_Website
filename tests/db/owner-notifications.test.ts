@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
-import { ADMIN, actAs, actAsOwner, connect, createAdmin } from './support';
+import { ADMIN, actAs, actAsOwner, connect, createAdmin, errorCode } from './support';
 
 const THREAD = randomUUID();
 const ENTRY = randomUUID();
@@ -92,6 +92,21 @@ test('is not due while it is turned off, and starts again from the day it is tur
   await actAs(db, ADMIN);
   await db.query('update public.owner_notifications set weekly_summary = true');
   expect(await due()).toBeNull();
+});
+
+test('keeps the earlier address until it is told, whoever changes it', async () => {
+  const pending = async () =>
+    (await db.query('select earlier_email, tell_earlier from public.owner_notifications')).rows[0];
+  await db.query("update public.owner_notifications set email = 'a@example.test'");
+  expect(await pending()).toEqual({ earlier_email: null, tell_earlier: true });
+  await db.query('update public.owner_notifications set tell_earlier = false');
+
+  await actAs(db, ADMIN);
+  await db.query("update public.owner_notifications set email = 'b@example.test'");
+  await db.query("update public.owner_notifications set email = 'c@example.test'");
+  expect(await errorCode(db, 'update public.owner_notifications set tell_earlier = false')).toBe('42501');
+  await actAsOwner(db);
+  expect(await pending()).toEqual({ earlier_email: 'a@example.test', tell_earlier: true });
 });
 
 test('sending a summary changes nothing that the owner edits', async () => {

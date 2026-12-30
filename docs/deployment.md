@@ -164,7 +164,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261230150000_shared_blocks` | Adds a table for texts that several pages share, and counts the images in them as used. It starts empty | Yes |
 
 | `20261230160000_owner_notifications` | Adds a private place for the owner's address and the weekly summary, which starts turned on | Yes |
-| `20261230170000_admin_sign_ins` | Records sign-ins to the admin for 90 days. Who is signed in already is not reported | Yes |
+| `20261230170000_admin_sign_ins` | Records sign-ins to the admin for 90 days, with a trigger on Supabase's own table `auth.sessions`. Who is signed in already is not reported. An error in the trigger never stops a sign-in. To remove it: `drop trigger admin_sign_ins_watch on auth.sessions;` | Yes |
 | `20261230180000_newsletter` | Adds subscribers, letters and settings for the newsletter. It starts without subscribers | Yes |
 
 The new application version needs all of them. `tests/db/upgrade.test.ts` applies them to a copy of production's schema, filled with invented content like that of the earlier editors, and checks that nothing stored or shown to visitors changes. Only the edit time of the profile moves.

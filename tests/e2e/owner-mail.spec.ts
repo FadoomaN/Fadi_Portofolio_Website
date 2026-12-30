@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
 import { expect, test } from './fixtures';
-import { SESSION_FILE, serviceClient } from './owner';
+import { credentials, OWNER, SESSION_FILE, serviceClient } from './owner';
+import { localSupabase } from './supabase';
 
 const PUBLIC = 'http://127.0.0.1:3111';
 
@@ -36,6 +38,19 @@ test('the owner sees the sign-in of this browser', async ({ page }) => {
   await expect
     .poll(async () => (await call(page, 'GET', 'admin/sign-ins')).signIns)
     .toContainEqual(expect.objectContaining({ hasCode: true, browser: 'Chrome on Windows' }));
+});
+
+test('a sign-in without the website is recorded, also when it lasts only a moment', async () => {
+  const { url, publishableKey } = localSupabase();
+  const direct = createClient(url, publishableKey, { auth: { persistSession: false } });
+  const { data } = await direct.auth.signInWithPassword({ email: OWNER.email, password: credentials().password });
+  const { data: token } = await direct.auth.getClaims(data.session?.access_token);
+  await direct.auth.signOut({ scope: 'local' });
+  const found = await serviceClient()
+    .from('admin_sign_ins')
+    .select('has_code')
+    .eq('session_id', token!.claims.session_id);
+  expect(found.data).toEqual([{ has_code: false }]);
 });
 
 test('the owner writes, changes and deletes a letter', async ({ page }) => {
