@@ -87,6 +87,7 @@ export default function GalleryView(props: NodeViewProps) {
                   />
                   <AdjustButton
                     src={image.src}
+                    name={image.alt}
                     label={`Crop and rotate image ${index + 1}`}
                     disabled={isUploading}
                     onAdjusted={async (file) => replace(index, image.src, await uploadMedia(file))}

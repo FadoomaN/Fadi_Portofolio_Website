@@ -5,6 +5,8 @@ import AdjustDialog from './adjust-dialog';
 
 type Props = {
   src: string;
+  /** What the library calls the finished picture. */
+  name: string;
   /** Names the picture, where a page has several. */
   label?: string;
   disabled?: boolean;
@@ -13,7 +15,7 @@ type Props = {
 };
 
 /** Opens the one tool to crop, zoom and rotate a picture. The original stays in the library. */
-export default function AdjustButton({ src, label, disabled, onAdjusted }: Props) {
+export default function AdjustButton({ src, name, label, disabled, onAdjusted }: Props) {
   const [isOpen, setOpen] = useState(false);
   // An animation would lose everything but its first picture.
   if (/\.gif$/i.test(src)) return null;
@@ -28,7 +30,9 @@ export default function AdjustButton({ src, label, disabled, onAdjusted }: Props
       >
         Crop and rotate
       </button>
-      {isOpen && <AdjustDialog src={src} onAdjusted={onAdjusted} onClose={() => setOpen(false)} />}
+      {isOpen && (
+        <AdjustDialog src={src} name={name || 'Picture'} onAdjusted={onAdjusted} onClose={() => setOpen(false)} />
+      )}
     </>
   );
 }

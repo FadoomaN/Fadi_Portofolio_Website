@@ -121,7 +121,12 @@ export default function ImageField({
           }}
         />
         {value && (
-          <AdjustButton src={value.src} disabled={busy} onAdjusted={async (file) => place(await uploadMedia(file))} />
+          <AdjustButton
+            src={value.src}
+            name={value.alt}
+            disabled={busy}
+            onAdjusted={async (file) => place(await uploadMedia(file))}
+          />
         )}
         {value && !isRequired && (
           <button type="button" className="admin-button" onClick={() => onChange(null)}>

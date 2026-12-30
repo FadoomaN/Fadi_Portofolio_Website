@@ -87,6 +87,7 @@ export default function MediaDetails({ item, onAdded, onChanged, onRemoved, onCl
       </p>
       <AdjustButton
         src={item.src}
+        name={item.name}
         onAdjusted={async (file) => {
           const added = await addMedia(file);
           onAdded(item.alt ? await describeMedia(added.id, { name: added.name, alt: item.alt }) : added);

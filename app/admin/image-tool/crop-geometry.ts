@@ -78,10 +78,16 @@ export function resizeFrame(frame: Frame, corner: Corner, by: Point, shape: numb
   const bottom = frame.y + frame.height;
   const room = { width: isLeft ? right : 1 - frame.x, height: isTop ? bottom : 1 - frame.y };
 
-  let width = between(SMALLEST_FRAME, frame.width + (isLeft ? -by.x : by.x), room.width);
-  let height = between(SMALLEST_FRAME, frame.height + (isTop ? -by.y : by.y), room.height);
+  const wider = isLeft ? -by.x : by.x;
+  const higher = isTop ? -by.y : by.y;
+
+  let width = between(SMALLEST_FRAME, frame.width + wider, room.width);
+  let height = between(SMALLEST_FRAME, frame.height + higher, room.height);
   if (shape) {
-    width = Math.min(width, room.height * shape);
+    // The larger of the two movements decides, so that a corner follows in every direction.
+    const growth = Math.abs(higher * shape) > Math.abs(wider) ? higher * shape : wider;
+    const smallest = SMALLEST_FRAME * Math.max(1, shape);
+    width = between(smallest, frame.width + growth, Math.min(room.width, room.height * shape));
     height = width / shape;
   }
   return { x: isLeft ? right - width : frame.x, y: isTop ? bottom - height : frame.y, width, height };

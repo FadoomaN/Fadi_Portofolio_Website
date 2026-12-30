@@ -26,10 +26,10 @@ const SHAPES = [
   ['0.8', 'Portrait, 4:5'],
 ] as const;
 
-type Props = { src: string; onAdjusted: (file: File) => Promise<void>; onClose: () => void };
+type Props = { src: string; name: string; onAdjusted: (file: File) => Promise<void>; onClose: () => void };
 
 /** Stands outside the form or text that opened it, so that Enter and typing stay in the dialog. */
-export default function AdjustDialog({ src, onAdjusted, onClose }: Props) {
+export default function AdjustDialog({ src, name, onAdjusted, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const [picture, setPicture] = useState<Size | null>(null);
@@ -67,7 +67,7 @@ export default function AdjustDialog({ src, onAdjusted, onClose }: Props) {
 
   const save = async () => {
     const isSaved = await action.run(async () => {
-      if (image.current) await onAdjusted(await drawPicture(image.current, adjustment));
+      if (image.current) await onAdjusted(await drawPicture(image.current, adjustment, name));
     });
     if (isSaved) dialog.current?.close();
   };

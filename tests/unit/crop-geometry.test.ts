@@ -75,6 +75,15 @@ describe('the frame', () => {
     expect(resizeFrame(frame, 'bottom right', { x: 9, y: 9 }, null)).toMatchObject({ width: 0.8, height: 0.8 });
   });
 
+  test('with a chosen shape follows the larger movement, also straight up or down', () => {
+    const smaller = resizeFrame(frame, 'bottom right', { x: 0, y: -0.1 }, 1);
+    expect(smaller.width).toBeCloseTo(0.4);
+    expect(smaller.height).toBeCloseTo(0.4);
+    const larger = resizeFrame(frame, 'top left', { x: 0.01, y: -0.1 }, 1);
+    expect(larger.width).toBeCloseTo(0.6);
+    expect(larger.height).toBeCloseTo(0.6);
+  });
+
   test('keeps a chosen shape', () => {
     const resized = resizeFrame(frame, 'bottom right', { x: 9, y: 0 }, 0.5);
     expect(resized.width / resized.height).toBeCloseTo(0.5);

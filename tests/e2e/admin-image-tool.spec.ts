@@ -39,11 +39,11 @@ async function colourAt(picture: Buffer, left: number, top: number) {
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Crop and rotate' });
 const details = (page: Page) => page.getByRole('complementary', { name: 'Image details' });
 
-const pictureFile = async () => ({ name: `${NAME}.png`, mimeType: 'image/png', buffer: await twoColours() });
+const fileOf = (buffer: Buffer) => ({ name: `${NAME}.png`, mimeType: 'image/png', buffer });
 
-async function addPicture(page: Page) {
+async function addPicture(page: Page, picture?: Buffer) {
   await page.goto('/media');
-  await page.getByLabel('Images to upload').setInputFiles(await pictureFile());
+  await page.getByLabel('Images to upload').setInputFiles(fileOf(picture ?? (await twoColours())));
   await expect(page.getByText('Image added.')).toBeVisible();
   await page
     .getByRole('button', { name: new RegExp(NAME) })
@@ -61,10 +61,7 @@ async function openTool(page: Page) {
 async function storedCopy(page: Page) {
   await dialog(page).getByRole('button', { name: 'Use this picture' }).click();
   await expect(dialog(page)).toHaveCount(0);
-  await page
-    .getByRole('button', { name: new RegExp(`${NAME}|adjusted`) })
-    .first()
-    .click();
+  await page.getByRole('button', { name: `${NAME}, adjusted` }).click();
   const src = await details(page).locator('img').getAttribute('src');
   const picture = Buffer.from(await (await fetch(src!)).arrayBuffer());
   const { width, height } = await sharp(picture).metadata();
@@ -82,6 +79,29 @@ test('a picture is turned, and the original stays', async ({ page }) => {
   expect(await colourAt(picture, 100, 50)).toBe('red');
   expect(await colourAt(picture, 100, 350)).toBe('blue');
   expect((await fetch(original!)).ok).toBe(true);
+});
+
+test('a browser that cannot write WebP stores a photo as JPEG, and keeps transparency as PNG', async ({ page }) => {
+  await page.addInitScript(() => {
+    const write = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (done, type, quality) {
+      write.call(this, done, type === 'image/webp' ? 'image/png' : type, quality);
+    };
+  });
+  const transparent = await sharp({ create: { width: 40, height: 20, channels: 4, background: '#ff000080' } })
+    .png()
+    .toBuffer();
+  for (const [file, name] of [
+    [await twoColours(), 'adjusted.jpeg'],
+    [transparent, 'adjusted.png'],
+  ] as const) {
+    await clean();
+    await addPicture(page, file);
+    await openTool(page);
+    await dialog(page).getByRole('button', { name: 'Turn right' }).click();
+    await storedCopy(page);
+    await expect(details(page).getByLabel(/^Name/)).toHaveValue(`${NAME}, ${name}`);
+  }
 });
 
 test('a shape is moved with the keyboard and keeps the pixels inside it', async ({ page }) => {
@@ -161,8 +181,9 @@ test('a gallery takes the adjusted picture and keeps its words', async ({ page }
   await page.getByRole('textbox', { name: 'Article text' }).click();
   await page.getByRole('button', { name: 'Insert ▾' }).click();
   await page.getByRole('button', { name: 'Gallery', exact: true }).click();
-  await page.getByLabel('Upload images').setInputFiles(await pictureFile());
+  await page.getByLabel('Upload images').setInputFiles(fileOf(await twoColours()));
   await page.getByLabel('Caption', { exact: true }).fill('Two colours');
+  await page.getByLabel('Description for screen readers').last().fill(NAME);
 
   const inGallery = page.locator('.gallery-images img');
   const before = await inGallery.getAttribute('src');
