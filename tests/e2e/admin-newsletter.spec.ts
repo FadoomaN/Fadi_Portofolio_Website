@@ -25,16 +25,16 @@ test.beforeEach(async () => {
 });
 test.afterAll(clean);
 
-/** The test server has no key for the mail service. The page is told that it has one, and no mail leaves. */
-async function pretendMailWorks(page: Page) {
-  await page.addInitScript(() => {
+/** Tells the page whether the server has a key for the mail service, whatever the test server was given. */
+async function pretendMail(page: Page, canSend: boolean) {
+  await page.addInitScript((canSend) => {
     const request = window.fetch;
     window.fetch = async (...given) => {
       const response = await request(...given);
       if (given[0] !== '/api/admin/newsletter' || !response.ok) return response;
-      return Response.json({ ...(await response.json()), canSend: true });
+      return Response.json({ ...(await response.json()), canSend });
     };
-  });
+  }, canSend);
 }
 
 const subject = (page: Page) => page.getByLabel('Subject');
@@ -51,6 +51,7 @@ async function writeLetter(page: Page, title: string, text: string) {
 }
 
 test('a letter is written, changed and deleted', async ({ page }) => {
+  await pretendMail(page, false);
   await page.goto('/newsletter');
   await expect(page.getByText('The server can’t send mail yet.')).toBeVisible();
   await writeLetter(page, 'E2E news', 'First words.');
@@ -67,7 +68,7 @@ test('a letter is written, changed and deleted', async ({ page }) => {
 });
 
 test('a letter is sent only after a question, and is then closed', async ({ page }) => {
-  await pretendMailWorks(page);
+  await pretendMail(page, true);
   const sent: unknown[] = [];
   await page.route('**/letters/*/send', async (route) => {
     sent.push(route.request().postDataJSON());
