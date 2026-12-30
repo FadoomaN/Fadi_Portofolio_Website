@@ -1,0 +1,67 @@
+/* Short movements that show what appeared or changed. All of them stay out for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .admin-canvas {
+    --motion-quick: 120ms ease-out;
+    --motion-enter: 180ms ease-out;
+  }
+
+  /* What the pointer or the keyboard is on */
+  .admin-canvas :is(a, button, input, select, textarea, .admin-button, .tiptap) {
+    transition:
+      background-color var(--motion-quick),
+      border-color var(--motion-quick),
+      color var(--motion-quick),
+      opacity var(--motion-quick),
+      transform var(--motion-quick);
+  }
+  .admin-canvas .admin-button:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.98);
+  }
+  .admin-stack-row > button:first-child::before {
+    transition: transform var(--motion-quick);
+  }
+
+  /* What has just appeared */
+  .admin-screen,
+  .content-editor,
+  .admin-stack .admin-fields,
+  .content-message:not(.is-empty),
+  .admin-canvas .rich-text-menu {
+    animation: admin-rise var(--motion-enter);
+  }
+  .content-panel {
+    animation: admin-slide var(--motion-enter);
+  }
+  .admin-dialog[open] {
+    animation: admin-rise var(--motion-enter);
+  }
+  .admin-dialog[open]::backdrop {
+    animation: admin-fade 180ms ease-out;
+  }
+  .admin-sidebar nav a[aria-current]::before {
+    animation: admin-grow var(--motion-enter);
+  }
+}
+
+@keyframes admin-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes admin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes admin-slide {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+@keyframes admin-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
