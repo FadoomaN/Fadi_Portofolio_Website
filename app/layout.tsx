@@ -4,6 +4,7 @@ import './globals.css';
 import { siteSharing } from '@/lib/sharing-metadata';
 import { loadSiteDetails } from '@/lib/site-settings';
 import { SITE_URL } from '@/lib/site-url';
+import { tabIcons } from '@/lib/tab-icons';
 import { THEME_SCRIPT } from './theme-script';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title,
     description: site?.description || 'The portfolio of Fadi Al Hazim, creative developer in Sweden.',
+    icons: tabIcons(site?.logo ?? null),
     openGraph: { title, description: sharedDescription, type: 'website', url: '/', images: [image] },
     twitter: { card: 'summary_large_image', title, description: sharedDescription, images: [image] },
   };
