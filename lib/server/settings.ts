@@ -1,10 +1,12 @@
 import { safeReference } from '@/lib/content';
 import { InputError } from '@/lib/input-error';
+import { completeMenu, type MenuItem } from '@/lib/menu';
 import { writtenTexts } from '@/lib/page-texts';
 import { conflict, RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, type ContentKind } from './content-snapshot';
 import { readImageInput, type Image } from './image-input';
 import { readText, readUpdatedAt, requireFields } from './form-fields';
+import { readMenu } from './menu-input';
 import { readPageTexts } from './page-text-input';
 import { result } from './query';
 import type { SiteDetails } from '@/lib/site-settings';
@@ -79,7 +81,7 @@ function readAnnouncement(value: unknown): SiteDetails['announcement'] {
   return { text, href, endsAt: endsAt && new Date(endsAt).toISOString() };
 }
 
-const READERS = { home: readHome, site: readSite, pages: readPageTexts };
+const READERS = { home: readHome, site: readSite, pages: readPageTexts, menu: readMenu };
 type Name = keyof typeof READERS;
 
 export function readSettingsName(name: string): Name {
@@ -90,6 +92,7 @@ export function readSettingsName(name: string): Name {
 type Row = { value: Body; updated_at: string };
 function present(name: Name, { value, updated_at }: Row) {
   if (name === 'home') return { image: null, ...value, updatedAt: updated_at };
+  if (name === 'menu') return { items: completeMenu((value.items as MenuItem[]) ?? []), updatedAt: updated_at };
   if (name === 'pages') return { ...writtenTexts(value), updatedAt: updated_at };
   return { ...value, updatedAt: updated_at };
 }

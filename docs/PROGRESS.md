@@ -8,7 +8,6 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| The approved public design: Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | In review by Claude 04 |
 
 ## Merged
 
@@ -57,6 +56,8 @@ Unfixed security problems are not listed here, because this repository is public
 | Views per page and day without cookies, a picture for the home page, a sitemap and a feed | #42 |
 | Page views, a calendar and the picture of the home page in the admin | #43 |
 | Galleries in projects, dev logs, stories and news | #47 |
+| Home, News, About, Experience and Contact in the approved public design | #44 |
+| Order, names and hidden pages for the menu of the website | #45 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 
