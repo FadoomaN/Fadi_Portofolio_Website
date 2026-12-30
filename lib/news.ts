@@ -14,3 +14,6 @@ export function newsExcerpt(body: string, limit = 140) {
   const compact = body.replace(/\s+/g, ' ').trim();
   return compact.length > limit ? `${compact.slice(0, limit).trimEnd()}…` : compact;
 }
+
+/** What search engines and shared links say about a post that has no text of its own for them. */
+export const newsDescription = (post: Post) => newsExcerpt(newsText(post), 157);

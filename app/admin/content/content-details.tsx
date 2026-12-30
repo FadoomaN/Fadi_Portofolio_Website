@@ -7,6 +7,7 @@ import { errorMessage } from '../admin-request';
 import { CheckField, FieldFrame, NumberField, SelectField, TextField } from '../components/field';
 import ImageField from '../components/image-field';
 import { listItems, type ContentKind, type ListedItem, type Snapshot } from './content-api';
+import SharingFields from './sharing-fields';
 
 const STAGES: ReadonlyArray<readonly [ProjectStage | '', string]> = [
   ['', 'Not chosen'],
@@ -158,6 +159,7 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
           />
         </>
       )}
+      <SharingFields kind={kind} snapshot={snapshot} problemOf={problemOf} onChange={setField} />
     </div>
   );
 }
