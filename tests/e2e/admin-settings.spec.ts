@@ -357,3 +357,13 @@ test('the overview shows new messages, new comments and unpublished changes', as
     await must(db.from('content_items').delete().eq('id', draft));
   }
 });
+
+for (const path of ['/website', '/profile']) {
+  test(`${path} says that its picture is not the one on Home, and leads there`, async ({ page }) => {
+    await page.goto(path);
+    const note = page.getByText('The picture on Home is chosen under');
+    await expect(note).toBeVisible();
+    await note.getByRole('link', { name: 'Home page' }).click();
+    await expect(page.getByRole('group', { name: 'Picture' })).toBeVisible();
+  });
+}
