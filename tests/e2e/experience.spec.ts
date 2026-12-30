@@ -89,3 +89,11 @@ for (const width of [1440, 320]) {
     await expect(page.getByText('No experience matches your search.')).toBeVisible();
   });
 }
+
+test('pressing the chosen component again changes nothing for the search', async ({ page }) => {
+  await page.goto('/experiences');
+  await board(page).getByRole('tab', { selected: true }).click();
+  await page.getByRole('searchbox', { name: 'Find an experience' }).fill('kiruna');
+  await expect(board(page).getByRole('tab')).toHaveCount(1);
+  await expect(details(page)).toContainText('What role 31 was about.');
+});

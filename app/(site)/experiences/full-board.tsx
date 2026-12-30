@@ -30,6 +30,7 @@ export default function FullBoard({ experiences, chosen, onChoose, columns }: Pr
   const keepInPlace = useScrollKeeper(chosen);
 
   const choose = (experience: Experience) => {
+    if (experience === chosen) return;
     keepInPlace(tabId(experience.id));
     onChoose(experience);
   };
