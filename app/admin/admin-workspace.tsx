@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 're
 import { usePathname, useRouter } from 'next/navigation';
 import './admin-ui.css';
 import './content/content.css';
+import './motion.css';
 import AboutEditor from './about-editor';
 import { MenuIcon } from './components/menu-icon';
 import QuickSearch from './quick-search';

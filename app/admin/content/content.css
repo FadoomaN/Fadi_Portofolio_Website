@@ -401,21 +401,32 @@
   margin: 0 auto;
   padding: 2rem clamp(1rem, 4vw, 2.5rem) 6rem;
 }
+/* A thin line shows where the title and the text begin and end. */
+.content-title,
+.document-text .tiptap {
+  border: 1px solid color-mix(in srgb, var(--admin-control-border) 55%, transparent);
+  border-radius: var(--admin-radius);
+}
+:is(.content-title, .document-text .tiptap):hover {
+  border-color: var(--admin-control-border);
+}
+:is(.content-title, .document-text .tiptap):focus {
+  border-color: var(--current);
+  outline: 0;
+}
 .content-title {
   display: block;
   width: 100%;
   field-sizing: content;
-  margin: 0 0 1.25rem;
-  border: 0;
-  padding: 0;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.85rem;
   background: none;
   color: var(--ink);
   font: 600 clamp(1.6rem, 3vw, 2.25rem)/1.2 var(--admin-font);
   letter-spacing: -0.015em;
   resize: none;
-}
-.content-title:focus {
-  outline: 0;
+  /* The field grows with its text. Windows otherwise draws a scrollbar beside a single line. */
+  scrollbar-width: none;
 }
 .content-title::placeholder {
   color: var(--muted-ink);
@@ -493,9 +504,9 @@
 /* The text of the article */
 .document-text .tiptap {
   min-height: 20rem;
+  padding: 0.85rem;
   color: var(--ink);
   font: 400 1.0625rem/1.7 var(--admin-font);
-  outline: 0;
   overflow-wrap: anywhere;
 }
 .document-text .tiptap > * {
