@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { menuLinks, type MenuLink } from './menu';
 import { shownTexts, type PageTexts } from './page-texts';
 import type { Image } from './server/image-input';
 import { createServerSupabaseClient } from './supabase/server';
@@ -19,7 +20,7 @@ export type HomeDetails = {
 };
 
 /** Settings for a public page. Null when they cannot be read, so the page still opens. */
-async function loadValue(name: 'home' | 'site' | 'pages') {
+async function loadValue(name: 'home' | 'site' | 'pages' | 'menu') {
   try {
     const db = await createServerSupabaseClient();
     const { data } = await db.from('site_settings').select('value').eq('name', name).maybeSingle();
@@ -45,3 +46,8 @@ export function currentAnnouncement(site: SiteDetails | null, now = Date.now()) 
 }
 
 export const loadPageTexts = cache(async (): Promise<PageTexts> => shownTexts(await loadValue('pages')));
+
+export const loadMenu = cache(async (): Promise<MenuLink[]> => {
+  const { items = [] } = (await loadValue('menu')) ?? {};
+  return menuLinks(items);
+});

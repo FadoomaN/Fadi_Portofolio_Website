@@ -4,7 +4,7 @@ import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const PUBLIC = 'http://127.0.0.1:3111';
-const PAGES = ['settings/home', 'settings/site', 'settings/pages', 'profile', 'about'];
+const PAGES = ['settings/home', 'settings/site', 'settings/pages', 'settings/menu', 'profile', 'about'];
 
 test.use({ storageState: SESSION_FILE });
 
@@ -65,6 +65,28 @@ test('a save from an older page is refused with what is stored now', async ({ pa
     });
     await restore();
   }
+});
+
+test('the menu of the website has the order and names that the owner chose', async ({ page, browser }) => {
+  await page.goto('/');
+  const items = [
+    { page: 'contact', label: 'Say hello', visible: true },
+    { page: 'about', label: '', visible: false },
+  ];
+  const { saved, restore } = await change(page, 'settings/menu', { items });
+  expect(saved.items).toHaveLength(7);
+  expect(saved.items.slice(0, 2)).toEqual(items);
+  const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
+  const links = visitor.getByRole('navigation', { name: 'Main' }).getByRole('link');
+  try {
+    await visitor.goto(PUBLIC);
+    await expect(links).toHaveText(['Say hello', 'Home', 'Journey', 'Projects', 'Experience']);
+    expect((await visitor.goto(`${PUBLIC}/about`))?.status()).toBe(200);
+  } finally {
+    await restore();
+  }
+  await visitor.goto(PUBLIC);
+  await expect(links.first()).toHaveText('Home');
 });
 
 test('site title, description and image reach the public pages', async ({ page, browser }) => {

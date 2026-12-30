@@ -145,6 +145,7 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261230110000_public_updates` | A function that lists what is new on the site | Yes |
 | `20261230120000_experience_order` | Lets the owner sort the experiences | Yes |
 | `20261230130000_page_views` | Counts how often each public page is opened, per day. Stores nothing about the visitor | Yes |
+| `20261230140000_site_menu` | Adds a place for the owner's order and names in the menu of the website. It starts empty, so the menu keeps its present look | Yes |
 
 The new application version needs all of them.
 
