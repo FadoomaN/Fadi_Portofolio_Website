@@ -16,6 +16,7 @@ import { ADMIN, ADMIN_WITHOUT_MFA, OTHER_USER, VISITOR, actingAs, affected, conn
 const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: string }> = {
   about_content: 'open',
   about_sections: 'open',
+  admin_activity: 'ownerOnly',
   admin_contact_settings: 'ownerOnly',
   admin_notes: 'ownerOnly',
   admin_users: 'ownerOnly',

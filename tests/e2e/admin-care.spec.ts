@@ -239,6 +239,15 @@ test('a template keeps everything but the address, and is protected from an olde
   expect((await call(page, 'GET', path)).status).toBe(404);
 });
 
+test('the activity log shows the newest first, one page at a time', async ({ page }) => {
+  const newest = await call(page, 'GET', 'activity');
+  expect(newest.status).toBe(200);
+  expect(newest.activity[0]).toMatchObject({ action: 'deleted', kind: 'template', itemId: ids.template });
+  const older = await call(page, 'GET', `activity?before=${newest.activity[0].id}`);
+  expect(older.activity[0].id).toBe(newest.activity[1].id);
+  expect((await call(page, 'GET', 'activity?before=x')).status).toBe(400);
+});
+
 test('a project is deleted for good only from the trash, and after its dev logs', async ({ page }) => {
   const { project, log } = ids;
   const body = { type: 'doc', content: [{ type: 'paragraph' }] };
@@ -271,7 +280,7 @@ test('a project is deleted for good only from the trash, and after its dev logs'
 test('visitors cannot use these routes', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   await visitor.goto(new URL('/', page.url()).href);
-  for (const path of ['comments', 'contact-messages', 'categories', 'notes', 'templates'])
+  for (const path of ['comments', 'contact-messages', 'categories', 'notes', 'templates', 'activity'])
     expect((await call(visitor, 'GET', path)).status).toBe(401);
   for (const [method, path] of [
     ['PATCH', 'comments'],

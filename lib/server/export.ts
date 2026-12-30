@@ -7,6 +7,7 @@ type Table = { key: string; columns?: string };
 export const EXPORTED: Record<string, Table> = {
   about_content: { key: 'id' },
   about_sections: { key: 'id' },
+  admin_activity: { key: 'id' },
   admin_notes: { key: 'id' },
   content_events: { key: 'id' },
   content_items: { key: 'id' },
