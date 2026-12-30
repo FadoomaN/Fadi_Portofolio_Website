@@ -4,8 +4,11 @@ import type { BoardLayout } from './wires';
 /** Marks the parts of the board that the wires connect. */
 export const WIRED = { pad: 'pad', processor: 'processor', output: 'output' } as const;
 
-/** Measures the board, and again when it changes size. Null until it has been measured. */
-export default function useBoardLayout(board: RefObject<HTMLElement | null>) {
+/**
+ * Measures the board, and again when it changes size or when its parts are arranged in another way.
+ * Null until it has been measured.
+ */
+export default function useBoardLayout(board: RefObject<HTMLElement | null>, arrangement = '') {
   const [layout, setLayout] = useState<BoardLayout | null>(null);
 
   useEffect(() => {
@@ -15,7 +18,7 @@ export default function useBoardLayout(board: RefObject<HTMLElement | null>) {
     observer.observe(element);
     for (const part of element.children) observer.observe(part);
     return () => observer.disconnect();
-  }, [board]);
+  }, [board, arrangement]);
 
   return layout;
 }

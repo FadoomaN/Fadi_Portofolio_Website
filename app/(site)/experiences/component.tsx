@@ -4,7 +4,7 @@ import { WIRED } from './use-board-layout';
 import styles from './component.module.css';
 
 /** The four kinds of flip-flop, which the site has used for experiences from the start. */
-const FLIP_FLOPS = ['D', 'JK', 'T', 'SR'];
+export const FLIP_FLOPS = ['D', 'JK', 'T', 'SR'];
 
 type Props = { experience: Experience; position: number; isChosen: boolean; onChoose: () => void };
 

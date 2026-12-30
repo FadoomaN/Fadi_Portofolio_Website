@@ -5,10 +5,10 @@ import type { Experience } from './load-experiences';
 import { WIRED } from './use-board-layout';
 import styles from './output-panel.module.css';
 
-type Props = { mounted: Experience[]; chosen: Experience };
+type Props = { experiences: Experience[]; chosen: Experience };
 
-/** The details of the chosen experience. The others on the board keep their room, so that nothing jumps. */
-export default function OutputPanel({ mounted, chosen }: Props) {
+/** The details of the chosen experience. The others keep their room, so that nothing jumps. */
+export default function OutputPanel({ experiences, chosen }: Props) {
   return (
     <div className={styles.output}>
       <i className={styles.socket} data-wired={WIRED.output} aria-hidden="true" />
@@ -18,7 +18,7 @@ export default function OutputPanel({ mounted, chosen }: Props) {
         <i key={chosen.id} />
       </p>
       <div className={styles.panels}>
-        {mounted.map((experience) => (
+        {experiences.map((experience) => (
           <Details key={experience.id} experience={experience} isChosen={experience === chosen} />
         ))}
       </div>
