@@ -1,0 +1,73 @@
+.poll {
+  container-type: inline-size;
+  min-width: 0;
+  padding: clamp(1.4rem, 3vw, 2.8rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--background));
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.columns {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+/* In an article the question stands above its answers. On a wider page they lie side by side. */
+@container (min-width: 52rem) {
+  .columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 7%;
+  }
+}
+
+.poll .label {
+  color: var(--accent);
+  font: 500 0.82rem/1.5 var(--font-mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.poll h2 {
+  margin-top: 0.6rem;
+  font-size: clamp(1.4rem, 2.1vw, 2.1rem);
+  letter-spacing: -0.038em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.poll .note {
+  margin-top: 0.8rem;
+  color: var(--quiet);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.poll .facts {
+  margin-top: 1rem;
+  color: var(--quiet);
+  font: 500 0.85rem/1.6 var(--font-mono);
+}
+
+.answer {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.poll .thanks {
+  color: var(--quiet);
+  font-size: 0.95rem;
+}
+
+.poll .error {
+  color: var(--danger);
+  font-size: 1rem;
+  font-weight: 700;
+}

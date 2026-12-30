@@ -6,11 +6,13 @@ import { loadProjectEntries, loadProjectProgress } from '@/lib/project-entries';
 import { outsideLink, projectPath, repositoryLink } from '@/lib/project-links';
 import type { Project } from '@/lib/projects';
 import { getFeedbackSnapshot } from '@/lib/public-content';
+import { getPollsOn } from '@/lib/public-polls';
 import { getProject, loadProjectText, withOpenings } from '@/lib/public-projects';
 import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import PageFeedback from '../../feedback/page-feedback';
 import InnerPage from '../../inner-page';
+import PlacedPolls from '../../polls/placed-polls';
 import ProjectBlocks from '../project-blocks';
 import ProjectHeader from '../project-header';
 import ProjectThread from '../project-thread';
@@ -48,7 +50,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const text = await loadProjectText(project);
   const view = chooseView(show, entryCount, text.length);
   const feedbackPage = { kind: 'project', id: project.id } as const;
-  const feedback = await getFeedbackSnapshot(feedbackPage);
+  const [feedback, polls] = await Promise.all([getFeedbackSnapshot(feedbackPage), getPollsOn({ thread: project.id })]);
   return (
     <InnerPage trail={[{ title: 'Projects', path: '/projects' }]} current={project.title}>
       <ProjectHeader
@@ -69,6 +71,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           canFilter={Boolean(progress?.logs && progress.releases)}
         />
       )}
+      <PlacedPolls polls={polls} />
       <PageFeedback key={project.id} page={feedbackPage} initialFeedback={feedback} />
     </InnerPage>
   );

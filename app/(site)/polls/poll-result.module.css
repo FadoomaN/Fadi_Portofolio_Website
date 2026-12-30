@@ -1,0 +1,70 @@
+ul.result {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result li {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0.6rem 1rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--tint);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.result .own {
+  border-color: var(--accent);
+}
+
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.label small {
+  margin-left: 0.7rem;
+  color: var(--accent);
+  font: 500 0.8rem/1.4 var(--font-mono);
+  white-space: nowrap;
+}
+
+.result strong {
+  flex: none;
+  font: 600 1rem/1.4 var(--font-mono);
+}
+
+/* A level meter: the segments stand still, and light up from the left. */
+.meter {
+  position: absolute;
+  height: 5px;
+  background: var(--line);
+  inset: auto 0 0;
+  mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 9px);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  animation: fill 0.9s var(--ease) calc(var(--row) * 70ms) backwards;
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
