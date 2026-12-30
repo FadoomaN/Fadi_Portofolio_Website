@@ -95,3 +95,7 @@ update public.manual_news set document =
   '{"type": "doc", "content": [{"type": "sharedBlock", "attrs": {"id": "10000000-0000-4000-8000-0000000000ab"}}]}'
   where slug = 'test-news';
 insert into public.admin_sign_ins (session_id, has_code) values (gen_random_uuid(), true);
+insert into public.newsletter_subscribers (id, email) values ('10000000-0000-4000-8000-0000000000ba', 'reader@example.test');
+insert into public.newsletters (id, subject, body) values ('10000000-0000-4000-8000-0000000000bb', 'Hello', 'Hello');
+insert into public.newsletter_deliveries (newsletter_id, subscriber_id)
+  values ('10000000-0000-4000-8000-0000000000bb', '10000000-0000-4000-8000-0000000000ba');

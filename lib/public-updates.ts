@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { newsExcerpt, newsText } from './news';
 import { validPage } from './page-number';
 import type { RichTextDocument } from './rich-text';
@@ -32,8 +33,11 @@ const present = ({ document, body, summary, ...update }: Stored): PublicUpdate =
 });
 
 /** What is new on the site, newest first, with each item once. */
-export async function loadPublicUpdates({ kinds, items, limit = 10, page = 1 }: Choice = {}) {
-  const db = await createServerSupabaseClient();
+export const loadPublicUpdates = async (choice?: Choice) =>
+  readPublicUpdates(await createServerSupabaseClient(), choice);
+
+/** The same for work that no request started. */
+export async function readPublicUpdates(db: SupabaseClient, { kinds, items, limit = 10, page = 1 }: Choice = {}) {
   const { updates, total } = result(
     await db.rpc('public_updates', {
       p_kinds: kinds ?? null,

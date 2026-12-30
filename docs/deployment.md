@@ -15,7 +15,8 @@ Steps marked **assumed** describe the server from the outside. Nobody working on
 | `TURNSTILE_SECRET_KEY` | Contact form and comments | Yes |
 | `SUPABASE_SERVICE_ROLE_KEY` | Sign-in, password recovery, contact form, comments and reactions | Yes |
 | `ADMIN_LOGIN_USERNAME`, `ADMIN_AUTH_EMAIL` | Admin sign-in | Yes |
-| `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL` | Contact form. **Both are required from this version on.** Without the address that messages go to, the form says that it is not configured | Key only |
+| `RESEND_API_KEY` | All mail that the site sends: contact messages, sign-in alerts, the weekly summary and the newsletter | Yes |
+| `CONTACT_RECIPIENT_EMAIL` | Where messages and alerts go until the owner saves an address in the admin. Without either, the contact form says that it is not configured | No |
 | `CONTACT_FROM_EMAIL` | Optional. The sender of contact mail | No |
 | `KEEPALIVE_SECRET` | Optional. The [extra keep-alive job](supabase-keepalive.md) on the server | Yes |
 | `GITHUB_TOKEN` | Optional. A higher GitHub limit for project blocks. Use a token without any permissions | Yes |
@@ -113,6 +114,14 @@ The database commands run on any computer with this repository, Docker, and `npm
 
 Keep the previous folder until the next release. Remove older ones with `git worktree remove <folder>`, but never the original checkout, which holds the Git data.
 
+## Mail
+
+The site sends its mail through Resend. Its free plan allows 100 mails a day, so the newsletter sends at most 70 a day and goes on the next day. With more readers than that, a letter takes several days. Raise `LETTERS_A_DAY` in `lib/server/newsletter-sending.ts` only together with the plan.
+
+The application itself sends the weekly summary and the newsletter, and looks for sign-ins every five minutes. Nothing has to be set up on the server for that.
+
+The place of a sign-in comes from a list in the package `dbip-city-lite`, by [DB-IP](https://db-ip.com). Update the package now and then, because addresses move. No address leaves the server.
+
 ## Signing in and recovering access
 
 Signing in always takes the password and a code from the authenticator. Ten attempts from one address within 15 minutes are allowed, and a correct password starts the count again. IPv6 addresses count per /64 network.
@@ -153,6 +162,10 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261230130000_page_views` | Counts how often each public page is opened, per day. Stores nothing about the visitor | Yes |
 | `20261230140000_site_menu` | Adds a place for the owner's order and names in the menu of the website. It starts empty, so the menu keeps its present look | Yes |
 | `20261230150000_shared_blocks` | Adds a table for texts that several pages share, and counts the images in them as used. It starts empty | Yes |
+
+| `20261230160000_owner_notifications` | Adds a private place for the owner's address and the weekly summary, which starts turned on | Yes |
+| `20261230170000_admin_sign_ins` | Records sign-ins to the admin for 90 days. Who is signed in already is not reported | Yes |
+| `20261230180000_newsletter` | Adds subscribers, letters and settings for the newsletter. It starts without subscribers | Yes |
 
 The new application version needs all of them. `tests/db/upgrade.test.ts` applies them to a copy of production's schema, filled with invented content like that of the earlier editors, and checks that nothing stored or shown to visitors changes. Only the edit time of the profile moves.
 

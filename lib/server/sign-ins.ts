@@ -128,7 +128,7 @@ async function warnedRecently(db: Database) {
   return Boolean(result(warnings)?.length);
 }
 
-async function tellOwner(db: Database) {
+async function sendUntold(db: Database) {
   if (!canSendMail()) return;
   const to = await ownerAddress(db);
   if (!to) return;
@@ -146,6 +146,16 @@ async function tellOwner(db: Database) {
   for (const attempt of attempts) placed.push(await addPlace(attempt));
   await sendMail({ to, ...writeWarning(placed), key: `password-only/${placed[0].session_id}` });
   for (const attempt of placed) await markAsTold(db, attempt);
+}
+
+let lastRound: Promise<void> = Promise.resolve();
+
+/** One round after the other, because two at the same time would find the same sign-ins. */
+function tellOwner(db: Database) {
+  const round = lastRound.then(() => sendUntold(db));
+  // A round that failed must not stop the next one.
+  lastRound = round.catch(() => {});
+  return round;
 }
 
 /** Finds sign-ins that did not go through the website, and sends what could not be sent before. */

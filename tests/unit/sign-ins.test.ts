@@ -105,3 +105,9 @@ test('a failure never reaches the sign-in', async () => {
   await expect(recordSignIn(new Headers(), 'a', true)).resolves.toBeUndefined();
   expect(log).toHaveBeenCalledOnce();
 });
+
+test('two pages that open at the same time send one mail', async () => {
+  table.rows = [row('a', true, minutesAgo(0))];
+  await Promise.all([recordSignIn(new Headers(), 'a', true), recordSignIn(new Headers(), 'a', true)]);
+  expect(sendMail).toHaveBeenCalledOnce();
+});

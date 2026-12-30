@@ -4,7 +4,9 @@ export async function register() {
   const { keepDatabaseAwake } = await import('@/lib/server/keep-database-awake');
   const { sendWeeklySummaries } = await import('@/lib/server/weekly-summary');
   const { watchSignIns } = await import('@/lib/server/sign-ins');
+  const { sendNewslettersRegularly } = await import('@/lib/server/newsletter-sending');
   keepDatabaseAwake();
   watchSignIns();
   sendWeeklySummaries();
+  sendNewslettersRegularly();
 }

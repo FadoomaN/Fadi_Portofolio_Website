@@ -35,16 +35,24 @@ grant select, update on public.owner_notifications to service_role;
 create policy "Admins manage their notifications" on public.owner_notifications for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
+-- When mail with a fixed rhythm was last due: every day, or every Monday, at 08:00 Swedish time.
+create function public.latest_mailing_time(p_frequency text) returns timestamptz
+language sql stable security invoker set search_path = '' as $$
+  select (
+    date_trunc(case p_frequency when 'daily' then 'day' else 'week' end,
+      now() at time zone 'Europe/Stockholm' - interval '8 hours') + interval '8 hours'
+  ) at time zone 'Europe/Stockholm';
+$$;
+revoke all on function public.latest_mailing_time(text) from public, anon, authenticated;
+grant execute on function public.latest_mailing_time(text) to service_role;
+
 -- What visitors did up to the latest Monday at 08:00 Swedish time, or null when that week is already summarized
 -- or the owner wants no summary. The end is a fixed moment, so asking again gives the same answer.
 create function public.weekly_summary_due() returns jsonb
 language sql stable security invoker set search_path = '' as $$
   with period as (
     select n.summarized_until as since, monday.until
-    from public.owner_notifications n, lateral (
-      select (date_trunc('week', now() at time zone 'Europe/Stockholm' - interval '8 hours') + interval '8 hours')
-        at time zone 'Europe/Stockholm' as until
-    ) monday
+    from public.owner_notifications n, public.latest_mailing_time('weekly') as monday (until)
     where n.weekly_summary and n.summarized_until < monday.until
   ), feedback as (
     select r.entry_id, r.value = 1 as is_like, r.value = -1 as is_dislike, false as is_comment, false as is_waiting
