@@ -1,4 +1,5 @@
-const RESEND = 'https://api.resend.com/emails';
+/** Only the browser tests set another address, so that they never reach the real service. */
+const mailService = () => process.env.MAIL_SERVICE_URL || 'https://api.resend.com/emails';
 const TIMEOUT = 10_000;
 
 export type Mail = {
@@ -40,7 +41,7 @@ async function isAboutTheReader(response: Response) {
 
 /** Throws when the mail service does not accept the mail. */
 export async function sendMail({ to, fromName, subject, text, html, replyTo, headers, key }: Mail) {
-  const response = await fetch(RESEND, {
+  const response = await fetch(mailService(), {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.RESEND_API_KEY}`,

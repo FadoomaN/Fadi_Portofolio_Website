@@ -1,0 +1,29 @@
+.newsletter {
+  display: grid;
+  gap: 1.6rem 9%;
+  margin-top: clamp(3rem, 5vw, 5rem);
+  padding-top: clamp(2rem, 3.4vw, 3.2rem);
+  border-top: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.heading {
+  font-size: clamp(1.7rem, 2.6vw, 2.7rem);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.introduction {
+  max-width: 28em;
+  margin-top: 0.8rem;
+  color: var(--quiet);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 740px) {
+  .newsletter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,22 +1,7 @@
+import { CHECK_TOKEN, passCheck } from './cloudflare-check';
 import { expect, test, type Page } from './fixtures';
 
 test.use({ baseURL: 'http://127.0.0.1:3111' });
-
-const TOKEN = 'token-from-the-check';
-
-/** Cloudflare's check cannot be passed by a test, so this one gives its answer at once. */
-async function passCheck(page: Page) {
-  await page.route('https://challenges.cloudflare.com/**', (route) =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: `window.turnstile = {
-        render: (element, options) => { options.callback('${TOKEN}'); return 'check'; },
-        remove: () => {},
-        reset: () => {},
-      };`,
-    }),
-  );
-}
 
 async function writeMessage(page: Page) {
   await page.goto('/contact');
@@ -47,7 +32,7 @@ test('a message is sent with the answer of the check, and the form is emptied', 
     subject: 'A sensor',
     message: 'Can it measure the light in the workshop?',
     website: '',
-    turnstileToken: TOKEN,
+    turnstileToken: CHECK_TOKEN,
   });
   await expect(page.getByRole('status').filter({ hasText: 'Your message was sent' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('');
