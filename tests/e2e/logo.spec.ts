@@ -35,6 +35,12 @@ test('the owner changes the logo, draws it in the colour of the text, and goes b
     await save();
     await expect(home.locator('img')).toBeVisible();
     await expect(processor.locator('img')).toBeVisible();
+    const tab = visitor.locator('link[rel="icon"]');
+    await expect(tab).toHaveAttribute('href', /^\/api\/tab-logo\?/);
+    const typeOfTab = await tab.evaluate(async (link: HTMLLinkElement) =>
+      (await fetch(link.href)).headers.get('content-type'),
+    );
+    expect(typeOfTab).toBe('image/png');
 
     await page.getByLabel('Draw it in the colour of the text').check();
     await save();

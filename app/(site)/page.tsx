@@ -9,7 +9,7 @@ const isShown = ({ sections }: HomeDetails, name: 'interests' | 'updates') =>
   !sections.some((section) => section.name === name && !section.visible);
 
 export default async function HomePage() {
-  const [profile, { home: texts }, home, updates] = await Promise.all([
+  const [profile, texts, home, updates] = await Promise.all([
     loadProfile(),
     loadPageTexts(),
     loadHomeDetails(),
@@ -24,12 +24,12 @@ export default async function HomePage() {
       <Hero
         profile={profile}
         image={home.image}
-        introduction={texts.introduction}
-        place={texts.place}
+        introduction={texts.home.introduction}
+        place={texts.home.place}
         hasMoreBelow={showsInterests || showsUpdates}
       />
       <div id="explore">
-        {showsInterests && <InterestBoard texts={texts} />}
+        {showsInterests && <InterestBoard texts={texts.home} />}
         {showsUpdates && <Updates texts={texts} rightNow={home.now} updates={updates} />}
       </div>
     </>

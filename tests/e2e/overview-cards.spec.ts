@@ -65,6 +65,11 @@ test('a small picture is shown whole and never enlarged, and a wide one fills th
   await page.route('**/icon.png', (route) => route.fulfill({ contentType: 'image/svg+xml', body: icon }));
   await page.route('**/banner.png', (route) => route.fulfill({ contentType: 'image/svg+xml', body: banner }));
   await page.goto(`${PUBLIC}/projects`);
-  await expect(page.locator('img[src="/icon.png"]')).toHaveCSS('object-fit', 'scale-down');
-  await expect(page.locator('img[src="/banner.png"]')).toHaveCSS('object-fit', 'cover');
+  const small = page.locator('img[src="/icon.png"]');
+  const wide = page.locator('img[src="/banner.png"]');
+  // The cards were created at the same moment, so they can come in any order. A picture far down loads when it is near.
+  await small.scrollIntoViewIfNeeded();
+  await expect(small).toHaveCSS('object-fit', 'scale-down');
+  await wide.scrollIntoViewIfNeeded();
+  await expect(wide).toHaveCSS('object-fit', 'cover');
 });

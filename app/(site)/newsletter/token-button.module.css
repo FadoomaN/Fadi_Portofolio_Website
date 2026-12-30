@@ -1,0 +1,19 @@
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+}
+
+.action p:empty {
+  display: none;
+}
+
+.problem {
+  color: var(--danger);
+}
+
+.done {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
