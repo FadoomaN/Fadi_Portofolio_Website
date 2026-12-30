@@ -4,17 +4,23 @@ import { notFound } from 'next/navigation';
 import SiteHeader from '../../site-header';
 import CircuitDivider from '../../circuit-divider';
 import { getThread, getSubthreads } from '@/lib/public-content';
+import { threadPath } from '@/lib/content';
 import { followThreadRedirect } from '@/lib/content-redirects';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import SearchableCards from '../searchable-cards';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ threadSlug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const thread = await getThread('journey', (await params).threadSlug);
-  return {
-    title: thread ? `${thread.title} — Journey — Fadi Al Hazim` : 'Journey — Fadi Al Hazim',
-    description: thread?.description,
-  };
+  if (!thread) return { title: 'Journey — Fadi Al Hazim' };
+  return sharingMetadata({
+    title: thread.title,
+    within: ['Journey'],
+    description: thread.description,
+    path: threadPath(thread),
+    image: { src: thread.cover_media_reference },
+  });
 }
 export default async function ThreadPage({ params }: Props) {
   const { threadSlug } = await params;

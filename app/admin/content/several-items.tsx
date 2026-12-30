@@ -50,19 +50,20 @@ type Props = {
   /** Everything in the list, and what the owner chose from it. */
   items: ListedItem[];
   chosen: ListedItem[];
+  busy: boolean;
+  onBusy: (busy: boolean) => void;
   onChoose: (ids: string[]) => void;
   /** Loads the list again. */
   onChanged: () => void;
 };
 
 /** Changes the chosen items one after the other, and says which could not be changed and why. */
-export default function SeveralItems({ isTrash, items, chosen, onChoose, onChanged }: Props) {
-  const [busy, setBusy] = useState(false);
+export default function SeveralItems({ isTrash, items, chosen, busy, onBusy, onChoose, onChanged }: Props) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const isAll = items.length > 0 && chosen.length === items.length;
 
   const apply = async ({ done, fits, run }: Change) => {
-    setBusy(true);
+    onBusy(true);
     setOutcome(null);
     const refused: Outcome['refused'] = [];
     const fitting = chosen.filter(fits);
@@ -78,7 +79,7 @@ export default function SeveralItems({ isTrash, items, chosen, onChoose, onChang
     // What was refused stays chosen, so that it is easy to find.
     onChoose(refused.map(({ id }) => id));
     onChanged();
-    setBusy(false);
+    onBusy(false);
   };
 
   return (

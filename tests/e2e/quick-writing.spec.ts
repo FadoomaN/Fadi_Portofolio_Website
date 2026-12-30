@@ -1,7 +1,12 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { SESSION_FILE, serviceClient } from './owner';
 
 const db = serviceClient();
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 test.use({ storageState: SESSION_FILE });
 
@@ -9,6 +14,7 @@ async function clean() {
   for (const { error } of [
     await db.from('content_items').delete().like('draft->>title', 'E2E quick%'),
     await db.from('manual_news').delete().like('title', 'E2E quick%'),
+    await db.from('manual_news').delete().eq('title', 'مرحبا'),
   ])
     if (error) throw error;
 }
@@ -42,6 +48,58 @@ test('a quick post survives a closed browser and is published from a phone', asy
 
   await page.goto('/content/quick');
   await expect(page.getByLabel('Title')).toHaveValue('');
+});
+
+const titles = async () => {
+  const { data } = await db.from('manual_news').select('title').like('title', 'E2E quick%').order('title');
+  return data?.map(({ title }) => title);
+};
+const slowly = (page: Page, path: string) =>
+  page.route(path, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+
+test('a quick post never replaces one that is public', async ({ page, context }) => {
+  await page.goto('/content/quick');
+  await page.getByLabel('Title').fill('E2E quick a');
+  await page.getByLabel('Text').fill('Text');
+  const other = await context.newPage();
+  await other.goto('/content/quick');
+  await expect(other.getByLabel('Title')).toHaveValue('E2E quick a');
+  await page.getByRole('button', { name: 'Publish now' }).click();
+  await expect(page.getByText('Published.')).toBeVisible();
+  await other.getByLabel('Title').fill('E2E quick b');
+  await other.getByRole('button', { name: 'Publish now' }).click();
+  await expect(other.getByText('Published.')).toBeVisible();
+  expect(await titles()).toEqual(['E2E quick a', 'E2E quick b']);
+
+  // Leaving before the answer arrives, and coming back.
+  await slowly(page, '**/publish');
+  await page.getByLabel('Title').fill('E2E quick c');
+  await page.getByLabel('Text').fill('Text');
+  await page.getByRole('button', { name: 'Publish now' }).click();
+  await page.getByRole('link', { name: 'Private notes' }).click();
+  await expect(page.getByRole('heading', { name: 'Private notes' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel('Title')).toHaveValue('');
+  expect(await titles()).toEqual(['E2E quick a', 'E2E quick b', 'E2E quick c']);
+});
+
+test('a quick post waits for its photo, and can have a title without Latin letters', async ({ page }) => {
+  await page.goto('/content/quick');
+  await page.getByLabel('Title').fill('مرحبا');
+  await page.getByLabel('Text').fill('E2E quick text');
+  await slowly(page, '**/api/admin/**');
+  const publish = page.getByRole('button', { name: 'Publish now' });
+  await page.locator('input[type=file]').setInputFiles({ name: 'dot.png', mimeType: 'image/png', buffer: PNG });
+  await expect(publish).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Replace image' })).toBeVisible();
+  await publish.click();
+  await expect(page.getByRole('link', { name: 'See it on the website' })).toHaveAttribute(
+    'href',
+    /\/news\/\d{4}-\d\d-\d\d-[0-9a-f]{4}$/,
+  );
 });
 
 test('a dev log starts with the headings of its kind', async ({ page }) => {

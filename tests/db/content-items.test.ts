@@ -152,6 +152,21 @@ describe('publishing', () => {
   });
 });
 
+describe('titles for sharing', () => {
+  const sharing = { share_title: 'Read this', share_description: 'About it' };
+  const stored = (table: string, id: string) =>
+    one(`select share_title, share_description from public.${table} where id = $1`, [id]);
+
+  test('are published with the item, and emptied with the next version', async () => {
+    await publish('project', ID, 0, { ...project, ...sharing });
+    await publish('news', NEWS, 0, { ...news, ...sharing });
+    expect(await stored('threads', ID)).toEqual(sharing);
+    expect(await stored('manual_news', NEWS)).toEqual(sharing);
+    await publish('news', NEWS, 1, news);
+    expect(await stored('manual_news', NEWS)).toEqual({ share_title: '', share_description: '' });
+  });
+});
+
 describe('addresses', () => {
   const redirects = async () =>
     (await db.query('select slug from content_redirects order by slug')).rows.map((row) => row.slug);
@@ -187,6 +202,14 @@ describe('journey stories', () => {
     ),
   );
   const entry = () => one('select * from public.thread_entries where subthread_id = $1', [STORY]);
+
+  test('have their own title for sharing', async () => {
+    await publish('journey', STORY, 0, { ...story, share_title: 'Read this', share_description: 'About it' });
+    expect(await one('select share_title, share_description from thread_subthreads where id = $1', [STORY])).toEqual({
+      share_title: 'Read this',
+      share_description: 'About it',
+    });
+  });
 
   test('publishing writes the story and its text', async () => {
     await publish('journey', STORY, 0, story);

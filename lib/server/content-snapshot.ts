@@ -25,6 +25,9 @@ export type Snapshot = {
 type Row = Record<string, unknown>;
 type Block = Pick<ProjectBlock, 'type' | 'data'>;
 
+/** What search engines and shared links show. Empty means the title and summary of the item. */
+const SHARING = ['shareTitle', 'shareDescription'];
+
 const FIELDS: Record<ContentKind, readonly string[]> = {
   journey: ['threadId', 'publishedOn', 'commentsEnabled', 'sortOrder'],
   project: [
@@ -54,7 +57,8 @@ export function readSnapshot(kind: ContentKind, value: unknown): Snapshot {
   const fields = value.fields ?? {};
   if (!isObject(fields)) throw new InputError('The draft is invalid.');
   for (const [name, field] of Object.entries(fields)) {
-    if (!FIELDS[kind].includes(name)) throw new InputError(`Unknown field: ${name.slice(0, 40)}.`);
+    if (!FIELDS[kind].includes(name) && !SHARING.includes(name))
+      throw new InputError(`Unknown field: ${name.slice(0, 40)}.`);
     const isList = Array.isArray(field) && field.length <= 50 && field.every((item) => typeof item === 'string');
     if (field !== null && !isList && !['string', 'number', 'boolean'].includes(typeof field)) {
       throw new InputError('This field is invalid.', name);
@@ -77,10 +81,21 @@ function readCover(kind: ContentKind, value: unknown): Cover | null {
 
 /** Converts a complete snapshot to the columns of the live table, or says what is missing. */
 export function toLiveFields(kind: ContentKind, id: string, snapshot: Snapshot): Row {
+  return { ...toKindFields(kind, id, snapshot), ...toSharing(snapshot) };
+}
+
+function toKindFields(kind: ContentKind, id: string, snapshot: Snapshot): Row {
   if (kind === 'journey') return toStory(id, snapshot);
   if (kind === 'project') return toProject(id, snapshot);
   if (kind === 'devlog') return toDevLog(id, snapshot);
   return toNews(snapshot);
+}
+
+function toSharing({ fields }: Snapshot) {
+  return {
+    share_title: readText(fields, 'shareTitle', 'The title for sharing', 70) ?? '',
+    share_description: readText(fields, 'shareDescription', 'The description for sharing', 200) ?? '',
+  };
 }
 
 function toStory(id: string, { title, slug, summary, cover, fields }: Snapshot) {
@@ -161,6 +176,12 @@ const text = (value: unknown) => (typeof value === 'string' ? value : '');
 
 /** Converts a live row to what the editor shows, including rows written by the earlier editors. */
 export function fromLiveRow(kind: ContentKind, row: Row, blocks: Block[]): Snapshot {
+  const snapshot = fromKindRow(kind, row, blocks);
+  const sharing = { shareTitle: text(row.share_title), shareDescription: text(row.share_description) };
+  return { ...snapshot, fields: { ...snapshot.fields, ...sharing } };
+}
+
+function fromKindRow(kind: ContentKind, row: Row, blocks: Block[]): Snapshot {
   const base = { title: text(row.title), slug: text(row.slug) };
   if (kind === 'journey') {
     const entry = (row.thread_entries as Row[] | undefined)?.[0] ?? {};

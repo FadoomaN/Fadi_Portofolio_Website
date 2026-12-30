@@ -16,10 +16,12 @@ type Props = {
   items: ListedItem[];
   /** The ids of the chosen items, while the owner is choosing several. */
   chosen?: ReadonlySet<string>;
+  /** The choice stays as it is, while the chosen items are being changed. */
+  isFixed?: boolean;
   onToggle?: (id: string) => void;
 };
 
-export function ItemRows({ items, chosen, onToggle }: Props) {
+export function ItemRows({ items, chosen, isFixed, onToggle }: Props) {
   return (
     <ul className="content-rows">
       {items.map(({ kind, id, title, state, editedAt, schedule }) => (
@@ -29,6 +31,7 @@ export function ItemRows({ items, chosen, onToggle }: Props) {
               <input
                 type="checkbox"
                 aria-label={`Choose ${title || 'Untitled'}`}
+                disabled={isFixed}
                 checked={chosen.has(id)}
                 onChange={() => onToggle?.(id)}
               />

@@ -29,6 +29,7 @@ const adminPuts = [
   'settings/home',
   'settings/pages',
   'settings/site',
+  'templates/x',
 ];
 
 /**

@@ -7,6 +7,7 @@ import ProjectBlocks from '../../../project-blocks';
 import { documentToBlocks } from '@/lib/content-document';
 import { followRedirect } from '@/lib/content-redirects';
 import type { ProjectBlock } from '@/lib/projects';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 type Props = { params: Promise<{ slug: string; entrySlug: string }> };
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const db = await createServerSupabaseClient();
   const { data: project } = await db
     .from('threads')
-    .select('id,title')
+    .select('id,title,cover_media_reference,cover_alt')
     .eq('destination', 'projects')
     .eq('slug', slug)
     .eq('status', 'published')
@@ -24,15 +25,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return { title: 'Development log — Fadi Al Hazim' };
   const { data: log } = await db
     .from('project_dev_logs')
-    .select('title,summary')
+    .select('title,summary,share_title,share_description')
     .eq('project_id', project.id)
     .eq('slug', entrySlug)
     .eq('status', 'published')
     .maybeSingle();
-  return {
-    title: log ? `${log.title} — ${project.title} — Fadi Al Hazim` : 'Development log — Fadi Al Hazim',
-    description: log?.summary || `Development log for ${project.title}.`,
-  };
+  const description = `Development log for ${project.title}.`;
+  if (!log) return { title: 'Development log — Fadi Al Hazim', description };
+  return sharingMetadata({
+    title: log.share_title || log.title,
+    within: [project.title],
+    description: log.share_description || log.summary || description,
+    path: `/projects/${slug}/devlog/${entrySlug}`,
+    image: { src: project.cover_media_reference, alt: project.cover_alt },
+  });
 }
 
 export default async function DevLogEntry({ params }: { params: Promise<{ slug: string; entrySlug: string }> }) {

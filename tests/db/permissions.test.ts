@@ -55,6 +55,7 @@ it('lets a signed-in session call only the public and owner functions', async ()
     'publish_content_update',
     'publish_journey_story',
     'publish_scheduled_item',
+    'put_content_live',
     'recover_content',
     'remove_content',
     'rename_category',

@@ -47,6 +47,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Comments, private notes, categories, system status and scheduled publishing in the admin | #31 |
 | Texts on the public pages that the owner can change | #32 |
 | Item editor and security page divided into smaller files | #33 |
+| Title and description for search and sharing, and templates | #34 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

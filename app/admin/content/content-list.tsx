@@ -24,6 +24,7 @@ export default function ContentList({ view }: { view: ListView }) {
   const [search, setSearch] = useState('');
   // Null while the owner is not choosing several items.
   const [chosen, setChosen] = useState<ReadonlySet<string> | null>(null);
+  const [isChanging, setChanging] = useState(false);
   const isTrash = view === 'trash';
 
   useEffect(() => {
@@ -117,6 +118,8 @@ export default function ContentList({ view }: { view: ListView }) {
           isTrash={isTrash}
           items={listed ?? []}
           chosen={(listed ?? []).filter(({ id }) => chosen.has(id))}
+          busy={isChanging}
+          onBusy={setChanging}
           onChoose={(ids) => setChosen(new Set(ids))}
           onChanged={() => setAttempt((current) => current + 1)}
         />
@@ -146,7 +149,9 @@ export default function ContentList({ view }: { view: ListView }) {
       {isTrash && listed && listed.length > 0 && (
         <p className="content-quiet">Items are deleted for good 30 days after they were moved here.</p>
       )}
-      {listed && listed.length > 0 && <ItemRows items={listed} chosen={chosen ?? undefined} onToggle={toggle} />}
+      {listed && listed.length > 0 && (
+        <ItemRows items={listed} chosen={chosen ?? undefined} isFixed={isChanging} onToggle={toggle} />
+      )}
     </div>
   );
 }

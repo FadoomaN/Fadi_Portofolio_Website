@@ -4,7 +4,9 @@ import SiteHeader from '../../../site-header';
 import { getThread, getSubthread, getSubthreadPost, getFeedbackSnapshot } from '@/lib/public-content';
 import EntryFeedback from '../../entry-feedback';
 import Story from '../../story';
+import { threadPath } from '@/lib/content';
 import { followRedirect, followThreadRedirect } from '@/lib/content-redirects';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -17,13 +19,14 @@ async function content(params: Props['params']) {
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { thread, subthread } = await content(params);
-  return {
-    title:
-      subthread && thread
-        ? `${subthread.title} — ${thread.title} — Journey — Fadi Al Hazim`
-        : 'Journey — Fadi Al Hazim',
-    description: subthread?.description,
-  };
+  if (!thread || !subthread) return { title: 'Journey — Fadi Al Hazim' };
+  return sharingMetadata({
+    title: subthread.share_title || subthread.title,
+    within: [thread.title, 'Journey'],
+    description: subthread.share_description || subthread.description,
+    path: threadPath(thread, subthread),
+    image: { src: subthread.cover_media_reference ?? thread.cover_media_reference, alt: subthread.cover_alt },
+  });
 }
 export default async function SubthreadPage({ params }: Props) {
   const { thread, subthread } = await content(params);
