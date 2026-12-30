@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
 import Icon from '@/app/components/icons';
 import Processor from '@/app/components/processor';
-import { openSignalMemory } from '@/app/shell/hidden-game';
+import { openGame } from '@/app/shell/hidden-game';
 import { startOverclock } from '@/app/shell/overclock';
 import { useQuickPresses } from '@/app/shell/use-quick-presses';
 import type { PageTexts } from '@/lib/page-texts';
@@ -34,7 +34,7 @@ export default function InterestBoard({ texts }: { texts: PageTexts['home'] }) {
     if (isHurried()) startOverclock();
     if (!isComplete) return;
     setPressed([]);
-    openSignalMemory();
+    openGame('signal');
   };
 
   return (

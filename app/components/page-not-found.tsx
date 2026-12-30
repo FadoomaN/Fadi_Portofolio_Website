@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LooseWire from './loose-wire';
 import PageHeading from './page-heading';
 import styles from './page-not-found.module.css';
 
@@ -11,6 +12,7 @@ export default function PageNotFound() {
       <Link className="button button-primary" href="/">
         Go to the home page
       </Link>
+      <LooseWire />
     </section>
   );
 }
