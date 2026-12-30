@@ -136,8 +136,11 @@ test('a corner and the picture are dragged on a phone', async ({ page }) => {
   const overflow = await dialog(page).evaluate((box) => box.scrollWidth - box.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 
-  const stage = (await dialog(page).locator('.crop-stage').boundingBox())!;
-  const middle = stage.y + stage.height / 2;
+  const stageNow = async () => {
+    await dialog(page).locator('.crop-stage').scrollIntoViewIfNeeded();
+    return (await dialog(page).locator('.crop-stage').boundingBox())!;
+  };
+  let stage = await stageNow();
   const corner = (await dialog(page)
     .getByRole('button', { name: /^Corner at the bottom right/ })
     .boundingBox())!;
@@ -147,6 +150,9 @@ test('a corner and the picture are dragged on a phone', async ({ page }) => {
   await page.mouse.up();
 
   await dialog(page).getByLabel('Zoom').fill('200');
+  // The dialog can have scrolled to reach the slider.
+  stage = await stageNow();
+  const middle = stage.y + stage.height / 2;
   await page.mouse.move(stage.x + stage.width * 0.9, middle);
   await page.mouse.down();
   await page.mouse.move(stage.x + stage.width * 0.4, middle, { steps: 4 });
