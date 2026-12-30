@@ -6,6 +6,7 @@ const adminPages = [
   '/comments',
   '/comments/rules',
   '/notes',
+  '/views',
   '/status',
   '/status/activity',
   '/home',
@@ -28,6 +29,7 @@ const adminReads = [
   '/api/admin/contact-messages',
   '/api/admin/items?kind=project',
   '/api/admin/media',
+  '/api/admin/page-views',
 ];
 const adminPosts = ['categories', 'experiences', 'footer', 'items/project/x/publish', 'media', 'threads'];
 const adminPuts = [

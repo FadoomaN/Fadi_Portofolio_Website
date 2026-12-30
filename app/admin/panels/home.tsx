@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckField, FieldFrame } from '../components/field';
+import ImageField, { type ImageValue } from '../components/image-field';
 import OrderButtons, { moved } from '../components/order-buttons';
 import { Screen, Section } from '../components/screen';
 import StoredForm, { type StoredFields } from '../components/stored-form';
@@ -12,6 +13,7 @@ type Home = {
   now: string;
   pinned: { kind: ContentKind; id: string }[];
   sections: { name: string; visible: boolean }[];
+  image: ImageValue | null;
   updatedAt: string;
 };
 
@@ -33,6 +35,18 @@ export default function HomePanel() {
       <StoredForm<Home> path="/api/admin/settings/home" label="Save home page">
         {(fields) => (
           <>
+            <Section title="Picture" description="The large picture behind your name.">
+              <div className="is-wide">
+                <ImageField
+                  label="Picture"
+                  value={fields.value.image}
+                  shapes={['wide', 'portrait']}
+                  problem={fields.problemOf('image')}
+                  hint="Wide, with the subject right of the middle. Without one, the website shows its own picture."
+                  onChange={(image) => fields.change({ image })}
+                />
+              </div>
+            </Section>
             <Section title="Right now" description="What you are working on or thinking about, in a sentence or two.">
               <div className="is-wide">
                 <FieldFrame
