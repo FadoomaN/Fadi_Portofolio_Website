@@ -63,7 +63,12 @@ test('a block is written once, shown by a page, and changed there from one place
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.type('The lab is a room.');
   await page.getByRole('button', { name: 'Save and change 1 public page' }).click();
-  await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Saved.', { exact: true })).toBeFocused();
+  await text(page).click();
+  await page.keyboard.type('!');
+  await expect(page.getByText('Unsaved changes')).toBeVisible();
+  await page.keyboard.press('Backspace');
+  await expect(page.getByText('Unsaved changes')).toHaveCount(0);
   await visitor.reload();
   await expect(visitor.getByText('The lab is a room.')).toBeVisible();
   await visitor.context().close();
@@ -86,4 +91,22 @@ test('a block changed in two tabs leads to a choice, and an unused one can be de
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await expect(page.getByRole('heading', { name: 'Reusable blocks' })).toBeVisible();
   await expect(page.getByText('E2E contact')).toHaveCount(0);
+});
+
+test('a pasted block without a valid ID can be removed, and does not stop the page', async ({ page }) => {
+  await page.goto('/content/news');
+  await page.getByRole('button', { name: 'New news post' }).click();
+  await page.getByLabel('Title', { exact: true }).fill('E2E pasted block');
+  await text(page).click();
+  await text(page).evaluate((element) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/html', '<div data-section="sharedBlock" data-id="&quot;../categories&quot;"></div>');
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  });
+  const block = page.locator('.document-section');
+  await expect(block).toContainText('This block no longer exists.');
+  await page.reload();
+  await expect(block).toContainText('This block no longer exists.');
+  await block.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByText('All changes saved')).toBeVisible();
 });

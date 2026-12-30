@@ -21,20 +21,26 @@ const LONGEST_WAIT = 8_000;
 const RETRIES = [3_000, 10_000, 30_000, 60_000];
 
 /** Empty values and key order don't matter: the server fills in and leaves out such values. */
-function canonical(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(canonical);
-  if (typeof value === 'string') return value.trim();
+function canonical(value: unknown, clean: (text: string) => string): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonical(entry, clean));
+  if (typeof value === 'string') return clean(value);
   if (!value || typeof value !== 'object') return value;
   return Object.fromEntries(
     Object.entries(value)
-      .map(([key, entry]) => [key, canonical(entry)] as const)
+      .map(([key, entry]) => [key, canonical(entry, clean)] as const)
       .filter(([, entry]) => !isEmpty(entry))
       .sort(([a], [b]) => a.localeCompare(b)),
   );
 }
 const isEmpty = (value: unknown) =>
   (!value && value !== 0) || (typeof value === 'object' && !Object.keys(value!).length);
-export const sameSnapshot = (a: Snapshot, b: Snapshot) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+const trimmed = (text: string) => text.trim();
+const asTyped = (text: string) => text;
+export const sameSnapshot = (a: Snapshot, b: Snapshot) =>
+  JSON.stringify(canonical(a, trimmed)) === JSON.stringify(canonical(b, trimmed));
+/** Also tells texts apart that differ by a space, so that such a correction can be saved. */
+export const sameText = (a: unknown, b: unknown) =>
+  JSON.stringify(canonical(a, asTyped)) === JSON.stringify(canonical(b, asTyped));
 
 const conflictIn = (reason: unknown) =>
   reason instanceof AdminRequestError && reason.code === 'conflict'

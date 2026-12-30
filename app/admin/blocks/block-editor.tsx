@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RichTextDocument } from '@/lib/rich-text';
 import { AdminRequestError } from '../admin-request';
 import ConflictChoice from '../components/conflict-choice';
 import DeleteButton from '../components/delete-button';
 import { openPath } from '../content/content-kinds';
 import DocumentEditor from '../content/document-editor';
+import { sameText } from '../content/draft-saver';
 import { confirmDiscard, useUnsavedChanges } from '../unsaved-changes';
 import { useAction } from '../use-action';
 import { BLOCK_LIST, blockPath, deleteBlock, NAME_MAX, saveBlock, type SharedBlock } from './block-api';
@@ -27,8 +28,13 @@ export default function BlockEditor({ id, stored }: { id: string; stored: Shared
   // What is stored now, when it was changed in another tab or on another device.
   const [newer, setNewer] = useState<SharedBlock | null>(null);
   const action = useAction();
-  const isDirty = JSON.stringify(text) !== JSON.stringify(saved ? textOf(saved) : BLANK);
+  const isDirty = !sameText(text, saved ? textOf(saved) : BLANK);
   useUnsavedChanges(isDirty);
+  // The Save button is disabled by then, and the keyboard would start again from the top.
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (action.notice) message.current?.focus();
+  }, [action.notice]);
 
   const edit = (changes: Partial<Text>) => {
     setText((current) => ({ ...current, ...changes }));
@@ -97,7 +103,12 @@ export default function BlockEditor({ id, stored }: { id: string; stored: Shared
           {action.error}
         </p>
       )}
-      <p className={action.notice ? 'content-message' : 'content-message is-empty'} role="status">
+      <p
+        className={action.notice ? 'content-message' : 'content-message is-empty'}
+        role="status"
+        ref={message}
+        tabIndex={-1}
+      >
         {action.notice}
       </p>
       {/* Nothing is typed into a version that the answer replaces. */}
