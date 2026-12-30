@@ -1,6 +1,6 @@
 /*
- * The button is also a .tool of the header, and the search is also a .dialog. The order in which a page loads the
- * three style sheets is not fixed, so the element is named here to let these rules win every time.
+ * The button is also a .tool of the header. The order in which a page loads the two style sheets is not fixed, so
+ * the element is named here to let these rules win every time.
  */
 button.button {
   width: auto;
@@ -26,7 +26,7 @@ button.button {
   font: 500 0.78rem var(--font-mono);
 }
 
-dialog.dialog {
+.dialog {
   width: min(33rem, 92vw);
   overflow: hidden;
 }

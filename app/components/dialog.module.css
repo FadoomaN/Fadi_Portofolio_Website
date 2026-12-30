@@ -1,5 +1,9 @@
-.dialog {
+/* :where() has no strength, so a window that sets its own width gets it, whichever style sheet loads last. */
+:where(.dialog) {
   width: min(40rem, 92vw);
+}
+
+.dialog {
   max-width: none;
   max-height: 88svh;
   padding: 0;
