@@ -25,7 +25,7 @@ test('an unknown address returns 404', async ({ page }) => {
 });
 
 test('admin sections are not served on the public address', async ({ page }) => {
-  for (const path of ['/profile', '/news', '/threads', '/career', '/security']) {
+  for (const path of ['/profile', '/threads', '/career', '/security']) {
     expect((await page.goto(path))?.status(), path).toBe(404);
   }
 });

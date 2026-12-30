@@ -1,0 +1,11 @@
+.introduction {
+  max-width: 44rem;
+  margin-top: 1.4rem;
+  color: var(--quiet);
+  font-size: 1.05rem;
+}
+
+.board {
+  margin-top: clamp(1.6rem, 3.4vw, 3.25rem);
+  scroll-margin-top: 1.5rem;
+}

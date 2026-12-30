@@ -26,10 +26,7 @@ const PINS_MAX = 12;
 
 export default function HomePanel() {
   return (
-    <Screen
-      title="Home page"
-      description="What visitors meet first. They can’t see these settings yet: they appear together with the new design."
-    >
+    <Screen title="Home page" description="What visitors meet first.">
       <StoredForm<Home> path="/api/admin/settings/home" label="Save home page">
         {(fields) => (
           <>

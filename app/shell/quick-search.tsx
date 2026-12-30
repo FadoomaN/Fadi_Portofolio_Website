@@ -14,7 +14,11 @@ import headerStyles from './site-header.module.css';
 type Choice = { title: string; kind: string; path?: string; run?: () => void };
 
 const MAX_SHOWN = 40;
-const PAGES: Choice[] = NAVIGATION.map(({ href, label }) => ({ title: label, kind: 'Page', path: href }));
+const PAGES: Choice[] = [...NAVIGATION, { href: '/news', label: 'News' }].map(({ href, label }) => ({
+  title: label,
+  kind: 'Page',
+  path: href,
+}));
 const ACTIONS: Choice[] = [{ title: 'Switch between light and dark', kind: 'Appearance', run: switchTheme }];
 
 /** The button in the header, and the search that it and Ctrl K open. */

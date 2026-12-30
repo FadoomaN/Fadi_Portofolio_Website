@@ -35,13 +35,13 @@ const oneOf = <T extends string>(allowed: readonly T[], value: unknown) => allow
 
 function NewsDraft({ snapshot: { title, cover, body } }: DraftProps) {
   return (
-    <div className="news-detail">
-      <article>
+    <InnerPage trail={[{ title: 'News', path: '/news' }]} current={title}>
+      <ArticleLayout>
         <NewsArticle title={title} publishedAt={new Date().toISOString()} cover={cover}>
           <ProjectBlocks blocks={documentToBlocks(body, { headingBlocks: false })} repository={null} />
         </NewsArticle>
-      </article>
-    </div>
+      </ArticleLayout>
+    </InnerPage>
   );
 }
 

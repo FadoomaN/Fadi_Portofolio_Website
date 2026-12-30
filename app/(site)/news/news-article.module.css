@@ -1,0 +1,26 @@
+.header {
+  margin-bottom: 2.4rem;
+}
+
+.header h1 {
+  font-size: clamp(2.1rem, 3.6vw, 3.6rem);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.details {
+  margin-block: 1.1rem;
+  color: var(--quiet);
+  font: 500 0.9rem/1.6 var(--font-mono);
+}
+
+.cover {
+  width: 100%;
+  margin-bottom: 2.4rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: var(--surface);
+  object-fit: cover;
+}

@@ -1,42 +1,40 @@
 import type { Metadata } from 'next';
-import CircuitDivider from '@/app/circuit-divider';
+import Icon from '@/app/components/icons';
+import PageHeading from '@/app/components/page-heading';
 import { loadPageTexts } from '@/lib/site-settings';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
 import ContactForm from './contact-form';
+import ContactLinks from './contact-links';
+import CopperTraces from './copper-traces';
+import { loadContactLinks } from './load-contact-links';
+import styles from './contact.module.css';
 
 export const metadata: Metadata = {
   title: 'Contact — Fadi Al Hazim',
   description: 'Contact Fadi Al Hazim.',
 };
 
-type PublicContact = Record<'email' | 'phone_number' | 'github_url' | 'linkedin_url' | 'cv_url', string | null>;
-
 export default async function ContactPage() {
-  const { data } = await (await createServerSupabaseClient()).rpc('get_public_contact').maybeSingle<PublicContact>();
-  const { contact: texts } = await loadPageTexts();
-  const hasContactLinks = Boolean(data && Object.values(data).some(Boolean));
+  const [{ contact: texts }, links] = await Promise.all([loadPageTexts(), loadContactLinks()]);
   return (
     <>
-      <CircuitDivider />
-      <div className="placeholder-canvas contact-canvas">
-        <section className="placeholder-shell contact-shell" aria-labelledby="contact-title">
-          <div className="contact-intro">
-            <p className="placeholder-kicker">{texts.label}</p>
-            <h1 id="contact-title">{texts.heading}</h1>
-            <p className="placeholder-copy">{texts.introduction}</p>
-            {hasContactLinks && (
-              <div className="placeholder-links" aria-label="Contact links">
-                {data?.email && <a href={`mailto:${data.email}`}>{data.email}</a>}
-                {data?.phone_number && <a href={`tel:${data.phone_number}`}>{data.phone_number}</a>}
-                {data?.github_url && <a href={data.github_url}>GitHub</a>}
-                {data?.linkedin_url && <a href={data.linkedin_url}>LinkedIn</a>}
-                {data?.cv_url && <a href={data.cv_url}>CV / Resume</a>}
-              </div>
-            )}
+      <section className={styles.opening}>
+        <CopperTraces />
+        <div className={`page-width ${styles.words}`}>
+          <PageHeading label={texts.label} title={texts.heading} />
+          <p className={styles.introduction}>{texts.introduction}</p>
+          <div className={styles.actions}>
+            <a className="button button-primary" href="#message">
+              <Icon name="mail" />
+              Contact form
+            </a>
+            <ContactLinks links={links} />
           </div>
-          <ContactForm sentText={texts.sent} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
-        </section>
-      </div>
+        </div>
+      </section>
+      <section className={`page-width ${styles.message}`} id="message" aria-labelledby="message-heading">
+        <h2 id="message-heading">{texts.formHeading}</h2>
+        <ContactForm sentText={texts.sent} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+      </section>
     </>
   );
 }

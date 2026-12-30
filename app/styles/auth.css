@@ -1,9 +1,3 @@
-.blank-canvas {
-  min-height: 100svh;
-  background: var(--paper);
-  transition: background-color 260ms ease;
-}
-
 .login-canvas {
   position: relative;
   min-height: 100svh;
@@ -878,4 +872,204 @@
 .security-signout button:focus-visible {
   border-color: var(--current);
   color: var(--ink);
+}
+
+.security-enrollment button {
+  border-color: var(--current);
+  background: color-mix(in srgb, var(--current) 12%, transparent);
+}
+
+@media (max-width: 56rem) {
+  .auth-formula-b,
+  .auth-formula-d {
+    display: none;
+  }
+
+  .login-panel {
+    width: min(92vw, 42rem);
+    grid-template-columns: 1fr;
+  }
+
+  .login-panel-copy {
+    min-height: 18rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .login-title-lockup strong {
+    font-size: clamp(4rem, 16vw, 7rem);
+  }
+
+  .login-form-panel {
+    padding: clamp(2rem, 8vw, 4rem);
+  }
+
+  .security-canvas {
+    place-items: start center;
+    padding: 6.5rem 1rem 1.5rem;
+  }
+
+  .security-panel {
+    width: min(92vw, 42rem);
+    min-height: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .security-index {
+    min-height: 10rem;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    border-right: 0;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .security-index strong {
+    grid-row: 2;
+  }
+
+  .security-index i {
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .security-content {
+    padding: clamp(2rem, 7vw, 4rem);
+  }
+}
+
+@media (max-width: 36rem) {
+  .login-canvas {
+    place-items: start center;
+    padding: 6.2rem 0.65rem 1.5rem;
+    background-size:
+      2rem 2rem,
+      2rem 2rem,
+      0.5rem 0.5rem,
+      0.5rem 0.5rem,
+      auto,
+      auto;
+  }
+
+  .login-panel {
+    width: 100%;
+    min-height: 0;
+  }
+
+  .login-panel-copy {
+    min-height: 13rem;
+    padding: 1.25rem;
+  }
+
+  .auth-formula-c,
+  .auth-formula-e,
+  .auth-formula-f,
+  .auth-formula-g,
+  .auth-formula-h,
+  .auth-formula-i,
+  .auth-formula-j,
+  .auth-formula-k,
+  .auth-formula-l,
+  .auth-coordinate {
+    display: none;
+  }
+
+  .auth-graph-field {
+    opacity: 0.58;
+  }
+
+  .auth-formula-a {
+    top: 3%;
+    left: 4%;
+  }
+
+  .auth-orbit {
+    width: 125vw;
+  }
+
+  .login-title-lockup {
+    gap: 0.8rem;
+  }
+
+  .login-title-lockup strong {
+    font-size: clamp(3.4rem, 20vw, 5.5rem);
+  }
+
+  .login-gate {
+    width: 1.65rem;
+    height: 3.5rem;
+  }
+
+  .login-copy-bottom {
+    align-items: center;
+  }
+
+  .login-copy-bottom p {
+    font-size: 0.68rem;
+  }
+
+  .login-protocols span:nth-child(2) {
+    display: none;
+  }
+
+  .login-form-panel {
+    padding: 1.7rem 1.25rem 1.5rem;
+  }
+
+  .login-form-heading {
+    margin-bottom: 2rem;
+  }
+
+  .login-form-panel h1 {
+    margin-bottom: 1.8rem;
+  }
+
+  .security-canvas {
+    padding: 5.35rem 0.55rem 0.75rem;
+  }
+
+  .security-panel {
+    width: 100%;
+  }
+
+  .security-index {
+    min-height: 7.5rem;
+    padding: 1.15rem;
+  }
+
+  .security-index strong {
+    font-size: 2.5rem;
+  }
+
+  .security-content {
+    padding: 1.5rem 1.15rem;
+  }
+
+  .security-heading {
+    margin-bottom: 1.6rem;
+    font-size: 0.52rem;
+  }
+
+  .security-content h1 {
+    font-size: clamp(2rem, 11vw, 3rem);
+  }
+
+  .security-enrollment {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding: 0.7rem;
+  }
+
+  .security-enrollment p {
+    font-size: 0.64rem;
+  }
+
+  .security-enrollment code {
+    font-size: 0.58rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-panel-copy::after {
+    animation: none;
+  }
 }

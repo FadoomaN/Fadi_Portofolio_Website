@@ -1,6 +1,6 @@
 'use client';
 
-import { SITE_TEXTS, type PageTexts } from '@/lib/page-texts';
+import { isLongText, longestText, SITE_TEXTS, type PageTexts } from '@/lib/page-texts';
 import { FieldFrame, TextField } from '../components/field';
 import { Screen, Section } from '../components/screen';
 import StoredForm from '../components/stored-form';
@@ -12,24 +12,34 @@ type Stored = PageTexts & { updatedAt: string };
 type Field = { [Name in Page]: keyof PageTexts[Name] }[Page];
 
 const PAGES: Record<Page, string> = {
+  home: 'Home',
+  news: 'News',
   about: 'About',
   journey: 'Journey',
   projects: 'Projects',
-  experiences: 'Experiences',
+  experiences: 'Experience',
   contact: 'Contact',
   footer: 'Footer',
 };
 
-const FIELDS: Record<Field, { label: string; isLong?: boolean }> = {
-  label: { label: 'Small line above the heading' },
-  heading: { label: 'Heading' },
-  introduction: { label: 'Introduction', isLong: true },
-  sent: { label: 'After a message was sent', isLong: true },
-  tagline: { label: 'Line under your name' },
-  closing: { label: 'Last line' },
+const LABELS: Record<Field, string> = {
+  label: 'Small line above the heading',
+  heading: 'Heading',
+  introduction: 'Introduction',
+  formHeading: 'Heading over the form',
+  sent: 'After a message was sent',
+  tagline: 'Line under your name',
+  closing: 'Last line',
+  place: 'Where you are',
+  fitness: 'Fitness, on the circuit board',
+  health: 'Health, on the circuit board',
+  nutrition: 'Nutrition, on the circuit board',
+  business: 'Business, on the circuit board',
+  software: 'Software, on the circuit board',
+  gaming: 'Gaming, on the circuit board',
+  updatesHeading: 'Heading over the news',
+  updatesIntroduction: 'Text beside the news heading',
 };
-const SHORT_MAX = 80;
-const LONG_MAX = 500;
 
 export default function PageTextsPanel() {
   return (
@@ -46,7 +56,7 @@ export default function PageTextsPanel() {
                 {Object.entries(SITE_TEXTS[page]).map(([field, own]) => (
                   <PageText
                     key={field}
-                    {...FIELDS[field as Field]}
+                    name={field as Field}
                     value={written[field]}
                     own={own}
                     problem={problemOf(`${page}.${field}`)}
@@ -63,8 +73,7 @@ export default function PageTextsPanel() {
 }
 
 type PageTextProps = {
-  label: string;
-  isLong?: boolean;
+  name: Field;
   value: string;
   /** What the website says while the field is empty. */
   own: string;
@@ -72,17 +81,17 @@ type PageTextProps = {
   onChange: (text: string) => void;
 };
 
-function PageText({ label, isLong, value, own, problem, onChange }: PageTextProps) {
-  if (!isLong)
-    return (
-      <TextField label={label} value={value} placeholder={own} max={SHORT_MAX} problem={problem} onChange={onChange} />
-    );
+function PageText({ name, value, own, problem, onChange }: PageTextProps) {
+  const label = LABELS[name];
+  const max = longestText(name);
+  if (!isLongText(name))
+    return <TextField label={label} value={value} placeholder={own} max={max} problem={problem} onChange={onChange} />;
   return (
     <div className="is-wide">
       <FieldFrame label={label} problem={problem}>
         <textarea
           rows={3}
-          maxLength={LONG_MAX}
+          maxLength={max}
           value={value}
           placeholder={own}
           aria-invalid={Boolean(problem)}
