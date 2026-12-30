@@ -58,10 +58,7 @@ export default function WebsitePanel() {
                   />
                 </div>
               </Section>
-              <Section
-                title="Announcement"
-                description="One line at the top of the website. Visitors can’t see it yet: it appears together with the new design."
-              >
+              <Section title="Announcement" description="One line at the top of the website, above the menu.">
                 <CheckField
                   label="Announce something"
                   checked={Boolean(announcement)}

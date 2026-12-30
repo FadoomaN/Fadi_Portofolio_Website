@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import Story from '@/app/journey/story';
-import NewsArticle from '@/app/news/news-article';
-import DevLogHeader from '@/app/projects/dev-log-header';
-import ProjectBlocks from '@/app/projects/project-blocks';
-import ProjectHeader from '@/app/projects/project-header';
+import Story from '@/app/(site)/journey/story';
+import NewsArticle from '@/app/(site)/news/news-article';
+import DevLogHeader from '@/app/(site)/projects/dev-log-header';
+import ProjectBlocks from '@/app/(site)/projects/project-blocks';
+import ProjectHeader from '@/app/(site)/projects/project-header';
 import { authorizeAdmin } from '@/lib/admin-auth';
 import { documentToBlocks } from '@/lib/content-document';
 import { RouteError, type AdminDatabase } from '@/lib/server/admin-route';

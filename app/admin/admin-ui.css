@@ -44,10 +44,6 @@
 }
 
 /* Frame */
-/* The root layout adds the public footer to every page. */
-body:has(.admin-canvas) .site-footer {
-  display: none;
-}
 .admin-workspace {
   display: grid;
   height: 100%;
