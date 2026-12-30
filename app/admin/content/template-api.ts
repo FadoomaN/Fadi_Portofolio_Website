@@ -1,7 +1,7 @@
 import { randomUuid } from '@/lib/uuid';
 import { adminRequest } from '../admin-request';
 import { itemApi, type ContentKind, type Snapshot } from './content-api';
-import { blankSnapshot, slugFrom } from './content-kinds';
+import { blankSnapshot, copyOf } from './content-kinds';
 
 export type ListedTemplate = { id: string; kind: ContentKind; name: string; updatedAt: string };
 type Template = ListedTemplate & { snapshot: Snapshot };
@@ -31,7 +31,8 @@ export function snapshotFrom({ kind, snapshot }: Pick<Template, 'kind' | 'snapsh
   const dates = Object.fromEntries(
     Object.entries(ownFields).filter(([name]) => ['publishedOn', 'startedOn', 'entryDate'].includes(name)),
   );
-  return { ...snapshot, slug: slugFrom(snapshot.title), fields: { ...snapshot.fields, ...dates } };
+  const copy = copyOf(kind, snapshot, snapshot.title);
+  return { ...copy, fields: { ...copy.fields, ...dates } };
 }
 
 /** Stores the first draft of a new item, and gives its ID. */

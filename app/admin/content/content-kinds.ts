@@ -54,6 +54,15 @@ export function blankSnapshot(kind: ContentKind, parentId = ''): Snapshot {
 
 export const slugFrom = (title: string) => slugify(title.slice(0, 120));
 
+/** What a new item takes over from another one: all but the choices that were made for that item alone. */
+export function copyOf(kind: ContentKind, snapshot: Snapshot, title: string): Snapshot {
+  const fields = { ...snapshot.fields };
+  delete fields.shareTitle;
+  delete fields.shareDescription;
+  if (kind === 'project') fields.featured = false;
+  return { ...snapshot, title, slug: slugFrom(title), fields };
+}
+
 export const formatMoment = (value: string) =>
   new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',

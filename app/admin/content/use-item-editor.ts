@@ -14,7 +14,7 @@ import {
   type Revision,
   type Snapshot,
 } from './content-api';
-import { itemPath, openPath, slugFrom } from './content-kinds';
+import { copyOf, itemPath, openPath, slugFrom } from './content-kinds';
 import { draftBackup, type Backup } from './draft-backup';
 import { DraftSaver, type SaveState } from './draft-saver';
 import { outlineBody, type Outline } from './log-outlines';
@@ -158,8 +158,7 @@ export function useItemEditor({ kind, id, api, item, stored, backup, onReload, o
     run(async () => {
       const copyId = randomUuid();
       const title = `${snapshot.title} (copy)`;
-      const fields = kind === 'project' ? { ...snapshot.fields, featured: false } : snapshot.fields;
-      await itemApi(kind, copyId).saveDraft({ ...snapshot, title, slug: slugFrom(title), fields }, 0);
+      await itemApi(kind, copyId).saveDraft(copyOf(kind, snapshot, title), 0);
       openPath(itemPath(kind, copyId));
     });
   const saveAsTemplate = (name: string) =>

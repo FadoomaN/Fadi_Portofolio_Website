@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+import { newsDescription } from '@/lib/news';
 import { TextField } from '../components/field';
 import type { ContentKind, Snapshot } from './content-api';
 
@@ -22,6 +24,12 @@ const OTHER_IMAGES: Record<ContentKind, string> = {
   news: 'The website’s own image',
 };
 
+/** A news post without a summary is described by how its text starts. */
+function ownDescription(kind: ContentKind, { summary, body }: Snapshot) {
+  if (kind !== 'news') return summary;
+  return newsDescription({ summary, body: '', document: body });
+}
+
 type Props = {
   kind: ContentKind;
   snapshot: Snapshot;
@@ -31,14 +39,16 @@ type Props = {
 
 /** Other words for search results and shared links, with a preview of both. Few items need them, so they start closed. */
 export default function SharingFields({ kind, snapshot, problemOf, onChange }: Props) {
+  const [open, setOpen] = useState(false);
   const { cover, fields } = snapshot;
   const written = { title: String(fields.shareTitle ?? ''), description: String(fields.shareDescription ?? '') };
   const problems = { title: problemOf('shareTitle'), description: problemOf('shareDescription') };
   const title = written.title || snapshot.title || 'Untitled';
-  const description = written.description || snapshot.summary;
+  const description = written.description || ownDescription(kind, snapshot);
+  const hasProblem = Boolean(problems.title || problems.description);
 
   return (
-    <details className="sharing" open={Boolean(problems.title || problems.description) || undefined}>
+    <details className="sharing" open={open || hasProblem} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Search and sharing</summary>
       <TextField
         label="Title for search and sharing"
