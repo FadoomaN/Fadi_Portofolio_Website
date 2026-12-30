@@ -42,9 +42,10 @@ test('a hurried processor runs faster for a while', async ({ page }) => {
     for (let press = 0; press < 5; press += 1) await processor.click();
     await expect(page.getByText('Overclocked')).toBeVisible({ timeout: 500 });
   }).toPass();
-  expect(await speeds(page)).toContain(5);
+  // A new speed counts from the next frame.
+  await expect.poll(() => speeds(page)).toContain(5);
   await expect(page.getByText('Overclocked')).toBeHidden({ timeout: 12_000 });
-  expect(new Set(await speeds(page))).toEqual(new Set([1]));
+  await expect.poll(async () => new Set(await speeds(page))).toEqual(new Set([1]));
 });
 
 test('words that are typed in a field do nothing', async ({ page }) => {
