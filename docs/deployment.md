@@ -162,7 +162,6 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261230130000_page_views` | Counts how often each public page is opened, per day. Stores nothing about the visitor | Yes |
 | `20261230140000_site_menu` | Adds a place for the owner's order and names in the menu of the website. It starts empty, so the menu keeps its present look | Yes |
 | `20261230150000_shared_blocks` | Adds a table for texts that several pages share, and counts the images in them as used. It starts empty | Yes |
-
 | `20261230160000_owner_notifications` | Adds a private place for the owner's address and the weekly summary, which starts turned on | Yes |
 | `20261230170000_admin_sign_ins` | Records sign-ins to the admin for 90 days, with a trigger on Supabase's own table `auth.sessions`. Who is signed in already is not reported. An error in the trigger never stops a sign-in. To remove it: `drop trigger admin_sign_ins_watch on auth.sessions;` | Yes |
 | `20261230180000_newsletter` | Adds subscribers, letters and settings for the newsletter. It starts without subscribers | Yes |
