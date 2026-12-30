@@ -31,13 +31,14 @@ const IN_YOUR_BROWSER: Item[] = [
 ];
 
 const ON_THE_SITE: Item[] = [
-  { when: 'You open a page', what: 'The page gets one more view. Nothing about you is saved with it.' },
+  { when: 'You open a page', what: 'The page gets one more view, without anything about who opened it.' },
   {
     when: 'You open a page or send something',
     what: 'A scrambled code made from your network address, to stop abuse. It is normally deleted within a few hours.',
   },
-  { when: 'You comment', what: 'Your name and your comment, which everyone can read.' },
-  { when: 'You send a message', what: 'Your name, your email address and the message. Only Fadi reads them.' },
+  { when: 'You like or dislike', what: 'Your reaction, with a scrambled form of the code in your cookie.' },
+  { when: 'You comment', what: 'Your name and your comment, which everyone can read, with the same scrambled code.' },
+  { when: 'You send a message', what: 'Your name, your email address and the message. They go to Fadi.' },
   {
     when: 'You subscribe to the newsletter',
     what: 'Your email address. It is deleted when you leave, or after a week if you never confirm it.',
