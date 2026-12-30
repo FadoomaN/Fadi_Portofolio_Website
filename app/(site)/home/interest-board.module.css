@@ -289,7 +289,9 @@
   }
 
   .interest span {
+    max-width: 4.5rem;
     font-size: 0.77rem;
+    overflow-wrap: anywhere;
   }
 
   .processor > * {
