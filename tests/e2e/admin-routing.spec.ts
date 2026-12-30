@@ -17,6 +17,7 @@ test('every section opens from its own address', async ({ page }) => {
     ['/status', 'System status'],
     ['/home', 'Home page'],
     ['/website', 'Website'],
+    ['/texts', 'Page texts'],
     ['/profile', 'Profile'],
     ['/about', 'About'],
     ['/threads', 'Journey threads'],
