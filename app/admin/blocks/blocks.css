@@ -1,0 +1,31 @@
+.shared-block {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem;
+}
+.shared-block p {
+  margin: 0;
+}
+
+@media (max-width: 64rem) {
+  /* Writing comes first on a small screen. */
+  .block-columns .content-panel {
+    grid-row: 2;
+    border-top: 1px solid var(--panel-border);
+    border-bottom: 0;
+  }
+}
+
+.block-choices {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.block-choices .admin-button {
+  width: 100%;
+}
+.block-columns .content-panel p {
+  margin: 0 0 0.75rem;
+}

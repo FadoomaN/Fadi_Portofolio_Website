@@ -6,10 +6,11 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import { useRef, useState, type ReactNode } from 'react';
 import type { RichTextDocument, RichTextNode } from '@/lib/rich-text';
 import { errorMessage, uploadMedia } from '../admin-request';
+import BlockDialog from '../blocks/block-dialog';
 import { LibraryDialog } from '../media/library-button';
 import { MenuItem, ToolbarMenu } from '../components/menu';
 import RichTextToolbar from '../rich-text-toolbar';
-import { documentExtensions } from './document-nodes';
+import { blockExtensions, documentExtensions } from './document-nodes';
 
 /** Adds a part after the paragraph, list or quote with the cursor. An empty paragraph is replaced. */
 export function insertSection(editor: Editor, content: JSONContent) {
@@ -59,14 +60,16 @@ type Props = {
   /** Only read when the editor opens. Give the component a new key to show another document. */
   initial: RichTextDocument;
   onChange: (document: RichTextDocument) => void;
+  /** The text is a reusable block, which can't hold another one. */
+  isBlock?: boolean;
   /** Shown between the toolbar and the text. */
   children?: ReactNode;
 };
 
-export default function DocumentEditor({ initial, onChange, children }: Props) {
+export default function DocumentEditor({ initial, onChange, isBlock, children }: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
-  const [choosing, setChoosing] = useState(false);
+  const [choosing, setChoosing] = useState<'image' | 'block' | null>(null);
   const [unreadable, setUnreadable] = useState('');
   const picker = useRef<HTMLInputElement>(null);
 
@@ -83,7 +86,7 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
   };
 
   const editor = useEditor({
-    extensions: documentExtensions,
+    extensions: isBlock ? blockExtensions : documentExtensions,
     content: (initial.content.length ? initial : { type: 'doc', content: [{ type: 'paragraph' }] }) as JSONContent,
     immediatelyRender: false,
     enableContentCheck: true,
@@ -148,7 +151,7 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
               </MenuItem>
               <MenuItem
                 onSelect={() => {
-                  setChoosing(true);
+                  setChoosing('image');
                   close();
                 }}
               >
@@ -160,6 +163,16 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
               <MenuItem onSelect={() => insert('githubActivity', close)}>Latest GitHub commits</MenuItem>
               <MenuItem onSelect={() => insert('milestone', close)}>Milestone</MenuItem>
               <MenuItem onSelect={() => insert('horizontalRule', close)}>Divider</MenuItem>
+              {!isBlock && (
+                <MenuItem
+                  onSelect={() => {
+                    setChoosing('block');
+                    close();
+                  }}
+                >
+                  Reusable block
+                </MenuItem>
+              )}
             </>
           )}
         </ToolbarMenu>
@@ -177,10 +190,16 @@ export default function DocumentEditor({ initial, onChange, children }: Props) {
           }}
         />
       </RichTextToolbar>
-      {choosing && (
+      {choosing === 'image' && (
         <LibraryDialog
-          onClose={() => setChoosing(false)}
+          onClose={() => setChoosing(null)}
           onChoose={({ src, alt }) => insertSection(editor, { type: 'image', attrs: { src, alt } })}
+        />
+      )}
+      {choosing === 'block' && (
+        <BlockDialog
+          onClose={() => setChoosing(null)}
+          onChoose={(id) => insertSection(editor, { type: 'sharedBlock', attrs: { id } })}
         />
       )}
       <div className="document-page">

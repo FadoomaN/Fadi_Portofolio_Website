@@ -50,6 +50,7 @@ const OTHER_PLACES: Record<string, { name: string; path?: string }> = {
   footer: { name: 'Footer', path: '/contact' },
   contact: { name: 'Contact', path: '/contact' },
   settings: { name: 'Settings' },
+  block: { name: 'Reusable block', path: '/content/blocks' },
   template: { name: 'Template', path: '/content/templates' },
   archive: { name: 'Content from the earliest version of the site' },
 };
@@ -60,6 +61,7 @@ export function placeOf({ kind, id, title }: MediaUse): { name: string; path?: s
     return { name: `${KINDS[kind].name}: ${title || 'Untitled'}`, path: id ? itemPath(kind, id) : undefined };
   const place = OTHER_PLACES[kind] ?? { name: kind };
   if (kind === 'thread' && id) return { name: `${place.name}: ${title}`, path: `/threads/${id}` };
+  if (kind === 'block' && id) return { name: `${place.name}: ${title}`, path: `/content/blocks/${id}` };
   if (kind === 'template') return { ...place, name: `${place.name}: ${title}` };
   // The homepage and the site have their own settings, named by the title.
   return kind === 'settings' ? { name: title } : place;
