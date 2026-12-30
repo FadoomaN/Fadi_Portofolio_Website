@@ -8,36 +8,47 @@ import { actingAs, VISITOR } from './support';
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
 
-/** What visitors read directly on the live site. */
-const PUBLIC_TABLES = [
-  'about_content',
-  'about_sections',
-  'experiences',
-  'manual_news',
-  'project_blocks',
-  'project_dev_logs',
-  'project_devlog_blocks',
-  'site_profile',
-  'thread_entries',
-  'thread_media',
-  'thread_subthreads',
-  'threads',
-];
+/**
+ * What visitors read directly, now and after the upgrade. Left out on purpose: the contact details, which
+ * come from get_public_contact() after the upgrade, and the tables of the first version, which no page reads.
+ */
+const PUBLIC_TABLES = {
+  about_content: '*',
+  about_sections: '*',
+  // The database hides who wrote it and why it was held.
+  entry_comments: 'id, entry_id, parent_comment_id, author_name, body, status, created_at, updated_at',
+  experiences: '*',
+  journey_activity: '*',
+  journey_categories: '*',
+  manual_news: '*',
+  project_blocks: '*',
+  project_dev_logs: '*',
+  project_devlog_blocks: '*',
+  site_footer_settings: '*',
+  site_profile: '*',
+  thread_entries: '*',
+  thread_media: '*',
+  thread_subthreads: '*',
+  threads: '*',
+};
 const JUDO_STORY = '20000000-0000-4000-8000-0000000000b1';
 const ROBOT_LOG = '20000000-0000-4000-8000-0000000000e1';
 
 let db: pg.Client;
+let everyTable: Record<string, string>;
 let before: Tables;
 let visibleBefore: Tables;
 
-async function readTable(name: string) {
-  const { rows } = await db.query<{ row: Row }>(`select to_jsonb(t) as row from public.${name} t`);
+async function readTable(name: string, columns = '*') {
+  const { rows } = await db.query<{ row: Row }>(
+    `select to_jsonb(t) as row from (select ${columns} from public.${name}) t`,
+  );
   return rows.map(({ row }) => row);
 }
 
-async function readTables(names: string[]) {
+async function readTables(wanted: Record<string, string>) {
   const tables: Tables = {};
-  for (const name of names) tables[name] = await readTable(name);
+  for (const [name, columns] of Object.entries(wanted)) tables[name] = await readTable(name, columns);
   return tables;
 }
 
@@ -67,7 +78,8 @@ beforeAll(async () => {
   const { rows } = await db.query<{ name: string }>(
     "select tablename as name from pg_tables where schemaname = 'public' and tablename <> 'videos'",
   );
-  before = await readTables(rows.map(({ name }) => name));
+  everyTable = Object.fromEntries(rows.map(({ name }) => [name, '*']));
+  before = await readTables(everyTable);
   visibleBefore = await readAsVisitor();
   await applyMigrations(db, { after: production.equivalentToMigration });
 });
@@ -81,7 +93,7 @@ function withoutProfileEditTime(tables: Tables): Tables {
 
 describe('bringing production up to date', () => {
   test('changes nothing that is stored', async () => {
-    const now = withoutProfileEditTime(await readTables(Object.keys(before)));
+    const now = withoutProfileEditTime(await readTables(everyTable));
     for (const [name, rows] of Object.entries(withoutProfileEditTime(before))) {
       expect(withColumnsOf(rows, now[name]), name).toEqual(withColumnsOf(rows, rows));
     }
