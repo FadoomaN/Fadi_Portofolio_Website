@@ -25,6 +25,23 @@ async function withClient(connectionString, work) {
   }
 }
 
+/** Applies the migrations after one version, up to and including another. Both may be left out. */
+export async function applyMigrations(client, { after = '', until = '~' } = {}) {
+  const files = (await readdir(migrationsDirectory)).filter((file) => file.endsWith('.sql')).sort();
+  const waiting = files.filter((file) => {
+    const version = file.split('_')[0];
+    return version > after && version <= until;
+  });
+  for (const file of waiting) {
+    try {
+      await client.query(await readFile(new URL(file, migrationsDirectory), 'utf8'));
+    } catch (error) {
+      throw new Error(`Migration ${file} failed: ${error.message}`, { cause: error });
+    }
+  }
+  return waiting;
+}
+
 /**
  * Drops and recreates the test database, then applies every migration in order.
  * Pass `until` (a migration version) to stop after that migration.
@@ -41,18 +58,7 @@ export async function buildTestDatabase(connectionString, { until } = {}) {
 
   return withClient(url.href, async (client) => {
     await client.query(await readFile(new URL('./bootstrap.sql', import.meta.url), 'utf8'));
-    const files = (await readdir(migrationsDirectory)).filter((file) => file.endsWith('.sql')).sort();
-    const applied = [];
-    for (const file of files) {
-      if (until && file.split('_')[0] > until) break;
-      try {
-        await client.query(await readFile(new URL(file, migrationsDirectory), 'utf8'));
-      } catch (error) {
-        throw new Error(`Migration ${file} failed: ${error.message}`, { cause: error });
-      }
-      applied.push(file);
-    }
-    return applied;
+    return applyMigrations(client, { until });
   });
 }
 

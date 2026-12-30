@@ -19,6 +19,8 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/portfolio_test npm
 
 `scripts/db/bootstrap.sql` supplies the few parts of Supabase that the migrations use (roles, `auth`, `storage`). It is not a full Supabase server.
 
+`tests/db/upgrade.test.ts` starts from the version that production runs, adds the content in `tests/db/earlier-content.sql`, and then applies the waiting migrations. When a migration changes what is stored on purpose, say so in that test.
+
 ## Comparing with production
 
 `scripts/db/schema-fingerprint.sql` is one read-only query that returns a hash per kind of object: columns, constraints, indexes, policies, functions, triggers, grants and storage buckets. `supabase/production-schema.json` records the result from production, and a test checks that the migrations rebuild exactly that schema. After applying migrations to production, run the query there and update the file.
