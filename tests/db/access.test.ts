@@ -47,6 +47,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   projects: { published: "status = 'published'" },
   public_contact_settings: 'ownerOnly',
   request_limits: 'serverOnly',
+  shared_blocks: { published: "name = 'On a public page'" },
   site_footer_settings: 'open',
   site_profile: 'open',
   site_settings: 'open',
@@ -182,6 +183,13 @@ describe.each(outsiders)('$name', ({ caller }) => {
       'denied',
     );
   });
+});
+
+it('does not tell visitors what the owner calls a shared block', async () => {
+  const read = (column: string) =>
+    actingAs(db, VISITOR, () => affected(db, `select ${column} from public.shared_blocks`));
+  expect(await read('document')).toBe(1);
+  for (const column of ['name', 'created_at', 'updated_at']) expect(await read(column)).toBe('denied');
 });
 
 describe('owner', () => {

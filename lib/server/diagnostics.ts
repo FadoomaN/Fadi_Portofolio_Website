@@ -1,3 +1,4 @@
+import { fillSharedBlocks } from '@/lib/shared-blocks';
 import type { AdminDatabase } from './admin-route';
 import { addressOf, findBrokenLinks, type Page } from './internal-links';
 import { result } from './query';
@@ -49,7 +50,8 @@ async function readLinks(db: AdminDatabase) {
       .select<string, Record<string, unknown>>(columns)
       .eq('status', 'published')
       .then(result)
-      .then((rows) => rows ?? []);
+      // A link in a shared block is broken on every page that shows it.
+      .then((rows) => fillSharedBlocks(db, rows ?? []));
   const [threads, stories, entries, logs, news, about, redirects, moved] = await Promise.all([
     published('threads', '*'),
     published('thread_subthreads', '*'),

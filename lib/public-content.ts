@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from './supabase/server';
+import { fillSharedBlocks } from './shared-blocks';
 import { isUuid } from './uuid';
 import { commentSettings } from './server/form-checks';
 import type { Entry, Feedback, Subthread, Thread } from './content';
@@ -50,7 +51,10 @@ export async function getSubthreadPost(subthreadId: string) {
     .eq('status', 'published')
     .maybeSingle();
   if (error) throw new Error('Subthread content is temporarily unavailable.');
-  return data as Entry | null;
+  const post = data as Entry | null;
+  if (!post) return null;
+  const [filled] = await fillSharedBlocks(db, [post]);
+  return filled;
 }
 export async function getFeedbackSnapshot(postId: string): Promise<Feedback | null> {
   const db = await createServerSupabaseClient();

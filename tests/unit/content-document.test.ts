@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { blocksToDocument, documentToBlocks, paragraphs, plainText, readDocument } from '@/lib/content-document';
+import {
+  blocksToDocument,
+  documentToBlocks,
+  paragraphs,
+  plainText,
+  readBlockDocument,
+  readDocument,
+} from '@/lib/content-document';
 import { PROJECT_BLOCK_TYPES, type ProjectBlock, type ProjectBlockType } from '@/lib/projects';
 
 /** What the earlier project editor saved for a block that was added and not filled in. */
@@ -228,4 +235,23 @@ test('a gallery only takes images with a safe address', () => {
   expect(() => gallery([{ src: 'javascript:alert(1)' }])).toThrow('https://');
   expect(() => gallery('one')).toThrow('list of images');
   expect(() => gallery(Array(31).fill({ src: '/a.png' }))).toThrow('up to 30');
+});
+
+describe('a shared block', () => {
+  const ID = 'A0000000-0000-4000-8000-000000000001';
+  const block = (id: unknown) => ({ type: 'sharedBlock', attrs: { id } });
+
+  test('is kept in an article, with its ID as the database writes it', () => {
+    expect(readDocument(doc(block(ID))).content).toEqual([block(ID.toLowerCase())]);
+  });
+
+  test('needs an ID, and stands on its own', () => {
+    expect(() => readDocument(doc(block('x')))).toThrow('Choose a block');
+    expect(() => readDocument(doc({ type: 'blockquote', content: [block(ID)] }))).toThrow('unsupported content');
+  });
+
+  test('cannot contain another block', () => {
+    expect(readBlockDocument(doc(paragraph('a'))).content).toHaveLength(1);
+    expect(() => readBlockDocument(doc(block(ID)))).toThrow('cannot contain another block');
+  });
 });

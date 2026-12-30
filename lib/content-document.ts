@@ -1,5 +1,6 @@
 import { safeReference } from './content';
 import { InputError } from './input-error';
+import { isUuid } from './uuid';
 import {
   isSafeAlignment,
   isSafeCodeLanguage,
@@ -237,6 +238,12 @@ const repository: Reader = (value, name) => {
   return address;
 };
 
+const blockId: Reader = (value) => {
+  if (!isUuid(value)) throw new InputError('Choose a block that exists.');
+  // The database writes IDs in small letters, and compares them as text to find where a block is used.
+  return value.toLowerCase();
+};
+
 /** Attributes of the nodes that ordinary rich text does not have. */
 const BLOCK_NODES: Record<string, Record<string, Reader>> = {
   codeBlock: { language: optional(30), filename: optional(200), caption: optional(500), lineNumbers: flag },
@@ -254,6 +261,7 @@ const BLOCK_NODES: Record<string, Record<string, Reader>> = {
     lineNumbers: flag,
   },
   githubActivity: { repo: repository },
+  sharedBlock: { id: blockId },
 };
 
 /** Which nodes each text node may hold. Anything else would not show on the page. */
@@ -343,6 +351,14 @@ export function readDocument(value: unknown): RichTextDocument {
   if (document?.type !== 'doc' || !Array.isArray(document.content))
     throw new InputError('The text is not a valid document.');
   return { type: 'doc', content: document.content.map(readNode) };
+}
+
+/** The text of a shared block. It cannot hold another one, so a block never has to be looked up inside a block. */
+export function readBlockDocument(value: unknown): RichTextDocument {
+  const document = readDocument(value);
+  if (document.content.some(({ type }) => type === 'sharedBlock'))
+    throw new InputError('A block cannot contain another block.', 'document');
+  return document;
 }
 
 function readNode(node: RichTextNode): RichTextNode {

@@ -3,6 +3,7 @@ import { validPage } from './page-number';
 import type { RichTextDocument } from './rich-text';
 import type { Image } from './server/image-input';
 import { result } from './server/query';
+import { fillSharedBlocks } from './shared-blocks';
 import { createServerSupabaseClient } from './supabase/server';
 
 export type PublicUpdate = {
@@ -41,7 +42,8 @@ export async function loadPublicUpdates({ kinds, items, limit = 10, page = 1 }: 
       p_page: validPage(page),
     }),
   ) as { updates: Stored[]; total: number };
-  return { updates: updates.map(present), total };
+  const filled = await fillSharedBlocks(db, updates);
+  return { updates: filled.map(present), total };
 }
 
 /** What the owner has pinned to the home page, in the owner's order and without what is no longer public. */

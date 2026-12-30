@@ -45,6 +45,8 @@ All writes go through the functions in `20261229150000_content_items.sql` and `2
 
 `content_templates` holds items to start new ones from, without an address. `media_usage()` counts their images as used.
 
+`shared_blocks` holds pieces of text that several articles show. An article only stores the ID of the block, and `lib/shared-blocks.ts` puts the text in when a page is read, so saving a block changes every page at once. A visitor can read a block only while a public page shows it. `shared_block_usage()` says where each one is used, and the route refuses to delete one that is. A new kind of article has to be added to that function and to the policy for visitors.
+
 Triggers write `admin_activity`: what the owner created, changed, published or deleted, and when. A new table that the owner edits needs a trigger with `log_row_activity`. Comments, messages and private notes are left out, so that what is deleted there is gone.
 
 `comment_rules` says which comments wait for the owner. A waiting comment has the status `pending`, and visitors do not see it.

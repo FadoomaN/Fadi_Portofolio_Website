@@ -4,6 +4,7 @@ import { fontVariables } from '@/app/fonts';
 import { authorizeAdmin } from '@/lib/admin-auth';
 import { RouteError, type AdminDatabase } from '@/lib/server/admin-route';
 import { loadItem, loadRevision, readTarget } from '@/lib/server/content-items';
+import { fillSharedBlocks } from '@/lib/shared-blocks';
 import DraftPage from './draft-page';
 import '../../../content/content.css';
 
@@ -29,7 +30,9 @@ export default async function PreviewPage({ params, searchParams }: Props) {
   const auth = await authorizeAdmin();
   if ('error' in auth) redirect('/login');
   const { version } = await searchParams;
-  const { kind, snapshot } = await load(auth.supabase, await params, version);
+  const { kind, snapshot: saved } = await load(auth.supabase, await params, version);
+  const [{ document: body }] = await fillSharedBlocks(auth.supabase, [{ document: saved.body }]);
+  const snapshot = { ...saved, body };
   return (
     <>
       <p className="content-preview-note">

@@ -8,6 +8,7 @@ const slug = `robot-${projectId.slice(0, 8)}`;
 const address = `${PUBLIC}/projects/${slug}`;
 const smallProjectId = randomUUID();
 const smallAddress = `${PUBLIC}/projects/knee-${smallProjectId.slice(0, 8)}`;
+const sharedTextId = randomUUID();
 const LOGS = 24;
 const LONG_WORD = 'Maskinvetenskapsakademin'.repeat(2);
 const DAY = 24 * 60 * 60 * 1000;
@@ -60,6 +61,21 @@ test.beforeAll(async () => {
       content: [{ type: 'paragraph', content: [{ type: 'text', text: 'The old knees bent the wrong way.' }] }],
     },
   };
+  const withSharedText = {
+    ...unsummarized,
+    id: randomUUID(),
+    slug: 'shared-text',
+    title: 'Same knees',
+    document: { type: 'doc', content: [{ type: 'sharedBlock', attrs: { id: sharedTextId } }] },
+  };
+  const sharedText = {
+    id: sharedTextId,
+    name: `Knees ${sharedTextId}`,
+    document: {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Every knee is printed at home.' }] }],
+    },
+  };
   const draft = { ...logs[0], id: randomUUID(), slug: 'secret', title: 'Not ready', status: 'draft' };
   const project = {
     id: projectId,
@@ -103,6 +119,8 @@ test.beforeAll(async () => {
     await db.from('project_dev_logs').insert(firstRelease),
     await db.from('project_dev_logs').insert(unsummarized),
     await db.from('project_dev_logs').insert(earlierLog),
+    await db.from('shared_blocks').insert(sharedText),
+    await db.from('project_dev_logs').insert(withSharedText),
     await db.from('project_devlog_blocks').insert(earlierBlocks.reverse()),
     await db.from('content_events').insert({
       kind: 'devlog',
@@ -117,8 +135,12 @@ test.beforeAll(async () => {
 const withKind = <T extends object>(entry: T) => ({ kind: 'log', version: null, changes: [], ...entry });
 
 test.afterAll(async () => {
-  const { error } = await serviceClient().from('threads').delete().in('id', [projectId, smallProjectId]);
-  if (error) throw error;
+  const db = serviceClient();
+  for (const { error } of [
+    await db.from('threads').delete().in('id', [projectId, smallProjectId]),
+    await db.from('shared_blocks').delete().eq('id', sharedTextId),
+  ])
+    if (error) throw error;
 });
 
 const entries = (page: Page) => page.getByRole('list', { name: /^Dev logs and releases/ }).getByRole('article');
@@ -162,6 +184,14 @@ test('a project shows its releases and logs, newest first and a page at a time',
 test('a log without a summary shows how its text begins', async ({ page }) => {
   await page.goto(smallAddress);
   await expect(entries(page).filter({ hasText: 'New knees' })).toContainText('The old knees bent the wrong way.');
+});
+
+test('a log that begins with a shared text shows it in the list and on its own page', async ({ page }) => {
+  await page.goto(smallAddress);
+  const log = entries(page).filter({ hasText: 'Same knees' });
+  await expect(log).toContainText('Every knee is printed at home.');
+  await log.getByRole('link').click();
+  await expect(page.locator('main').getByText('Every knee is printed at home.')).toBeVisible();
 });
 
 test('a log from the earlier editor begins as it does on its own page', async ({ page }) => {
