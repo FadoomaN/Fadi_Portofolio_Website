@@ -1,0 +1,115 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  scroll-margin-top: 1.5rem;
+}
+
+.cover {
+  overflow: hidden;
+  width: 100%;
+  margin-bottom: 1.6rem;
+  aspect-ratio: 2.2;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s var(--ease);
+}
+
+.cover:hover img {
+  transform: scale(1.03);
+}
+
+.category {
+  margin-bottom: 0.5rem;
+  color: var(--accent);
+  font: 500 0.8rem/1.5 var(--font-mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+/* The index beside it says the same. */
+@media (min-width: 741px) {
+  .category {
+    display: none;
+  }
+}
+
+.preview h2 {
+  font-size: clamp(1.6rem, 2.4vw, 2.4rem);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.preview h2 a:hover {
+  color: var(--accent);
+}
+
+.description {
+  max-width: 40em;
+  margin-top: 0.9rem;
+  color: var(--quiet);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.stories {
+  width: 100%;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.stories li {
+  border-bottom: 1px solid var(--line);
+}
+
+.stories a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1.5rem;
+  padding: 0.95rem 0;
+  font-weight: 700;
+  line-height: 1.4;
+  transition: color 0.22s;
+}
+
+.stories a:hover {
+  color: var(--accent);
+}
+
+.stories span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stories time {
+  flex: none;
+  color: var(--quiet);
+  font: 500 0.85rem/1.5 var(--font-mono);
+}
+
+.open {
+  margin-top: 1.3rem;
+  padding-block: 0.3rem;
+}
+
+@media (max-width: 540px) {
+  .stories a {
+    flex-direction: column;
+  }
+
+  .cover {
+    aspect-ratio: 1.6;
+  }
+}

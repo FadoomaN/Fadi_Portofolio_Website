@@ -1,0 +1,71 @@
+.introduction {
+  display: grid;
+  gap: 2rem 6%;
+  align-items: center;
+}
+
+.withCover {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+}
+
+.introduction h1 {
+  overflow-wrap: anywhere;
+}
+
+.description {
+  max-width: 34em;
+  margin: 1.5rem 0 1.2rem;
+  color: var(--quiet);
+  font-size: clamp(1.05rem, 1.34vw, 1.3rem);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+  margin-top: 2rem;
+}
+
+.cover {
+  width: 100%;
+  aspect-ratio: 1.75;
+  border-radius: 14px;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem clamp(2rem, 5vw, 5rem);
+  margin: clamp(1.8rem, 2.6vw, 2.4rem) 0 0;
+  padding: 1.1rem 0;
+  border-block: 1px solid var(--line);
+}
+
+.facts dt {
+  margin-bottom: 0.25rem;
+  color: var(--quiet);
+  font: 500 0.8rem/1.5 var(--font-mono);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .withCover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Low, so the newest entry stays near the top. */
+  .cover {
+    aspect-ratio: 2.3;
+  }
+}

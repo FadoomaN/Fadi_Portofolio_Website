@@ -64,11 +64,7 @@ export default async function NewsPage({ params }: { params: Promise<{ slug: str
             </Link>
             <NewsArticle title={post.title} publishedAt={post.published_at} cover={cover}>
               {post.document ? (
-                <ProjectBlocks
-                  blocks={documentToBlocks(post.document, { headingBlocks: false })}
-                  repository={null}
-                  plain
-                />
+                <ProjectBlocks blocks={documentToBlocks(post.document, { headingBlocks: false })} repository={null} />
               ) : (
                 <RichTextRenderer value={post.body} fallback={post.body} />
               )}

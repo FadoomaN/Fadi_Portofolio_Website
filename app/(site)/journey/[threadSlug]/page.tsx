@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import CircuitDivider from '@/app/circuit-divider';
-import { getThread, getSubthreads } from '@/lib/public-content';
-import { threadPath } from '@/lib/content';
 import { followThreadRedirect } from '@/lib/content-redirects';
+import { loadStories, pictureOf, threadAddress } from '@/lib/journey';
+import { getThread } from '@/lib/public-content';
 import { sharingMetadata } from '@/lib/sharing-metadata';
-import SearchableCards from '../searchable-cards';
+import InnerPage from '../../inner-page';
+import StoryList from '../story-list';
+import ThreadHeader from '../thread-header';
 
 export const dynamic = 'force-dynamic';
+
 type Props = { params: Promise<{ threadSlug: string }> };
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const thread = await getThread('journey', (await params).threadSlug);
   if (!thread) return { title: 'Journey — Fadi Al Hazim' };
@@ -17,10 +19,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: thread.title,
     within: ['Journey'],
     description: thread.description,
-    path: threadPath(thread),
+    path: threadAddress(thread.slug),
     image: { src: thread.cover_media_reference },
   });
 }
+
 export default async function ThreadPage({ params }: Props) {
   const { threadSlug } = await params;
   const thread = await getThread('journey', threadSlug);
@@ -28,29 +31,16 @@ export default async function ThreadPage({ params }: Props) {
     await followThreadRedirect(threadSlug);
     notFound();
   }
-  const subthreads = await getSubthreads(thread.id);
+  const stories = await loadStories(thread.id);
   return (
-    <>
-      <div className="journey-canvas journey-thread-page">
-        <section className="journey-frame" aria-labelledby="thread-title">
-          <header className="journey-thread-intro">
-            <nav className="journey-breadcrumb" aria-label="Journey path">
-              <Link href="/journey">JOURNEY</Link>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">{thread.title}</span>
-            </nav>
-            <h1 id="thread-title">{thread.title}</h1>
-            <p>{thread.description}</p>
-            <span>{String(subthreads.length).padStart(2, '0')} SUBTHREADS</span>
-          </header>
-          <CircuitDivider />
-          <section className="journey-subthreads" aria-labelledby="subthreads-title">
-            <p>Thread space</p>
-            <h2 id="subthreads-title">SUBTHREADS</h2>
-            <SearchableCards kind="subthreads" subthreads={subthreads} threadSlug={thread.slug} />
-          </section>
-        </section>
-      </div>
-    </>
+    <InnerPage trail={[{ title: 'Journey', path: '/journey' }]} current={thread.title}>
+      <ThreadHeader
+        title={thread.title}
+        category={thread.category}
+        description={thread.description}
+        image={pictureOf(thread)}
+      />
+      <StoryList stories={stories} thread={{ slug: thread.slug, title: thread.title }} />
+    </InnerPage>
   );
 }

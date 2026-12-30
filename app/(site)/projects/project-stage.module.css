@@ -1,0 +1,29 @@
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.stage::before {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  content: '';
+}
+
+.stage[data-stage='building']::before,
+.stage[data-stage='released']::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.stage[data-stage='building']::before {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.stage[data-stage='finished']::before {
+  border-color: var(--quiet);
+  background: var(--quiet);
+}

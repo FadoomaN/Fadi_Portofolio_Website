@@ -1,119 +1,113 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import { safeReference } from '@/lib/content';
+import { followRedirect } from '@/lib/content-redirects';
+import { loadProjectEntries, loadProjectProgress } from '@/lib/project-entries';
+import { outsideLink, projectPath, repositoryLink } from '@/lib/project-links';
+import type { Project } from '@/lib/projects';
+import { getProject, loadProjectText } from '@/lib/public-projects';
 import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { followRedirect } from '@/lib/content-redirects';
-import { documentToBlocks } from '@/lib/content-document';
-import type { Project, ProjectBlock } from '@/lib/projects';
+import InnerPage from '../../inner-page';
 import ProjectBlocks from '../project-blocks';
 import ProjectHeader from '../project-header';
+import ProjectThread from '../project-thread';
+import ProjectViews, { type ProjectView } from '../project-views';
 
-type Props = { params: Promise<{ slug: string }> };
-
-const DESCRIPTION = 'Engineering project and technical development log.';
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ show?: string; page?: string }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const db = await createServerSupabaseClient();
-  const { data } = await db
-    .from('threads')
-    .select('title,description,share_title,share_description,cover_media_reference,cover_alt')
-    .eq('destination', 'projects')
-    .eq('slug', slug)
-    .eq('status', 'published')
-    .maybeSingle();
-  if (!data) return { title: 'Projects — Fadi Al Hazim', description: DESCRIPTION };
+  const project = await getProject((await params).slug);
+  if (!project) return { title: 'Projects — Fadi Al Hazim' };
   return sharingMetadata({
-    title: data.share_title || data.title,
+    title: project.title,
     within: ['Projects'],
-    description: data.share_description || data.description || DESCRIPTION,
-    path: `/projects/${slug}`,
-    image: { src: data.cover_media_reference, alt: data.cover_alt },
+    description: project.description,
+    path: projectPath(project.slug),
+    image: { src: project.cover_media_reference, alt: project.cover_alt },
   });
 }
 
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProjectPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const db = await createServerSupabaseClient();
-  const { data } = await db
-    .from('threads')
-    .select('*')
-    .eq('destination', 'projects')
-    .eq('slug', slug)
-    .eq('status', 'published')
-    .maybeSingle();
-  if (!data) {
-    await followRedirect(db, 'project', slug, (current) => `/projects/${current}`);
+  const { show, page } = await searchParams;
+  const project = await getProject(slug);
+  if (!project) {
+    await followRedirect(await createServerSupabaseClient(), 'project', slug, projectPath);
     notFound();
   }
-  const project = data as Project;
-  const [{ data: blocks }, { data: logs }] = await Promise.all([
-    db.from('project_blocks').select('*').eq('project_id', project.id).order('sort_order').order('created_at'),
-    db
-      .from('project_dev_logs')
-      .select('id,slug,title,entry_date,version,tag,summary')
-      .eq('project_id', project.id)
-      .eq('status', 'published')
-      .order('entry_date', { ascending: false })
-      .limit(3),
-  ]);
-  const cover = project.cover_media_reference
-    ? {
-        src: project.cover_media_reference,
-        alt: project.cover_alt ?? '',
-        focalX: project.cover_position_x,
-        focalY: project.cover_position_y,
-      }
-    : null;
+  const progress = (await loadProjectProgress([project.id])).get(project.id);
+  const entryCount = (progress?.logs ?? 0) + (progress?.releases ?? 0);
+  const text = await loadProjectText(project);
+  const view = chooseView(show, entryCount, text.length);
   return (
-    <>
-      <div className="engineering-surface">
-        <div className="project-page">
-          <Link className="project-back" href="/projects">
-            ← ALL PROJECTS
-          </Link>
-          <ProjectHeader
-            title={project.title}
-            domain={project.category}
-            status={project.status}
-            version={project.project_version}
-            startedOn={project.project_started_on}
-            updatedAt={project.updated_at}
-            tags={project.tags}
-            progress={project.project_progress}
-            repository={project.project_repository}
-            cover={cover}
-          />
-          <ProjectBlocks
-            blocks={project.document ? documentToBlocks(project.document) : ((blocks ?? []) as ProjectBlock[])}
-            repository={project.project_repository}
-          />
-          {Boolean(logs?.length) && (
-            <section className="project-devlog-preview">
-              <header>
-                <small>DEVELOPMENT LOG</small>
-                <h2>Recent technical progress</h2>
-              </header>
-              {logs?.map((log) => (
-                <article key={log.id}>
-                  <small>
-                    {log.entry_date}
-                    {log.version ? ` / ${log.version}` : ''}
-                    {log.tag ? ` / ${log.tag}` : ''}
-                  </small>
-                  <h3>{log.title}</h3>
-                  <p>{log.summary}</p>
-                  <Link href={`/projects/${project.slug}/devlog/${log.slug}`}>READ LOG ↗</Link>
-                </article>
-              ))}
-              <Link className="project-devlog-all" href={`/projects/${project.slug}/devlog`}>
-                VIEW ALL DEV LOGS ↗
-              </Link>
-            </section>
-          )}
-        </div>
-      </div>
-    </>
+    <InnerPage trail={[{ title: 'Projects', path: '/projects' }]} current={project.title}>
+      <ProjectHeader
+        {...headerOf(project)}
+        version={progress?.latestRelease?.version ?? project.project_version}
+        latestOn={progress?.latestEntry?.date ?? null}
+      />
+      {entryCount > 0 && text.length > 0 && (
+        <ProjectViews address={projectPath(slug)} shown={view} entryCount={entryCount} />
+      )}
+      {view === 'about' ? (
+        <ProjectBlocks blocks={text} repository={project.project_repository} />
+      ) : (
+        <ProjectUpdates
+          project={project}
+          onlyReleases={show === 'releases'}
+          page={Number(page) || 1}
+          canFilter={Boolean(progress?.logs && progress.releases)}
+        />
+      )}
+    </InnerPage>
+  );
+}
+
+/** The thread comes first. A project without entries shows what the owner wrote about it. */
+function chooseView(asked: string | undefined, entryCount: number, textLength: number): ProjectView {
+  if (!entryCount) return 'about';
+  return asked === 'about' && textLength ? 'about' : 'updates';
+}
+
+function headerOf(project: Project) {
+  const cover = safeReference(project.cover_media_reference);
+  return {
+    title: project.title,
+    domain: project.category,
+    description: project.description,
+    stage: project.project_stage ?? null,
+    startedOn: project.project_started_on,
+    progress: project.project_progress,
+    tags: project.tags,
+    repositoryUrl: repositoryLink(project),
+    liveUrl: outsideLink(project.live_url),
+    cover: cover
+      ? {
+          src: cover,
+          alt: project.cover_alt ?? '',
+          focalX: project.cover_position_x,
+          focalY: project.cover_position_y,
+        }
+      : null,
+  };
+}
+
+type UpdatesProps = { project: Project; onlyReleases: boolean; page: number; canFilter: boolean };
+
+async function ProjectUpdates({ project, onlyReleases, page, canFilter }: UpdatesProps) {
+  const shown = await loadProjectEntries(project.id, { kind: onlyReleases ? 'release' : undefined, page });
+  return (
+    <ProjectThread
+      project={{ id: project.id, slug: project.slug, title: project.title }}
+      entries={shown.entries}
+      page={shown.page}
+      pages={shown.pages}
+      onlyReleases={onlyReleases}
+      canFilter={canFilter}
+    />
   );
 }

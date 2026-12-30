@@ -1,0 +1,39 @@
+.header {
+  display: grid;
+  align-items: center;
+  gap: 2.2rem 6%;
+  padding-bottom: clamp(2rem, 4vw, 3.4rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.withCover {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+}
+
+.text h1 {
+  overflow-wrap: anywhere;
+}
+
+.text > p {
+  max-width: 34em;
+  margin-top: 1.4rem;
+  color: var(--quiet);
+  font-size: clamp(1.05rem, 1.34vw, 1.3rem);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.header img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  border-radius: 14px;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+@media (max-width: 860px) {
+  .withCover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

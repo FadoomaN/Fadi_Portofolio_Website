@@ -1,0 +1,14 @@
+.mark {
+  padding: 0.1rem 0.5rem;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--background);
+  font: 500 0.75rem/1.5 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.count {
+  color: var(--accent);
+  font: 500 0.85rem/1.5 var(--font-mono);
+}
