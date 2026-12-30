@@ -8,8 +8,9 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base reviewed, Home next |
+| Projects as threads of dev logs and releases, "What is new", order of the experiences | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 | Workspace for each project, order and search for career entries, held comments and activity log in the admin | Claude 02 | Not pushed yet | Written, waits for the server side |
+| Public art direction | Claude 05 | None in this repository | Waits for the owner's approval |
 
 ## Merged
 
@@ -50,6 +51,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Title and description for search and sharing, and templates | #34 |
 | Quick posts, headings for dev logs, several items at once, and the page texts screen in the admin | #35 |
 | Activity log, and rules for comments that wait for the owner | #36 |
+| Templates, and the preview for search and sharing, in the editor | #37 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

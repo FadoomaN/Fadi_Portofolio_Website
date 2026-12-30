@@ -141,6 +141,9 @@ Production has every migration up to `20261118123000`. These are waiting, in thi
 | `20261229240000_content_templates` | Adds a table for templates, and counts the images in them as used | Yes |
 | `20261229250000_activity_log` | Adds a log of what is changed, published and deleted in the admin. It starts empty and keeps one year, with one more nightly job | Yes |
 | `20261229260000_comment_rules` | Adds rules for comments that wait for the owner. All of them start switched off, so comments are published as before | Yes |
+| `20261230100000_project_releases` | Lets a dev log be a release with a version and a list of changes. Every present one stays a log | Yes |
+| `20261230110000_public_updates` | A function that lists what is new on the site | Yes |
+| `20261230120000_experience_order` | Lets the owner sort the experiences | Yes |
 
 The new application version needs all of them.
 

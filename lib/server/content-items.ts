@@ -1,11 +1,11 @@
 import { revalidatePath } from 'next/cache';
-import type { ProjectBlock } from '@/lib/projects';
+import type { DevLogKind, ProjectBlock, ProjectStage } from '@/lib/projects';
 import { InputError } from '@/lib/input-error';
 import { paragraphs } from '@/lib/content-document';
 import { isUuid } from '@/lib/uuid';
 import { RouteError, type AdminDatabase } from './admin-route';
 import { CONTENT_KINDS, fromLiveRow, toLiveFields, type ContentKind, type Snapshot } from './content-snapshot';
-import { result } from './query';
+import { allRows, result } from './query';
 
 type ContentItem = {
   id: string;
@@ -271,6 +271,12 @@ type ListedItem = {
   slug: string;
   threadId?: string | null;
   projectId?: string | null;
+  /** Of a dev log. */
+  logKind?: DevLogKind;
+  version?: string | null;
+  entryDate?: string | null;
+  /** Of a project. */
+  stage?: ProjectStage | null;
   liveAt: string | null;
   editedAt: string;
   trashedAt: string | null;
@@ -289,23 +295,51 @@ export async function listItems(db: AdminDatabase, filter: ListFilter) {
     .sort((a, b) => Date.parse(b.editedAt) - Date.parse(a.editedAt));
 }
 
+/** What the list shows of a kind, next to what every item has. */
+const LISTED_COLUMNS: Partial<Record<ContentKind, string>> = {
+  project: 'project_stage,project_version',
+  devlog: 'kind,version,entry_date',
+};
+
+/** The version of each project's latest public release. */
+async function latestReleases(db: AdminDatabase) {
+  const releases = await allRows((first, last) =>
+    db
+      .from('project_dev_logs')
+      .select('project_id,version')
+      .eq('kind', 'release')
+      .eq('status', 'published')
+      .order('entry_date')
+      .order('created_at')
+      .order('id')
+      .range(first, last),
+  );
+  // The last one with the same project replaces the earlier ones.
+  return new Map(releases.map(({ project_id, version }) => [project_id as string, version as string]));
+}
+
 async function listKind(db: AdminDatabase, kind: ContentKind) {
   const parent = PARENTS[kind];
-  const live = db
-    .from(TABLES[kind])
-    .select<string, LiveRow>(['id,title,slug,status,updated_at', parent?.column].filter(Boolean).join());
-  const [items, rows] = await Promise.all([
-    db
-      .from('content_items')
-      .select(
-        'id,published_at,trashed_at,updated_at,draft->title,draft->slug,draft->fields,has_draft:draft->body->type,content_schedule(publish_at,is_update,failure)',
-      )
-      .eq('kind', kind)
-      .then(result),
-    (kind === 'project' ? live.eq('destination', 'projects') : live).then(result),
+  const columns = ['id,title,slug,status,updated_at', parent?.column, LISTED_COLUMNS[kind]].filter(Boolean).join();
+  const [items, rows, releases] = await Promise.all([
+    allRows((first, last) =>
+      db
+        .from('content_items')
+        .select(
+          'id,published_at,trashed_at,updated_at,draft->title,draft->slug,draft->fields,has_draft:draft->body->type,content_schedule(publish_at,is_update,failure)',
+        )
+        .eq('kind', kind)
+        .order('id')
+        .range(first, last),
+    ),
+    allRows((first, last) => {
+      const live = db.from(TABLES[kind]).select<string, LiveRow>(columns).order('id').range(first, last);
+      return kind === 'project' ? live.eq('destination', 'projects') : live;
+    }),
+    kind === 'project' ? latestReleases(db) : null,
   ]);
-  const itemsById = new Map((items ?? []).map((item) => [item.id as string, item]));
-  const rowsById = new Map((rows ?? []).map((row) => [row.id as string, row]));
+  const itemsById = new Map(items.map((item) => [item.id as string, item]));
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
   // An item without a draft or a live row was deleted in an earlier editor.
   const ids = new Set([
     ...rowsById.keys(),
@@ -314,14 +348,23 @@ async function listKind(db: AdminDatabase, kind: ContentKind) {
   return [...ids].map((id): ListedItem => {
     const item = itemsById.get(id);
     const row = rowsById.get(id);
+    const fields = item?.has_draft ? (item.fields as Snapshot['fields'] | null) : null;
     const state = stateOf(item ? { trashed_at: item.trashed_at, draft: item.has_draft } : null, row?.status);
     return {
       id,
       kind,
       state,
       ...(parent && {
-        [parent.field]:
-          (item?.has_draft ? (item.fields as Snapshot['fields'] | null)?.[parent.field] : row?.[parent.column]) ?? null,
+        [parent.field]: (item?.has_draft ? fields?.[parent.field] : row?.[parent.column]) ?? null,
+      }),
+      ...(kind === 'devlog' && {
+        logKind: (fields?.kind ?? row?.kind ?? 'log') as DevLogKind,
+        version: ((fields ? fields.version : row?.version) as string) || null,
+        entryDate: ((fields ? fields.entryDate : row?.entry_date) as string) || null,
+      }),
+      ...(kind === 'project' && {
+        stage: ((fields ? fields.stage : row?.project_stage) as ProjectStage) || null,
+        version: releases?.get(id) ?? (((fields ? fields.version : row?.project_version) as string) || null),
       }),
       title: String((item?.has_draft ? item.title : row?.title) ?? ''),
       slug: String((item?.has_draft ? item.slug : row?.slug) ?? ''),
