@@ -31,7 +31,7 @@ create trigger owner_notifications_restart before update of weekly_summary on pu
 
 alter table public.owner_notifications enable row level security;
 grant select, update (email, weekly_summary) on public.owner_notifications to authenticated;
-grant select, update (summarized_until) on public.owner_notifications to service_role;
+grant select, update on public.owner_notifications to service_role;
 create policy "Admins manage their notifications" on public.owner_notifications for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 

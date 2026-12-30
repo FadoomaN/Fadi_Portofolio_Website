@@ -1,4 +1,7 @@
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { recordSignIn } from '@/lib/server/sign-ins';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import AdminWorkspace, { type PanelId } from '../admin-workspace';
 
@@ -34,6 +37,11 @@ export default async function AdminLayout() {
   if (!hasVerifiedAuthenticator || assurance?.currentLevel !== 'aal2') {
     redirect('/authenticator');
   }
+
+  const [{ data: token }, requestHeaders] = await Promise.all([supabase.auth.getClaims(), headers()]);
+  // Copied, because a page cannot read its request once it is sent.
+  const sentHeaders = new Headers(requestHeaders);
+  after(() => recordSignIn(sentHeaders, token?.claims.session_id, true));
 
   const [contactResult, threadResult, categoryResult, footerResult] = await Promise.all([
     supabase

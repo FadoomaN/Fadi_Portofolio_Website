@@ -47,11 +47,13 @@ export const EXPORTED: Record<string, Table> = {
 /** Messages and accounts, and records that only limit how often a visitor may act. */
 export const NOT_EXPORTED = [
   'admin_contact_settings',
+  'admin_sign_ins',
   'admin_users',
   'contact_messages',
   'contact_submission_limits',
   'entry_reactions',
   'feedback_rate_limits',
+  'owner_notifications',
   'request_limits',
 ];
 

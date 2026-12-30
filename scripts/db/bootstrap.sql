@@ -13,6 +13,14 @@ create schema auth;
 create schema storage;
 
 create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+create table auth.sessions (
+  id uuid primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz,
+  aal text,
+  user_agent text,
+  ip inet
+);
 
 create function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb

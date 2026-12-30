@@ -94,3 +94,4 @@ insert into public.shared_blocks (id, name, document) values
 update public.manual_news set document =
   '{"type": "doc", "content": [{"type": "sharedBlock", "attrs": {"id": "10000000-0000-4000-8000-0000000000ab"}}]}'
   where slug = 'test-news';
+insert into public.admin_sign_ins (session_id, has_code) values (gen_random_uuid(), true);

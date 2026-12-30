@@ -12,6 +12,9 @@ export type Mail = {
 
 export const canSendMail = () => Boolean(process.env.RESEND_API_KEY);
 
+/** What the service answers when a mail with this key was already accepted. */
+const ALREADY_SENT = 409;
+
 /** Throws when the mail service does not accept the mail. */
 export async function sendMail({ to, subject, text, replyTo, key }: Mail) {
   const response = await fetch(RESEND, {
@@ -31,5 +34,5 @@ export async function sendMail({ to, subject, text, replyTo, key }: Mail) {
     }),
     signal: AbortSignal.timeout(TIMEOUT),
   });
-  if (!response.ok) throw new Error(`The mail service answered ${response.status}`);
+  if (!response.ok && response.status !== ALREADY_SENT) throw new Error(`The mail service answered ${response.status}`);
 }
