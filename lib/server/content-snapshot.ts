@@ -6,6 +6,7 @@ import { legacyParagraphs, parseRichText, type RichTextDocument, type RichTextNo
 import { isUuid } from '@/lib/uuid';
 import { readImageInput, storedImage, type Image } from './image-input';
 import { readText, SLUG } from './form-fields';
+import { readDraftChanges, readRelease } from './release-input';
 import { readDevLogInput, readProjectInput, readStoryInput } from './project-input';
 
 export const CONTENT_KINDS = ['journey', 'project', 'devlog', 'news'] as const;
@@ -45,7 +46,7 @@ const FIELDS: Record<ContentKind, readonly string[]> = {
     'sortOrder',
     'stage',
   ],
-  devlog: ['projectId', 'entryDate', 'version', 'tag', 'githubUrl'],
+  devlog: ['projectId', 'kind', 'entryDate', 'version', 'tag', 'githubUrl', 'changes'],
   news: [],
 };
 
@@ -59,6 +60,10 @@ export function readSnapshot(kind: ContentKind, value: unknown): Snapshot {
   for (const [name, field] of Object.entries(fields)) {
     if (!FIELDS[kind].includes(name) && !SHARING.includes(name))
       throw new InputError(`Unknown field: ${name.slice(0, 40)}.`);
+    if (name === 'changes') {
+      readDraftChanges(field);
+      continue;
+    }
     const isList = Array.isArray(field) && field.length <= 50 && field.every((item) => typeof item === 'string');
     if (field !== null && !isList && !['string', 'number', 'boolean'].includes(typeof field)) {
       throw new InputError('This field is invalid.', name);
@@ -121,7 +126,6 @@ function toProject(id: string, { title, slug, summary, cover, fields }: Snapshot
   const required: [string, unknown, string][] = [
     ['summary', summary, 'Add a summary before publishing.'],
     ['domain', fields.domain, 'Add a domain before publishing.'],
-    ['version', fields.version, 'Add a version before publishing.'],
     ['startedOn', fields.startedOn, 'Add the date the project started before publishing.'],
     [
       'tags',
@@ -155,7 +159,7 @@ function toDevLog(id: string, { title, slug, summary, fields }: Snapshot) {
     slug,
     summary,
   });
-  return { ...input.fields, project_id: input.projectId };
+  return { ...input.fields, ...readRelease(fields), project_id: input.projectId };
 }
 
 function toNews({ title, slug, summary, cover }: Snapshot) {
@@ -230,10 +234,12 @@ function fromKindRow(kind: ContentKind, row: Row, blocks: Block[]): Snapshot {
       body: liveDocument(row, blocks, text(row.content)),
       fields: {
         projectId: row.project_id,
+        kind: row.kind ?? 'log',
         entryDate: row.entry_date,
         version: row.version,
         tag: row.tag,
         githubUrl: row.github_url,
+        changes: row.changes ?? [],
       },
     };
   }

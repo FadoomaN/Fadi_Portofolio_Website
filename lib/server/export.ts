@@ -1,5 +1,5 @@
 import type { AdminDatabase } from './admin-route';
-import { result } from './query';
+import { allRows } from './query';
 
 type Table = { key: string; columns?: string };
 
@@ -52,22 +52,12 @@ export const NOT_EXPORTED = [
   'request_limits',
 ];
 
-// The API answers with at most this many rows.
-const PAGE = 1000;
-
-async function readAll(db: AdminDatabase, name: string, { key, columns = '*' }: Table) {
-  const rows: unknown[] = [];
-  for (;;) {
-    let query = db
-      .from(name)
-      .select(columns)
-      .range(rows.length, rows.length + PAGE - 1);
+const readAll = (db: AdminDatabase, name: string, { key, columns = '*' }: Table) =>
+  allRows<unknown>((first, last) => {
+    let query = db.from(name).select(columns).range(first, last);
     for (const column of key.split(',')) query = query.order(column);
-    const page = result(await query) ?? [];
-    rows.push(...page);
-    if (page.length < PAGE) return rows;
-  }
-}
+    return query;
+  });
 
 export async function exportContent(db: AdminDatabase) {
   const tables = await Promise.all(

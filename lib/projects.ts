@@ -39,6 +39,28 @@ export type ProjectStage = (typeof PROJECT_STAGES)[number];
 export const PROJECT_STATUSES = ['draft', 'published', 'archived'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
+/** A project is a thread of dev logs and releases. Both are dev logs, so they share one editor and one order. */
+export const DEV_LOG_KINDS = ['log', 'release'] as const;
+export type DevLogKind = (typeof DEV_LOG_KINDS)[number];
+export const CHANGE_TYPES = ['added', 'changed', 'fixed', 'removed'] as const;
+export type Change = { type: (typeof CHANGE_TYPES)[number]; text: string };
+
+export type DevLog = {
+  id: string;
+  project_id: string;
+  kind: DevLogKind;
+  title: string;
+  slug: string;
+  entry_date: string;
+  version: string | null;
+  tag: string | null;
+  summary: string;
+  changes: Change[];
+  content: string;
+  document: RichTextDocument | null;
+  github_url: string | null;
+};
+
 export type ProjectBlock = {
   id?: string;
   project_id?: string;
