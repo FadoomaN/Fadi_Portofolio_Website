@@ -13,8 +13,9 @@ export type PageCounts = {
   path: string;
   likes: number;
   dislikes: number;
+  /** Those that visitors can see. */
   comments: number;
-  /** Comments that wait until the owner has read them. */
+  /** Those that wait until the owner has read them. */
   waiting: number;
   latestAt: string;
 };

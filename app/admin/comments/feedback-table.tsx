@@ -57,7 +57,7 @@ function Table({ pages }: { pages: PageCounts[] }) {
             <td>{page.dislikes.toLocaleString('en-GB')}</td>
             <td>
               {page.comments.toLocaleString('en-GB')}
-              {page.waiting > 0 && <small>{page.waiting} waiting</small>}
+              {page.waiting > 0 && <small>+ {page.waiting} waiting</small>}
             </td>
           </tr>
         ))}
