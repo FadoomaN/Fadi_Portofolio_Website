@@ -39,6 +39,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   journey_updates: { published: "thread_id = '10000000-0000-4000-8000-0000000000e1'" },
   manual_news: { published: "status = 'published'" },
   media_assets: 'ownerOnly',
+  page_views: 'ownerOnly',
   project_blocks: { published: "project_id = '10000000-0000-4000-8000-0000000000a3'" },
   project_dev_logs: { published: "id = '10000000-0000-4000-8000-0000000000d1'" },
   project_devlog_blocks: { published: "devlog_id = '10000000-0000-4000-8000-0000000000d1'" },

@@ -2,19 +2,20 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import './globals.css';
 import SiteFooter from './site-footer';
+import ViewCounter from './view-counter';
+import { isAdminHost } from '@/lib/hosts';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { siteSharing } from '@/lib/sharing-metadata';
+import { SITE_URL } from '@/lib/site-url';
 import { loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
 import { normalizeFooterLinks, type FooterSettings } from '@/lib/footer';
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await loadSiteDetails();
   const title = site?.title || 'Fadi Al Hazim — Portfolio';
   const { description: sharedDescription, image } = await siteSharing();
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(SITE_URL),
     title,
     description: site?.description || 'The portfolio of Fadi Al Hazim, creative developer in Sweden.',
     openGraph: { title, description: sharedDescription, type: 'website', url: '/', images: [image] },
@@ -36,10 +37,13 @@ export default async function RootLayout({
     footer = null;
   }
   const { footer: texts } = await loadPageTexts();
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const requested = await headers();
+  const nonce = requested.get('x-nonce') ?? undefined;
+  const isPublic = !isAdminHost(requested.get('host') ?? '');
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="application/rss+xml" title="Fadi Al Hazim" href="/feed.xml" />
         <script
           nonce={nonce}
           suppressHydrationWarning
@@ -51,6 +55,7 @@ export default async function RootLayout({
       <body>
         {children}
         <SiteFooter settings={footer} texts={texts} />
+        {isPublic && <ViewCounter />}
       </body>
     </html>
   );
