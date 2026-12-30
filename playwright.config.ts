@@ -34,6 +34,9 @@ export default defineConfig({
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
       // Its pair. Cloudflare then says yes to every check, but not for this site, so forms are still refused.
       TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+      // The newsletter form is shown only with a key. Nothing listens at the address, so no mail is sent.
+      RESEND_API_KEY: 'not-a-key',
+      MAIL_SERVICE_URL: 'http://127.0.0.1:9',
       ADMIN_LOGIN_USERNAME: OWNER.username,
       ADMIN_AUTH_EMAIL: OWNER.email,
     },

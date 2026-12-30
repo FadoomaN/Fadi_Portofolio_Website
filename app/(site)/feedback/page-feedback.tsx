@@ -1,6 +1,6 @@
 'use client';
 
-import TurnstileCheck from '../journey/turnstile-check';
+import TurnstileCheck from '@/app/components/turnstile-check';
 import type { Feedback, FeedbackPage } from '@/lib/content';
 import Comments from './comments';
 import Reactions from './reactions';

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Icon from '@/app/components/icons';
+import Newsletter from '@/app/components/newsletter';
 import PageHeading from '@/app/components/page-heading';
 import UpdateCard from '@/app/components/update-card';
 import { validPage } from '@/lib/page-number';
@@ -19,7 +20,7 @@ type Props = { searchParams: Promise<{ page?: string }> };
 /** Every news post, also the ones that no longer fit on the home page. */
 export default async function NewsArchive({ searchParams }: Props) {
   const page = validPage((await searchParams).page);
-  const [{ news: texts }, { updates, pages }] = await Promise.all([loadPageTexts(), loadNewsPage(page)]);
+  const [{ news: texts, newsletter }, { updates, pages }] = await Promise.all([loadPageTexts(), loadNewsPage(page)]);
   return (
     <section className="page-width page-section">
       <PageHeading label={texts.label} title={texts.heading}>
@@ -35,6 +36,7 @@ export default async function NewsArchive({ searchParams }: Props) {
         ))}
       </div>
       <Pagination address="/news" page={page} pages={pages} />
+      <Newsletter texts={newsletter} />
     </section>
   );
 }

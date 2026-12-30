@@ -23,6 +23,10 @@ export const SITE_TEXTS = {
     heading: 'News & updates',
     introduction: 'Every note, newest first.',
   },
+  newsletter: {
+    heading: 'News by email',
+    introduction: 'What is new on this site, sent to your inbox.',
+  },
   journey: {
     label: 'Journey',
     heading: 'How I got here',
