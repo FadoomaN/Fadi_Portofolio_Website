@@ -17,6 +17,7 @@ import ContactPanel, { type PublicContactRecord } from './panels/contact';
 import HomePanel from './panels/home';
 import MessagesPanel from './panels/messages';
 import NotesPanel from './panels/notes';
+import PageViewsPanel from './page-views/page-views-panel';
 import Overview from './panels/overview';
 import PageTextsPanel from './panels/page-texts';
 import ProfileEditor from './panels/profile';
@@ -37,6 +38,7 @@ const MENU = [
       { id: 'messages', label: 'Messages' },
       { id: 'comments', label: 'Comments' },
       { id: 'notes', label: 'Private notes' },
+      { id: 'views', label: 'Page views' },
     ],
   },
   {
@@ -203,6 +205,7 @@ export default function AdminWorkspace({
         {active.id === 'media' && <MediaSection />}
         {active.id === 'comments' && <CommentsSection path={path} />}
         {active.id === 'notes' && <NotesPanel />}
+        {active.id === 'views' && <PageViewsPanel />}
         {active.id === 'status' && (path[0] === 'activity' ? <ActivityPanel /> : <StatusPanel />)}
         {active.id === 'home' && <HomePanel />}
         {active.id === 'texts' && <PageTextsPanel />}
