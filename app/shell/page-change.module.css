@@ -1,0 +1,29 @@
+/* A current that runs along the top of the window while the next page is on its way. */
+.line {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  display: none;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent) 75%, #dffffa);
+  box-shadow: 0 0 12px var(--accent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-leaving]) .line {
+    display: block;
+    animation: run 0.9s var(--ease) infinite;
+  }
+}
+
+@keyframes run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

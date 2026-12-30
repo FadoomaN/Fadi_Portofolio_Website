@@ -244,12 +244,23 @@ body:has(.site) {
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(14px);
   }
 }
 
 .page {
-  animation: page-in 0.35s var(--ease);
+  animation: page-in 0.42s var(--ease);
+}
+
+/* The page that the visitor leaves. `app/shell/page-change.tsx` says when. */
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    transition: opacity 0.14s ease-out;
+  }
+
+  :root[data-leaving] .page {
+    opacity: 0.22;
+  }
 }
 
 @keyframes reveal {

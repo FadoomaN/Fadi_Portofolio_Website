@@ -8,6 +8,7 @@ import { switchTheme } from '@/app/theme';
 import { findEntries } from '@/lib/find-entries';
 import type { SitePage } from '@/lib/menu';
 import type { SearchEntry } from '@/lib/search-entries';
+import { leavePage } from './page-change';
 import styles from './quick-search.module.css';
 import headerStyles from './site-header.module.css';
 
@@ -70,7 +71,9 @@ function Search({ pages, onClose }: { pages: SitePage[]; onClose: () => void }) 
   const choose = (choice: Choice) => {
     onClose();
     choice.run?.();
-    if (choice.path) router.push(choice.path);
+    if (!choice.path) return;
+    leavePage(choice.path);
+    router.push(choice.path);
   };
 
   const followKeys = (event: KeyboardEvent) => {

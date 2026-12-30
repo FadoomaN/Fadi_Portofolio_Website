@@ -3,6 +3,7 @@ import AccentStop from '@/app/components/accent-stop';
 import Icon, { type IconName } from '@/app/components/icons';
 import type { FooterLink } from '@/lib/footer';
 import type { PageTexts } from '@/lib/page-texts';
+import ClosingLine from './closing-line';
 import styles from './site-footer.module.css';
 
 /** The names of the icons that the owner chooses from, where they differ from the drawings. */
@@ -38,10 +39,10 @@ export default function SiteFooter({ links, texts }: { links: FooterLink[]; text
         </div>
         <div className={styles.base}>
           <small>© {new Date().getFullYear()} Fadi Al Hazim. All rights reserved.</small>
-          <span className={styles.closing}>
+          <ClosingLine className={styles.closing}>
             <Icon name="code" />
             {texts.closing}
-          </span>
+          </ClosingLine>
           <a className={styles.top} href="#top">
             Back to top
           </a>

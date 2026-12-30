@@ -1,0 +1,41 @@
+/* The hidden drawing of the page. `app/shell/blueprint.tsx` switches it on. */
+:root[data-blueprint] {
+  --blueprint-line: rgb(150 196 255 / 42%);
+}
+
+:root[data-blueprint] .site,
+:root[data-blueprint] .site .always-dark {
+  --background: #0a2a5c;
+  --surface: #0d3069;
+  --ink: #f0f6ff;
+  --quiet: #c6dbfb;
+  --faint: #b3cdf5;
+  --accent: #a9ccff;
+  --accent-fill: #d5e6ff;
+  --accent-fill-hover: #fff;
+  --on-accent: #0a2a5c;
+  --line: rgb(150 196 255 / 42%);
+  --tint: rgb(150 196 255 / 9%);
+  background-color: #0a2a5c;
+  background-image:
+    linear-gradient(rgb(150 196 255 / 13%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(150 196 255 / 13%) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: #f0f6ff;
+}
+
+/* Every part shows its edges. Outlines take no room, so nothing moves. */
+:root[data-blueprint] .site :is(main, header, footer) :is(section, article, nav, div, h1, h2, h3, p, li, a, button) {
+  outline: 1px dashed var(--blueprint-line);
+  outline-offset: 0;
+}
+
+:root[data-blueprint] .site :is(a, button, input, textarea):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+:root[data-blueprint] .site :is(img, video) {
+  filter: grayscale(1) contrast(1.15);
+  opacity: 0.62;
+}
