@@ -17,6 +17,7 @@ type SectionValue = {
   body: string;
   meta: string;
   image: ImageValue | null;
+  /** Kept as it is stored. The page shows every image in the same place. */
   imageSide: 'left' | 'right';
   imageShape: 'portrait' | 'landscape' | 'square';
 };
@@ -26,10 +27,6 @@ const SHAPES = [
   ['portrait', 'Portrait'],
   ['landscape', 'Landscape'],
   ['square', 'Square'],
-] as const;
-const SIDES = [
-  ['left', 'Left of the text'],
-  ['right', 'Right of the text'],
 ] as const;
 
 export default function AboutEditor() {
@@ -158,12 +155,6 @@ function AboutSection({ section, onChange, onRemove }: AboutSectionProps) {
         value={section.imageShape}
         options={SHAPES}
         onChange={(value) => onChange({ imageShape: value as SectionValue['imageShape'] })}
-      />
-      <SelectField
-        label="Image place"
-        value={section.imageSide}
-        options={SIDES}
-        onChange={(value) => onChange({ imageSide: value as SectionValue['imageSide'] })}
       />
       <div className="admin-actions is-wide">
         <button type="button" className="admin-button is-danger" onClick={onRemove}>
