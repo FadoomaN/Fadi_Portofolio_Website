@@ -25,15 +25,15 @@
 }
 
 .brand {
+  --logo-width: 5.35rem;
+  --logo-height: 2.5rem;
+  --logo-position: left;
+
   display: inline-block;
   flex: none;
   /* Three quick presses must not select the logo or zoom in on a phone. */
   touch-action: manipulation;
   user-select: none;
-}
-
-.brand svg {
-  width: 5.35rem;
 }
 
 .navigation {
@@ -176,8 +176,8 @@
 }
 
 @media (max-width: 1130px) {
-  .brand svg {
-    width: 4.7rem;
+  .brand {
+    --logo-width: 4.7rem;
   }
 
   .navigation {
@@ -250,8 +250,8 @@
 }
 
 @media (max-width: 740px) {
-  .brand svg {
-    width: 4.15rem;
+  .brand {
+    --logo-width: 4.15rem;
   }
 
   .tools {

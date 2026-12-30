@@ -1,16 +1,19 @@
 'use client';
 
+import type { Logo } from '@/lib/logo';
 import { CheckField, TextField } from '../components/field';
 import ImageField, { type ImageValue } from '../components/image-field';
 import { Screen, Section } from '../components/screen';
 import StoredForm from '../components/stored-form';
 import { fromLocalField, toLocalField } from '../local-time';
+import LogoSection from './logo-section';
 
 type Announcement = { text: string; href: string | null; endsAt: string | null };
 type Website = {
   title: string;
   description: string;
   image: ImageValue | null;
+  logo: Logo | null;
   announcement: Announcement | null;
   updatedAt: string;
 };
@@ -19,7 +22,7 @@ export default function WebsitePanel() {
   return (
     <Screen
       title="Website"
-      description="How the website presents itself in search results and shared links, and what it announces."
+      description="The logo, how the website looks in search results and shared links, and what it announces."
     >
       <StoredForm<Website> path="/api/admin/settings/site" label="Save settings">
         {({ value, change, problemOf }) => {
@@ -58,6 +61,7 @@ export default function WebsitePanel() {
                   />
                 </div>
               </Section>
+              <LogoSection logo={value.logo} problem={problemOf('logo')} onChange={(logo) => change({ logo })} />
               <Section title="Announcement" description="One line at the top of the website, above the menu.">
                 <CheckField
                   label="Announce something"
