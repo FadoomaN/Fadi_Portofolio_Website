@@ -11,6 +11,8 @@ Unfixed security problems are not listed here, because this repository is public
 | The approved public design: Projects and Journey | Claude 05 | `claude/project-thread-8zs87z` | In review by Claude 04, after #38 and #39 |
 | Projects as threads of dev logs and releases, "What is new", order of the experiences | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 | The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base reviewed, Home next |
+| Templates, and the preview for search and sharing, in the editor | Claude 02 | #37 | In review by Claude 04 |
+| Workspace for each project, order and search for career entries, held comments and activity log in the admin | Claude 02 | Not pushed yet | Written, waits for the server side |
 
 ## Merged
 
