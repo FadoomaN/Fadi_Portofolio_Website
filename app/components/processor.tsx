@@ -6,7 +6,7 @@ export default function Processor() {
   return (
     <span className={styles.housing}>
       <span className={styles.die}>
-        <Monogram />
+        <Monogram isOnProcessor />
         <i />
       </span>
     </span>

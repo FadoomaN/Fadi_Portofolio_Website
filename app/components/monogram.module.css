@@ -2,12 +2,21 @@
 .picture,
 .shape {
   display: block;
+}
+
+.letters {
   width: var(--logo-width);
 }
 
 .picture,
 .shape {
-  height: var(--logo-height);
+  position: relative;
+  top: calc(var(--logo-height) * var(--logo-y));
+  left: calc(var(--logo-width) * var(--logo-x));
+  width: calc(var(--logo-width) * var(--logo-size));
+  /* A large logo is wider than its place, and a global rule would hold pictures back. */
+  max-width: none;
+  height: calc(var(--logo-height) * var(--logo-size));
 }
 
 .picture {

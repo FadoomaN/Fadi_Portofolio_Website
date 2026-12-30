@@ -1,0 +1,15 @@
+/* Lies on the processor in the photo, as slanted as the letters that it replaces. Measured in parts of the photo. */
+.logo {
+  --logo-width: 21cqw;
+  --logo-height: 13.6cqw;
+
+  position: absolute;
+  top: 41.3%;
+  left: 74.4%;
+  display: grid;
+  width: var(--logo-width);
+  height: var(--logo-height);
+  color: #c3c7ca;
+  place-items: center;
+  transform: translate(-50%, -50%) matrix(0.993, 0.118, -0.64, 0.64, 0, 0);
+}

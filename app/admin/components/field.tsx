@@ -76,6 +76,32 @@ export function NumberField({
   );
 }
 
+type RangeFieldProps = {
+  label: string;
+  value: number;
+  limits: readonly [min: number, max: number];
+  hint?: string;
+  onChange: (value: number) => void;
+};
+
+/** A percentage that is easier to find by trying than to know. */
+export function RangeField({ label, value, limits: [min, max], hint, onChange }: RangeFieldProps) {
+  return (
+    <FieldFrame label={label} hint={hint}>
+      <span className="admin-range">
+        <input
+          type="range"
+          min={min}
+          max={max}
+          value={value}
+          onChange={(event) => onChange(Number(event.target.value))}
+        />
+        <output>{value}%</output>
+      </span>
+    </FieldFrame>
+  );
+}
+
 type SelectFieldProps = {
   label: string;
   value: string;
