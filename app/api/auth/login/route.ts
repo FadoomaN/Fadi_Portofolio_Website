@@ -5,6 +5,7 @@ import { readJsonObject } from '@/lib/http';
 import { clearLimit, withinLimit } from '@/lib/server/request-limit';
 import { atSteadyPace } from '@/lib/server/steady-pace';
 import { getAdminLoginEnv, getSupabaseEnv, isAdminUsername } from '@/lib/supabase/env';
+import { fetchInTime } from '@/lib/supabase/fetch-in-time';
 
 const refuse = (error: string, status: number) => NextResponse.json({ error }, { status });
 const LIMIT = { action: 'sign_in', limit: 10, seconds: 15 * 60 };
@@ -38,6 +39,7 @@ export async function POST(request: NextRequest) {
   const response = NextResponse.json({ ok: true, next: '/authenticator' });
   const { url, publishableKey } = getSupabaseEnv();
   const supabase = createServerClient(url, publishableKey, {
+    global: { fetch: fetchInTime },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet) =>

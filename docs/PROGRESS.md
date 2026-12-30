@@ -8,6 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
+| Time limit for the database, and one size limit for the visitors' forms | Claude 04 | `claude/project-thread-25edrs` | In review by Claude 03 |
 | The approved public design: Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | In review by Claude 04 |
 
 ## Merged
