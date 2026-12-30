@@ -4,6 +4,8 @@ import { isLongText, longestText, SITE_TEXTS, type PageTexts } from '@/lib/page-
 import { FieldFrame, TextField } from '../components/field';
 import { Screen, Section } from '../components/screen';
 import StoredForm from '../components/stored-form';
+import { SITE_MENU_PATH } from '../content/content-kinds';
+import { follow } from '../content/item-rows';
 
 type Page = keyof PageTexts;
 type Stored = PageTexts & { updatedAt: string };
@@ -52,6 +54,11 @@ export default function PageTextsPanel() {
     <Screen
       title="Page texts"
       description="The words at the top of each page and in the footer. The grey text is what the website says while a field is empty."
+      actions={
+        <a className="admin-button" href={SITE_MENU_PATH} onClick={(event) => follow(event, SITE_MENU_PATH)}>
+          Menu
+        </a>
+      }
     >
       <StoredForm<Stored> path="/api/admin/settings/pages" label="Save texts">
         {({ value, change, problemOf }) =>
