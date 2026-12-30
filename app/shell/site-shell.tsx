@@ -3,6 +3,7 @@ import { fontVariables } from '@/app/fonts';
 import { currentAnnouncement, loadPages, loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
 import { loadFooterLinks } from '@/lib/footer-links';
 import Announcement from './announcement';
+import EditShortcut from './edit-shortcut';
 import HiddenGame from './hidden-game';
 import SiteFooter from './site-footer';
 import SiteHeader from './site-header';
@@ -30,6 +31,7 @@ export default async function SiteShell({ children }: { children: ReactNode }) {
       </main>
       <SiteFooter links={links} texts={texts.footer} />
       <HiddenGame />
+      <EditShortcut />
     </div>
   );
 }
