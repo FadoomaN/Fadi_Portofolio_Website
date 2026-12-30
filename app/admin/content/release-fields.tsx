@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type KeyboardEvent } from 'react';
+import { MAX_CHANGE, MAX_CHANGES } from '@/lib/projects';
 import { TextField } from '../components/field';
 import type { Change, Snapshot } from './content-api';
 
@@ -10,8 +11,6 @@ const CHANGE_TYPES: [type: Change['type'], name: string][] = [
   ['fixed', 'Fixed'],
   ['removed', 'Removed'],
 ];
-const TEXT_MAX = 300;
-const CHANGES_MAX = 50;
 
 type Props = {
   fields: Snapshot['fields'];
@@ -31,7 +30,7 @@ export default function ReleaseFields({ fields, problemOf, onVersion, onChanges 
   const update = (index: number, change: Partial<Change>) =>
     onChanges(changes.map((line, position) => (position === index ? { ...line, ...change } : line)));
   const add = () => {
-    if (changes.length >= CHANGES_MAX) return;
+    if (changes.length >= MAX_CHANGES) return;
     setAddedLine(changes.length);
     onChanges([...changes, { type: changes.at(-1)!.type, text: '' }]);
   };
@@ -73,7 +72,7 @@ export default function ReleaseFields({ fields, problemOf, onVersion, onChanges 
             <input
               aria-label={`Change ${index + 1}`}
               autoFocus={index === addedLine}
-              maxLength={TEXT_MAX}
+              maxLength={MAX_CHANGE}
               value={text}
               onChange={(event) => update(index, { text: event.target.value })}
               onKeyDown={onKeyDown}
@@ -89,7 +88,7 @@ export default function ReleaseFields({ fields, problemOf, onVersion, onChanges 
             </button>
           </div>
         ))}
-        <button type="button" className="admin-button" disabled={changes.length >= CHANGES_MAX} onClick={add}>
+        <button type="button" className="admin-button" disabled={changes.length >= MAX_CHANGES} onClick={add}>
           Add a change
         </button>
         <small>{problem || 'One line each. Press Enter for the next line.'}</small>

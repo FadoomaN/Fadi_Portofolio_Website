@@ -79,6 +79,7 @@ export function copyOf(kind: ContentKind, snapshot: Snapshot, title: string): Sn
   delete fields.shareTitle;
   delete fields.shareDescription;
   delete fields.version;
+  delete fields.changes;
   if (kind === 'project') fields.featured = false;
   return { ...snapshot, title, slug: slugFrom(title), fields };
 }

@@ -6,10 +6,10 @@ import SaveBar from '../components/save-bar';
 import { itemApi, type LoadedItem } from '../content/content-api';
 import { STAGE_OPTIONS } from '../content/content-kinds';
 import { useUnsavedChanges } from '../unsaved-changes';
-import { useAction } from '../use-action';
+import type { Action } from '../use-action';
 
 type Status = { stage: string | null; progress: number | null; milestone: string };
-type Props = { id: string; project: LoadedItem; onSaved: () => void };
+type Props = { id: string; project: LoadedItem; action: Action; onSaved: () => void };
 
 function readStatus(project: LoadedItem): Status {
   const { fields } = (project.draft ?? project.live)!;
@@ -21,12 +21,11 @@ function readStatus(project: LoadedItem): Status {
 }
 
 /** Saves the fields that change most. A page without other changes is published at once, so that visitors see them. */
-export default function ProjectStatus({ id, project, onSaved }: Props) {
+export default function ProjectStatus({ id, project, action, onSaved }: Props) {
   const [saved] = useState(() => readStatus(project));
   const [status, setStatus] = useState(saved);
   /** The draft can be saved although publishing it failed. A second try then continues from that draft. */
   const storedVersion = useRef(project.version);
-  const action = useAction();
   const dirty = JSON.stringify(status) !== JSON.stringify(saved);
   const isPublishedAtOnce = project.state === 'live';
   useUnsavedChanges(dirty);
@@ -44,6 +43,7 @@ export default function ProjectStatus({ id, project, onSaved }: Props) {
       storedVersion.current = version;
       if (isPublishedAtOnce) await api.publish(version, false);
       onSaved();
+      return isPublishedAtOnce ? 'Saved. Visitors see it now.' : 'Saved in the draft.';
     });
 
   return (

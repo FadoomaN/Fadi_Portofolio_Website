@@ -42,6 +42,7 @@ test('a project is made, gets a log and a release, and says where it stands', as
   await expect(page.getByRole('alert').first()).toBeVisible();
   await page.getByRole('button', { name: 'Save and publish' }).click();
   await expect(page.getByRole('button', { name: 'Save and publish' })).toBeDisabled();
+  await expect(page.getByText('Saved. Visitors see it now.')).toBeVisible();
   const { data } = await db.from('threads').select('project_stage,project_milestone').eq('slug', 'e2e-workshop');
   expect(data).toEqual([{ project_stage: 'building', project_milestone: 'A first version' }]);
 

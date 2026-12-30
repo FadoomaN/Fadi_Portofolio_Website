@@ -6,6 +6,7 @@ import type { ListedItem, LoadedItem } from '../content/content-api';
 import { formatMoment, itemPath, openNew, openPath, STATES } from '../content/content-kinds';
 import { follow } from '../content/item-rows';
 import { confirmDiscard } from '../unsaved-changes';
+import { useAction } from '../use-action';
 import { Loading } from '../use-loaded';
 import ProjectEntries from './project-entries';
 import ProjectStatus from './project-status';
@@ -37,6 +38,8 @@ type Props = { id: string; project: LoadedItem; entries: ListedItem[]; onChanged
 
 function Workspace({ id, project, entries, onChanged }: Props) {
   const snapshot = (project.draft ?? project.live)!;
+  // The form below starts again with each saved version. Kept here, its message stays.
+  const statusAction = useAction();
   const start = (kind: 'log' | 'release') => {
     if (confirmDiscard()) openNew('devlog', { projectId: id, kind });
   };
@@ -70,7 +73,7 @@ function Workspace({ id, project, entries, onChanged }: Props) {
       </Section>
       {project.state !== 'trashed' && (
         <Section title="Where it stands" description="What changes most often, without opening the page.">
-          <ProjectStatus key={project.version} id={id} project={project} onSaved={onChanged} />
+          <ProjectStatus key={project.version} id={id} project={project} action={statusAction} onSaved={onChanged} />
         </Section>
       )}
       <ProjectEntries entries={entries} isProjectPublic={isPublic(project)} />
