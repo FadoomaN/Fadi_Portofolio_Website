@@ -62,6 +62,7 @@ it('lets a signed-in session call only the public and owner functions', async ()
     'last_schedule_run',
     'lock_content_item',
     'media_usage',
+    'page_view_summary',
     'project_entries',
     'project_entry_neighbours',
     'project_progress',
@@ -84,6 +85,7 @@ it('lets a signed-in session call only the public and owner functions', async ()
     'save_thread_entry',
     'schedule_content',
     'set_content_aside',
+    'site_today',
     'sort_categories',
     'sort_experiences',
     'trash_content',
@@ -94,6 +96,7 @@ it('lets a signed-in session call only the public and owner functions', async ()
 it('lets the server record feedback and contact attempts', async () => {
   expect(await callableBy('service_role')).toEqual(
     expect.arrayContaining([
+      'count_page_view',
       'publish_checked_comment',
       'reserve_comment_check',
       'reserve_contact_submission',

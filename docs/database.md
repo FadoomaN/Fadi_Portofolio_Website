@@ -47,6 +47,7 @@ Triggers write `admin_activity`: what the owner created, changed, published or d
 
 `comment_rules` says which comments wait for the owner. A waiting comment has the status `pending`, and visitors do not see it.
 
+`page_views` counts how often each public page is opened, per day in Swedish time. The browser sends the address of the page (`app/view-counter.tsx`), and `count_page_view` counts it only when `public_page_title` knows the page. A new kind of public page has to be added there.
 A project is a thread of entries in `project_dev_logs`. `kind` says if one is a log or a release, and a release has a version and `changes`. Both are items of the kind `devlog`, so they share drafts, history, schedule and trash. The public pages read them through `lib/project-entries.ts`, and what is new on the site through `lib/public-updates.ts`. Their database functions run with the rights of the visitor and also filter on `published`, because the owner may read drafts.
 
 The routes are under `app/api/admin/items`. `lib/server/content-snapshot.ts` converts between the editor's shape and the columns, and `lib/content-document.ts` checks and converts the article text.

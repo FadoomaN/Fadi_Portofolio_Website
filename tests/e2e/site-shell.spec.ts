@@ -53,9 +53,12 @@ test('the website is dark until the visitor chooses, and remembers the choice', 
 
 test('the search opens with the keyboard and leads to a page', async ({ page }) => {
   await page.goto('/about');
-  await page.keyboard.press('Control+k');
   const search = page.getByRole('combobox', { name: 'Search the site' });
-  await expect(search).toBeFocused();
+  // The page can be shown a moment before its script listens for the keys.
+  await expect(async () => {
+    await page.keyboard.press('Control+k');
+    await expect(search).toBeFocused({ timeout: 1_000 });
+  }).toPass();
   await search.fill('contact');
   await expect(page.getByRole('option')).toHaveCount(1);
   await page.keyboard.press('Enter');
