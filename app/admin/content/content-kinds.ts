@@ -24,6 +24,8 @@ export const STATES: Record<ContentState, string> = {
 export const QUICK_POST = '/content/quick';
 export const TEMPLATE_LIST = '/content/templates';
 export const CALENDAR = '/content/calendar';
+export const PAGE_TEXTS = '/texts';
+export const SITE_MENU_PATH = '/texts/menu';
 /** The names of `PROJECT_STAGES`. */
 export const STAGES: Record<ProjectStage, string> = {
   idea: 'Idea',

@@ -8,6 +8,7 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
+| The menu of the website in the admin, then restoring from a copy | Claude 02 | `claude/project-thread-zs9dzs` | In review |
 
 ## Merged
 

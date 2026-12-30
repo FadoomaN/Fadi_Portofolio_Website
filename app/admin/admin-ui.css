@@ -325,6 +325,20 @@
   color: var(--admin-quiet);
   white-space: nowrap;
 }
+.site-menu .admin-stack-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem auto auto;
+  gap: 0.75rem;
+  padding: 0.9rem;
+}
+@media (max-width: 800px) {
+  .site-menu .admin-stack-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .site-menu .admin-field {
+    grid-column: 1 / -1;
+  }
+}
 .career-order .admin-stack-row {
   flex-wrap: nowrap;
 }
