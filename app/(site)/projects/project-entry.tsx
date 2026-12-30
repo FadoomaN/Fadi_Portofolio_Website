@@ -1,5 +1,6 @@
 import { entryPath } from '@/lib/project-links';
 import type { ProjectEntry as Entry } from '@/lib/project-entries';
+import { versionBeside } from '@/lib/release-version';
 import TimelineEntry from '../timeline/timeline-entry';
 import { ChangeExcerpt } from './change-list';
 import { NewEntryMark } from './new-marks';
@@ -13,6 +14,7 @@ type Props = {
 /** One dev log or release in a project's thread. A release stands out and shows its version and changes. */
 export default function ProjectEntry({ entry, project }: Props) {
   const isRelease = entry.kind === 'release';
+  const version = isRelease && versionBeside(entry.title, entry.version);
   return (
     <TimelineEntry
       href={entryPath(project.slug, entry.slug)}
@@ -23,7 +25,7 @@ export default function ProjectEntry({ entry, project }: Props) {
       highlighted={isRelease}
       label={
         <>
-          {isRelease ? <span className={styles.version}>{entry.version}</span> : null}
+          {version && <span className={styles.version}>{version}</span>}
           <span>{isRelease ? 'Release' : entry.tag || 'Dev log'}</span>
           <NewEntryMark projectId={project.id} publishedAt={entry.publishedAt} />
         </>

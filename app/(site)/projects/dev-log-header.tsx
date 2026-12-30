@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { formatDate } from '@/lib/format-date';
 import type { Change, DevLogKind } from '@/lib/projects';
+import { versionBeside } from '@/lib/release-version';
 import Icon from '@/app/components/icons';
 import { ChangeGroups } from './change-list';
 import styles from './dev-log-header.module.css';
@@ -31,10 +32,11 @@ export default function DevLogHeader({
   actions,
 }: Props) {
   const isRelease = kind === 'release';
+  const releaseVersion = isRelease && versionBeside(title, version);
   const details = [isRelease ? 'Release' : 'Dev log', entryDate && formatDate(entryDate), tag, !isRelease && version];
   return (
     <header className={styles.header}>
-      {isRelease && version && <p className={styles.version}>{version}</p>}
+      {releaseVersion && <p className={styles.version}>{releaseVersion}</p>}
       <h1>{title}</h1>
       <p className={styles.details}>{details.filter(Boolean).join(' · ')}</p>
       {summary && <p className={styles.summary}>{summary}</p>}
