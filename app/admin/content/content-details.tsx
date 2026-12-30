@@ -117,11 +117,6 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
             problem={problemOf('sortOrder')}
             onChange={(value) => setField('sortOrder', value)}
           />
-          <CheckField
-            label="Allow comments"
-            checked={fields.commentsEnabled !== false}
-            onChange={(checked) => setField('commentsEnabled', checked)}
-          />
         </>
       )}
       {kind === 'devlog' && (
@@ -172,6 +167,13 @@ export default function ContentDetails({ kind, snapshot, problemOf, threads, isP
             onChange={(checked) => setField('featured', checked)}
           />
         </>
+      )}
+      {(kind === 'project' || kind === 'journey') && (
+        <CheckField
+          label="Allow comments"
+          checked={fields.commentsEnabled !== false}
+          onChange={(checked) => setField('commentsEnabled', checked)}
+        />
       )}
       <SharingFields kind={kind} snapshot={snapshot} problemOf={problemOf} onChange={setField} />
     </div>

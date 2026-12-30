@@ -34,6 +34,7 @@ const formOf = (thread: Thread | undefined, nextOrder: number) => ({
   featured: thread?.featured ?? false,
   sortOrder: (thread?.sort_order ?? nextOrder) as number | null,
   status: thread?.status ?? 'draft',
+  commentsEnabled: thread?.comments_enabled ?? true,
 });
 type Form = ReturnType<typeof formOf>;
 
@@ -177,6 +178,11 @@ export default function ThreadEditor({ thread, nextOrder, categories, onCategory
               label="Show before other threads"
               checked={form.featured}
               onChange={(featured) => change({ featured })}
+            />
+            <CheckField
+              label="Allow comments"
+              checked={form.commentsEnabled}
+              onChange={(commentsEnabled) => change({ commentsEnabled })}
             />
           </div>
         </fieldset>
