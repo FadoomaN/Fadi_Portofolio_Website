@@ -19,6 +19,7 @@ const adminPages = [
   '/content',
   '/media',
   '/preview/news/x',
+  '/edit?page=/projects',
   '/threads',
   '/career',
   '/contact',

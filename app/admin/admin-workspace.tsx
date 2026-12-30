@@ -22,6 +22,7 @@ import PageTextsPanel from './panels/page-texts';
 import ProfileEditor from './panels/profile';
 import ProjectsSection from './projects/projects-section';
 import SecurityPanel from './security/security-panel';
+import Shortcuts from './shortcuts/shortcuts';
 import SiteMenuPanel from './panels/site-menu';
 import StatusSection from './panels/status-section';
 import WebsitePanel from './panels/website';
@@ -137,6 +138,7 @@ export default function AdminWorkspace({
 
   return (
     <section className="admin-workspace" aria-label="Administrator workspace">
+      <Shortcuts />
       <header className="admin-topbar">
         <button
           ref={menuButton}
