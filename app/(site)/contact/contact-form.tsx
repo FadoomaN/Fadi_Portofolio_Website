@@ -1,49 +1,17 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { fetchAnswer } from '@/app/fetch-answer';
-import TurnstileCheck from '../journey/turnstile-check';
+import BotTrap from '@/app/components/bot-trap';
+import TurnstileCheck from '@/app/components/turnstile-check';
+import { usePublicForm } from '@/app/components/use-public-form';
 import styles from './contact-form.module.css';
 
 type Props = { siteKey?: string; sentText: string };
 
-const FAILED = 'Your message could not be sent.';
-
-function sendMessage(fields: object) {
-  const request = {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(fields),
-  };
-  return fetchAnswer('/api/contact', request, FAILED);
-}
-
 export default function ContactForm({ siteKey, sentText }: Props) {
-  const [token, setToken] = useState('');
-  const [attempts, setAttempts] = useState(0);
-  const [isSending, setIsSending] = useState(false);
-  const [isSent, setIsSent] = useState(false);
-  const [problem, setProblem] = useState('');
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setIsSending(true);
-    setIsSent(false);
-    setProblem('');
-    try {
-      await sendMessage({ ...Object.fromEntries(new FormData(form)), turnstileToken: token });
-      form.reset();
-      setIsSent(true);
-    } catch (reason) {
-      setProblem((reason as Error).message);
-    } finally {
-      // Every check from Cloudflare can be used once.
-      setToken('');
-      setAttempts((count) => count + 1);
-      setIsSending(false);
-    }
-  };
+  const { token, setToken, attempts, isSending, isSent, problem, submit } = usePublicForm(
+    '/api/contact',
+    'Your message could not be sent.',
+  );
 
   return (
     <form className="form" onSubmit={submit}>
@@ -65,8 +33,7 @@ export default function ContactForm({ siteKey, sentText }: Props) {
         Message
         <textarea name="message" required minLength={10} maxLength={5000} rows={8} />
       </label>
-      {/* People never see this field. Programs that fill in everything give themselves away. */}
-      <input className={styles.trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <BotTrap />
       {siteKey ? (
         <TurnstileCheck siteKey={siteKey} onToken={setToken} revision={attempts} action="contact" />
       ) : (

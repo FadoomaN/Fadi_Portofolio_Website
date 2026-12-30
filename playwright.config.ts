@@ -32,6 +32,10 @@ export default defineConfig({
       SUPABASE_SERVICE_ROLE_KEY: secretKey,
       // Cloudflare's public key for tests. Without a key, the forms say that they are not configured.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+      TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+      // The newsletter form is shown only with a key. Nothing listens at the address, so no mail is sent.
+      RESEND_API_KEY: 'not-a-key',
+      MAIL_SERVICE_URL: 'http://127.0.0.1:9',
       ADMIN_LOGIN_USERNAME: OWNER.username,
       ADMIN_AUTH_EMAIL: OWNER.email,
     },
