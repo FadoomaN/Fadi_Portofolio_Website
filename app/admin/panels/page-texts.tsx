@@ -8,16 +8,19 @@ import StoredForm from '../components/stored-form';
 type Page = keyof PageTexts;
 type Stored = PageTexts & { updatedAt: string };
 
-const PAGES: [page: Page, name: string][] = [
-  ['about', 'About'],
-  ['journey', 'Journey'],
-  ['projects', 'Projects'],
-  ['experiences', 'Experiences'],
-  ['contact', 'Contact'],
-  ['footer', 'Footer'],
-];
+/** The compiler refuses a page or a text of the website that has no name here, so none is left out of the screen. */
+type Field = { [Name in Page]: keyof PageTexts[Name] }[Page];
 
-const FIELDS: Record<string, { label: string; isLong?: boolean }> = {
+const PAGES: Record<Page, string> = {
+  about: 'About',
+  journey: 'Journey',
+  projects: 'Projects',
+  experiences: 'Experiences',
+  contact: 'Contact',
+  footer: 'Footer',
+};
+
+const FIELDS: Record<Field, { label: string; isLong?: boolean }> = {
   label: { label: 'Small line above the heading' },
   heading: { label: 'Heading' },
   introduction: { label: 'Introduction', isLong: true },
@@ -36,14 +39,14 @@ export default function PageTextsPanel() {
     >
       <StoredForm<Stored> path="/api/admin/settings/pages" label="Save texts">
         {({ value, change, problemOf }) =>
-          PAGES.map(([page, name]) => {
+          (Object.entries(PAGES) as [Page, string][]).map(([page, name]) => {
             const written: Record<string, string> = value[page];
             return (
               <Section key={page} title={name}>
                 {Object.entries(SITE_TEXTS[page]).map(([field, own]) => (
                   <PageText
                     key={field}
-                    {...FIELDS[field]}
+                    {...FIELDS[field as Field]}
                     value={written[field]}
                     own={own}
                     problem={problemOf(`${page}.${field}`)}
