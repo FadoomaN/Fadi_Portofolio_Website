@@ -75,6 +75,15 @@ test.each(['title', 'description', 'image', 'announcement'])('site settings with
   expect(() => readSite(without(site, field))).toThrow('The form is incomplete');
 });
 
+test('the logo can be set, removed or left as it is', () => {
+  const logo = { src: '/logo.png', followsTheme: true };
+  expect(readSite({ ...site, logo })).toMatchObject({ logo });
+  expect(readSite({ ...site, logo: null })).toMatchObject({ logo: null });
+  expect(readSite(site)).not.toHaveProperty('logo');
+  expect(() => readSite({ ...site, logo: { ...logo, src: 'javascript:alert(1)' } })).toThrow('The logo needs');
+  expect(() => readSite({ ...site, logo: { src: '/logo.png' } })).toThrow('The logo is invalid.');
+});
+
 describe('site settings', () => {
   test('read an announcement with an end date', () => {
     const announcement = { text: ' Open day ', href: '/news/open-day', endsAt: '2027-01-01T12:00:00+01:00' };
