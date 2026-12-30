@@ -26,6 +26,9 @@ export function applyTheme(mode: ThemeMode) {
   document.documentElement.dataset.themeMode = mode;
 }
 
+/** What the page looks like without a choice. */
+export const showStoredTheme = () => applyTheme(storedTheme());
+
 /** The button in the website's header has two states. The admin also offers "system". */
 export function switchTheme() {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

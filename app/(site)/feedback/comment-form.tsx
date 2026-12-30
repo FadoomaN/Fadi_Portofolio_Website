@@ -17,6 +17,8 @@ const THANKS: Record<CommentOutcome, string> = {
 export default function CommentForm({ turnstileSiteKey, busy, onPublish }: Props) {
   const [name, setName] = useState('');
   const [body, setBody] = useState('');
+  // Cloudflare is asked only when somebody starts to write.
+  const [isUsed, setIsUsed] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [attempts, setAttempts] = useState(0);
   const [outcome, setOutcome] = useState<CommentOutcome | null>(null);
@@ -46,7 +48,7 @@ export default function CommentForm({ turnstileSiteKey, busy, onPublish }: Props
   }
 
   return (
-    <form className={`form ${styles.form}`} onSubmit={publish}>
+    <form className={`form ${styles.form}`} onSubmit={publish} onFocus={() => setIsUsed(true)}>
       <label>
         Your name
         <input
@@ -76,7 +78,7 @@ export default function CommentForm({ turnstileSiteKey, busy, onPublish }: Props
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      {turnstileSiteKey && (
+      {turnstileSiteKey && isUsed && (
         <TurnstileCheck siteKey={turnstileSiteKey} onToken={setTurnstileToken} revision={attempts} />
       )}
       <p className={styles.note}>

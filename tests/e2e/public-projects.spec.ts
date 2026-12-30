@@ -228,13 +228,20 @@ test('an entry leads to the ones around it', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Log number ${LOGS - 1}`);
 });
 
-test('entries that came after the last visit are marked', async ({ page }) => {
+test('entries that came after the last visit are marked, only when the visitor asks for it', async ({ page }) => {
+  const stored = () => page.evaluate(() => localStorage.getItem('marked-visits'));
+  const choice = page.getByRole('button', { name: 'Mark what is new when I come back' });
   await page.goto(address);
-  await expect(entries(page).first()).toBeVisible();
+  await expect(choice).toHaveAttribute('aria-pressed', 'false');
+  expect(await stored()).toBeNull();
+
+  await choice.click();
+  await expect(choice).toHaveAttribute('aria-pressed', 'true');
+  expect(JSON.parse((await stored())!)).toHaveProperty(projectId);
   await expect(page.getByText('new since your last visit')).toHaveCount(0);
 
   await page.evaluate(
-    ([id, latest]) => localStorage.setItem('project-visits', JSON.stringify({ [id]: { previous: null, latest } })),
+    ([id, latest]) => localStorage.setItem('marked-visits', JSON.stringify({ [id]: { previous: null, latest } })),
     [projectId, new Date(Date.now() - 2 * DAY).toISOString()],
   );
   await page.goto(address);
@@ -244,6 +251,10 @@ test('entries that came after the last visit are marked', async ({ page }) => {
   // Still the same visit.
   await page.reload();
   await expect(page.getByText('1 new since your last visit')).toBeVisible();
+
+  await choice.click();
+  await expect(page.getByText('new since your last visit')).toHaveCount(0);
+  expect(await stored()).toBeNull();
 });
 
 test('addresses that lead nowhere are not found, and the earlier log page leads to the project', async ({ page }) => {

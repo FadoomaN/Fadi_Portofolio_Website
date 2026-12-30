@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from './supabase/server';
 import { fillSharedBlocks } from './shared-blocks';
 import { isUuid } from './uuid';
 import { feedbackSettings } from './server/form-checks';
+import { FEEDBACK_COOKIE } from './server/public-form';
 import type { Entry, Feedback, FeedbackPage, Subthread, Thread } from './content';
 
 export const getThread = cache(async (destination: 'journey' | 'projects', slug: string) => {
@@ -58,7 +59,7 @@ export async function getSubthreadPost(subthreadId: string) {
 }
 export async function getFeedbackSnapshot({ kind, id }: FeedbackPage): Promise<Feedback | null> {
   const db = await createServerSupabaseClient();
-  const visitor = (await cookies()).get('portfolio-visitor')?.value;
+  const visitor = (await cookies()).get(FEEDBACK_COOKIE)?.value;
   const { data, error } = await db.rpc('page_feedback', {
     p_kind: kind,
     p_id: id,

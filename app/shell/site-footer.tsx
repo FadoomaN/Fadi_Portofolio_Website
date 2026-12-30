@@ -43,6 +43,9 @@ export default function SiteFooter({ links, texts }: { links: FooterLink[]; text
             <Icon name="code" />
             {texts.closing}
           </ClosingLine>
+          <Link className={styles.privacy} href="/privacy">
+            Privacy and cookies
+          </Link>
           <a className={styles.top} href="#top">
             Back to top
           </a>

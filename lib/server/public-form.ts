@@ -5,6 +5,10 @@ import { isUuid } from '@/lib/uuid';
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+/** The cookies of the website. Each is set only when the visitor sends something. */
+export const FEEDBACK_COOKIE = 'portfolio-visitor';
+export const CONTACT_COOKIE = 'portfolio-contact-visitor';
+
 /** A form that cannot be accepted. The visitor reads the message, and the page acts on the code. */
 export class FormError extends Error {
   constructor(
@@ -53,5 +57,11 @@ export function rememberVisitor(request: NextRequest, response: NextResponse, co
     path: '/',
     maxAge: ONE_YEAR,
   });
+  return response;
+}
+
+export function forgetVisitor(response: NextResponse) {
+  response.cookies.delete(FEEDBACK_COOKIE);
+  response.cookies.delete(CONTACT_COOKIE);
   return response;
 }
