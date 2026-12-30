@@ -39,7 +39,7 @@ export default function HomePanel() {
                   value={fields.value.image}
                   shapes={['portrait']}
                   problem={fields.problemOf('image')}
-                  hint="It stands to the left of the processor, above your name. On a phone it comes first. Without one, only the processor is shown."
+                  hint="It stands at the left edge, beside your name and the processor. On a phone it comes first. Without one, only the processor is shown."
                   onChange={(image) => fields.change({ image })}
                 />
               </div>

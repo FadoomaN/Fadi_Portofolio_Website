@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, type PointerEvent } from 'react';
-import type { Image } from '@/lib/server/image-input';
 import LargeProcessor from './large-processor';
 import styles from './processor-scene.module.css';
 
@@ -17,8 +16,8 @@ const SPARKS = [
 const DRIFT_X = 16;
 const DRIFT_Y = 12;
 
-/** The large processor, which follows a mouse a little, and the picture that the owner chose, if any. */
-export default function ProcessorScene({ portrait }: { portrait: Image | null }) {
+/** The large processor behind the words, which follows a mouse a little. */
+export default function ProcessorScene({ isBesidePortrait }: { isBesidePortrait: boolean }) {
   const board = useRef<HTMLDivElement>(null);
 
   const follow = (event: PointerEvent) => {
@@ -34,18 +33,13 @@ export default function ProcessorScene({ portrait }: { portrait: Image | null })
 
   return (
     <div className={styles.scene} onPointerMove={follow} onPointerLeave={settle}>
-      <div className={`${styles.place} ${portrait ? styles.besidePortrait : ''}`}>
+      <div className={`${styles.place} ${isBesidePortrait ? styles.besidePortrait : ''}`}>
         <div className={styles.board} ref={board}>
           <Processor />
         </div>
       </div>
-      {portrait && <Portrait {...portrait} />}
     </div>
   );
-}
-
-function Portrait({ src, alt, focalX, focalY }: Image) {
-  return <img className={styles.portrait} src={src} alt={alt} style={{ objectPosition: `${focalX}% ${focalY}%` }} />;
 }
 
 /** Current runs along the copper in the photo. */
