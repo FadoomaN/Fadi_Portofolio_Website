@@ -16,22 +16,26 @@ type Props = {
 export default function Comments({ pageId, feedback, busy, hasMore, onPublish, onLoadMore }: Props) {
   const headingId = `comments-${pageId}`;
   return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId}>
-        Comments <small>{feedback?.commentCount ?? ''}</small>
-      </h2>
-      {feedback && <CommentAccess feedback={feedback} busy={busy} onPublish={onPublish} />}
-      {feedback?.commentsEnabled && !feedback.comments.length && <p className={styles.note}>No comments yet.</p>}
-      <ul className={styles.comments}>
-        {feedback?.comments.map((comment) => (
-          <Comment comment={comment} key={comment.id} />
-        ))}
-      </ul>
-      {hasMore && (
-        <button className="button button-outline" type="button" onClick={onLoadMore} disabled={busy}>
-          Show more comments
-        </button>
-      )}
+    <section className={styles.conversation} aria-labelledby={headingId}>
+      <div>
+        <h2 id={headingId}>
+          Comments <small>{feedback?.commentCount ?? ''}</small>
+        </h2>
+        {feedback && <CommentAccess feedback={feedback} busy={busy} onPublish={onPublish} />}
+      </div>
+      <div>
+        {feedback?.commentsEnabled && !feedback.comments.length && <p className={styles.note}>No comments yet.</p>}
+        <ul className={styles.comments}>
+          {feedback?.comments.map((comment) => (
+            <Comment comment={comment} key={comment.id} />
+          ))}
+        </ul>
+        {hasMore && (
+          <button className="button button-outline" type="button" onClick={onLoadMore} disabled={busy}>
+            Show more comments
+          </button>
+        )}
+      </div>
     </section>
   );
 }
