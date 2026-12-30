@@ -18,13 +18,14 @@ export default function MediaSection() {
           if (id !== selectedId && confirmDiscard()) setSelectedId(id);
         }}
       >
-        {({ items, onChanged, onRemoved }) => {
+        {({ items, onAdded, onChanged, onRemoved }) => {
           const item = items.find(({ id }) => id === selectedId);
           return (
             item && (
               <MediaDetails
                 key={item.id}
                 item={item}
+                onAdded={onAdded}
                 onChanged={onChanged}
                 onRemoved={() => {
                   onRemoved(item.id);

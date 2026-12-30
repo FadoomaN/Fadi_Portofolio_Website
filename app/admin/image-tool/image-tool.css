@@ -1,0 +1,81 @@
+.image-tool {
+  width: min(46rem, calc(100vw - 2rem));
+}
+.crop-stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 6rem;
+  margin: 0 auto 1rem;
+  /* Shows through where the picture is transparent. */
+  background: repeating-conic-gradient(#8b949b 0 25%, #b9c0c5 0 50%) 0 0 / 1rem 1rem;
+  cursor: grab;
+  /* A finger moves the picture and not the page. */
+  touch-action: none;
+  user-select: none;
+}
+.crop-stage img {
+  position: absolute;
+  max-width: none;
+}
+.crop-frame {
+  position: absolute;
+  outline: 2px solid #fff;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 55%);
+}
+.crop-frame button {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: none;
+  touch-action: none;
+}
+.crop-move {
+  inset: 0;
+  cursor: move;
+}
+.crop-corner {
+  width: 2rem;
+  height: 2rem;
+}
+.crop-corner::before {
+  position: absolute;
+  inset: 0.6rem;
+  border: 1px solid #1b1f23;
+  background: #fff;
+  content: '';
+}
+.crop-frame button:focus-visible {
+  outline: 3px solid var(--current);
+  outline-offset: -3px;
+}
+.crop-corner:is(.is-top-left, .is-bottom-right) {
+  cursor: nwse-resize;
+}
+.crop-corner:is(.is-top-right, .is-bottom-left) {
+  cursor: nesw-resize;
+}
+.crop-corner:is(.is-top-left, .is-top-right) {
+  top: -0.6rem;
+}
+.crop-corner:is(.is-bottom-left, .is-bottom-right) {
+  bottom: -0.6rem;
+}
+.crop-corner:is(.is-top-left, .is-bottom-left) {
+  left: -0.6rem;
+}
+.crop-corner:is(.is-top-right, .is-bottom-right) {
+  right: -0.6rem;
+}
+.image-tool-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  align-items: end;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.image-tool-controls label {
+  margin-bottom: 0;
+}
+.image-tool-controls select {
+  font-weight: 400;
+}

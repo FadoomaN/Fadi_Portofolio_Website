@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { errorMessage, uploadMedia } from '../admin-request';
+import AdjustButton from '../image-tool/adjust-button';
 import LibraryButton from '../media/library-button';
 import { FieldFrame } from './field';
 
@@ -119,6 +120,9 @@ export default function ImageField({
             place(src, alt);
           }}
         />
+        {value && (
+          <AdjustButton src={value.src} disabled={busy} onAdjusted={async (file) => place(await uploadMedia(file))} />
+        )}
         {value && !isRequired && (
           <button type="button" className="admin-button" onClick={() => onChange(null)}>
             {removeLabel}
