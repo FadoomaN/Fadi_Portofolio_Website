@@ -20,6 +20,17 @@ test('a request without an answer ends as an AbortError after eight seconds', as
   await ended;
 });
 
+test('an image may take longer to send', async () => {
+  vi.stubGlobal('fetch', neverAnswers);
+  let hasEnded = false;
+  const sending = fetchInTime('https://supabase.test/storage/v1/object/media/a.png').catch(() => (hasEnded = true));
+  await vi.advanceTimersByTimeAsync(59_000);
+  expect(hasEnded).toBe(false);
+  await vi.advanceTimersByTimeAsync(1_000);
+  await sending;
+  expect(hasEnded).toBe(true);
+});
+
 test('the caller can still stop its request', async () => {
   vi.stubGlobal('fetch', neverAnswers);
   const caller = new AbortController();

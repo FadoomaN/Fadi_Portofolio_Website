@@ -5,6 +5,9 @@ const publicUrl = (path: string) => `http://127.0.0.1:3111${path}`;
 const text = (value: string) =>
   JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: value }] }] });
 
+/** The editing area holds the editor that it belongs to. */
+type WithEditor = HTMLElement & { editor: { state: { selection: { head: number } } } };
+
 test.use({ storageState: SESSION_FILE });
 
 test('About keeps text typed mid-sentence and a code block, in the editor and in public', async ({ page, browser }) => {
@@ -16,17 +19,18 @@ test('About keeps text typed mid-sentence and a code block, in the editor and in
   await page.goto('/about');
   const editor = page.getByRole('region', { name: 'Introduction' }).locator('.tiptap');
   await editor.click();
-  // The editor learns about a moved cursor from an event that follows the key press, so press at the
-  // speed of a held key. Faster presses overtake that event and the cursor falls back.
-  const move = async (key: string) => {
+  // The editor learns about a moved cursor from an event that follows the key press. Typing before that
+  // event puts the text where the cursor was, so wait until the editor knows the new place.
+  const cursor = () => editor.evaluate((element: WithEditor) => element.editor.state.selection.head);
+  const move = async (key: string, place: number) => {
     await page.keyboard.press(key);
-    await page.waitForTimeout(30);
+    await expect.poll(cursor).toBe(place);
   };
-  await move('Home');
-  for (let step = 0; step < 5; step += 1) await move('ArrowRight');
+  await move('Home', 1);
+  for (let step = 1; step <= 5; step += 1) await move('ArrowRight', 1 + step);
   await page.keyboard.type(', brave new', { delay: 20 });
   await expect(editor).toHaveText('Hello, brave new world');
-  await move('End');
+  await move('End', 1 + 'Hello, brave new world'.length);
   await page.keyboard.press('Enter');
   await page.keyboard.type('``` ');
   await page.keyboard.type('int main() {}');
