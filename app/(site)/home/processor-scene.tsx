@@ -35,7 +35,7 @@ export default function ProcessorScene({ chosenImage }: { chosenImage: Image | n
 
   return (
     <div className={styles.scene} onPointerMove={follow} onPointerLeave={settle}>
-      <div className={styles.place}>
+      <div className={chosenImage ? styles.chosenPlace : styles.place}>
         <div className={styles.board} ref={board}>
           {chosenImage ? <ChosenImage {...chosenImage} /> : <Processor />}
         </div>
