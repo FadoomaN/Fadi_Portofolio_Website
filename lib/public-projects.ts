@@ -1,5 +1,7 @@
 import { cache } from 'react';
 import { documentToBlocks } from './content-document';
+import { newsExcerpt, newsText } from './news';
+import type { ProjectEntry } from './project-entries';
 import type { DevLog, Project, ProjectBlock } from './projects';
 import { createServerSupabaseClient } from './supabase/server';
 
@@ -79,6 +81,24 @@ export async function loadEntryText(entry: DevLog) {
   if (blocks.length || !entry.content) return blocks;
   return [{ type: 'text' as const, data: { text: entry.content } }];
 }
+
+/** Gives the entries that have no summary the start of their text instead, so that visitors can choose from a list. */
+export async function withOpenings(entries: ProjectEntry[]) {
+  const unsummarized = entries.filter((entry) => !entry.summary).map((entry) => entry.id);
+  if (!unsummarized.length) return entries;
+  const db = await createServerSupabaseClient();
+  const { data, error } = await db
+    .from('project_dev_logs')
+    .select('id,content,document')
+    .in('id', unsummarized)
+    .eq('status', 'published');
+  if (error) throw new Error(UNAVAILABLE);
+  const openings = new Map(data.map((log) => [log.id, openingOf(log)]));
+  return entries.map((entry) => ({ ...entry, summary: entry.summary || openings.get(entry.id) || '' }));
+}
+
+const openingOf = ({ content, document }: Pick<DevLog, 'content' | 'document'>) =>
+  newsExcerpt(newsText({ summary: '', body: content, document }));
 
 /** Texts from before the present editor are stored as blocks in a table of their own. */
 async function textBlocks({ document }: StoredText, earlier: { table: string; owner: string; id: string }) {

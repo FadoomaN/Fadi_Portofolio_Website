@@ -5,7 +5,7 @@ import { followRedirect } from '@/lib/content-redirects';
 import { loadProjectEntries, loadProjectProgress } from '@/lib/project-entries';
 import { outsideLink, projectPath, repositoryLink } from '@/lib/project-links';
 import type { Project } from '@/lib/projects';
-import { getProject, loadProjectText } from '@/lib/public-projects';
+import { getProject, loadProjectText, withOpenings } from '@/lib/public-projects';
 import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import InnerPage from '../../inner-page';
@@ -112,7 +112,7 @@ async function ProjectUpdates({ project, onlyReleases, page, canFilter }: Update
   return (
     <ProjectThread
       project={{ id: project.id, slug: project.slug, title: project.title }}
-      entries={shown.entries}
+      entries={await withOpenings(shown.entries)}
       page={shown.page}
       pages={shown.pages}
       onlyReleases={onlyReleases}
