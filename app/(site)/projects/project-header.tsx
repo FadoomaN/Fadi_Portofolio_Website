@@ -1,71 +1,87 @@
+import type { ReactNode } from 'react';
+import { formatDate, formatMonth } from '@/lib/format-date';
+import type { ProjectStage as Stage } from '@/lib/projects';
+import Icon from '@/app/components/icons';
+import PageHeading from '@/app/components/page-heading';
+import ProjectStage from './project-stage';
+import Technologies from './technologies';
+import styles from './project-header.module.css';
+
 type Cover = { src: string; alt: string; focalX: number; focalY: number };
 type Props = {
   title: string;
   domain: string;
-  status: string;
+  description: string;
+  stage: Stage | null;
   version: string | null;
   startedOn: string | null;
-  updatedAt: string;
-  tags: string[];
+  /** The date of the newest dev log or release. */
+  latestOn: string | null;
   progress: number | null;
-  repository: string | null;
+  tags: string[];
+  repositoryUrl?: string;
+  liveUrl?: string;
   cover: Cover | null;
 };
 
-const formatMonth = (value: string) =>
-  new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }).format(new Date(value));
-
 /** The top of a project page, as visitors see it and as the admin preview shows it. */
-export default function ProjectHeader({
-  title,
-  domain,
-  status,
-  version,
-  startedOn,
-  updatedAt,
-  tags,
-  progress,
-  repository,
-  cover,
-}: Props) {
-  const facts: Array<[string, string]> = [
-    ['STATUS', status.toUpperCase()],
-    ['VERSION', version || '—'],
-    ['DOMAIN', domain || '—'],
-    ['STARTED', startedOn || '—'],
-    ['UPDATED', formatMonth(updatedAt)],
-    ['STACK', tags.join(' / ') || '—'],
-  ];
-  if (progress !== null) facts.push(['PROGRESS', `${progress}%`]);
+export default function ProjectHeader(project: Props) {
+  const { title, domain, description, tags, repositoryUrl, liveUrl, cover } = project;
   return (
-    <>
-      <header className="project-header">
-        <p>PROJECT / {domain || 'OTHER'}</p>
-        <h1>{title}</h1>
-        <dl>
-          {facts.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-          {repository && (
-            <div>
-              <dt>REPOSITORY</dt>
-              <dd>
-                <a href={`https://github.com/${repository}`} target="_blank" rel="noreferrer">
-                  GitHub ↗
+    <header>
+      <div className={cover ? `${styles.introduction} ${styles.withCover}` : styles.introduction}>
+        <div>
+          <PageHeading label={domain || 'Project'} title={title} />
+          {description && <p className={styles.description}>{description}</p>}
+          <Technologies names={tags} />
+          {(repositoryUrl || liveUrl) && (
+            <div className={styles.actions}>
+              {repositoryUrl && (
+                <a className="button button-primary" href={repositoryUrl} target="_blank" rel="noreferrer">
+                  <Icon name="github" /> View on GitHub
                 </a>
-              </dd>
+              )}
+              {liveUrl && (
+                <a className="text-link" href={liveUrl} target="_blank" rel="noreferrer">
+                  Open the project
+                </a>
+              )}
             </div>
           )}
-        </dl>
-      </header>
-      {cover && (
-        <figure className="project-cover">
-          <img src={cover.src} alt={cover.alt} style={{ objectPosition: `${cover.focalX}% ${cover.focalY}%` }} />
-        </figure>
-      )}
-    </>
+        </div>
+        {cover && (
+          <img
+            className={styles.cover}
+            src={cover.src}
+            alt={cover.alt}
+            style={{ objectPosition: `${cover.focalX}% ${cover.focalY}%` }}
+          />
+        )}
+      </div>
+      <ProjectFacts {...project} />
+    </header>
+  );
+}
+
+/** Only what the owner filled in. */
+function ProjectFacts({ stage, version, startedOn, latestOn, progress }: Props) {
+  const facts: Array<[string, ReactNode]> = [
+    ['Stage', stage && <ProjectStage stage={stage} />],
+    ['Version', version],
+    ['Started', startedOn && formatMonth(startedOn)],
+    ['Last update', latestOn && formatDate(latestOn)],
+    ['Progress', progress === null ? null : `${progress}%`],
+  ];
+  const known = facts.filter(([, value]) => value);
+  if (!known.length) return null;
+  return (
+    <dl className={styles.facts}>
+      {known.map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

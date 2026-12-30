@@ -1,0 +1,7 @@
+.version {
+  color: var(--ink);
+  font: 600 clamp(1.7rem, 2.6vw, 2.5rem) / 1.1 var(--font-heading);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}

@@ -1,0 +1,101 @@
+/* Code stays dark in both themes, as the code panels in the design. */
+.panel {
+  overflow: hidden;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: #060c10;
+  color: #e3eff4;
+}
+
+.panel header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 0.8rem 0.7rem 1.3rem;
+  border-bottom: 1px solid #ffffff1c;
+  font: 500 0.82rem/1.5 var(--font-mono);
+}
+
+.panel header span {
+  min-width: 0;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+
+.panel header small {
+  color: #9db0b8;
+  font: inherit;
+}
+
+.panel button {
+  min-height: 36px;
+  padding: 0 0.9rem;
+  border: 1px solid #40646b;
+  border-radius: 20px;
+  background: #0d191d;
+  color: #eafffd;
+  font: 500 0.8rem/1 var(--font-mono);
+}
+
+.panel button:hover {
+  border-color: #6bfbe5;
+}
+
+.code {
+  display: flex;
+}
+
+.panel pre {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  margin: 0;
+  padding: 1.2rem 1.3rem;
+  font: 500 0.9rem/1.65 var(--font-mono);
+  tab-size: 2;
+}
+
+.panel pre:focus-visible {
+  outline: 2px solid #56ebd4;
+  outline-offset: -3px;
+}
+
+.panel pre code {
+  font: inherit;
+}
+
+.panel .numbers {
+  flex: none;
+  overflow: visible;
+  padding-right: 0;
+  color: #7f949d;
+  text-align: right;
+  user-select: none;
+}
+
+.panel :global(.token.comment),
+.panel :global(.token.prolog) {
+  color: #8ba0a8;
+}
+
+.panel :global(.token.keyword),
+.panel :global(.token.atrule),
+.panel :global(.token.tag) {
+  color: #a6bfff;
+}
+
+.panel :global(.token.string),
+.panel :global(.token.char),
+.panel :global(.token.attr-value) {
+  color: #56ebd4;
+}
+
+.panel :global(.token.function),
+.panel :global(.token.class-name) {
+  color: #ffd29e;
+}
+
+.panel :global(.token.number),
+.panel :global(.token.boolean) {
+  color: #ffb27c;
+}

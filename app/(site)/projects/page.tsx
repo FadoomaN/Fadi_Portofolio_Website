@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
-import ProjectsView from './projects-view';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import Icon from '@/app/components/icons';
+import { loadFooterLinks } from '@/lib/footer-links';
+import { loadProjectProgress } from '@/lib/project-entries';
+import { loadProjects } from '@/lib/public-projects';
 import { loadPageTexts } from '@/lib/site-settings';
-import type { Project } from '@/lib/projects';
+import PageHeading from '@/app/components/page-heading';
+import ProjectCard from './project-card';
+import styles from './projects.module.css';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Projects — Fadi Al Hazim',
@@ -10,21 +16,34 @@ export const metadata: Metadata = {
 };
 
 export default async function ProjectsPage() {
-  const db = await createServerSupabaseClient();
-  const { data, error } = await db
-    .from('threads')
-    .select(
-      'id,title,slug,category,description,cover_media_reference,cover_position_x,cover_position_y,tags,status,featured,sort_order,updated_at,project_version,project_started_on,project_progress,project_repository,project_license,project_milestone,project_team,github_url,live_url',
-    )
-    .eq('destination', 'projects')
-    .eq('status', 'published')
-    .order('featured', { ascending: false })
-    .order('sort_order');
-  const { projects: texts } = await loadPageTexts();
-  const projects = (data ?? []) as Project[];
+  const [projects, { projects: texts }, links] = await Promise.all([
+    loadProjects(),
+    loadPageTexts(),
+    loadFooterLinks(),
+  ]);
+  const github = links.find(({ icon }) => icon === 'github');
+  const progress = await loadProjectProgress(projects.map((project) => project.id));
   return (
-    <>
-      <ProjectsView texts={texts} projects={projects} unavailable={Boolean(error)} />
-    </>
+    <section className="page-section">
+      <div className="page-width">
+        <PageHeading label={texts.label} title={texts.heading}>
+          {github && (
+            <a className="text-link" href={github.url} target="_blank" rel="noreferrer">
+              <Icon name="github" /> More on GitHub
+            </a>
+          )}
+        </PageHeading>
+        {texts.introduction && <p className={styles.introduction}>{texts.introduction}</p>}
+        {projects.length ? (
+          <div className={styles.grid}>
+            {projects.map((project) => (
+              <ProjectCard project={project} progress={progress.get(project.id)} key={project.id} />
+            ))}
+          </div>
+        ) : (
+          <p className={styles.empty}>No published projects yet.</p>
+        )}
+      </div>
+    </section>
   );
 }
