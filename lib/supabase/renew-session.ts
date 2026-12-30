@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseEnv } from './env';
+import { fetchInTime } from './fetch-in-time';
 
 /**
  * Renews an expired session before a page renders, because pages cannot write
@@ -12,6 +13,7 @@ export async function renewSession(request: NextRequest) {
 
   const { url, publishableKey } = getSupabaseEnv();
   const supabase = createServerClient(url, publishableKey, {
+    global: { fetch: fetchInTime },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet) => {
