@@ -54,6 +54,9 @@ export default function StatusPanel() {
           <a className="admin-button" href="/api/admin/export" download>
             Download a copy
           </a>
+          <a className="admin-button" href="/status/restore" onClick={(event) => follow(event, '/status/restore')}>
+            Restore from a copy
+          </a>
         </div>
       </Section>
     </Screen>

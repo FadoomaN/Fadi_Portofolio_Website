@@ -12,7 +12,6 @@ import ContentSection from './content/content-section';
 import MediaSection from './media/media-section';
 import CareerPanel from './career/career-panel';
 import CommentsSection from './comments/comments-section';
-import ActivityPanel from './panels/activity';
 import ContactPanel, { type PublicContactRecord } from './panels/contact';
 import HomePanel from './panels/home';
 import MessagesPanel from './panels/messages';
@@ -24,7 +23,7 @@ import ProfileEditor from './panels/profile';
 import ProjectsSection from './projects/projects-section';
 import SecurityPanel from './security/security-panel';
 import SiteMenuPanel from './panels/site-menu';
-import StatusPanel from './panels/status';
+import StatusSection from './panels/status-section';
 import WebsitePanel from './panels/website';
 import ThreadsSection from './threads/threads-section';
 import { confirmDiscard, useNavigationGuard } from './unsaved-changes';
@@ -207,7 +206,7 @@ export default function AdminWorkspace({
         {active.id === 'comments' && <CommentsSection path={path} />}
         {active.id === 'notes' && <NotesPanel />}
         {active.id === 'views' && <PageViewsPanel />}
-        {active.id === 'status' && (path[0] === 'activity' ? <ActivityPanel /> : <StatusPanel />)}
+        {active.id === 'status' && <StatusSection path={path} />}
         {active.id === 'home' && <HomePanel />}
         {active.id === 'texts' && (path[0] === 'menu' ? <SiteMenuPanel /> : <PageTextsPanel />)}
         {active.id === 'profile' && <ProfileEditor />}
