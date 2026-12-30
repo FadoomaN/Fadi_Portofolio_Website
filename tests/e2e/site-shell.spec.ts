@@ -56,6 +56,17 @@ test('the website is dark until the visitor chooses, and remembers the choice', 
   expect(await theme(page)).toBe('light');
 });
 
+test('the search button has room for its keys on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const path of ['/', '/about', '/journey', '/projects', '/experiences', '/contact']) {
+    await page.goto(path);
+    const button = await page.getByRole('button', { name: 'Search', exact: true }).boundingBox();
+    const keys = await page.getByText('Ctrl K', { exact: true }).boundingBox();
+    expect(keys!.height, path).toBeLessThan(24);
+    expect(keys!.x + keys!.width, path).toBeLessThan(button!.x + button!.width);
+  }
+});
+
 test('the search opens with the keyboard and leads to a page', async ({ page }) => {
   await page.goto('/about');
   const search = page.getByRole('combobox', { name: 'Search the site' });
