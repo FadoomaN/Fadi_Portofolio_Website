@@ -46,8 +46,9 @@ test.afterAll(async () => {
 test('a visitor goes from Journey to a thread, a story and the next one', async ({ page }) => {
   await page.goto(`${PUBLIC}/journey`);
   const thread = page.getByRole('article').filter({ hasText: 'Travels' });
-  await expect(thread.getByRole('listitem').first()).toContainText(`Day ${STORIES}`);
-  await thread.getByRole('link', { name: `All ${STORIES} stories` }).click();
+  await expect(thread).toContainText(`${STORIES} stories`);
+  await expect(thread.getByRole('link', { name: `Day ${STORIES}` })).toHaveAttribute('href', /\/day-9$/);
+  await thread.getByRole('link', { name: 'Travels' }).click();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Travels.');
   await expect(page.getByText('Unfinished day')).toHaveCount(0);

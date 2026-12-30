@@ -1,0 +1,141 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: 1.5rem;
+  margin-top: 3.1rem;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--background));
+  border-radius: 14px;
+  background: var(--surface);
+  transition:
+    border-color 0.25s,
+    transform 0.25s var(--ease);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  transform: translateY(-3px);
+}
+
+.card:has(h2 a:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.4rem;
+  color: var(--accent);
+  font: 500 0.75rem/1.5 var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.category > :first-child {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The whole card can be pressed. The link to the newest entry stays above this layer. */
+.text h2 a::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+}
+
+.text h2 a:focus-visible {
+  outline: none;
+}
+
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0.55rem 0 0.9rem;
+  color: var(--quiet);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The last lines sit at the bottom, so they line up along a row of cards. */
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.latest {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  min-width: 0;
+  padding-block: 0.15rem;
+  color: var(--quiet);
+}
+
+.latest time {
+  flex: none;
+  font: 500 0.8rem/1.6 var(--font-mono);
+}
+
+.latest span {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.latest:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 740px) {
+  .grid {
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
+}

@@ -6,29 +6,9 @@
   line-height: 1.7;
 }
 
-.threads {
-  display: grid;
-  grid-template-columns: 36% minmax(0, 1fr);
-  gap: 7%;
-  margin-top: 3.7rem;
-}
-
-.previews {
-  display: grid;
-  gap: clamp(3.5rem, 6vw, 6rem);
-  min-width: 0;
-}
-
 .empty {
   margin-top: 3rem;
   padding: 2rem 0;
   border-top: 1px solid var(--line);
   color: var(--quiet);
-}
-
-@media (max-width: 740px) {
-  .threads {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 2.4rem;
-  }
 }

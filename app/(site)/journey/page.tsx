@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { loadJourney } from '@/lib/journey';
 import { sharingMetadata } from '@/lib/sharing-metadata';
 import { loadPageTexts } from '@/lib/site-settings';
+import { OverviewGrid } from '@/app/components/overview-card';
 import PageHeading from '@/app/components/page-heading';
-import ThreadIndex from './thread-index';
-import ThreadPreview from './thread-preview';
+import ThreadCard from './thread-card';
 import styles from './journey.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -22,14 +22,11 @@ export default async function JourneyPage() {
         <PageHeading label={texts.label} title={texts.heading} />
         {texts.introduction && <p className={styles.introduction}>{texts.introduction}</p>}
         {threads.length ? (
-          <div className={styles.threads}>
-            <ThreadIndex threads={threads.map(({ slug, title, category }) => ({ slug, title, category }))} />
-            <div className={styles.previews}>
-              {threads.map((thread) => (
-                <ThreadPreview thread={thread} key={thread.id} />
-              ))}
-            </div>
-          </div>
+          <OverviewGrid>
+            {threads.map((thread) => (
+              <ThreadCard thread={thread} key={thread.id} />
+            ))}
+          </OverviewGrid>
         ) : (
           <p className={styles.empty}>No published threads yet.</p>
         )}
