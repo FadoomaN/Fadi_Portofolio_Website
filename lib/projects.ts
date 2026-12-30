@@ -58,6 +58,8 @@ export type DevLog = {
   version: string | null;
   tag: string | null;
   summary: string;
+  share_title?: string;
+  share_description?: string;
   changes: Change[];
   content: string;
   document: RichTextDocument | null;
@@ -81,6 +83,9 @@ export type Project = {
   description: string;
   cover_media_reference: string | null;
   cover_alt?: string;
+  /** What search engines and shared links say instead of the title and the description. */
+  share_title?: string;
+  share_description?: string;
   document?: RichTextDocument | null;
   cover_position_x: number;
   cover_position_y: number;

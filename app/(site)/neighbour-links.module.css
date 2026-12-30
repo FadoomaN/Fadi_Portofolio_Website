@@ -1,0 +1,24 @@
+.neighbours {
+  border-top: 1px solid var(--line);
+}
+
+.neighbours a {
+  display: block;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  transition: color 0.22s;
+}
+
+.neighbours small {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--quiet);
+  font: 500 0.8rem/1.5 var(--font-mono);
+}
+
+.neighbours a:hover {
+  color: var(--accent);
+}

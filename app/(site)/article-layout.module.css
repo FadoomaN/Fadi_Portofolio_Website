@@ -1,0 +1,26 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 48rem) minmax(0, 20rem);
+  justify-content: space-between;
+  gap: 4rem 6%;
+}
+
+.article {
+  min-width: 0;
+}
+
+.aside {
+  position: sticky;
+  top: calc(var(--header-height) + 2rem);
+  align-self: start;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    position: static;
+  }
+}

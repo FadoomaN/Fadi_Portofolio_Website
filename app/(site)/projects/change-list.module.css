@@ -1,0 +1,74 @@
+.excerpt {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.excerpt li {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  color: var(--quiet);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.excerpt b,
+.group h2 {
+  color: var(--accent);
+  font: 500 0.8rem/1.9 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.excerpt .more {
+  display: block;
+  padding-left: 5.6rem;
+  color: var(--faint);
+}
+
+.groups {
+  margin-bottom: 2.6rem;
+  padding: clamp(1.35rem, 2.2vw, 2.1rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--background));
+  border-radius: 14px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), var(--surface) 58%);
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+
+.group + .group {
+  margin-top: 1.3rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--line);
+}
+
+.group ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group li {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 540px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
+  .excerpt li {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  .excerpt .more {
+    padding-left: 5rem;
+  }
+}

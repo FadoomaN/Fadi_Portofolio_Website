@@ -1,0 +1,55 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.6rem 2.2%;
+  margin-top: 3.1rem;
+}
+
+.grid:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* A single project lies down, so the page does not end in two empty columns. */
+@media (min-width: 741px) {
+  .grid:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > :only-child {
+    display: grid;
+    grid-template-columns: 55% minmax(0, 1fr);
+    align-items: center;
+    gap: 5%;
+  }
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 1.6rem;
+  }
+}
+
+@media (max-width: 740px) {
+  .grid,
+  .grid:has(> :nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.55rem;
+    margin-top: 2rem;
+  }
+}
+
+.introduction {
+  max-width: 34em;
+  margin-top: 1.2rem;
+  color: var(--quiet);
+  font-size: clamp(1.05rem, 1.34vw, 1.25rem);
+  line-height: 1.7;
+}
+
+.empty {
+  margin-top: 3rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+}

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import CircuitDivider from '@/app/circuit-divider';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { loadJourney } from '@/lib/journey';
 import { loadPageTexts } from '@/lib/site-settings';
-import SearchableCards from './searchable-cards';
-import './feedback.css';
+import PageHeading from '@/app/components/page-heading';
+import ThreadIndex from './thread-index';
+import ThreadPreview from './thread-preview';
+import styles from './journey.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,43 +14,25 @@ export const metadata: Metadata = {
 };
 
 export default async function JourneyPage() {
-  const db = await createServerSupabaseClient();
-  const [{ data: threads, error }, { data: childRows, error: childError }, { journey: texts }] = await Promise.all([
-    db
-      .from('threads')
-      .select('id,slug,title,category,description,cover_media_reference,cover_position_x,cover_position_y')
-      .eq('destination', 'journey')
-      .eq('status', 'published')
-      .order('featured', { ascending: false })
-      .order('sort_order')
-      .order('id'),
-    db.from('thread_subthreads').select('thread_id').eq('status', 'published'),
-    loadPageTexts(),
-  ]);
-  const childCounts = new Map<string, number>();
-  for (const row of childRows ?? []) childCounts.set(row.thread_id, (childCounts.get(row.thread_id) ?? 0) + 1);
+  const [threads, { journey: texts }] = await Promise.all([loadJourney(), loadPageTexts()]);
   return (
-    <>
-      <div className="journey-canvas">
-        <section className="journey-frame" aria-labelledby="journey-title">
-          <header className="journey-intro">
-            <p className="journey-kicker">{texts.label}</p>
-            <h1 id="journey-title">{texts.heading}</h1>
-            <p>{texts.introduction}</p>
-          </header>
-          <CircuitDivider />
-          <section className="journey-threads" aria-labelledby="threads-title">
-            <div className="journey-section-heading">
-              <span>Personal archive / 03</span>
-              <h2 id="threads-title">THREADS</h2>
+    <section className="page-section">
+      <div className="page-width">
+        <PageHeading label={texts.label} title={texts.heading} />
+        {texts.introduction && <p className={styles.introduction}>{texts.introduction}</p>}
+        {threads.length ? (
+          <div className={styles.threads}>
+            <ThreadIndex threads={threads.map(({ slug, title, category }) => ({ slug, title, category }))} />
+            <div className={styles.previews}>
+              {threads.map((thread) => (
+                <ThreadPreview thread={thread} key={thread.id} />
+              ))}
             </div>
-            {!error && !childError && (
-              <SearchableCards kind="threads" threads={threads ?? []} childCounts={Object.fromEntries(childCounts)} />
-            )}
-            {(error || childError) && <p role="alert">Journey is temporarily unavailable. Please try again shortly.</p>}
-          </section>
-        </section>
+          </div>
+        ) : (
+          <p className={styles.empty}>No published threads yet.</p>
+        )}
       </div>
-    </>
+    </section>
   );
 }

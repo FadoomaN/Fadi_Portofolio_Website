@@ -81,7 +81,7 @@ test('draft, publish, edit, move, unpublish, trash and recover', async ({ page, 
   await expect(visitor.locator('meta[name=description]')).toHaveAttribute('content', 'A short summary');
   await expect(visitor.getByRole('heading', { name: 'Section', level: 2 })).toBeVisible();
   await expect(visitor.locator('.news-detail strong')).toHaveText('and bold');
-  await expect(visitor.locator('.project-code code')).toHaveText('int main(void) {}');
+  await expect(visitor.locator('pre code')).toHaveText('int main(void) {}');
   await visitor.goto(publicUrl('/'));
   await expect(visitor.getByText('A short summary')).toBeVisible();
 
@@ -190,11 +190,8 @@ test('a journey story shows its lead image, text and comments, and keeps its old
     expect(await listed()).toMatchObject({ state: 'live', threadId });
     await visitor.goto(address('first'));
     await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('First story');
-    await expect(
-      visitor.locator('.journey-subthread-content.has-media .journey-entry-media').getByAltText('Lead image'),
-    ).toBeVisible();
-    await expect(visitor.locator('.journey-article-body strong')).toHaveText('and bold');
-    await expect(visitor.locator('.journey-article-body').getByAltText('Lead image')).toHaveCount(0);
+    await expect(visitor.locator('article').getByAltText('Lead image')).toHaveCount(1);
+    await expect(visitor.locator('article strong')).toHaveText('and bold');
 
     expect(await call(page, 'GET', `/journey/${storyId}`)).toMatchObject({
       state: 'live',

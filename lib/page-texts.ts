@@ -1,14 +1,14 @@
 /** The site's own words. The owner can replace each of them in the admin. */
 export const SITE_TEXTS = {
   journey: {
-    label: '03 / Journey',
-    heading: 'JOURNEY',
+    label: 'Journey',
+    heading: 'How I got here',
     introduction:
       'Long-running personal threads for interests, experiments and experiences that continue to develop over time.',
   },
   projects: {
-    label: '04 / ENGINEERING WORK',
-    heading: 'PROJECTS',
+    label: 'Projects',
+    heading: 'Selected work',
     introduction: 'Selected systems, experiments and technical journals.',
   },
   experiences: {
