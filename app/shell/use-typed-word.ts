@@ -10,8 +10,9 @@ export function useTypedWord(word: string, onTyped: () => void) {
   useEffect(() => {
     let typed = '';
     const listen = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.key.length !== 1) return;
+      // First, because choosing a suggestion in a field can send an event without a key.
       if (isWriting(event.target)) return;
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.key.length !== 1) return;
       typed = (typed + event.key.toLowerCase()).slice(-word.length);
       if (typed === word) answer();
     };

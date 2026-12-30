@@ -56,3 +56,14 @@ test('typing "edit" on a public page asks the admin for that page', async ({ pag
     await expect(page).toHaveURL('https://admin.fadialhazim.com/edit?page=%2Fabout', { timeout: 1000 });
   }).toPass();
 });
+
+test('choosing a suggestion in the contact form causes no error', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', ({ message }) => errors.push(message));
+  await page.goto('http://127.0.0.1:3111/contact');
+  const field = page.locator('form input').first();
+  await field.click();
+  // Browsers fill a field with an event that names no key.
+  await field.evaluate((input) => input.dispatchEvent(new Event('keydown', { bubbles: true })));
+  expect(errors).toEqual([]);
+});
