@@ -16,6 +16,12 @@ describe('comments that wait for the owner', () => {
     ['https://example.test', true],
     ['www.example.test', true],
     ['cheap-shoes.shop', true],
+    ['Write to t.me/abc', true],
+    ['bit.ly/x', true],
+    ['See example.se.', true],
+    ['example.co.uk', true],
+    ['evil.party/x', true],
+    ['exam\u200bple.com', true],
     ['I used 3.3V. It worked', false],
     ['main.c did not compile', false],
   ])('can be those with a link: %s', (text, isHeld) => {
@@ -28,6 +34,9 @@ describe('comments that wait for the owner', () => {
     ['Köp nu, billigt!', 'köp nu', true],
     ['What is C++?', 'c++', true],
     ['ｆｒｅｅ money', 'free', true],
+    ['cas\u200bino, cas\u00adino', 'casino', true],
+    ['Köp  \nnu', 'köp nu', true],
+    ['köp nu', 'köp  nu', true],
   ])('can be those with a chosen word: %s, %s', (text, word, isHeld) => {
     expect(shouldHold({ ...none, words: [word] }, 'Reader', text)).toBe(isHeld);
     expect(shouldHold({ ...none, words: [word] }, text, 'Hello')).toBe(isHeld);
@@ -36,7 +45,7 @@ describe('comments that wait for the owner', () => {
 
 describe('the rules', () => {
   test('keep each word once, without spaces around it', () => {
-    expect(readCommentRules({ ...none, words: [' Casino ', 'casino', ''] }).words).toHaveLength(1);
+    expect(readCommentRules({ ...none, words: [' Casino ', 'casino', '', '\u200b'] }).words).toHaveLength(1);
   });
 
   test.each([

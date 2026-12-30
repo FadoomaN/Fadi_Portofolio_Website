@@ -13,9 +13,18 @@ type StoredRules = CommentRules & { updatedAt: string };
 const COLUMNS = 'holdAll:hold_all,holdLinks:hold_links,words,updatedAt:updated_at';
 const MAX_WORDS = 200;
 const MAX_WORD = 60;
-const LINK = /https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|ru|xyz|info|shop|site|top)\b/i;
+const ENDINGS = 'com|net|org|io|ru|xyz|info|shop|site|top|online|store|biz|se|de|uk|eu|co|me|ly|app|dev|gg|link|click';
+/** A web address, also one without https: a name with a known ending, or with any ending before a slash. */
+const LINK = new RegExp(String.raw`https?://|www\.|[\p{L}\p{N}-]\.(?:(?:${ENDINGS})(?![\p{L}\p{N}])|\p{L}{2,}/)`, 'u');
 
-const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
+/** Without capitals, invisible characters and extra spaces, which would hide a word. */
+const normalize = (text: string) =>
+  text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/\p{Cf}/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** Finds a word or phrase on its own, so that "ass" is not found in "class". */
 function includesWord(text: string, word: string) {
@@ -36,7 +45,7 @@ function readWords(value: unknown) {
   if (!Array.isArray(value) || !value.every((word) => typeof word === 'string')) {
     throw new InputError('The list of words is invalid.', 'words');
   }
-  const words = value.map((word: string) => word.trim()).filter(Boolean);
+  const words = value.map((word: string) => word.trim()).filter((word) => normalize(word) !== '');
   if (words.length > MAX_WORDS) throw new InputError(`Use up to ${MAX_WORDS} words.`, 'words');
   if (words.some((word) => word.length > MAX_WORD)) {
     throw new InputError(`A word can be up to ${MAX_WORD} characters.`, 'words');
