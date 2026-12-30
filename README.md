@@ -95,8 +95,8 @@ Every pull request runs all of these.
 
 - `app/` — public routes, Admin workspace, auth screens, and API routes
 - `app/admin/` — Admin shell and feature editors
-- `app/journey/` — public Journey pages and interaction components
-- `app/projects/` — public project, block, code, and Dev Log rendering
+- `app/(site)/journey/` — public Journey pages and interaction components
+- `app/(site)/projects/` — public project, block, code, and Dev Log rendering
 - `lib/` — shared content, auth, project, Prism, HTTP, and Supabase utilities
 - `supabase/migrations/` — reproducible database changes
 - `scripts/` — focused behavior checks and the test database builder

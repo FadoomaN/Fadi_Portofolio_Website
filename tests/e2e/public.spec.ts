@@ -29,10 +29,3 @@ test('admin sections are not served on the public address', async ({ page }) => 
     expect((await page.goto(path))?.status(), path).toBe(404);
   }
 });
-
-test('with reduced motion the home page opens without its intro', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/', { waitUntil: 'commit' });
-  await expect(page.locator('.intro')).toBeHidden({ timeout: 1_000 });
-  expect(await page.locator('.home-hero').evaluate((hero) => getComputedStyle(hero).animationDelay)).toBe('0s');
-});

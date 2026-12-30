@@ -1,0 +1,17 @@
+.announcement {
+  padding: 0.6rem var(--page-margin);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  font-size: 0.92rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.announcement a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.announcement a:hover {
+  text-decoration: underline;
+}
