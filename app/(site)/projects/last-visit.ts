@@ -56,6 +56,7 @@ export function useLastLook(projectId: string) {
   return useSyncExternalStore(neverChanges, () => lastLook(projectId), unknownOnServer);
 }
 
-export function isNewSince(date: string | null, publishedAt: string) {
-  return date !== null && Date.parse(publishedAt) > Date.parse(date);
+export function isNewSince(date: string | null, publishedAt: string | null) {
+  if (!date || !publishedAt) return false;
+  return Date.parse(publishedAt) > Date.parse(date);
 }

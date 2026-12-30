@@ -156,10 +156,10 @@ test('a project and its dev log reach visitors with every part of the article', 
 
   expect((await visitor.goto(publicUrl('/projects/e2e-robot')))?.status()).toBe(200);
   await expect(visitor).toHaveTitle('E2E robot — Projects — Fadi Al Hazim');
-  await expect(visitor.locator('.project-header')).toContainText('C / STM32');
+  await expect(visitor.getByRole('list', { name: 'Made with' })).toHaveText(/C.*STM32/);
   await expect(visitor.getByText('It walks.')).toBeVisible();
-  await expect(visitor.locator('.project-block-divider')).toContainText('Hardware');
-  await expect(visitor.locator('.project-code code')).toHaveText('int legs = 2;');
+  await expect(visitor.getByRole('separator')).toContainText('Hardware');
+  await expect(visitor.locator('pre code')).toHaveText('int legs = 2;');
   await expect(visitor.getByAltText('The control board')).toBeVisible();
 
   await page.getByRole('button', { name: '← Content' }).click();
@@ -224,7 +224,7 @@ test('a journey thread and its story reach visitors', async ({ page, browser }) 
     page.getByRole('button', { name: 'Preview' }).click(),
   ]);
   await expect(preview.getByRole('heading', { name: 'E2E first day' })).toBeVisible();
-  await expect(preview.locator('.journey-entry-media').getByAltText('The harbour')).toBeVisible();
+  await expect(preview.locator('article').getByAltText('The harbour')).toBeVisible();
   await preview.close();
   await publish(page);
   await expect(page.getByLabel(/^Thread/)).toBeDisabled();
@@ -236,7 +236,7 @@ test('a journey thread and its story reach visitors', async ({ page, browser }) 
   await page.getByLabel(/^Visibility/).selectOption('published');
   await save('Save thread', 'Visitors see this version.');
   expect(await visit('/journey/e2e-travels/e2e-first-day')).toBe(200);
-  await expect(visitor.locator('.journey-entry-media').getByAltText('The harbour')).toBeVisible();
+  await expect(visitor.locator('article').getByAltText('The harbour')).toBeVisible();
   await visit('/journey/e2e-travels');
   await expect(visitor.getByText('Places and people.')).toBeVisible();
 

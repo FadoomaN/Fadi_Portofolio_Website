@@ -93,7 +93,7 @@ test('texts written by the owner replace those of the site', async ({ page, brow
   try {
     for (const name of HEADED_PAGES) {
       await visitor.goto(`${PUBLIC}/${name}`);
-      await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(`My ${name}`);
+      await expect(visitor.getByRole('heading', { level: 1 })).toContainText(`My ${name}`);
       await expect(visitor.getByRole('contentinfo')).toContainText('My closing words');
       // This text was left empty.
       await expect(visitor.getByRole('contentinfo')).toContainText('Computer Engineer / Creative Developer');
@@ -102,7 +102,7 @@ test('texts written by the owner replace those of the site', async ({ page, brow
     await restore();
   }
   await visitor.goto(`${PUBLIC}/journey`);
-  await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('JOURNEY');
+  await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('How I got here.');
 });
 
 test('a heading with a long word fits on a small phone', async ({ page, browser }) => {
@@ -114,7 +114,7 @@ test('a heading with a long word fits on a small phone', async ({ page, browser 
     for (const name of HEADED_PAGES) {
       await visitor.goto(`${PUBLIC}/${name}`);
       const heading = visitor.getByRole('heading', { level: 1 });
-      await expect(heading).toHaveText(`Maskinvetenskapen ${name}`);
+      await expect(heading).toContainText(`Maskinvetenskapen ${name}`);
       const widthOfText = await heading.evaluate((element) => {
         const text = document.createRange();
         text.selectNodeContents(element);

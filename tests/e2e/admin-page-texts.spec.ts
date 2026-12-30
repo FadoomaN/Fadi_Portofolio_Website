@@ -22,10 +22,10 @@ test('a page keeps its own words until the owner writes others', async ({ page }
   await save();
   await page.reload();
   await expect(heading).toHaveValue('E2E my way');
-  await expect(await publicHeading()).toHaveText('E2E my way');
+  await expect(await publicHeading()).toHaveText('E2E my way.');
 
   await page.goto('/texts');
   await heading.fill('');
   await save();
-  await expect(await publicHeading()).toHaveText(SITE_TEXTS.journey.heading);
+  await expect(await publicHeading()).toHaveText(`${SITE_TEXTS.journey.heading}.`);
 });

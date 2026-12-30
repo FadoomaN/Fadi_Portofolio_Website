@@ -14,6 +14,8 @@ import ProjectHeader from '../project-header';
 import ProjectThread from '../project-thread';
 import ProjectViews, { type ProjectView } from '../project-views';
 
+const MAX_PAGE = 10_000;
+
 type Props = {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ show?: string; page?: string }>;
@@ -59,12 +61,18 @@ export default async function ProjectPage({ params, searchParams }: Props) {
         <ProjectUpdates
           project={project}
           onlyReleases={show === 'releases'}
-          page={Number(page) || 1}
+          page={pageNumber(page)}
           canFilter={Boolean(progress?.logs && progress.releases)}
         />
       )}
     </InnerPage>
   );
+}
+
+function pageNumber(asked: string | undefined) {
+  const page = Number(asked ?? 1);
+  if (!Number.isSafeInteger(page) || page < 1 || page > MAX_PAGE) notFound();
+  return page;
 }
 
 /** The thread comes first. A project without entries shows what the owner wrote about it. */
@@ -100,6 +108,7 @@ type UpdatesProps = { project: Project; onlyReleases: boolean; page: number; can
 
 async function ProjectUpdates({ project, onlyReleases, page, canFilter }: UpdatesProps) {
   const shown = await loadProjectEntries(project.id, { kind: onlyReleases ? 'release' : undefined, page });
+  if (page > shown.pages) notFound();
   return (
     <ProjectThread
       project={{ id: project.id, slug: project.slug, title: project.title }}
