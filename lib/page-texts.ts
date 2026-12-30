@@ -3,11 +3,17 @@ export const SITE_TEXTS = {
   home: {
     introduction: 'Engineering across software and hardware. Projects, experiments and lessons from the work.',
     place: 'Sweden',
+    fitnessName: 'Fitness',
     fitness: 'I train Combat Japanese JuJutsu and Combat MMA at Malmö Budokwai.',
+    healthName: 'Health',
     health: 'Mini Pocket Coach is about fitness guidance that adapts to real life.',
+    nutritionName: 'Nutrition',
     nutrition: 'Flexible nutrition is one part of Mini Pocket Coach, next to training and weekly progress.',
+    businessName: 'Business',
     business: 'I want to make personal fitness guidance more accessible and affordable.',
+    softwareName: 'Software',
     software: 'I learned languages like C++, C, Java, C# and Assembly at Malmö University.',
+    gamingName: 'Gaming',
     gaming: 'Gaming is one of my interests, next to engineering and martial arts.',
     updatesHeading: 'News & updates',
     updatesIntroduction: 'Notes from the platform, the workshop and the work in progress.',
@@ -67,8 +73,15 @@ const LONG_TEXTS = [
 ];
 
 export const isLongText = (name: string) => LONG_TEXTS.includes(name);
+
+/** The names of the interests stand on a small board. */
+const isInterestName = (name: string) => name.endsWith('Name');
+
 /** The most characters that a text may have. */
-export const longestText = (name: string) => (isLongText(name) ? 500 : 80);
+export function longestText(name: string) {
+  if (isLongText(name)) return 500;
+  return isInterestName(name) ? 16 : 80;
+}
 
 type Texts = Record<string, Record<string, string>>;
 

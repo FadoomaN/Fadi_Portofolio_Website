@@ -3,6 +3,7 @@ import Icon from '@/app/components/icons';
 import { loadFooterLinks } from '@/lib/footer-links';
 import { loadProjectProgress } from '@/lib/project-entries';
 import { loadProjects } from '@/lib/public-projects';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import { loadPageTexts } from '@/lib/site-settings';
 import PageHeading from '@/app/components/page-heading';
 import ProjectCard from './project-card';
@@ -10,10 +11,10 @@ import styles from './projects.module.css';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Projects — Fadi Al Hazim',
-  description: 'Engineering projects and technical journals.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { projects: texts } = await loadPageTexts();
+  return sharingMetadata({ title: 'Projects', within: [], description: texts.introduction, path: '/projects' });
+}
 
 export default async function ProjectsPage() {
   const [projects, { projects: texts }, links] = await Promise.all([

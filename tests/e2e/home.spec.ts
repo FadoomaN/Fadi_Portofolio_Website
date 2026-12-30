@@ -120,6 +120,26 @@ test('the owner can change the picture and hide a section', async ({ page }) => 
   await expect(board(page)).toBeVisible();
 });
 
+test('the owner can give an interest another name', async ({ page }) => {
+  const db = serviceClient();
+  const pages = () => db.from('site_settings');
+  const { data } = await pages().select('value').eq('name', 'pages').single();
+  try {
+    const home = { gamingName: 'Photography', gaming: 'I take pictures.', softwareName: 'W'.repeat(16) };
+    expect((await pages().update({ value: { home } }).eq('name', 'pages')).error).toBeNull();
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+    await board(page).getByRole('button', { name: 'Photography' }).click();
+    await expect(board(page)).toContainText('I take pictures.');
+    await expect(board(page).getByRole('button', { name: 'Gaming' })).toHaveCount(0);
+    const longName = await board(page).getByText('W'.repeat(16)).boundingBox();
+    expect(longName!.x + longName!.width).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  } finally {
+    await pages().update({ value: data?.value }).eq('name', 'pages');
+  }
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

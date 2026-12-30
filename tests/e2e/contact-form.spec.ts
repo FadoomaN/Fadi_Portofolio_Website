@@ -27,6 +27,14 @@ async function writeMessage(page: Page) {
   await page.getByRole('textbox', { name: 'Message' }).fill('Can it measure the light in the workshop?');
 }
 
+test('search results and shared links say what the page says', async ({ page }) => {
+  await page.goto('/contact');
+  const introduction = 'Have a project, technical question, or professional opportunity in mind';
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(`^${introduction}`));
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Contact');
+  await expect(page.getByText(introduction)).toBeVisible();
+});
+
 test('a message is sent with the answer of the check, and the form is emptied', async ({ page }) => {
   await passCheck(page);
   await page.route('**/api/contact', (route) => route.fulfill({ json: { ok: true } }));
