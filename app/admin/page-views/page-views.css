@@ -1,0 +1,107 @@
+.view-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  margin: 1.5rem 0 1rem;
+}
+.view-total strong {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.view-total small {
+  width: 100%;
+  color: var(--admin-quiet);
+  font-size: 0.875rem;
+}
+.view-chart {
+  margin: 0 0 2rem;
+}
+.view-chart figcaption {
+  margin-bottom: 0.5rem;
+  color: var(--admin-quiet);
+  font-size: 0.875rem;
+}
+.view-chart figcaption strong {
+  color: var(--ink);
+}
+.view-chart-top,
+.view-chart-dates {
+  color: var(--admin-quiet);
+  font-size: 0.75rem;
+}
+.view-chart-bars {
+  display: flex;
+  border-block: 1px solid var(--panel-border);
+  height: 11rem;
+}
+/* The whole height of a day answers to the pointer, not only its bar. */
+.view-chart-bars > span {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+}
+.view-chart-bars i {
+  width: calc(100% - 2px);
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--current);
+}
+.view-chart-bars [data-pointed] {
+  background: var(--menu-hover);
+}
+.view-chart-dates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+}
+.view-chart details {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+.view-chart summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.view-chart table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+}
+.view-chart th,
+.view-chart td {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 0.4rem 1.5rem 0.4rem 0;
+  font-weight: 400;
+  text-align: left;
+}
+.view-chart thead th {
+  color: var(--admin-quiet);
+}
+.view-chart td {
+  padding-right: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.view-pages {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.view-pages li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 1rem;
+  overflow-wrap: anywhere;
+}
+.view-pages span {
+  font-variant-numeric: tabular-nums;
+}
+.view-pages i {
+  grid-column: 1 / -1;
+  border-radius: 0 4px 4px 0;
+  height: 4px;
+  background: var(--current);
+}

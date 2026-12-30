@@ -14,6 +14,7 @@ test('every section opens from its own address', async ({ page }) => {
     ['/media', 'Media'],
     ['/comments', 'Comments'],
     ['/notes', 'Private notes'],
+    ['/views', 'Page views'],
     ['/status', 'System status'],
     ['/home', 'Home page'],
     ['/website', 'Website'],

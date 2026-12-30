@@ -56,6 +56,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Workspace for each project, order and search for career entries, held comments and activity log in the admin | #40 |
 | Projects and Journey in the approved public design | #41 |
 | Views per page and day without cookies, a picture for the home page, a sitemap and a feed | #42 |
+| Page views, a calendar and the picture of the home page in the admin | #43 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

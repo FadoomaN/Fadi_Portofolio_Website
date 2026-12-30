@@ -14,6 +14,7 @@ import {
   QUICK_POST,
   STATES,
   TEMPLATE_LIST,
+  CALENDAR,
 } from './content/content-kinds';
 import { confirmDiscard } from './unsaved-changes';
 
@@ -63,6 +64,7 @@ function entriesOf({ pages, threads }: Props, items: ListedItem[]): Entry[] {
     { key: 'comment-rules', name: 'Rules for comments', note: 'Page', open: () => openPath('/comments/rules') },
     { key: 'activity', name: 'Activity', note: 'Page', open: () => openPath('/status/activity') },
     { key: 'quick-post', name: 'Quick post', note: 'Start writing', open: () => openPath(QUICK_POST) },
+    { key: 'calendar', name: 'Calendar', note: 'Page', open: () => openPath(CALENDAR) },
     { key: 'templates', name: 'Templates', note: 'Page', open: () => openPath(TEMPLATE_LIST) },
     ...KIND_NAMES.map((kind) => ({
       key: `new-${kind}`,

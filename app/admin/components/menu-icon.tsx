@@ -5,6 +5,7 @@ const PATHS: Record<PanelId, string> = {
   messages: 'M2 3.5h12v9H2zM2 4l6 5 6-5',
   comments: 'M2 3h12v8.5H8L4.8 14v-2.5H2zM5 6h6M5 8.5h4',
   notes: 'M3 2.5h10v7L9.5 13.5H3zM13 9.5H9.5v4M5.5 5.5h5M5.5 8h3',
+  views: 'M2 13.5h12M4 13.5V9M8 13.5V3M12 13.5V6',
   status: 'M1.5 8.5h3l2-5 3 9 2-4h3',
   content: 'M3.5 2h6l3 3v9h-9zM9.5 2v3h3M5.5 8h5M5.5 11h5',
   threads: 'M4 2v12M4 4h8M4 8h6M4 12h8',
