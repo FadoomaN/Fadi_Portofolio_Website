@@ -169,3 +169,19 @@ test('closing the editor sends the last text', async () => {
   await saver.close();
   expect(write).toHaveBeenCalledWith(text('A'), 1, true);
 });
+
+test('text typed while an earlier save is on its way is saved without another key press', async () => {
+  const { saver, write, last } = setup();
+  const first = pending();
+  write.mockReturnValueOnce(first.request);
+  saver.edit(text('A'));
+  await vi.advanceTimersByTimeAsync(1_100);
+  saver.edit(text('AB'));
+  first.answer({ version: 2 });
+  await vi.advanceTimersByTimeAsync(3_000);
+  expect(write.mock.calls.map(([snapshot, version]) => [snapshot.title, version])).toEqual([
+    ['A', 1],
+    ['AB', 2],
+  ]);
+  expect(last()).toEqual({ status: 'saved' });
+});
