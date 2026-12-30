@@ -35,7 +35,16 @@ async function tablesWith(role: string, privileges: string[]) {
 }
 
 it('lets visitors call only the public functions', async () => {
-  expect(await callableBy('anon')).toEqual(['get_entry_feedback', 'get_public_contact']);
+  expect(await callableBy('anon')).toEqual([
+    'first_image',
+    'first_published_at',
+    'get_entry_feedback',
+    'get_public_contact',
+    'project_entries',
+    'project_entry_neighbours',
+    'project_progress',
+    'public_updates',
+  ]);
 });
 
 it('lets a signed-in session call only the public and owner functions', async () => {
@@ -45,12 +54,18 @@ it('lets a signed-in session call only the public and owner functions', async ()
     'archive_live_content',
     'delete_content',
     'discard_content_draft',
+    'first_image',
+    'first_published_at',
     'get_entry_feedback',
     'get_public_contact',
     'is_admin',
     'last_schedule_run',
     'lock_content_item',
     'media_usage',
+    'project_entries',
+    'project_entry_neighbours',
+    'project_progress',
+    'public_updates',
     'publish_content',
     'publish_content_update',
     'publish_journey_story',
@@ -70,6 +85,7 @@ it('lets a signed-in session call only the public and owner functions', async ()
     'schedule_content',
     'set_content_aside',
     'sort_categories',
+    'sort_experiences',
     'trash_content',
     'unpublish_content',
   ]);

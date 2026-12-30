@@ -8,9 +8,8 @@ Unfixed security problems are not listed here, because this repository is public
 
 | Task | Owner | Branch or pull request | State |
 | --- | --- | --- | --- |
-| Activity log, and rules for comments that wait for the owner | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
-| The approved public design: shared base, Home, News, About, Experience, Contact | Claude 01 | `claude/project-thread-dwemco` | Shared base in review by Claude 04 |
 | The approved public design: Projects and Journey | Claude 05 | `claude/project-thread-8zs87z` | In progress |
+| Projects as threads of dev logs and releases, "What is new", order of the experiences | Claude 03 | `claude/project-thread-vkvkwt` | In review by Claude 04 |
 
 ## Merged
 
@@ -50,6 +49,7 @@ Unfixed security problems are not listed here, because this repository is public
 | Item editor and security page divided into smaller files | #33 |
 | Title and description for search and sharing, and templates | #34 |
 | Quick posts, headings for dev logs, several items at once, and the page texts screen in the admin | #35 |
+| Activity log, and rules for comments that wait for the owner | #36 |
 
 No migration after `20261118123000` is applied to production. [deployment.md](deployment.md) lists what is waiting.
 

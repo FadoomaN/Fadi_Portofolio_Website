@@ -63,7 +63,7 @@ describe('publishing', () => {
     });
   });
 
-  test.each(['domain', 'version', 'startedOn', 'tags'])('names the missing field: %s', (name) => {
+  test.each(['domain', 'startedOn', 'tags'])('names the missing field: %s', (name) => {
     expect(
       fieldOf(() => toLiveFields('project', id, { ...project, fields: { ...project.fields, [name]: null } })),
     ).toBe(name);
