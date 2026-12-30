@@ -27,6 +27,9 @@ type Props = {
   /** For an image that can only be replaced. */
   isRequired?: boolean;
   altMax?: number;
+  /** What the page shows without an image, and what the button that removes it says. */
+  emptyText?: string;
+  removeLabel?: string;
   /** Told when an upload starts and ends, for a page that must not be sent in between. */
   onUploading?: (isUploading: boolean) => void;
   onChange: (value: ImageValue | null) => void;
@@ -44,6 +47,8 @@ export default function ImageField({
   isDecorative,
   isRequired,
   altMax = 300,
+  emptyText = 'No image',
+  removeLabel = 'Remove',
   onUploading,
   onChange,
 }: Props) {
@@ -79,7 +84,7 @@ export default function ImageField({
   return (
     <div className={`admin-field image-field${error || problem ? ' has-problem' : ''}`} role="group" aria-label={label}>
       <span>{label}</span>
-      {!value && <div className="image-field-empty">No image</div>}
+      {!value && <div className="image-field-empty">{emptyText}</div>}
       {value && !shapes.length && (
         <div className="image-field-whole">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -116,7 +121,7 @@ export default function ImageField({
         />
         {value && !isRequired && (
           <button type="button" className="admin-button" onClick={() => onChange(null)}>
-            Remove
+            {removeLabel}
           </button>
         )}
       </div>

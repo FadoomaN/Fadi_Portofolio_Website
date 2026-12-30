@@ -33,6 +33,9 @@
 }
 
 .die {
+  --logo-width: 75%;
+  --logo-height: 75%;
+
   position: relative;
   display: grid;
   width: 100%;
@@ -41,15 +44,11 @@
   border: 1px solid #536e74;
   border-radius: 8px;
   background: linear-gradient(140deg, #2c3c42, #0e181d 60%, #1a282d);
+  color: #e1e9ed;
   box-shadow:
     0 2px 4px 2px #020608,
     inset 0 0 0 2px #111b20,
     inset 0 0 14px #29504e;
-}
-
-.die svg {
-  width: 75%;
-  color: #e1e9ed;
 }
 
 .die i {

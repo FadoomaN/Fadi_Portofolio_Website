@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LogoProvider } from '@/app/components/logo';
 import { fontVariables } from '@/app/fonts';
 import { currentAnnouncement, loadPages, loadPageTexts, loadSiteDetails } from '@/lib/site-settings';
 import { loadFooterLinks } from '@/lib/footer-links';
@@ -20,18 +21,20 @@ export default async function SiteShell({ children }: { children: ReactNode }) {
   const github = links.find(({ icon }) => icon === 'github');
 
   return (
-    <div className={`site ${fontVariables}`} id="top">
-      <a className="skip-link" href="#content">
-        Skip to content
-      </a>
-      {announcement && <Announcement {...announcement} />}
-      <SiteHeader pages={pages} githubUrl={github?.url ?? null} />
-      <main id="content" tabIndex={-1}>
-        {children}
-      </main>
-      <SiteFooter links={links} texts={texts.footer} />
-      <HiddenGame />
-      <EditShortcut />
-    </div>
+    <LogoProvider logo={site?.logo ?? null}>
+      <div className={`site ${fontVariables}`} id="top">
+        <a className="skip-link" href="#content">
+          Skip to content
+        </a>
+        {announcement && <Announcement {...announcement} />}
+        <SiteHeader pages={pages} githubUrl={github?.url ?? null} />
+        <main id="content" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter links={links} texts={texts.footer} />
+        <HiddenGame />
+        <EditShortcut />
+      </div>
+    </LogoProvider>
   );
 }
