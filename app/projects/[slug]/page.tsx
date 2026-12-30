@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import SiteHeader from '../../site-header';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { followRedirect } from '@/lib/content-redirects';
 import { documentToBlocks } from '@/lib/content-document';
@@ -11,20 +12,26 @@ import ProjectHeader from '../project-header';
 
 type Props = { params: Promise<{ slug: string }> };
 
+const DESCRIPTION = 'Engineering project and technical development log.';
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const db = await createServerSupabaseClient();
   const { data } = await db
     .from('threads')
-    .select('title,description')
+    .select('title,description,share_title,share_description,cover_media_reference,cover_alt')
     .eq('destination', 'projects')
     .eq('slug', slug)
     .eq('status', 'published')
     .maybeSingle();
-  return {
-    title: data ? `${data.title} — Projects — Fadi Al Hazim` : 'Projects — Fadi Al Hazim',
-    description: data?.description || 'Engineering project and technical development log.',
-  };
+  if (!data) return { title: 'Projects — Fadi Al Hazim', description: DESCRIPTION };
+  return sharingMetadata({
+    title: data.share_title || data.title,
+    within: ['Projects'],
+    description: data.share_description || data.description || DESCRIPTION,
+    path: `/projects/${slug}`,
+    image: { src: data.cover_media_reference, alt: data.cover_alt },
+  });
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {

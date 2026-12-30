@@ -85,8 +85,16 @@ test('draft, publish, edit, move, unpublish, trash and recover', async ({ page, 
   await visitor.goto(publicUrl('/'));
   await expect(visitor.getByText('A short summary')).toBeVisible();
 
+  // A shared link shows the item, and a cover of the site while the item has none.
+  const shared = (name: string) => visitor.locator(`meta[property="og:${name}"]`);
+  await visit();
+  await expect(shared('title')).toHaveAttribute('content', 'First');
+  await expect(shared('url')).toHaveAttribute('content', new RegExp(`/news/${slug}$`));
+  await expect(shared('image')).toHaveAttribute('content', /og\.png$/);
+
   // Editing does not change the page until it is published.
-  await call(page, 'PUT', `${item}/draft`, { snapshot: snapshot('Second', `${slug}-moved`), baseVersion: 2 });
+  const second = { ...snapshot('Second', `${slug}-moved`), fields: { shareTitle: 'Read the second one' } };
+  await call(page, 'PUT', `${item}/draft`, { snapshot: second, baseVersion: 2 });
   await visit();
   await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('First');
   expect(await call(page, 'GET', item)).toMatchObject({
@@ -112,6 +120,8 @@ test('draft, publish, edit, move, unpublish, trash and recover', async ({ page, 
   expect(await visit()).toBe(200);
   expect(new URL(visitor.url()).pathname).toBe(`/news/${slug}-moved`);
   await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('Second');
+  await expect(shared('title')).toHaveAttribute('content', 'Read the second one');
+  await expect(visitor).toHaveTitle('Read the second one — News — Fadi Al Hazim');
 
   const { revisions } = await call(page, 'GET', `${item}/revisions`);
   expect(revisions.map((revision: { title: string }) => revision.title)).toEqual(['Second', 'First']);

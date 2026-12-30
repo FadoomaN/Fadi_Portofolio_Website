@@ -85,3 +85,4 @@ insert into public.thread_redirects (slug, thread_id) values
 insert into public.admin_notes (id, text) values (gen_random_uuid(), 'Remember this');
 insert into public.content_schedule (item_id, publish_at, base_version, snapshot, fields, document, scheduled_by) values
   ('10000000-0000-4000-8000-0000000000a4', '2099-01-01', 0, '{}', '{}', '{}', '99999999-9999-4999-8999-999999999999');
+insert into public.content_templates (id, kind, name, snapshot) values (gen_random_uuid(), 'news', 'Weekly news', '{}');

@@ -10,6 +10,7 @@ const ids = {
   story: randomUUID(),
   entry: randomUUID(),
   note: randomUUID(),
+  template: randomUUID(),
   project: randomUUID(),
   log: randomUUID(),
 };
@@ -204,6 +205,40 @@ test('notes are saved, protected from an older tab, and deleted', async ({ page 
   expect((await call(page, 'PUT', path, { text: 'Gone', pinned: false, updatedAt: saved.updatedAt })).status).toBe(404);
 });
 
+test('a template keeps everything but the address, and is protected from an older tab', async ({ page }) => {
+  const path = `templates/${ids.template}`;
+  const body = { type: 'doc', content: [{ type: 'heading', attrs: { level: 2 } }] };
+  const snapshot = { title: 'Week', slug: 'week', summary: 'What I built', cover: null, body, fields: {} };
+  const template = { kind: 'news', name: ' Weekly news ', snapshot };
+
+  const created = await call(page, 'PUT', path, { ...template, updatedAt: null });
+  expect(created).toMatchObject({ status: 200, kind: 'news', name: 'Weekly news' });
+  expect(created.snapshot).toMatchObject({ title: 'Week', slug: '', summary: 'What I built' });
+  expect(await call(page, 'GET', path)).toEqual(created);
+  const { templates } = await call(page, 'GET', 'templates');
+  expect(templates).toContainEqual({
+    id: ids.template,
+    kind: 'news',
+    name: 'Weekly news',
+    updatedAt: created.updatedAt,
+  });
+
+  const unknownField = { ...snapshot, fields: { projectId: 'x' } };
+  for (const change of [{ name: ' ' }, { kind: 'page' }, { snapshot: unknownField }]) {
+    const refused = await call(page, 'PUT', path, { ...template, ...change, updatedAt: created.updatedAt });
+    expect(refused, JSON.stringify(change)).toMatchObject({ status: 400, code: 'invalid' });
+  }
+
+  const renamed = await call(page, 'PUT', path, { ...template, name: 'Monthly', updatedAt: created.updatedAt });
+  expect(renamed).toMatchObject({ status: 200, name: 'Monthly' });
+  expect(await call(page, 'PUT', path, { ...template, updatedAt: created.updatedAt })).toMatchObject({
+    status: 409,
+    current: { name: 'Monthly' },
+  });
+  expect((await call(page, 'DELETE', path, {})).status).toBe(200);
+  expect((await call(page, 'GET', path)).status).toBe(404);
+});
+
 test('a project is deleted for good only from the trash, and after its dev logs', async ({ page }) => {
   const { project, log } = ids;
   const body = { type: 'doc', content: [{ type: 'paragraph' }] };
@@ -236,13 +271,15 @@ test('a project is deleted for good only from the trash, and after its dev logs'
 test('visitors cannot use these routes', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ storageState: undefined })).newPage();
   await visitor.goto(new URL('/', page.url()).href);
-  for (const path of ['comments', 'contact-messages', 'categories', 'notes'])
+  for (const path of ['comments', 'contact-messages', 'categories', 'notes', 'templates'])
     expect((await call(visitor, 'GET', path)).status).toBe(401);
   for (const [method, path] of [
     ['PATCH', 'comments'],
     ['DELETE', 'comments'],
     ['PUT', 'categories'],
     ['PUT', `notes/${ids.note}`],
+    ['PUT', `templates/${ids.template}`],
+    ['DELETE', `templates/${ids.template}`],
     ['DELETE', `items/project/${ids.project}`],
   ]) {
     expect((await call(visitor, method, path, {})).status, `${method} ${path}`).toBe(401);

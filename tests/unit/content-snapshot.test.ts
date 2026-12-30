@@ -91,7 +91,14 @@ test('a published project opens in the editor as it was', () => {
 test('a published story opens in the editor as it was', () => {
   const story: Snapshot = {
     ...project,
-    fields: { threadId: id, publishedOn: '2026-03-01', commentsEnabled: false, sortOrder: 2 },
+    fields: {
+      threadId: id,
+      publishedOn: '2026-03-01',
+      commentsEnabled: false,
+      sortOrder: 2,
+      shareTitle: 'Read this',
+      shareDescription: '',
+    },
   };
   const { published_on, comments_enabled, ...row } = toLiveFields('journey', id, story);
   expect(
@@ -99,6 +106,20 @@ test('a published story opens in the editor as it was', () => {
   ).toEqual(story);
   expect(fieldOf(() => toLiveFields('journey', id, { ...story, fields: { threadId: id } }))).toBe('publishedOn');
   expect(fieldOf(() => toLiveFields('journey', id, { ...story, fields: {} }))).toBe('threadId');
+});
+
+test('every kind can have its own title and description for sharing', () => {
+  const sharing = { shareTitle: ' My robot ', shareDescription: 'How it was built' };
+  expect(toLiveFields('news', id, { ...project, fields: sharing })).toMatchObject({
+    share_title: 'My robot',
+    share_description: 'How it was built',
+  });
+  expect(toLiveFields('news', id, { ...project, fields: {} })).toMatchObject({
+    share_title: '',
+    share_description: '',
+  });
+  const tooLong = { ...project, fields: { shareTitle: 'a'.repeat(71) } };
+  expect(fieldOf(() => toLiveFields('news', id, tooLong))).toBe('shareTitle');
 });
 
 test('a story from the earlier editor opens with its image before the text', () => {

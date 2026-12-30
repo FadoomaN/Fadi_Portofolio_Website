@@ -26,6 +26,7 @@ const tables: Record<string, 'open' | 'ownerOnly' | 'serverOnly' | { published: 
   content_redirects: { published: "slug = 'old-project'" },
   content_revisions: 'ownerOnly',
   content_schedule: 'ownerOnly',
+  content_templates: 'ownerOnly',
   entry_comments: { published: "status = 'published'" },
   entry_reactions: 'ownerOnly',
   experiences: { published: "status = 'published'" },

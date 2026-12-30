@@ -13,6 +13,7 @@ export const EXPORTED: Record<string, Table> = {
   content_redirects: { key: 'kind,scope,slug' },
   content_revisions: { key: 'id' },
   content_schedule: { key: 'item_id' },
+  content_templates: { key: 'id' },
   // Without the codes that tell visitors apart.
   entry_comments: { key: 'id', columns: 'id,entry_id,parent_comment_id,author_name,body,status,created_at,updated_at' },
   experiences: { key: 'id' },

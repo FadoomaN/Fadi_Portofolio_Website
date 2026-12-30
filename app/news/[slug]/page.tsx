@@ -8,7 +8,10 @@ import ProjectBlocks from '../../projects/project-blocks';
 import { documentToBlocks } from '@/lib/content-document';
 import { followRedirect } from '@/lib/content-redirects';
 import { newsExcerpt, newsText } from '@/lib/news';
+import { sharingMetadata } from '@/lib/sharing-metadata';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+
+const DESCRIPTION = 'News and updates from Fadi Al Hazim.';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,16 +20,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const db = await createServerSupabaseClient();
   const { data } = await db
     .from('manual_news')
-    .select('title,summary,body,document')
+    .select('title,summary,body,document,share_title,share_description,media_reference,media_alt')
     .eq('slug', slug)
     .eq('status', 'published')
     .maybeSingle();
-  return {
-    title: data ? `${data.title} — News — Fadi Al Hazim` : 'News — Fadi Al Hazim',
-    description: data
-      ? newsExcerpt(newsText(data), 157) || 'News and updates from Fadi Al Hazim.'
-      : 'News and updates from Fadi Al Hazim.',
-  };
+  if (!data) return { title: 'News — Fadi Al Hazim', description: DESCRIPTION };
+  return sharingMetadata({
+    title: data.share_title || data.title,
+    within: ['News'],
+    description: data.share_description || newsExcerpt(newsText(data), 157) || DESCRIPTION,
+    path: `/news/${slug}`,
+    image: { src: data.media_reference, alt: data.media_alt },
+  });
 }
 
 export default async function NewsPage({ params }: { params: Promise<{ slug: string }> }) {
