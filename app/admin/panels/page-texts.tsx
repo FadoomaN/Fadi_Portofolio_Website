@@ -16,6 +16,7 @@ type Field = { [Name in Page]: keyof PageTexts[Name] }[Page];
 const PAGES: Record<Page, string> = {
   home: 'Home',
   news: 'News',
+  newsletter: 'Newsletter form',
   about: 'About',
   journey: 'Journey',
   projects: 'Projects',

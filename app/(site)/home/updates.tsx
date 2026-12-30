@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import AccentStop from '@/app/components/accent-stop';
 import Icon from '@/app/components/icons';
+import Newsletter from '@/app/components/newsletter';
 import UpdateCard from '@/app/components/update-card';
 import type { PageTexts } from '@/lib/page-texts';
 import type { HomeUpdates } from './load-home';
 import styles from './updates.module.css';
 
-type Props = { texts: PageTexts['home']; rightNow: string; updates: HomeUpdates | null };
+type Props = { texts: PageTexts; rightNow: string; updates: HomeUpdates | null };
 
-export default function Updates({ texts, rightNow, updates }: Props) {
+export default function Updates({ texts: { home: texts, newsletter }, rightNow, updates }: Props) {
   const isEmpty = updates && !updates.pinned.length && !updates.latest.length;
   return (
     <section className={`page-width ${styles.updates}`} id="news" aria-labelledby="updates-heading">
@@ -40,6 +41,7 @@ export default function Updates({ texts, rightNow, updates }: Props) {
         All news
         <Icon name="next" />
       </Link>
+      <Newsletter texts={newsletter} />
     </section>
   );
 }
