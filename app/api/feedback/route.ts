@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
-import { comment, react } from '@/lib/server/feedback';
-import { commentSettings } from '@/lib/server/form-checks';
+import { comment, react, readFeedbackPage } from '@/lib/server/feedback';
+import { feedbackSettings } from '@/lib/server/form-checks';
 import { isUuid } from '@/lib/uuid';
 import {
   failedForm,
@@ -19,45 +19,53 @@ const ACTIONS = {
 };
 const UNAVAILABLE = 'Feedback is temporarily unavailable. Please try again.';
 
-/** The reactions and comments of an entry. `before` and `beforeId` name the last comment already shown. */
-export async function GET(request: NextRequest) {
-  const { searchParams } = request.nextUrl;
-  const entry = searchParams.get('entry');
-  const before = searchParams.get('before');
-  const beforeId = searchParams.get('beforeId');
-  const isNextPage = before !== null;
-  if (!isUuid(entry) || (isNextPage && (Number.isNaN(Date.parse(before)) || !isUuid(beforeId)))) {
-    return privateJson({ error: 'Invalid entry or comment cursor.' }, 400);
-  }
+/** The last comment that the reader already sees, when there are more to show. */
+function readCursor(params: URLSearchParams) {
+  const before = params.get('before');
+  const beforeId = params.get('beforeId');
+  if (before === null) return { p_before: null, p_before_id: null };
+  if (Number.isNaN(Date.parse(before)) || !isUuid(beforeId)) throw new FormError('Invalid comment cursor.', 400);
+  return { p_before: before, p_before_id: beforeId };
+}
 
-  const visitor = request.cookies.get(COOKIE)?.value;
-  const db = await createServerSupabaseClient();
-  const { data, error } = await db.rpc('get_entry_feedback', {
-    p_entry: entry,
-    p_visitor: isUuid(visitor) ? visitor : null,
-    p_before: before,
-    p_before_id: beforeId,
-  });
-  if (error?.code === 'P0002') return privateJson({ error: 'Entry not found.' }, 404);
-  if (error) return privateJson({ error: 'Feedback is temporarily unavailable.' }, 503);
-  return privateJson({ ...data, ...commentSettings() });
+/** The reactions and comments on a page: `on` is project, thread or story, and `id` is which one. */
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = request.nextUrl;
+    const page = readFeedbackPage(searchParams.get('on'), searchParams.get('id'));
+    const cursor = readCursor(searchParams);
+    const visitor = request.cookies.get(COOKIE)?.value;
+
+    const db = await createServerSupabaseClient();
+    const { data, error } = await db.rpc('page_feedback', {
+      p_kind: page.kind,
+      p_id: page.id,
+      p_visitor: isUuid(visitor) ? visitor : null,
+      ...cursor,
+    });
+    if (error?.code === 'P0002') throw new FormError('This page was not found.', 404);
+    if (error) throw new Error(error.message);
+    return privateJson({ ...data, ...feedbackSettings() });
+  } catch (reason) {
+    return failedForm(reason, UNAVAILABLE);
+  }
 }
 
 /** Stores a reaction or a comment. */
 export async function POST(request: NextRequest) {
   try {
     const form = await readPublicForm(request);
-    const { entry, action } = form;
-    if (!isUuid(entry) || (action !== 'reaction' && action !== 'comment'))
-      throw new FormError('Invalid feedback.', 400);
+    const page = readFeedbackPage(form.on, form.id);
+    const { action } = form;
+    if (action !== 'reaction' && action !== 'comment') throw new FormError('Invalid feedback.', 400);
 
     const { run, failure } = ACTIONS[action];
     const visitor = readVisitor(request, COOKIE);
-    const response = await run(request, visitor, entry, form).then(
-      (feedback) => privateJson({ ...feedback, ...commentSettings() }),
+    const response = await run(request, visitor, page, form).then(
+      (feedback) => rememberVisitor(request, privateJson({ ...feedback, ...feedbackSettings() }), COOKIE, visitor),
       (reason) => failedForm(reason, failure),
     );
-    return rememberVisitor(request, response, COOKIE, visitor);
+    return response;
   } catch (reason) {
     return failedForm(reason, UNAVAILABLE);
   }

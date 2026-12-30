@@ -5,7 +5,7 @@ import type { CommentOutcome, NewComment } from './use-feedback';
 import styles from './feedback.module.css';
 
 type Props = {
-  entryId: string;
+  pageId: string;
   feedback: Feedback | null;
   busy: boolean;
   hasMore: boolean;
@@ -13,8 +13,8 @@ type Props = {
   onLoadMore: () => void;
 };
 
-export default function Comments({ entryId, feedback, busy, hasMore, onPublish, onLoadMore }: Props) {
-  const headingId = `comments-${entryId}`;
+export default function Comments({ pageId, feedback, busy, hasMore, onPublish, onLoadMore }: Props) {
+  const headingId = `comments-${pageId}`;
   return (
     <section aria-labelledby={headingId}>
       <h2 id={headingId}>
@@ -40,8 +40,8 @@ type AccessProps = Pick<Props, 'busy' | 'onPublish'> & { feedback: Feedback };
 
 /** The form, or why there is none. */
 function CommentAccess({ feedback, busy, onPublish }: AccessProps) {
-  if (!feedback.commentsEnabled) return <p className={styles.note}>Comments are closed for this story.</p>;
-  if (!feedback.commentChecksReady) {
+  if (!feedback.commentsEnabled) return <p className={styles.note}>Comments are closed on this page.</p>;
+  if (!feedback.checksReady) {
     return <p className={styles.note}>Comments are temporarily unavailable. Please try again later.</p>;
   }
   return <CommentForm turnstileSiteKey={feedback.turnstileSiteKey} busy={busy} onPublish={onPublish} />;

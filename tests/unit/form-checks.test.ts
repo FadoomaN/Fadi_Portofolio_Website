@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { commentsReady, refuseSpam, verifyHuman } from '@/lib/server/form-checks';
+import { feedbackReady, refuseSpam, verifyHuman } from '@/lib/server/form-checks';
 
 const siteverify = vi.fn<typeof fetch>();
 const answer = (result: object) => siteverify.mockResolvedValue(Response.json(result));
@@ -11,10 +11,10 @@ beforeEach(() => {
     vi.stubEnv(name, 'test-only');
 });
 
-test('comments need every key', () => {
-  expect(commentsReady()).toBe(true);
+test('feedback needs every key', () => {
+  expect(feedbackReady()).toBe(true);
   vi.stubEnv('TURNSTILE_SECRET_KEY', '');
-  expect(commentsReady()).toBe(false);
+  expect(feedbackReady()).toBe(false);
 });
 
 test('criticism is welcome, a pile of links is not', () => {

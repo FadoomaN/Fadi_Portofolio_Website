@@ -67,6 +67,16 @@ test('counts what happened since the last summary, for each story', async () => 
   expect((await due()).pages).toEqual([{ title: 'Karate', likes: 2, dislikes: 1, comments: 2, waiting: 1 }]);
 });
 
+test('counts projects and threads by their own title', async () => {
+  await lastSummary("now() - interval '20 days'");
+  await db.query(
+    `insert into public.entry_reactions (thread_id, visitor_hash, value, updated_at)
+    values ($1, 'hash', 1, now() - interval '10 days')`,
+    [THREAD],
+  );
+  expect((await due()).pages).toEqual([{ title: 'T', likes: 1, dislikes: 0, comments: 0, waiting: 0 }]);
+});
+
 test('ends on the latest Monday at eight in Sweden, and is due once', async () => {
   await lastSummary("now() - interval '20 days'");
   const { until, pages } = await due();

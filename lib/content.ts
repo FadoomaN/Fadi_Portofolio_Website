@@ -63,6 +63,8 @@ export type Entry = {
   stats?: { likes: number; dislikes: number; comments: number; pending: number };
 };
 export type PublicComment = { id: string; author_name: string; body: string; created_at: string };
+/** The page that feedback is about. A thread is one of Journey, and the ID of a story is that of its text. */
+export type FeedbackPage = { kind: 'project' | 'thread' | 'story'; id: string };
 export type Feedback = {
   likes: number;
   dislikes: number;
@@ -72,7 +74,7 @@ export type Feedback = {
   held?: boolean;
   commentsEnabled: boolean;
   comments: PublicComment[];
-  commentChecksReady: boolean;
+  checksReady: boolean;
   turnstileSiteKey?: string;
 };
 

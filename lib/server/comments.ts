@@ -4,7 +4,7 @@ import type { AdminDatabase } from './admin-route';
 import { result } from './query';
 
 export const COMMENT_COLUMNS =
-  'id,author_name,body,status,seen_at,created_at,thread_entries(title,threads(slug),thread_subthreads(slug,title))';
+  'id,author_name,body,status,seen_at,created_at,threads(title,slug,destination),thread_entries(title,threads(slug),thread_subthreads(slug,title))';
 type CommentRow = {
   id: string;
   author_name: string;
@@ -12,6 +12,8 @@ type CommentRow = {
   status: string;
   seen_at: string | null;
   created_at: string;
+  /** The project or Journey thread. A comment on a story has an entry instead. */
+  threads: { title: string; slug: string; destination: 'projects' | 'journey' } | null;
   thread_entries: {
     title: string;
     threads: { slug: string } | null;
@@ -26,9 +28,22 @@ const STATES: Record<string, 'published' | 'held' | 'hidden'> = {
   rejected: 'hidden',
 };
 
-/** A comment with the story it belongs to. */
+/** Where a comment was written: a project, a Journey thread or a story in one. */
+function pageOf({ threads: page, thread_entries: entry }: CommentRow) {
+  if (page) {
+    const kind = page.destination === 'projects' ? 'project' : 'thread';
+    return { on: kind, title: page.title, path: `/${page.destination}/${page.slug}` };
+  }
+  const title = entry?.thread_subthreads?.title ?? entry?.title ?? '';
+  if (!entry?.threads) return { on: 'story', title, path: null };
+  const path = ['/journey', entry.threads.slug, entry.thread_subthreads?.slug].filter(Boolean).join('/');
+  return { on: 'story', title, path };
+}
+
+/** A comment with the page it belongs to. */
 export function presentComment(row: unknown) {
-  const { id, author_name, body, status, seen_at, created_at, thread_entries: entry } = row as CommentRow;
+  const comment = row as CommentRow;
+  const { id, author_name, body, status, seen_at, created_at } = comment;
   return {
     id,
     author: author_name,
@@ -36,10 +51,7 @@ export function presentComment(row: unknown) {
     state: STATES[status],
     seen: Boolean(seen_at),
     createdAt: created_at,
-    title: entry?.thread_subthreads?.title ?? entry?.title ?? '',
-    path: entry?.threads
-      ? ['/journey', entry.threads.slug, entry.thread_subthreads?.slug].filter(Boolean).join('/')
-      : null,
+    ...pageOf(comment),
   };
 }
 
