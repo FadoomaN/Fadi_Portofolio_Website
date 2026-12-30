@@ -69,7 +69,7 @@ Each release is built in its own folder next to the running one. The live site k
 
 The database commands run on any computer with this repository, Docker, and `npm ci` done. Link it once with `npx supabase link --project-ref <ref>`. **Keep `--remote` on every command.** Without it, this version of the Supabase CLI works on a local test database instead of production.
 
-1. **Check.** The commit is on `develop` and its checks passed. Merge `develop` into `master`.
+1. **Check.** The newest commit on `master` is the one to publish, and its checks passed.
 2. **Back up the database.**
 
    ```sh

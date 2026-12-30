@@ -2,7 +2,7 @@
 
 One roadmap for everyone who works here. [PROGRESS.md](PROGRESS.md) says who does what now, and [DECISIONS.md](DECISIONS.md) says why.
 
-The owner deploys once, when the whole project is finished, reviewed and tested. Until then a phase ends as a tested state of `develop`. Production deploys, production migrations, server changes and changes to how the owner signs in each need the owner's approval.
+The owner deploys once, when the whole project is finished, reviewed and tested. Until then a phase ends as a tested state of `master`. Production deploys, production migrations, server changes and changes to how the owner signs in each need the owner's approval.
 
 ## 1. Stop content loss: done
 
